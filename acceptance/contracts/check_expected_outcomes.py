@@ -11,9 +11,12 @@ Markdown heading ends the item when rendered GFM closes the list item there:
 an ATX heading indented less than the item's content, or a setext underline
 indented less than that content. A heading indented with the item stays inside
 it, including a setext underline at the content column after an unindented
-line. A source line break does not change the rule, including a break before
-`rate`, and a copy of that clause inside an HTML comment or a fenced example
-is not the published clause. The
+line. An indented ATX heading still ends the item's paragraph, so rules resumed
+at column zero are outside the item. An unindented thematic break ends the item
+on that line; a lazy continuation above the break stays inside it. A source
+line break does not change the rule, including a break before `rate`, and a
+copy of that clause inside an HTML comment or a fenced example is not the
+published clause. A fence marker inside an HTML comment is not a fence. The
 consumer-rate clause stays: a consumer calls the reader at its own rate. A
 wait for the driver's acquisition schedule does not replace or qualify that
 clause, and extending it with a wait for the next device sample reverses it.
@@ -658,6 +661,9 @@ _HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 _UNCLOSED_HTML_COMMENT = re.compile(r"<!--.*", re.DOTALL)
 _ATX_HEADING = re.compile(r"[ ]{0,3}#{1,6}(?:[ \t]|$)")
 _SETEXT_UNDERLINE = re.compile(r"[ ]{0,3}(?:=+|-+)[ \t]*$")
+_THEMATIC_BREAK = re.compile(
+    r"[ ]{0,3}(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$"
+)
 _CONSUMER_RATE_CLAUSE = re.compile(r"call\s+it\s+at\s+its\s+own\s+rate")
 _READER_OPEN = "A `NativeReader`"
 _READER_CLOSE = "registers a reader of the value it holds."
@@ -747,6 +753,11 @@ def _contained_setext_underline(line, content_indent):
     return re.match(r"(?:=+|-+)[ \t]*$", line[spaces:]) is not None
 
 
+def _is_thematic_break(line):
+    """Report whether line is a GFM thematic break."""
+    return _THEMATIC_BREAK.match(line) is not None
+
+
 def _line_ends_list_item(line, next_line, content_indent):
     """Report whether line closes the list item in rendered GFM.
 
@@ -754,13 +765,16 @@ def _line_ends_list_item(line, next_line, content_indent):
     heading indented less than that column is outside it. A setext underline
     indented less than that column can close the item. An underline at the
     content column is a heading inside the item, so the line before it does not
-    end the item.
+    end the item. A hyphen line that is a thematic break is not that underline:
+    the break closes the item on its own line, and the line above it stays.
     """
     if _leading_spaces(line) >= content_indent:
         return False
-    if _is_atx_heading(line):
+    if _is_atx_heading(line) or _is_thematic_break(line):
         return True
     if not line.strip() or not next_line or _SETEXT_UNDERLINE.match(next_line) is None:
+        return False
+    if _is_thematic_break(next_line):
         return False
     return _leading_spaces(next_line) < content_indent
 
@@ -828,9 +842,11 @@ def native_registry_item(text):
     The bullet ends at the next list item. A heading ends it earlier when
     rendered GFM closes the list item there, so later reader rules are not
     part of the bullet. A heading indented with the bullet stays inside it.
-    A setext underline at the content column is one of those headings: the
-    unindented line before it stays in the bullet, and a later line that is
-    not indented back into the bullet is outside it.
+    An indented ATX heading ends the open paragraph, so a later line that is
+    not indented back into the bullet is outside it. A setext underline at the
+    content column is a heading inside the bullet: the unindented line before
+    it stays in the bullet. An unindented thematic break ends the bullet, and
+    a lazy continuation above that break stays inside it.
     """
     start = text.find(NATIVE_ITEM_START)
     if start < 0:
@@ -855,10 +871,10 @@ def native_registry_item(text):
             next_line = text[next_break + 1:next_line_end]
         indent = _leading_spaces(heading_line)
         if indent >= content_indent:
-            if heading_line.strip() and not _contained_setext_underline(heading_line, content_indent):
-                paragraph_open = True
-            elif _contained_setext_underline(heading_line, content_indent):
+            if _contained_setext_underline(heading_line, content_indent) or _is_atx_heading(heading_line):
                 paragraph_open = False
+            elif heading_line.strip():
+                paragraph_open = True
         elif _line_ends_list_item(heading_line, next_line, content_indent):
             end = line
             break
@@ -907,10 +923,11 @@ def replace_consumer_rate(text, replacement):
     """Replace the published consumer-rate clause, or return text when absent.
 
     A copy inside an HTML comment or a fenced example is not the published
-    clause. Whitespace inside the clause, including a line break before rate,
-    is the same clause.
+    clause. A fence marker inside a comment does not open a fence. Whitespace
+    inside the clause, including a line break before rate, is the same clause.
     """
-    masked = _mask_spans(text, _html_comment_spans(text) + _fenced_spans(text))
+    comments = _html_comment_spans(text)
+    masked = _mask_spans(text, comments + _fenced_spans(_mask_spans(text, comments)))
     match = _CONSUMER_RATE_CLAUSE.search(masked)
     if match is None:
         return text
@@ -950,6 +967,45 @@ def move_reader_rules_under_setext_heading(text):
     if start < 0:
         return text
     return text[:start] + "\n\nNative reader\n-------------\n\n" + text[start:]
+
+
+def move_reader_rules_below_indented_heading(text):
+    """Place an indented heading in the bullet and the reader rules at column zero.
+
+    Rendered GFM keeps the heading in the item and leaves the column-zero rules
+    outside it, because the heading has closed the item's paragraph.
+    """
+    span = native_reader_span(text)
+    if span is None:
+        return text
+    start, end = span
+    item_at = text.rfind(NATIVE_ITEM_START, 0, start)
+    content_indent = _list_content_indent(text, item_at) if item_at >= 0 else 2
+    lines = []
+    for line in text[start:end].split("\n"):
+        if line.startswith(" " * content_indent):
+            lines.append(line[content_indent:])
+        else:
+            lines.append(line)
+    heading = " " * content_indent + "## Native reader"
+    return text[:start] + "\n\n" + heading + "\n\n" + "\n".join(lines) + text[end:]
+
+
+def unindent_final_reader_line_before_break(text):
+    """Remove the final reader line's indent and put a thematic break under it."""
+    span = native_reader_span(text)
+    if span is None:
+        return text
+    _start, end = span
+    line_start = text.rfind("\n", 0, end) + 1
+    line_end = text.find("\n", end)
+    if line_end < 0:
+        return text
+    line = text[line_start:line_end]
+    indent = _leading_spaces(line)
+    if indent == 0:
+        return text
+    return text[:line_start] + line[indent:] + "\n---" + text[line_end:]
 
 
 def fence_native_registry_item(text):
@@ -993,6 +1049,9 @@ def native_reader_mutation_escapes(text):
     setext = move_reader_rules_under_setext_heading(text)
     if setext == text or not native_reader_errors(setext):
         escaped.append("reader rules moved under a setext heading")
+    column_zero = move_reader_rules_below_indented_heading(text)
+    if column_zero == text or not native_reader_errors(column_zero):
+        escaped.append("reader rules resumed at column zero under an indented heading")
     waited = replace_consumer_rate(text, "wait for the driver's acquisition schedule")
     if waited == text or not native_reader_errors(waited):
         escaped.append("consumer rate replaced by an acquisition wait")
@@ -1265,6 +1324,57 @@ def test_consumer_rate_device_sample_wait_is_a_detected_mutation():
     errors = native_reader_errors(extended)
     assert f"driver contract NativeReader rule reversed: {_DEVICE_SAMPLE_WAIT}" in errors
     assert native_reader_mutation_escapes(contract) == []
+
+
+def test_column_zero_rules_after_indented_heading_fail_checker():
+    """An indented heading stays in the bullet; column-zero rules after it do not."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    assert native_reader_errors(contract) == []
+    moved = move_reader_rules_below_indented_heading(contract)
+    assert moved != contract
+    assert "\n  ## Native reader\n\nA `NativeReader`\n" in moved
+    item = published_native_item(moved)
+    assert "`ReadMember(NodeRef, MemberSpec, NativeReader) error`" in item
+    assert _READER_OPEN not in item
+    assert "Native reader" in item
+    errors = native_reader_errors(moved)
+    for rule in NATIVE_READER_RULES:
+        assert f"driver contract NativeReader rule missing: {rule}" in errors
+    assert native_reader_mutation_escapes(contract) == []
+
+
+def test_thematic_break_keeps_lazy_reader_continuation():
+    """A lazy continuation stays published when an unindented thematic break follows."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    changed = unindent_final_reader_line_before_break(contract)
+    assert changed != contract
+    assert "\nit in its own schedule and registers a reader of the value it holds.\n---\n" in changed
+    item = published_native_item(changed)
+    for rule in NATIVE_READER_RULES:
+        assert rule in item
+    assert native_reader_errors(changed) == []
+    assert native_reader_mutation_escapes(changed) == []
+
+
+def test_html_comment_fence_does_not_mask_consumer_rate():
+    """A fence marker inside an HTML comment does not mask the published rate clause."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    comment = "<!--\n~~~\n-->\n"
+    at = contract.find(NATIVE_ITEM_START)
+    commented = contract[:at] + comment + contract[at:]
+    assert "<!--\n~~~\n-->" in commented
+    assert published_native_item(commented) == published_native_item(contract)
+    assert native_reader_errors(commented) == []
+    assert native_reader_mutation_escapes(commented) == []
+    waited = replace_consumer_rate(commented, "wait for the driver's acquisition schedule")
+    assert waited != commented
+    assert comment in waited
+    assert "wait for the driver's acquisition schedule" in published_native_item(waited)
+    qualified = replace_consumer_rate(
+        commented, "call it at its own rate only after waiting for the driver's acquisition schedule")
+    assert "waiting for the driver's acquisition" in published_native_item(qualified)
+    blocked = replace_consumer_rate(commented, "call it at its own rate " + _DEVICE_SAMPLE_WAIT)
+    assert _DEVICE_SAMPLE_WAIT in published_native_item(blocked)
 
 
 def test_indented_heading_keeps_native_reader_rules():
