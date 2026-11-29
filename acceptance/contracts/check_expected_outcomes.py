@@ -7,10 +7,14 @@ identifiers are exactly the required set and every canonical `expected` member i
 equal to the expectation. Explanatory text is kept outside the compared outcome.
 The native-reader rules are also required in the published native registry
 item of that page. HTML comments and fenced examples are not that item. A
-comment is not a bullet, a heading, or a paragraph break: one that repeats the
-registry marker, or that hides a heading, leaves the published item where it
-is. A column-zero `+` or `*` bullet ends the item the same way a `-` bullet
-does. An indented code block inside the item is not contract prose. A
+comment is not a bullet or a heading: one that repeats the registry marker,
+or that hides a heading, leaves the published item where it is. A comment
+that begins a line below the item's content column closes the item, so later
+lines indented with the item stay outside it; stripping that comment first
+must not pull them back in. A comment indented into the item, or one that
+starts mid-line, does not close it. A column-zero `+` or `*` bullet ends the
+item the same way a `-` bullet does, and a tab after that marker is the same
+end as a space. An indented code block inside the item is not contract prose. A
 Markdown heading ends the item when rendered GFM closes the list item there:
 an ATX heading indented less than the item's content, or a setext underline
 indented less than that content. Indent is a column count, and a tab advances
@@ -861,15 +865,83 @@ def _comment_masked(text):
 def _next_column_zero_bullet(text, start):
     """Return the newline before the next column-zero bullet, or -1.
 
-    A sibling item may use `-`, `+`, or `*`. A marker indented into the item
-    is nested content, not the next item.
+    A sibling item may use `-`, `+`, or `*`. A space or a tab after the marker
+    starts the item; rendered GFM treats that tab as the required whitespace.
+    A marker indented into the item is nested content, not the next item.
     """
     earliest = -1
-    for marker in ("\n- ", "\n+ ", "\n* "):
-        found = text.find(marker, start + 1)
-        if found >= 0 and (earliest < 0 or found < earliest):
-            earliest = found
+    for marker in "-+*":
+        for gap in (" ", "\t"):
+            needle = "\n" + marker + gap
+            found = text.find(needle, start + 1)
+            if found >= 0 and (earliest < 0 or found < earliest):
+                earliest = found
     return earliest
+
+
+def _html_block_comment_closes_item(text, comment_at, content_indent):
+    """Report whether an HTML comment at comment_at closes the list item.
+
+    Rendered GFM starts an HTML block when `<!--` begins a line indented less
+    than the item's content column, and that block ends the list. A comment
+    indented into the item, or one that starts mid-line, stays inside.
+    """
+    if comment_at < 0 or comment_at >= len(text) or not text.startswith("<!--", comment_at):
+        return False
+    line_start = text.rfind("\n", 0, comment_at) + 1
+    prefix = text[line_start:comment_at]
+    if prefix.strip():
+        return False
+    indent = _leading_spaces(_expand_tabs(prefix))
+    return indent < content_indent and indent <= 3
+
+
+def _next_list_closing_html_comment(text, start, content_indent):
+    """Return the newline before the next HTML comment that closes the item, or -1."""
+    for match in _HTML_COMMENT.finditer(text, start):
+        begin = match.start()
+        if not _html_block_comment_closes_item(text, begin, content_indent):
+            continue
+        line_start = text.rfind("\n", 0, begin) + 1
+        if line_start <= start:
+            continue
+        return line_start - 1
+    return -1
+
+
+def _list_closing_comments_as_breaks(text):
+    """Turn an HTML comment that closes the registry list into a thematic break.
+
+    Comment stripping deletes the block. A later line indented with the item
+    would then look like a continuation. The break is not a comment, so it
+    remains, and the list still ends there.
+    """
+    masked = _comment_masked(text)
+    start = masked.find(NATIVE_ITEM_START)
+    if start < 0:
+        return text
+    content_indent = _list_content_indent(masked, start)
+    end = len(text)
+    list_end = _next_column_zero_bullet(masked, start)
+    if list_end >= 0:
+        end = list_end
+    spans = []
+    for match in _HTML_COMMENT.finditer(text, start):
+        begin, finish = match.span()
+        if begin >= end:
+            break
+        if _html_block_comment_closes_item(text, begin, content_indent):
+            spans.append((begin, finish))
+    if not spans:
+        return text
+    parts = []
+    cursor = 0
+    for begin, finish in spans:
+        parts.append(text[cursor:begin])
+        parts.append("---")
+        cursor = finish
+    parts.append(text[cursor:])
+    return "".join(parts)
 
 
 def _fenced_spans(text):
@@ -924,6 +996,10 @@ def native_registry_item(text):
     reopen the paragraph, so a later column-zero line is outside the bullet.
     An unindented equals line, or a standalone `--`, after a lazy continuation
     stays in the bullet.
+    A column-zero `-`, `+`, or `*` followed by a tab ends the bullet the same
+    way a space does. An HTML comment that begins a line below the content
+    column ends the bullet; one indented into the bullet, or starting mid-line,
+    does not.
     """
     masked = _comment_masked(text)
     start = masked.find(NATIVE_ITEM_START)
@@ -934,6 +1010,9 @@ def native_registry_item(text):
     list_end = _next_column_zero_bullet(masked, start)
     if list_end >= 0:
         end = list_end
+    comment_end = _next_list_closing_html_comment(text, start, content_indent)
+    if 0 <= comment_end < end:
+        end = comment_end
     paragraph_open = True
     line = masked.find("\n", start)
     while 0 <= line < end:
@@ -1021,8 +1100,12 @@ def _prose_without_indented_code(item, content_indent):
 
 
 def published_native_item(text):
-    """Native registry bullet as published: comments, fences, and indented code removed."""
-    published = published_contract(text)
+    """Native registry bullet as published: comments, fences, and indented code removed.
+
+    A column-zero HTML comment becomes a break before comments are stripped, so
+    the following indented lines do not rejoin the bullet.
+    """
+    published = published_contract(_list_closing_comments_as_breaks(text))
     item = native_registry_item(published)
     if not item:
         return ""
@@ -1201,6 +1284,39 @@ def move_reader_rules_under_other_bullet(text, marker):
     return text[:start] + "\n" + marker + " Native reader\n  " + text[start:]
 
 
+def move_reader_rules_under_tabbed_bullet(text, marker):
+    """Move the reader sentences under a column-zero bullet followed by a tab.
+
+    Rendered GFM starts a new list item at that marker. A tab is the
+    whitespace after the marker, the same as a space.
+    """
+    span = native_reader_span(text)
+    if span is None:
+        return text
+    start, _end = span
+    return text[:start] + "\n" + marker + "\tNative reader\n\t" + text[start:]
+
+
+def move_reader_rules_below_column_zero_comment(text):
+    """Place a column-zero HTML comment before the two-space reader rules.
+
+    Rendered GFM closes the list at that comment. The indented rules that
+    follow are outside the registry item. Stripping the comment first would
+    make those rules look like a continuation.
+    """
+    span = native_reader_span(text)
+    if span is None:
+        return text
+    start, end = span
+    lines = []
+    for line in text[start:end].split("\n"):
+        if line.startswith("  ") or not line.strip():
+            lines.append(line)
+        else:
+            lines.append("  " + line)
+    return text[:start] + "\n<!-- editorial note -->\n" + "\n".join(lines) + text[end:]
+
+
 def move_reader_rules_below_indented_thematic_break(text):
     """Place a heading and a two-space `* * *` in the bullet, rules on the next line.
 
@@ -1371,6 +1487,12 @@ def native_reader_mutation_escapes(text):
         sibling = move_reader_rules_under_other_bullet(text, marker)
         if sibling == text or not native_reader_errors(sibling):
             escaped.append(f"reader rules moved under a {label} bullet")
+        tabbed = move_reader_rules_under_tabbed_bullet(text, marker)
+        if tabbed == text or not native_reader_errors(tabbed):
+            escaped.append(f"reader rules moved under a {label} bullet followed by a tab")
+    commented_rules = move_reader_rules_below_column_zero_comment(text)
+    if commented_rules == text or not native_reader_errors(commented_rules):
+        escaped.append("reader rules placed after a column-zero HTML comment")
     broken = move_reader_rules_below_indented_thematic_break(text)
     if broken == text or not native_reader_errors(broken):
         escaped.append("reader rules resumed at column zero under an indented thematic break")
@@ -1965,6 +2087,39 @@ def test_html_comment_heading_does_not_truncate_reader_span():
     assert span is not None
     assert commented[span[0]:span[0] + len(_READER_OPEN)] == _READER_OPEN
     assert native_reader_mutation_escapes(commented) == []
+
+
+def test_tabbed_plus_bullet_moves_reader_rules_out_of_the_item():
+    """A column-zero plus bullet followed by a tab is the next item."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    assert native_reader_errors(contract) == []
+    moved = move_reader_rules_under_tabbed_bullet(contract, "+")
+    assert moved != contract
+    assert "\n+\tNative reader\n\tA `NativeReader`" in moved
+    item = published_native_item(moved)
+    assert "`ReadMember(NodeRef, MemberSpec, NativeReader) error`" in item
+    assert _READER_OPEN not in item
+    errors = native_reader_errors(moved)
+    for rule in NATIVE_READER_RULES:
+        assert f"driver contract NativeReader rule missing: {rule}" in errors
+    assert native_reader_mutation_escapes(contract) == []
+
+
+def test_column_zero_comment_before_indented_reader_rules_fails():
+    """A column-zero HTML comment closes the list before indented reader rules."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    assert native_reader_errors(contract) == []
+    moved = move_reader_rules_below_column_zero_comment(contract)
+    assert moved != contract
+    assert "\n<!-- editorial note -->\n  A `NativeReader`\n" in moved
+    item = published_native_item(moved)
+    assert "`ReadMember(NodeRef, MemberSpec, NativeReader) error`" in item
+    assert _READER_OPEN not in item
+    assert "editorial note" not in item
+    errors = native_reader_errors(moved)
+    for rule in NATIVE_READER_RULES:
+        assert f"driver contract NativeReader rule missing: {rule}" in errors
+    assert native_reader_mutation_escapes(contract) == []
 
 
 def test_other_bullet_moves_reader_rules_out_of_the_item():
