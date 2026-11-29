@@ -5,6 +5,9 @@ The expectation map below is written from the rules of api/v1/driver-contract.md
 and not read from the vector files. A vector file is accepted only when its
 identifiers are exactly the required set and every canonical `expected` member is
 equal to the expectation. Explanatory text is kept outside the compared outcome.
+The native-reader rules are also required, as written, in the native registry
+item of that page: a fixture that matches this map does not pass once those
+sentences are removed.
 Behaviour rules that have an executable form (retry normalization, path-node
 allocation, composition evidence, the kernel Quality promotion wording) are
 recomputed here as well.
@@ -606,6 +609,70 @@ def kernel_errors(text):
     return errors
 
 
+NATIVE_ITEM_START = "- `Session.Native() NativeRegistry`"
+NATIVE_READER_RULES = (
+    "A `NativeReader` returns the driver's retained value of the member and performs no transport input or output",
+    "it returns that value with its time and starts, schedules or sends no bus request",
+    "The host may call a registered reader at each capture and at each read through a cut",
+    "A driver whose value needs a device exchange obtains it in its own schedule and registers a reader of the value it holds",
+)
+# Contiguous spans of the native registry item. Each one sits inside a rule above.
+NATIVE_READER_ANCHORS = (
+    "returns the driver's retained value of the member and performs no transport",
+    "input or output",
+    "returns that value with its time",
+    "sends no bus request",
+    "at each capture",
+    "at each read through a cut",
+    "in its own schedule",
+    "registers a reader of the value it holds",
+)
+
+
+def native_registry_item(text):
+    """Return the Session.Native registry bullet, or empty when it is absent."""
+    start = text.find(NATIVE_ITEM_START)
+    if start < 0:
+        return ""
+    end = text.find("\n- ", start + 1)
+    if end < 0:
+        end = len(text)
+    return text[start:end]
+
+
+def native_reader_errors(text):
+    """Require the NativeReader rules in the driver contract's native registry item."""
+    item = " ".join(native_registry_item(text).split())
+    if "`ReadMember(NodeRef, MemberSpec, NativeReader) error`" not in item:
+        return ["driver contract: NativeRegistry ReadMember item missing"]
+    return [f"driver contract NativeReader rule missing: {rule}"
+            for rule in NATIVE_READER_RULES if rule not in item]
+
+
+def drop_native_reader_paragraph(text):
+    """Remove the NativeReader sentences from the native registry item."""
+    start = text.find("A `NativeReader`")
+    end = text.find("registers a reader of the value it holds.", start if start >= 0 else 0)
+    if start < 0 or end < 0:
+        return text
+    return text[:start] + text[end + len("registers a reader of the value it holds."):]
+
+
+def native_reader_mutation_escapes(text):
+    """Return contract mutations that leave the native-reader check green."""
+    escaped = []
+    reverted = drop_native_reader_paragraph(text)
+    if reverted == text or not native_reader_errors(reverted):
+        escaped.append("NativeReader paragraph reverted")
+    for anchor in NATIVE_READER_ANCHORS:
+        if text.count(anchor) != 1:
+            escaped.append(f"NativeReader anchor not unique: {anchor}")
+            continue
+        if not native_reader_errors(text.replace(anchor, "", 1)):
+            escaped.append(f"NativeReader anchor removed: {anchor}")
+    return escaped
+
+
 def stem_errors():
     errors = []
     outcomes = {k: v["outcome"] for table in EXPECTED.values() for k, v in table.items()}
@@ -617,7 +684,7 @@ def stem_errors():
     return errors
 
 
-def run(directory, kernel_text, page_text):
+def run(directory, kernel_text, page_text, contract_text):
     errors = stem_errors()
     files = {}
     for name, expected in EXPECTED.items():
@@ -630,6 +697,7 @@ def run(directory, kernel_text, page_text):
     if not errors:
         errors += executable_errors(files)
     errors += kernel_errors(kernel_text)
+    errors += native_reader_errors(contract_text)
     errors += [f"Family page: {e}" for e in family.check(page_text)]
     return errors
 
@@ -699,7 +767,7 @@ def release_mutation_failures():
     return escaped
 
 
-def mutation_failures(files, kernel_text, page_text):
+def mutation_failures(files, kernel_text, page_text, contract_text):
     """Return the mutations that did not make the check fail."""
     escaped = []
 
@@ -748,15 +816,31 @@ def mutation_failures(files, kernel_text, page_text):
         mutated = kernel_text.replace(QUALITY_HEADING, QUALITY_HEADING + "\n\n" + ban + "\n", 1)
         if not kernel_errors(mutated) or family.check(page_text):
             escaped.append(f"kernel ban restored on the kernel alone: {name}")
-    return escaped + release_mutation_failures()
+    return escaped + native_reader_mutation_escapes(contract_text) + release_mutation_failures()
+
+
+def test_reverted_native_reader_paragraph_fails_checker():
+    """The checker reads the contract; reverting the NativeReader sentences fails."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    kernel_text = (ROOT / "api/v1/kernel.md").read_text(encoding="utf-8")
+    page_text = (ROOT / "api/v1/family-catalog-v1.md").read_text(encoding="utf-8")
+    assert native_reader_errors(contract) == []
+    assert run(HERE, kernel_text, page_text, contract) == []
+    reverted = drop_native_reader_paragraph(contract)
+    assert reverted != contract
+    errors = run(HERE, kernel_text, page_text, reverted)
+    assert any(error.startswith("driver contract NativeReader rule missing:") for error in errors)
+    assert native_reader_mutation_escapes(contract) == []
 
 
 def main():
     kernel_text = (ROOT / "api/v1/kernel.md").read_text(encoding="utf-8")
     page_text = (ROOT / "api/v1/family-catalog-v1.md").read_text(encoding="utf-8")
-    errors = run(HERE, kernel_text, page_text)
+    contract_text = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    errors = run(HERE, kernel_text, page_text, contract_text)
     if not errors:
-        errors += [f"mutation not detected: {m}" for m in mutation_failures(load(HERE), kernel_text, page_text)]
+        errors += [f"mutation not detected: {m}"
+                   for m in mutation_failures(load(HERE), kernel_text, page_text, contract_text)]
     for error in errors:
         print(error, file=sys.stderr)
     if errors:
