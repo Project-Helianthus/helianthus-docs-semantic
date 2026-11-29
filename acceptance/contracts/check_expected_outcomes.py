@@ -282,6 +282,13 @@ EXPECTED = {
         "C-NATIVE-RESUME": {
             "outcome": "unavailable history resyncs and an unavailable pinned cut returns revision_conflict",
             "history_unavailable": "resync", "pinned_cut_unavailable": "revision_conflict"},
+        "C-NATIVE-READER": {
+            "outcome": "a registered reader returns the driver's retained value with its time, starts, schedules or "
+                       "sends no bus request, and the number of reader calls at each capture and each read through a "
+                       "cut is independent of the driver's own acquisition",
+            "retained": "driver's retained value with its time",
+            "bus_request": "starts, schedules or sends none",
+            "reader_calls": "each capture and each read through a cut, independent of the driver's own acquisition"},
     },
     "namespaces.json": {
         "N-CUT": {
@@ -720,6 +727,15 @@ def mutation_failures(files, kernel_text, page_text):
         "altered status": vectors_with("structure.json", "G-POS-QUAL-1", lambda v: v["expected"].update(accepted=False)),
         "altered identity": vectors_with(
             "identity.json", "I-ALLOC-PATH-SLOT", lambda v: v["expected"].update(id="resource:" + "0" * 32)),
+        "C-NATIVE-READER retained value": vectors_with(
+            "consumers.json", "C-NATIVE-READER",
+            lambda v: v["expected"].update(retained="a fresh device read")),
+        "C-NATIVE-READER bus request": vectors_with(
+            "consumers.json", "C-NATIVE-READER",
+            lambda v: v["expected"].update(bus_request="sent")),
+        "C-NATIVE-READER reader calls": vectors_with(
+            "consumers.json", "C-NATIVE-READER",
+            lambda v: v["expected"].update(reader_calls="only when the driver acquires")),
     }
     cases["missing id"] = {**files, "limits.json": files["limits.json"][:1]}
     cases["duplicate id"] = {**files, "limits.json": files["limits.json"] + files["limits.json"][:1]}
