@@ -6,9 +6,11 @@ and not read from the vector files. A vector file is accepted only when its
 identifiers are exactly the required set and every canonical `expected` member is
 equal to the expectation. Explanatory text is kept outside the compared outcome.
 The native-reader rules are also required in the published native registry
-item of that page. HTML comments are not published text, and a source line
-break does not change the rule. A fixture that matches this map does not pass
-once those sentences are removed.
+item of that page. HTML comments and fenced examples are not that item, and a
+source line break does not change the rule. The consumer-rate clause stays:
+a consumer calls the reader at its own rate, and a wait for the driver's
+acquisition schedule does not replace or qualify that clause. A fixture that
+matches this map does not pass once those sentences are removed.
 Behaviour rules that have an executable form (retry normalization, path-node
 allocation, composition evidence, the kernel Quality promotion wording) are
 recomputed here as well.
@@ -616,10 +618,18 @@ NATIVE_READER_RULES = (
     "A `NativeReader` returns the driver's retained value of the member and performs no transport input or output",
     "it returns that value with its time and starts, schedules or sends no bus request",
     "The host may call a registered reader at each capture and at each read through a cut",
+    "a consumer such as a metrics scrape may call it at its own rate",
     "A driver whose value needs a device exchange obtains it in its own schedule and registers a reader of the value it holds",
 )
+# A wait on the driver's acquisition reverses C-NATIVE-READER. The driver's own
+# exchange schedule is a different sentence and is not one of these phrases.
+NATIVE_READER_REVERSALS = (
+    "wait for the driver's acquisition",
+    "waits for the driver's acquisition",
+    "waiting for the driver's acquisition",
+)
 # Phrases of the native registry item. Each one sits inside a rule above.
-# Counted on the published item: HTML comments removed, whitespace collapsed.
+# Counted on that bullet after comments are removed and whitespace is collapsed.
 NATIVE_READER_ANCHORS = (
     "returns the driver's retained value of the member and performs no transport",
     "input or output",
@@ -627,6 +637,7 @@ NATIVE_READER_ANCHORS = (
     "sends no bus request",
     "at each capture",
     "at each read through a cut",
+    "at its own rate",
     "in its own schedule",
     "registers a reader of the value it holds",
 )
@@ -643,6 +654,43 @@ def strip_html_comments(text):
     return _UNCLOSED_HTML_COMMENT.sub(" ", _HTML_COMMENT.sub(" ", text))
 
 
+def strip_fenced_blocks(text):
+    """Drop fenced Markdown examples. An unclosed fence hides the rest of the document."""
+    lines = text.split("\n")
+    kept = []
+    index = 0
+    while index < len(lines):
+        opened = _fence_open(lines[index])
+        if opened is None:
+            kept.append(lines[index])
+            index += 1
+            continue
+        char, length = opened
+        index += 1
+        while index < len(lines) and not _fence_close(lines[index], char, length):
+            index += 1
+        if index < len(lines):
+            index += 1
+    return "\n".join(kept)
+
+
+def _fence_open(line):
+    """Return the fence character and length when line opens a Markdown fence."""
+    match = re.match(r"^[ ]*(`{3,}|~{3,})(.*)$", line)
+    if match is None:
+        return None
+    token = match.group(1)
+    info = match.group(2)
+    if token[0] == "`" and "`" in info:
+        return None
+    return token[0], len(token)
+
+
+def _fence_close(line, char, length):
+    """Report whether line closes a fence of this character and minimum length."""
+    return re.match(r"^[ ]*" + re.escape(char) + "{" + str(length) + r",}[ ]*$", line) is not None
+
+
 def native_registry_item(text):
     """Return the Session.Native registry bullet, or empty when it is absent."""
     start = text.find(NATIVE_ITEM_START)
@@ -654,9 +702,14 @@ def native_registry_item(text):
     return text[start:end]
 
 
+def published_contract(text):
+    """Contract prose with comments and fenced examples removed."""
+    return strip_fenced_blocks(strip_html_comments(text))
+
+
 def published_native_item(text):
-    """Native registry bullet as published: comments removed, whitespace collapsed."""
-    return " ".join(native_registry_item(strip_html_comments(text)).split())
+    """Native registry bullet as published: comments and fences removed, whitespace collapsed."""
+    return " ".join(native_registry_item(published_contract(text)).split())
 
 
 def native_reader_span(text):
@@ -675,8 +728,28 @@ def native_reader_errors(text):
     item = published_native_item(text)
     if "`ReadMember(NodeRef, MemberSpec, NativeReader) error`" not in item:
         return ["driver contract: NativeRegistry ReadMember item missing"]
-    return [f"driver contract NativeReader rule missing: {rule}"
-            for rule in NATIVE_READER_RULES if rule not in item]
+    errors = [f"driver contract NativeReader rule missing: {rule}"
+              for rule in NATIVE_READER_RULES if rule not in item]
+    folded = item.lower()
+    errors += [f"driver contract NativeReader rule reversed: {phrase}"
+               for phrase in NATIVE_READER_REVERSALS if phrase in folded]
+    return errors
+
+
+def replace_consumer_rate(text, replacement):
+    """Replace the consumer-rate clause, or return the text when it is absent."""
+    clause = "call it at its own rate"
+    if clause not in text:
+        return text
+    return text.replace(clause, replacement, 1)
+
+
+def fence_native_registry_item(text):
+    """Move the native registry bullet into a fenced Markdown example."""
+    item = native_registry_item(text)
+    if not item:
+        return text
+    return text.replace(item, "```markdown\n" + item + "\n```", 1)
 
 
 def drop_native_reader_paragraph(text):
@@ -706,6 +779,16 @@ def native_reader_mutation_escapes(text):
     hidden = hide_native_reader_paragraph(text)
     if hidden == text or not native_reader_errors(hidden):
         escaped.append("NativeReader paragraph wrapped in an HTML comment")
+    waited = replace_consumer_rate(text, "wait for the driver's acquisition schedule")
+    if waited == text or not native_reader_errors(waited):
+        escaped.append("consumer rate replaced by an acquisition wait")
+    qualified = replace_consumer_rate(
+        text, "call it at its own rate only after waiting for the driver's acquisition schedule")
+    if qualified == text or not native_reader_errors(qualified):
+        escaped.append("consumer rate kept but tied to an acquisition wait")
+    fenced = fence_native_registry_item(text)
+    if fenced == text or not native_reader_errors(fenced):
+        escaped.append("native registry item moved into a fenced example")
     visible = strip_html_comments(text)
     item = native_registry_item(visible)
     published = " ".join(item.split())
@@ -886,6 +969,40 @@ def test_reverted_native_reader_paragraph_fails_checker():
     assert any(error.startswith("driver contract NativeReader rule missing:")
                for error in native_reader_errors(hidden))
     assert native_reader_mutation_escapes(contract) == []
+
+
+def test_consumer_rate_cannot_wait_for_acquisition():
+    """Replacing or qualifying the consumer rate with an acquisition wait fails."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    waited = replace_consumer_rate(contract, "wait for the driver's acquisition schedule")
+    assert waited != contract
+    errors = native_reader_errors(waited)
+    assert any(error.startswith("driver contract NativeReader rule missing:") for error in errors)
+    assert any(error.startswith("driver contract NativeReader rule reversed:") for error in errors)
+    qualified = replace_consumer_rate(
+        contract, "call it at its own rate only after waiting for the driver's acquisition schedule")
+    assert qualified != contract
+    qualified_errors = native_reader_errors(qualified)
+    assert any(error.startswith("driver contract NativeReader rule reversed:") for error in qualified_errors)
+    assert native_reader_mutation_escapes(contract) == []
+
+
+def test_fenced_native_registry_item_is_unpublished():
+    """Moving the registry bullet into a fenced example removes it from the published list."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    item = native_registry_item(contract)
+    assert item.startswith(NATIVE_ITEM_START)
+    fenced = fence_native_registry_item(contract)
+    assert fenced != contract
+    assert "```markdown" in fenced
+    assert published_native_item(fenced) == ""
+    errors = native_reader_errors(fenced)
+    assert "driver contract: NativeRegistry ReadMember item missing" in errors
+    indented = contract.replace(item, "    ```markdown\n" + item + "\n    ```", 1)
+    assert indented != contract
+    assert published_native_item(indented) == ""
+    assert "driver contract: NativeRegistry ReadMember item missing" in native_reader_errors(indented)
+    assert native_reader_errors(contract) == []
 
 
 def test_native_reader_line_break_keeps_published_anchor():
