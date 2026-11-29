@@ -5,9 +5,10 @@ The expectation map below is written from the rules of api/v1/driver-contract.md
 and not read from the vector files. A vector file is accepted only when its
 identifiers are exactly the required set and every canonical `expected` member is
 equal to the expectation. Explanatory text is kept outside the compared outcome.
-The native-reader rules are also required, as written, in the native registry
-item of that page: a fixture that matches this map does not pass once those
-sentences are removed.
+The native-reader rules are also required in the published native registry
+item of that page. HTML comments are not published text, and a source line
+break does not change the rule. A fixture that matches this map does not pass
+once those sentences are removed.
 Behaviour rules that have an executable form (retry normalization, path-node
 allocation, composition evidence, the kernel Quality promotion wording) are
 recomputed here as well.
@@ -17,6 +18,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 import struct
 import sys
 from pathlib import Path
@@ -616,7 +618,8 @@ NATIVE_READER_RULES = (
     "The host may call a registered reader at each capture and at each read through a cut",
     "A driver whose value needs a device exchange obtains it in its own schedule and registers a reader of the value it holds",
 )
-# Contiguous spans of the native registry item. Each one sits inside a rule above.
+# Phrases of the native registry item. Each one sits inside a rule above.
+# Counted on the published item: HTML comments removed, whitespace collapsed.
 NATIVE_READER_ANCHORS = (
     "returns the driver's retained value of the member and performs no transport",
     "input or output",
@@ -627,6 +630,17 @@ NATIVE_READER_ANCHORS = (
     "in its own schedule",
     "registers a reader of the value it holds",
 )
+
+
+_HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+_UNCLOSED_HTML_COMMENT = re.compile(r"<!--.*", re.DOTALL)
+_READER_OPEN = "A `NativeReader`"
+_READER_CLOSE = "registers a reader of the value it holds."
+
+
+def strip_html_comments(text):
+    """Drop HTML comments. An unclosed comment hides the rest of the document."""
+    return _UNCLOSED_HTML_COMMENT.sub(" ", _HTML_COMMENT.sub(" ", text))
 
 
 def native_registry_item(text):
@@ -640,9 +654,25 @@ def native_registry_item(text):
     return text[start:end]
 
 
+def published_native_item(text):
+    """Native registry bullet as published: comments removed, whitespace collapsed."""
+    return " ".join(native_registry_item(strip_html_comments(text)).split())
+
+
+def native_reader_span(text):
+    """Return the source span of the NativeReader sentences, or None."""
+    start = text.find(_READER_OPEN)
+    if start < 0:
+        return None
+    end = text.find(_READER_CLOSE, start)
+    if end < 0:
+        return None
+    return start, end + len(_READER_CLOSE)
+
+
 def native_reader_errors(text):
-    """Require the NativeReader rules in the driver contract's native registry item."""
-    item = " ".join(native_registry_item(text).split())
+    """Require the NativeReader rules in the published native registry item."""
+    item = published_native_item(text)
     if "`ReadMember(NodeRef, MemberSpec, NativeReader) error`" not in item:
         return ["driver contract: NativeRegistry ReadMember item missing"]
     return [f"driver contract NativeReader rule missing: {rule}"
@@ -651,11 +681,20 @@ def native_reader_errors(text):
 
 def drop_native_reader_paragraph(text):
     """Remove the NativeReader sentences from the native registry item."""
-    start = text.find("A `NativeReader`")
-    end = text.find("registers a reader of the value it holds.", start if start >= 0 else 0)
-    if start < 0 or end < 0:
+    span = native_reader_span(text)
+    if span is None:
         return text
-    return text[:start] + text[end + len("registers a reader of the value it holds."):]
+    start, end = span
+    return text[:start] + text[end:]
+
+
+def hide_native_reader_paragraph(text):
+    """Wrap the NativeReader sentences so a publisher drops them."""
+    span = native_reader_span(text)
+    if span is None:
+        return text
+    start, end = span
+    return text[:start] + "<!-- " + text[start:end] + " -->" + text[end:]
 
 
 def native_reader_mutation_escapes(text):
@@ -664,11 +703,21 @@ def native_reader_mutation_escapes(text):
     reverted = drop_native_reader_paragraph(text)
     if reverted == text or not native_reader_errors(reverted):
         escaped.append("NativeReader paragraph reverted")
+    hidden = hide_native_reader_paragraph(text)
+    if hidden == text or not native_reader_errors(hidden):
+        escaped.append("NativeReader paragraph wrapped in an HTML comment")
+    visible = strip_html_comments(text)
+    item = native_registry_item(visible)
+    published = " ".join(item.split())
     for anchor in NATIVE_READER_ANCHORS:
-        if text.count(anchor) != 1:
+        if published.count(anchor) != 1:
             escaped.append(f"NativeReader anchor not unique: {anchor}")
             continue
-        if not native_reader_errors(text.replace(anchor, "", 1)):
+        if not item:
+            escaped.append(f"NativeReader anchor removed: {anchor}")
+            continue
+        mutated = visible.replace(item, published.replace(anchor, "", 1), 1)
+        if not native_reader_errors(mutated):
             escaped.append(f"NativeReader anchor removed: {anchor}")
     return escaped
 
@@ -830,7 +879,26 @@ def test_reverted_native_reader_paragraph_fails_checker():
     assert reverted != contract
     errors = run(HERE, kernel_text, page_text, reverted)
     assert any(error.startswith("driver contract NativeReader rule missing:") for error in errors)
+    hidden = hide_native_reader_paragraph(contract)
+    assert hidden != contract
+    assert "<!--" in hidden and _READER_OPEN in hidden
+    assert native_reader_errors(hidden)
+    assert any(error.startswith("driver contract NativeReader rule missing:")
+               for error in native_reader_errors(hidden))
     assert native_reader_mutation_escapes(contract) == []
+
+
+def test_native_reader_line_break_keeps_published_anchor():
+    """A line break that preserves the published sentence is not a missing anchor."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    old = "performs no transport\n  input or output"
+    new = "performs no transport input\n  or output"
+    assert old in contract
+    reflowed = contract.replace(old, new, 1)
+    assert reflowed != contract
+    assert published_native_item(reflowed) == published_native_item(contract)
+    assert native_reader_errors(reflowed) == []
+    assert native_reader_mutation_escapes(reflowed) == []
 
 
 def main():
