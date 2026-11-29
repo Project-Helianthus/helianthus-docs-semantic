@@ -58,5 +58,98 @@
   "destinations": [],
   "expectations": [],
   "expected_differences": [],
-  "receipts": []
+  "receipts": [
+    {
+      "repository": "canbusreg",
+      "kind": "row",
+      "case": "coordinator-extrema",
+      "donor_sha": "37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa",
+      "destination_commit": "ae2730a2ed2f810517a1185be6ee69fe41288028",
+      "old_status": 0,
+      "new_status": 0,
+      "old_output": "migration-result={\"data\":\"0102030405060708\",\"fields\":{\"additional_limit\":[\"2055\",\"\",\"raw\"],\"extremum_2\":[\"1027\",\"\",\"raw\"],\"extremum_4\":[\"1541\",\"\",\"raw\"],\"index_0\":[\"1\",\"\",\"raw\"],\"index_1\":[\"2\",\"\",\"raw\"]},\"identifier\":403633652,\"status\":\"raw\"}",
+      "new_output": "migration-result={\"data\":\"0102030405060708\",\"fields\":{\"additional_limit\":[\"2055\",\"\",\"raw\"],\"extremum_2\":[\"1027\",\"\",\"raw\"],\"extremum_4\":[\"1541\",\"\",\"raw\"],\"index_0\":[\"1\",\"\",\"raw\"],\"index_1\":[\"2\",\"\",\"raw\"]},\"identifier\":403633652,\"status\":\"raw\"}",
+      "differences": [],
+      "compared": [
+        "link-row-status",
+        "native-fields",
+        "raw-frame"
+      ],
+      "outcome": "equal"
+    },
+    {
+      "repository": "canbusreg",
+      "kind": "row",
+      "case": "legacy-member-telemetry",
+      "donor_sha": "37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa",
+      "destination_commit": "ae2730a2ed2f810517a1185be6ee69fe41288028",
+      "old_status": 0,
+      "new_status": 0,
+      "old_output": "migration-result={\"data\":\"1282e59b1082620f\",\"fields\":{\"charge_limit\":[\"123\",\"\",\"raw\"],\"current\":[\"3990\",\"\",\"raw\"],\"discharge_limit\":[\"321\",\"\",\"raw\"],\"pack_voltage\":[\"530\",\"\",\"raw\"],\"port_voltage\":[\"531\",\"\",\"raw\"]},\"identifier\":403043329,\"status\":\"accepted\"}",
+      "new_output": "migration-result={\"data\":\"1282e59b1082620f\",\"fields\":{\"charge_limit\":[\"123\",\"\",\"raw\"],\"current\":[\"3990\",\"\",\"raw\"],\"discharge_limit\":[\"321\",\"\",\"raw\"],\"pack_voltage\":[\"530\",\"\",\"raw\"],\"port_voltage\":[\"531\",\"\",\"raw\"]},\"identifier\":403043329,\"status\":\"accepted\"}",
+      "differences": [],
+      "compared": [
+        "link-row-status",
+        "native-fields",
+        "raw-frame"
+      ],
+      "outcome": "equal"
+    },
+    {
+      "repository": "canbusreg",
+      "kind": "row",
+      "case": "release-eleven-member-telemetry",
+      "donor_sha": "37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa",
+      "destination_commit": "ae2730a2ed2f810517a1185be6ee69fe41288028",
+      "old_status": 0,
+      "new_status": 0,
+      "old_output": "migration-result={\"data\":\"1382eaa31084820f\",\"fields\":{\"charge_limit\":[\"124\",\"\",\"raw\"],\"current\":[\"1\",\"A\",\"accepted\"],\"discharge_limit\":[\"322\",\"\",\"raw\"],\"pack_voltage\":[\"531/10\",\"V\",\"accepted\"],\"port_voltage\":[\"266/5\",\"V\",\"accepted\"]},\"identifier\":403043330,\"status\":\"accepted\"}",
+      "new_output": "migration-result={\"data\":\"1382eaa31084820f\",\"fields\":{\"charge_limit\":[\"124\",\"\",\"raw\"],\"current\":[\"1\",\"A\",\"accepted\"],\"discharge_limit\":[\"322\",\"\",\"raw\"],\"pack_voltage\":[\"531/10\",\"V\",\"accepted\"],\"port_voltage\":[\"266/5\",\"V\",\"accepted\"]},\"identifier\":403043330,\"status\":\"accepted\"}",
+      "differences": [],
+      "compared": [
+        "link-row-status",
+        "native-fields",
+        "raw-frame"
+      ],
+      "outcome": "equal"
+    },
+    {
+      "repository": "canbusreg",
+      "kind": "row",
+      "case": "truncated-member-frame",
+      "donor_sha": "37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa",
+      "destination_commit": "ae2730a2ed2f810517a1185be6ee69fe41288028",
+      "old_status": 0,
+      "new_status": 0,
+      "old_output": "migration-result={\"data\":\"1282e59b108262\",\"fields\":{},\"identifier\":403043329,\"status\":\"invalid\"}",
+      "new_output": "migration-result={\"data\":\"1282e59b108262\",\"fields\":{},\"identifier\":403043329,\"status\":\"invalid\"}",
+      "differences": [],
+      "compared": [
+        "link-row-status",
+        "native-fields",
+        "raw-frame"
+      ],
+      "outcome": "equal"
+    },
+    {
+      "repository": "canbusreg",
+      "kind": "whole-session",
+      "case": "link-two-sources",
+      "donor_sha": "37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa",
+      "destination_commit": "4fb1244d0d5579acaea99ae9321739939d61dd02",
+      "old_status": 0,
+      "new_status": 0,
+      "old_output": "lifecycle_1.acquisitions=[{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":1,\"monotonic_ns\":1000000,\"identifier\":403436545,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"34127856bc9a0201\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":2,\"monotonic_ns\":2000000,\"identifier\":403436546,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"34127856bc9a0201\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":3,\"monotonic_ns\":3000000,\"identifier\":403436547,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"0102030405060708\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":4,\"monotonic_ns\":4000000,\"identifier\":403436802,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"0102030405060708\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":5,\"monotonic_ns\":5000000,\"identifier\":403043330,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"1382eaa31084820f\"}]\nlifecycle_1.current_after_stop={\"growatt.bms.link.1805.current.02\":false,\"growatt.bms.link.algorithm_state.02\":false,\"growatt.bms.link.charge_limit.02\":false,\"growatt.bms.link.checkpoint_0.01\":false,\"growatt.bms.link.checkpoint_1.01\":false,\"growatt.bms.link.checkpoint_2.01\":false,\"growatt.bms.link.discharge_limit.02\":false,\"growatt.bms.link.fine_cycles.02\":false,\"growatt.bms.link.full_capacity.02\":false,\"growatt.bms.link.pack_voltage.02\":false,\"growatt.bms.link.port_voltage.02\":false,\"growatt.bms.link.remaining_capacity.01\":false,\"growatt.bms.link.remaining_capacity.02\":false,\"growatt.bms.link.residual_budget.02\":false}\nlifecycle_1.native_readings={\"growatt.bms.link.1805.current.02\":{\"value\":\"1\",\"unit\":\"A\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.algorithm_state.02\":{\"value\":\"188\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.charge_limit.02\":{\"value\":\"124\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.checkpoint_0.01\":{\"value\":\"4660\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.checkpoint_1.01\":{\"value\":\"22136\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.checkpoint_2.01\":{\"value\":\"39612\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.discharge_limit.02\":{\"value\":\"322\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.fine_cycles.02\":{\"value\":\"22136\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.full_capacity.02\":{\"value\":\"4660\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.pack_voltage.02\":{\"value\":\"531/10\",\"unit\":\"V\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.port_voltage.02\":{\"value\":\"266/5\",\"unit\":\"V\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.remaining_capacity.01\":{\"value\":\"258\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.remaining_capacity.02\":{\"value\":\"258\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.residual_budget.02\":{\"value\":\"154\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"}}\nlifecycle_1.outcomes={\"admission\":\"accepted\",\"receive\":\"accepted\"}\nlifecycle_1.sends=[]\nlifecycle_2.acquisitions=[{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":1,\"monotonic_ns\":1000000,\"identifier\":403436545,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"34127856bc9a0201\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":2,\"monotonic_ns\":2000000,\"identifier\":403436546,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"34127856bc9a0201\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":3,\"monotonic_ns\":3000000,\"identifier\":403436547,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"0102030405060708\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":4,\"monotonic_ns\":4000000,\"identifier\":403436802,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"0102030405060708\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":5,\"monotonic_ns\":5000000,\"identifier\":403043330,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"1382eaa31084820f\"}]\nlifecycle_2.current_after_stop={\"growatt.bms.link.1805.current.02\":false,\"growatt.bms.link.algorithm_state.02\":false,\"growatt.bms.link.charge_limit.02\":false,\"growatt.bms.link.checkpoint_0.01\":false,\"growatt.bms.link.checkpoint_1.01\":false,\"growatt.bms.link.checkpoint_2.01\":false,\"growatt.bms.link.discharge_limit.02\":false,\"growatt.bms.link.fine_cycles.02\":false,\"growatt.bms.link.full_capacity.02\":false,\"growatt.bms.link.pack_voltage.02\":false,\"growatt.bms.link.port_voltage.02\":false,\"growatt.bms.link.remaining_capacity.01\":false,\"growatt.bms.link.remaining_capacity.02\":false,\"growatt.bms.link.residual_budget.02\":false}\nlifecycle_2.native_readings={\"growatt.bms.link.1805.current.02\":{\"value\":\"1\",\"unit\":\"A\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.algorithm_state.02\":{\"value\":\"188\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.charge_limit.02\":{\"value\":\"124\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.checkpoint_0.01\":{\"value\":\"4660\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.checkpoint_1.01\":{\"value\":\"22136\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.checkpoint_2.01\":{\"value\":\"39612\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.discharge_limit.02\":{\"value\":\"322\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.fine_cycles.02\":{\"value\":\"22136\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.full_capacity.02\":{\"value\":\"4660\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.pack_voltage.02\":{\"value\":\"531/10\",\"unit\":\"V\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.port_voltage.02\":{\"value\":\"266/5\",\"unit\":\"V\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.remaining_capacity.01\":{\"value\":\"258\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.remaining_capacity.02\":{\"value\":\"258\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.residual_budget.02\":{\"value\":\"154\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"}}\nlifecycle_2.outcomes={\"admission\":\"accepted\",\"receive\":\"accepted\"}\nlifecycle_2.sends=[]",
+      "new_output": "lifecycle_1.acquisitions=[{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":1,\"monotonic_ns\":1000000,\"identifier\":403436545,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"34127856bc9a0201\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":2,\"monotonic_ns\":2000000,\"identifier\":403436546,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"34127856bc9a0201\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":3,\"monotonic_ns\":3000000,\"identifier\":403436547,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"0102030405060708\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":4,\"monotonic_ns\":4000000,\"identifier\":403436802,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"0102030405060708\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":5,\"monotonic_ns\":5000000,\"identifier\":403043330,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"1382eaa31084820f\"}]\nlifecycle_1.current_after_stop={\"growatt.bms.link.1805.current.02\":false,\"growatt.bms.link.algorithm_state.02\":false,\"growatt.bms.link.charge_limit.02\":false,\"growatt.bms.link.checkpoint_0.01\":false,\"growatt.bms.link.checkpoint_1.01\":false,\"growatt.bms.link.checkpoint_2.01\":false,\"growatt.bms.link.discharge_limit.02\":false,\"growatt.bms.link.fine_cycles.02\":false,\"growatt.bms.link.full_capacity.02\":false,\"growatt.bms.link.pack_voltage.02\":false,\"growatt.bms.link.port_voltage.02\":false,\"growatt.bms.link.remaining_capacity.01\":false,\"growatt.bms.link.remaining_capacity.02\":false,\"growatt.bms.link.residual_budget.02\":false}\nlifecycle_1.native_readings={\"growatt.bms.link.1805.current.02\":{\"value\":\"1\",\"unit\":\"A\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.algorithm_state.02\":{\"value\":\"188\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.charge_limit.02\":{\"value\":\"124\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.checkpoint_0.01\":{\"value\":\"4660\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.checkpoint_1.01\":{\"value\":\"22136\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.checkpoint_2.01\":{\"value\":\"39612\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.discharge_limit.02\":{\"value\":\"322\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.fine_cycles.02\":{\"value\":\"22136\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.full_capacity.02\":{\"value\":\"4660\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.pack_voltage.02\":{\"value\":\"531/10\",\"unit\":\"V\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.port_voltage.02\":{\"value\":\"266/5\",\"unit\":\"V\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.remaining_capacity.01\":{\"value\":\"258\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.remaining_capacity.02\":{\"value\":\"258\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.residual_budget.02\":{\"value\":\"154\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"}}\nlifecycle_1.outcomes={\"admission\":\"accepted\",\"receive\":\"accepted\"}\nlifecycle_1.sends=[]\nlifecycle_2.acquisitions=[{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":1,\"monotonic_ns\":1000000,\"identifier\":403436545,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"34127856bc9a0201\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":2,\"monotonic_ns\":2000000,\"identifier\":403436546,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"34127856bc9a0201\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":3,\"monotonic_ns\":3000000,\"identifier\":403436547,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"0102030405060708\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":4,\"monotonic_ns\":4000000,\"identifier\":403436802,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"0102030405060708\"},{\"interface\":\"synthetic-link\",\"index\":9,\"sequence\":5,\"monotonic_ns\":5000000,\"identifier\":403043330,\"extended\":true,\"dlc\":8,\"raw_dlc\":8,\"data\":\"1382eaa31084820f\"}]\nlifecycle_2.current_after_stop={\"growatt.bms.link.1805.current.02\":false,\"growatt.bms.link.algorithm_state.02\":false,\"growatt.bms.link.charge_limit.02\":false,\"growatt.bms.link.checkpoint_0.01\":false,\"growatt.bms.link.checkpoint_1.01\":false,\"growatt.bms.link.checkpoint_2.01\":false,\"growatt.bms.link.discharge_limit.02\":false,\"growatt.bms.link.fine_cycles.02\":false,\"growatt.bms.link.full_capacity.02\":false,\"growatt.bms.link.pack_voltage.02\":false,\"growatt.bms.link.port_voltage.02\":false,\"growatt.bms.link.remaining_capacity.01\":false,\"growatt.bms.link.remaining_capacity.02\":false,\"growatt.bms.link.residual_budget.02\":false}\nlifecycle_2.native_readings={\"growatt.bms.link.1805.current.02\":{\"value\":\"1\",\"unit\":\"A\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.algorithm_state.02\":{\"value\":\"188\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.charge_limit.02\":{\"value\":\"124\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.checkpoint_0.01\":{\"value\":\"4660\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.checkpoint_1.01\":{\"value\":\"22136\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.checkpoint_2.01\":{\"value\":\"39612\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.discharge_limit.02\":{\"value\":\"322\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.fine_cycles.02\":{\"value\":\"22136\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.full_capacity.02\":{\"value\":\"4660\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.pack_voltage.02\":{\"value\":\"531/10\",\"unit\":\"V\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.port_voltage.02\":{\"value\":\"266/5\",\"unit\":\"V\",\"validity\":\"good\",\"received_at\":\"5000000\"},\"growatt.bms.link.remaining_capacity.01\":{\"value\":\"258\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"1000000\"},\"growatt.bms.link.remaining_capacity.02\":{\"value\":\"258\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"},\"growatt.bms.link.residual_budget.02\":{\"value\":\"154\",\"unit\":\"\",\"validity\":\"good\",\"received_at\":\"2000000\"}}\nlifecycle_2.outcomes={\"admission\":\"accepted\",\"receive\":\"accepted\"}\nlifecycle_2.sends=[]",
+      "differences": [],
+      "compared": [
+        "acquisitions",
+        "current_after_stop",
+        "native_readings",
+        "outcomes",
+        "sends"
+      ],
+      "outcome": "equal"
+    }
+  ]
 }
