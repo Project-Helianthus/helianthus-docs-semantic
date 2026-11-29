@@ -549,8 +549,14 @@ expectation.
   registered before device discovery. `Resume` reports the ordered changes,
   every intervening commit and endpoint recurrence included, while cursor history
   is available, independently of retained cuts. Unavailable history resyncs, and
-  an unavailable pinned cut returns `revision_conflict`. [approved runtime design
-  3; item 6]
+  an unavailable pinned cut returns `revision_conflict`. A `NativeReader`
+  returns the driver's retained value of the member and performs no transport
+  input or output; it returns that value with its time and starts, schedules or
+  sends no bus request. The host may call a registered reader at each capture
+  and at each read through a cut, so a consumer such as a metrics scrape may
+  call it at its own rate. A driver whose value needs a device exchange obtains
+  it in its own schedule and registers a reader of the value it holds.
+  [approved runtime design 3; item 6]
 - A driver opens a `driver.PublicationTransaction` through
   `Session.Publisher().Begin(ctx)`. To publish the source and candidate together
   as in section 5, it uses `DeclareSource(driver.Source) error` for the
