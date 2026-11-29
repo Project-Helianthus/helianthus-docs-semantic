@@ -7,13 +7,15 @@ identifiers are exactly the required set and every canonical `expected` member i
 equal to the expectation. Explanatory text is kept outside the compared outcome.
 The native-reader rules are also required in the published native registry
 item of that page. HTML comments and fenced examples are not that item. A
-Markdown heading ends the item, so reader rules placed under a later heading
-are outside it. A source line break does not change the rule, including a
-break before `rate`. The consumer-rate clause stays: a consumer calls the
-reader at its own rate. A wait for the driver's acquisition schedule does not
-replace or qualify that clause, and extending it with a wait for the next
-device sample reverses it. A fixture that matches this map does not pass once
-those sentences are removed.
+Markdown heading ends the item when rendered GFM closes the list item there:
+an ATX heading indented less than the item's content, or a setext heading
+outside the item. A heading indented with the item stays inside it. A source
+line break does not change the rule, including a break before `rate`, and a
+copy of that clause inside an HTML comment is not the published clause. The
+consumer-rate clause stays: a consumer calls the reader at its own rate. A
+wait for the driver's acquisition schedule does not replace or qualify that
+clause, and extending it with a wait for the next device sample reverses it.
+A fixture that matches this map does not pass once those sentences are removed.
 Behaviour rules that have an executable form (retry normalization, path-node
 allocation, composition evidence, the kernel Quality promotion wording) are
 recomputed here as well.
@@ -653,6 +655,7 @@ NATIVE_READER_ANCHORS = (
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 _UNCLOSED_HTML_COMMENT = re.compile(r"<!--.*", re.DOTALL)
 _ATX_HEADING = re.compile(r"[ ]{0,3}#{1,6}(?:[ \t]|$)")
+_SETEXT_UNDERLINE = re.compile(r"[ ]{0,3}(?:=+|-+)[ \t]*$")
 _CONSUMER_RATE_CLAUSE = re.compile(r"call\s+it\s+at\s+its\s+own\s+rate")
 _READER_OPEN = "A `NativeReader`"
 _READER_CLOSE = "registers a reader of the value it holds."
@@ -701,31 +704,103 @@ def _fence_close(line, char, length):
 
 
 def _is_atx_heading(line):
-    """Report whether line is a Markdown ATX heading (it ends a list item)."""
+    """Report whether line is a Markdown ATX heading."""
     return _ATX_HEADING.match(line) is not None
+
+
+def _leading_spaces(line):
+    """Return the number of leading spaces on line."""
+    count = 0
+    for char in line:
+        if char != " ":
+            break
+        count += 1
+    return count
+
+
+def _list_content_indent(text, marker_index):
+    """Return the content column of the bullet that starts at marker_index."""
+    line_start = text.rfind("\n", 0, marker_index) + 1
+    marker_column = marker_index - line_start
+    padding = 0
+    cursor = marker_index + 1
+    while cursor < len(text) and text[cursor] == " " and padding < 4:
+        padding += 1
+        cursor += 1
+    if padding == 0:
+        padding = 1
+    return marker_column + 1 + padding
+
+
+def _line_ends_list_item(line, next_line, content_indent):
+    """Report whether line closes the list item in rendered GFM.
+
+    A heading indented to the item's content column is inside the item. An ATX
+    heading or a setext heading indented less than that column is outside it.
+    """
+    if _leading_spaces(line) >= content_indent:
+        return False
+    if _is_atx_heading(line):
+        return True
+    return bool(line.strip()) and _SETEXT_UNDERLINE.match(next_line or "") is not None
+
+
+def _html_comment_spans(text):
+    """Return spans of HTML comments, including one unclosed comment to the end."""
+    spans = [match.span() for match in _HTML_COMMENT.finditer(text)]
+    search_from = 0
+    while True:
+        opened = text.find("<!--", search_from)
+        if opened < 0:
+            break
+        if any(start <= opened < end for start, end in spans):
+            search_from = opened + 4
+            continue
+        spans.append((opened, len(text)))
+        break
+    return spans
+
+
+def _without_hidden_comments(text):
+    """Blank HTML comments without moving any other character."""
+    chars = list(text)
+    for start, end in _html_comment_spans(text):
+        for index in range(start, min(end, len(chars))):
+            if chars[index] != "\n":
+                chars[index] = " "
+    return "".join(chars)
 
 
 def native_registry_item(text):
     """Return the Session.Native registry bullet, or empty when it is absent.
 
-    The bullet ends at the next list item. A Markdown heading ends it earlier:
-    rendered HTML closes the list item at that heading, so later reader rules
-    are not part of the bullet.
+    The bullet ends at the next list item. A heading ends it earlier when
+    rendered GFM closes the list item there, so later reader rules are not
+    part of the bullet. A heading indented with the bullet stays inside it.
     """
     start = text.find(NATIVE_ITEM_START)
     if start < 0:
         return ""
+    content_indent = _list_content_indent(text, start)
     end = len(text)
     list_end = text.find("\n- ", start + 1)
     if list_end >= 0:
         end = list_end
     line = text.find("\n", start)
     while 0 <= line < end:
-        heading_line = text[line + 1:end].split("\n", 1)[0]
-        if _is_atx_heading(heading_line):
+        next_break = text.find("\n", line + 1)
+        if next_break < 0 or next_break > end:
+            heading_line = text[line + 1:end]
+            next_line = ""
+        else:
+            heading_line = text[line + 1:next_break]
+            further = text.find("\n", next_break + 1)
+            next_line_end = end if further < 0 or further > end else further
+            next_line = text[next_break + 1:next_line_end]
+        if _line_ends_list_item(heading_line, next_line, content_indent):
             end = line
             break
-        line = text.find("\n", line + 1)
+        line = next_break if next_break >= 0 else -1
     return text[start:end]
 
 
@@ -764,12 +839,12 @@ def native_reader_errors(text):
 
 
 def replace_consumer_rate(text, replacement):
-    """Replace the consumer-rate clause, or return the text when it is absent.
+    """Replace the published consumer-rate clause, or return text when absent.
 
-    Whitespace inside the clause, including a line break before rate, is the
-    same published clause.
+    A copy inside an HTML comment is not the published clause. Whitespace
+    inside the clause, including a line break before rate, is the same clause.
     """
-    match = _CONSUMER_RATE_CLAUSE.search(text)
+    match = _CONSUMER_RATE_CLAUSE.search(_without_hidden_comments(text))
     if match is None:
         return text
     return text[:match.start()] + replacement + text[match.end():]
@@ -781,6 +856,33 @@ def move_reader_rules_under_heading(text):
     if start < 0:
         return text
     return text[:start] + "\n\n## Native reader\n\n" + text[start:]
+
+
+def move_reader_rules_under_indented_heading(text):
+    """Move the NativeReader sentences under a heading indented into the item."""
+    span = native_reader_span(text)
+    if span is None:
+        return text
+    start, end = span
+    item_at = text.rfind(NATIVE_ITEM_START, 0, start)
+    content_indent = _list_content_indent(text, item_at) if item_at >= 0 else 2
+    lines = text[start:end].split("\n")
+    indented = []
+    for line in lines:
+        if line.strip() and _leading_spaces(line) < content_indent:
+            indented.append(" " * content_indent + line)
+        else:
+            indented.append(line)
+    heading = " " * content_indent + "## Native reader"
+    return text[:start] + "\n\n" + heading + "\n\n" + "\n".join(indented) + text[end:]
+
+
+def move_reader_rules_under_setext_heading(text):
+    """Move the NativeReader sentences under a setext heading outside the item."""
+    start = text.find(_READER_OPEN)
+    if start < 0:
+        return text
+    return text[:start] + "\n\nNative reader\n-------------\n\n" + text[start:]
 
 
 def fence_native_registry_item(text):
@@ -821,6 +923,9 @@ def native_reader_mutation_escapes(text):
     headed = move_reader_rules_under_heading(text)
     if headed == text or not native_reader_errors(headed):
         escaped.append("reader rules moved under a separate heading")
+    setext = move_reader_rules_under_setext_heading(text)
+    if setext == text or not native_reader_errors(setext):
+        escaped.append("reader rules moved under a setext heading")
     waited = replace_consumer_rate(text, "wait for the driver's acquisition schedule")
     if waited == text or not native_reader_errors(waited):
         escaped.append("consumer rate replaced by an acquisition wait")
@@ -1093,6 +1198,53 @@ def test_consumer_rate_device_sample_wait_is_a_detected_mutation():
     errors = native_reader_errors(extended)
     assert f"driver contract NativeReader rule reversed: {_DEVICE_SAMPLE_WAIT}" in errors
     assert native_reader_mutation_escapes(contract) == []
+
+
+def test_indented_heading_keeps_native_reader_rules():
+    """An ATX heading indented into the registry item does not end the item."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    moved = move_reader_rules_under_indented_heading(contract)
+    assert moved != contract
+    assert "\n  ## Native reader\n" in moved
+    item = published_native_item(moved)
+    for rule in NATIVE_READER_RULES:
+        assert rule in item
+    assert native_reader_errors(moved) == []
+    assert native_reader_mutation_escapes(moved) == []
+
+
+def test_setext_heading_hides_native_reader_rules():
+    """A setext heading outside the registry item unpublishes the reader rules."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    assert native_reader_errors(contract) == []
+    moved = move_reader_rules_under_setext_heading(contract)
+    assert moved != contract
+    assert "\nNative reader\n-------------\n" in moved
+    item = published_native_item(moved)
+    assert "`ReadMember(NodeRef, MemberSpec, NativeReader) error`" in item
+    assert _READER_OPEN not in item
+    errors = native_reader_errors(moved)
+    for rule in NATIVE_READER_RULES:
+        assert f"driver contract NativeReader rule missing: {rule}" in errors
+    assert native_reader_mutation_escapes(contract) == []
+
+
+def test_html_comment_does_not_hide_consumer_rate_clause():
+    """A commented copy of the rate clause is not the published clause."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    clause = "call it at its own rate"
+    hidden = contract.replace(clause, "<!-- call it at its own\nrate -->\n  " + clause, 1)
+    assert hidden != contract
+    assert "<!-- call it at its own\nrate -->" in hidden
+    assert published_native_item(hidden) == published_native_item(contract)
+    assert native_reader_errors(hidden) == []
+    assert native_reader_mutation_escapes(hidden) == []
+    waited = replace_consumer_rate(hidden, "wait for the driver's acquisition schedule")
+    assert "<!-- call it at its own\nrate -->" in waited
+    assert clause not in waited
+    waited_errors = native_reader_errors(waited)
+    assert any(error.startswith("driver contract NativeReader rule missing:") for error in waited_errors)
+    assert any(error.startswith("driver contract NativeReader rule reversed:") for error in waited_errors)
 
 
 def test_line_break_before_rate_reports_no_undetected_mutation():
