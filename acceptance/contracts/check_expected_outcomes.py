@@ -9,14 +9,17 @@ The native-reader rules are also required in the published native registry
 item of that page. HTML comments and fenced examples are not that item. A
 Markdown heading ends the item when rendered GFM closes the list item there:
 an ATX heading indented less than the item's content, or a setext underline
-indented less than that content. A heading indented with the item stays inside
-it, including a setext underline at the content column after an unindented
-line. An indented ATX heading still ends the item's paragraph, so rules resumed
-at column zero are outside the item. An unindented thematic break ends the item
-on that line; a lazy continuation above the break stays inside it. A source
-line break does not change the rule, including a break before `rate`, and a
-copy of that clause inside an HTML comment or a fenced example is not the
-published clause. A fence marker inside an HTML comment is not a fence. The
+indented less than that content. Indent is a column count, and a tab advances
+to the next multiple of four, so one tab keeps a rule inside a two-space item.
+A heading indented with the item stays inside it, including a setext underline
+at the content column after an unindented line. An ATX heading is recognized
+after that content indent is removed, so four spaces still head a two-space
+item and end its paragraph; rules resumed at column zero are outside the item.
+An unindented thematic break ends the item on that line; a lazy continuation
+above the break stays inside it. A source line break does not change the rule,
+including a break before `rate`. A copy of that clause earlier in the page,
+inside an HTML comment, or inside a fenced example is not the published clause.
+A fence marker inside an HTML comment is not a fence. The
 consumer-rate clause stays: a consumer calls the reader at its own rate. A
 wait for the driver's acquisition schedule does not replace or qualify that
 clause, and extending it with a wait for the next device sample reverses it.
@@ -726,6 +729,21 @@ def _leading_spaces(line):
     return count
 
 
+def _expand_tabs(line):
+    """Expand tabs to spaces with column stops of four, as rendered GFM does."""
+    expanded = []
+    column = 0
+    for char in line:
+        if char == "\t":
+            advance = 4 - (column % 4)
+            expanded.append(" " * advance)
+            column += advance
+        else:
+            expanded.append(char)
+            column += 1
+    return "".join(expanded)
+
+
 def _list_content_indent(text, marker_index):
     """Return the content column of the bullet that starts at marker_index."""
     line_start = text.rfind("\n", 0, marker_index) + 1
@@ -842,11 +860,13 @@ def native_registry_item(text):
     The bullet ends at the next list item. A heading ends it earlier when
     rendered GFM closes the list item there, so later reader rules are not
     part of the bullet. A heading indented with the bullet stays inside it.
-    An indented ATX heading ends the open paragraph, so a later line that is
-    not indented back into the bullet is outside it. A setext underline at the
-    content column is a heading inside the bullet: the unindented line before
-    it stays in the bullet. An unindented thematic break ends the bullet, and
-    a lazy continuation above that break stays inside it.
+    An indented ATX heading ends the open paragraph, including one whose four
+    spaces remain a heading after a two-space content indent is removed, so a
+    later line that is not indented back into the bullet is outside it. One tab
+    is column four, so a rule indented that way stays inside a two-space bullet.
+    A setext underline at the content column is a heading inside the bullet: the
+    unindented line before it stays in the bullet. An unindented thematic break
+    ends the bullet, and a lazy continuation above that break stays inside it.
     """
     start = text.find(NATIVE_ITEM_START)
     if start < 0:
@@ -869,9 +889,11 @@ def native_registry_item(text):
             further = text.find("\n", next_break + 1)
             next_line_end = end if further < 0 or further > end else further
             next_line = text[next_break + 1:next_line_end]
-        indent = _leading_spaces(heading_line)
+        expanded = _expand_tabs(heading_line)
+        indent = _leading_spaces(expanded)
         if indent >= content_indent:
-            if _contained_setext_underline(heading_line, content_indent) or _is_atx_heading(heading_line):
+            content = expanded[content_indent:]
+            if _contained_setext_underline(expanded, content_indent) or _is_atx_heading(content):
                 paragraph_open = False
             elif heading_line.strip():
                 paragraph_open = True
@@ -923,12 +945,19 @@ def replace_consumer_rate(text, replacement):
     """Replace the published consumer-rate clause, or return text when absent.
 
     A copy inside an HTML comment or a fenced example is not the published
-    clause. A fence marker inside a comment does not open a fence. Whitespace
+    clause, and neither is a copy earlier in the page, outside this bullet.
+    A fence marker inside a comment does not open a fence. Whitespace
     inside the clause, including a line break before rate, is the same clause.
     """
     comments = _html_comment_spans(text)
     masked = _mask_spans(text, comments + _fenced_spans(_mask_spans(text, comments)))
-    match = _CONSUMER_RATE_CLAUSE.search(masked)
+    start = masked.find(NATIVE_ITEM_START)
+    if start < 0:
+        return text
+    item = native_registry_item(masked)
+    if not item:
+        return text
+    match = _CONSUMER_RATE_CLAUSE.search(masked, start, start + len(item))
     if match is None:
         return text
     return text[:match.start()] + replacement + text[match.end():]
@@ -989,6 +1018,37 @@ def move_reader_rules_below_indented_heading(text):
             lines.append(line)
     heading = " " * content_indent + "## Native reader"
     return text[:start] + "\n\n" + heading + "\n\n" + "\n".join(lines) + text[end:]
+
+
+def move_reader_rules_below_four_space_heading(text):
+    """Place a four-space heading in a two-space bullet and the rules at column zero.
+
+    Rendered GFM keeps that heading in the item, because four spaces is only two
+    past the content column, and leaves the column-zero rules outside it.
+    """
+    span = native_reader_span(text)
+    if span is None:
+        return text
+    start, end = span
+    lines = [line.lstrip(" ") for line in text[start:end].split("\n")]
+    return text[:start] + "\n\n    ## Native reader\n\n" + "\n".join(lines) + text[end:]
+
+
+def indent_reader_rules_with_one_tab(text):
+    """Place a two-space heading in the bullet and indent each rule line with one tab.
+
+    Rendered GFM keeps those rules in the item: a tab advances to column four,
+    which is past a two-space content column.
+    """
+    span = native_reader_span(text)
+    if span is None:
+        return text
+    start, end = span
+    lines = []
+    for line in text[start:end].split("\n"):
+        content = line[2:] if line.startswith("  ") else line.lstrip(" ")
+        lines.append("\t" + content if content.strip() else content)
+    return text[:start] + "\n\n  ## Native reader\n\n" + "\n".join(lines) + text[end:]
 
 
 def unindent_final_reader_line_before_break(text):
@@ -1052,6 +1112,9 @@ def native_reader_mutation_escapes(text):
     column_zero = move_reader_rules_below_indented_heading(text)
     if column_zero == text or not native_reader_errors(column_zero):
         escaped.append("reader rules resumed at column zero under an indented heading")
+    four_space = move_reader_rules_below_four_space_heading(text)
+    if four_space == text or not native_reader_errors(four_space):
+        escaped.append("reader rules resumed at column zero under a four-space heading")
     waited = replace_consumer_rate(text, "wait for the driver's acquisition schedule")
     if waited == text or not native_reader_errors(waited):
         escaped.append("consumer rate replaced by an acquisition wait")
@@ -1467,6 +1530,56 @@ def test_fenced_rate_example_is_not_the_published_clause():
     for replacement in replacements:
         edited = replace_consumer_rate(disguised, replacement)
         assert example in edited
+        assert replacement in published_native_item(edited)
+        assert native_reader_errors(edited)
+
+
+def test_four_space_heading_leaves_column_zero_rules_outside():
+    """A four-space ATX heading stays in a two-space bullet; column-zero rules do not."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    assert native_reader_errors(contract) == []
+    moved = move_reader_rules_below_four_space_heading(contract)
+    assert moved != contract
+    assert "\n    ## Native reader\n\nA `NativeReader`\n" in moved
+    item = published_native_item(moved)
+    assert "`ReadMember(NodeRef, MemberSpec, NativeReader) error`" in item
+    assert "Native reader" in item
+    assert _READER_OPEN not in item
+    errors = native_reader_errors(moved)
+    for rule in NATIVE_READER_RULES:
+        assert f"driver contract NativeReader rule missing: {rule}" in errors
+    assert native_reader_mutation_escapes(contract) == []
+
+
+def test_tab_indented_rules_stay_under_two_space_heading():
+    """One tab of indent keeps the reader rules inside a two-space heading."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    moved = indent_reader_rules_with_one_tab(contract)
+    assert moved != contract
+    assert "\n  ## Native reader\n\n\tA `NativeReader`\n" in moved
+    item = published_native_item(moved)
+    for rule in NATIVE_READER_RULES:
+        assert rule in item
+    assert native_reader_errors(moved) == []
+
+
+def test_earlier_rate_prose_is_not_the_registry_clause():
+    """An earlier rate sentence is not the clause the consumer-rate mutations edit."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    earlier = "call it at its own\nrate"
+    at = contract.find(NATIVE_ITEM_START)
+    prefixed = contract[:at] + earlier + "\n" + contract[at:]
+    assert earlier in prefixed
+    assert native_reader_errors(prefixed) == []
+    assert native_reader_mutation_escapes(prefixed) == []
+    replacements = (
+        "wait for the driver's acquisition schedule",
+        "call it at its own rate only after waiting for the driver's acquisition schedule",
+        "call it at its own rate " + _DEVICE_SAMPLE_WAIT,
+    )
+    for replacement in replacements:
+        edited = replace_consumer_rate(prefixed, replacement)
+        assert earlier in edited
         assert replacement in published_native_item(edited)
         assert native_reader_errors(edited)
 
