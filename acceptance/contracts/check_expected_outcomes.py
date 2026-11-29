@@ -6,11 +6,14 @@ and not read from the vector files. A vector file is accepted only when its
 identifiers are exactly the required set and every canonical `expected` member is
 equal to the expectation. Explanatory text is kept outside the compared outcome.
 The native-reader rules are also required in the published native registry
-item of that page. HTML comments and fenced examples are not that item, and a
-source line break does not change the rule. The consumer-rate clause stays:
-a consumer calls the reader at its own rate, and a wait for the driver's
-acquisition schedule does not replace or qualify that clause. A fixture that
-matches this map does not pass once those sentences are removed.
+item of that page. HTML comments and fenced examples are not that item. A
+Markdown heading ends the item, so reader rules placed under a later heading
+are outside it. A source line break does not change the rule, including a
+break before `rate`. The consumer-rate clause stays: a consumer calls the
+reader at its own rate. A wait for the driver's acquisition schedule does not
+replace or qualify that clause, and extending it with a wait for the next
+device sample reverses it. A fixture that matches this map does not pass once
+those sentences are removed.
 Behaviour rules that have an executable form (retry normalization, path-node
 allocation, composition evidence, the kernel Quality promotion wording) are
 recomputed here as well.
@@ -621,12 +624,16 @@ NATIVE_READER_RULES = (
     "a consumer such as a metrics scrape may call it at its own rate",
     "A driver whose value needs a device exchange obtains it in its own schedule and registers a reader of the value it holds",
 )
-# A wait on the driver's acquisition reverses C-NATIVE-READER. The driver's own
-# exchange schedule is a different sentence and is not one of these phrases.
+# A wait on the driver's acquisition reverses C-NATIVE-READER, and so does
+# extending the consumer-rate clause with a wait for the next device sample.
+# The driver's own exchange schedule is a different sentence and is not one
+# of these phrases.
+_DEVICE_SAMPLE_WAIT = "but the read blocks until the next device sample arrives"
 NATIVE_READER_REVERSALS = (
     "wait for the driver's acquisition",
     "waits for the driver's acquisition",
     "waiting for the driver's acquisition",
+    _DEVICE_SAMPLE_WAIT,
 )
 # Phrases of the native registry item. Each one sits inside a rule above.
 # Counted on that bullet after comments are removed and whitespace is collapsed.
@@ -645,6 +652,8 @@ NATIVE_READER_ANCHORS = (
 
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 _UNCLOSED_HTML_COMMENT = re.compile(r"<!--.*", re.DOTALL)
+_ATX_HEADING = re.compile(r"[ ]{0,3}#{1,6}(?:[ \t]|$)")
+_CONSUMER_RATE_CLAUSE = re.compile(r"call\s+it\s+at\s+its\s+own\s+rate")
 _READER_OPEN = "A `NativeReader`"
 _READER_CLOSE = "registers a reader of the value it holds."
 
@@ -691,14 +700,32 @@ def _fence_close(line, char, length):
     return re.match(r"^[ ]*" + re.escape(char) + "{" + str(length) + r",}[ ]*$", line) is not None
 
 
+def _is_atx_heading(line):
+    """Report whether line is a Markdown ATX heading (it ends a list item)."""
+    return _ATX_HEADING.match(line) is not None
+
+
 def native_registry_item(text):
-    """Return the Session.Native registry bullet, or empty when it is absent."""
+    """Return the Session.Native registry bullet, or empty when it is absent.
+
+    The bullet ends at the next list item. A Markdown heading ends it earlier:
+    rendered HTML closes the list item at that heading, so later reader rules
+    are not part of the bullet.
+    """
     start = text.find(NATIVE_ITEM_START)
     if start < 0:
         return ""
-    end = text.find("\n- ", start + 1)
-    if end < 0:
-        end = len(text)
+    end = len(text)
+    list_end = text.find("\n- ", start + 1)
+    if list_end >= 0:
+        end = list_end
+    line = text.find("\n", start)
+    while 0 <= line < end:
+        heading_line = text[line + 1:end].split("\n", 1)[0]
+        if _is_atx_heading(heading_line):
+            end = line
+            break
+        line = text.find("\n", line + 1)
     return text[start:end]
 
 
@@ -737,11 +764,23 @@ def native_reader_errors(text):
 
 
 def replace_consumer_rate(text, replacement):
-    """Replace the consumer-rate clause, or return the text when it is absent."""
-    clause = "call it at its own rate"
-    if clause not in text:
+    """Replace the consumer-rate clause, or return the text when it is absent.
+
+    Whitespace inside the clause, including a line break before rate, is the
+    same published clause.
+    """
+    match = _CONSUMER_RATE_CLAUSE.search(text)
+    if match is None:
         return text
-    return text.replace(clause, replacement, 1)
+    return text[:match.start()] + replacement + text[match.end():]
+
+
+def move_reader_rules_under_heading(text):
+    """Move the NativeReader sentences under a heading that ends the list item."""
+    start = text.find(_READER_OPEN)
+    if start < 0:
+        return text
+    return text[:start] + "\n\n## Native reader\n\n" + text[start:]
 
 
 def fence_native_registry_item(text):
@@ -779,6 +818,9 @@ def native_reader_mutation_escapes(text):
     hidden = hide_native_reader_paragraph(text)
     if hidden == text or not native_reader_errors(hidden):
         escaped.append("NativeReader paragraph wrapped in an HTML comment")
+    headed = move_reader_rules_under_heading(text)
+    if headed == text or not native_reader_errors(headed):
+        escaped.append("reader rules moved under a separate heading")
     waited = replace_consumer_rate(text, "wait for the driver's acquisition schedule")
     if waited == text or not native_reader_errors(waited):
         escaped.append("consumer rate replaced by an acquisition wait")
@@ -786,6 +828,10 @@ def native_reader_mutation_escapes(text):
         text, "call it at its own rate only after waiting for the driver's acquisition schedule")
     if qualified == text or not native_reader_errors(qualified):
         escaped.append("consumer rate kept but tied to an acquisition wait")
+    blocked = replace_consumer_rate(
+        text, "call it at its own rate " + _DEVICE_SAMPLE_WAIT)
+    if blocked == text or not native_reader_errors(blocked):
+        escaped.append("consumer rate extended with a wait for the next device sample")
     fenced = fence_native_registry_item(text)
     if fenced == text or not native_reader_errors(fenced):
         escaped.append("native registry item moved into a fenced example")
@@ -1016,6 +1062,59 @@ def test_native_reader_line_break_keeps_published_anchor():
     assert published_native_item(reflowed) == published_native_item(contract)
     assert native_reader_errors(reflowed) == []
     assert native_reader_mutation_escapes(reflowed) == []
+
+
+def test_reader_rules_under_separate_heading_fail_checker():
+    """A heading ends the registry bullet, so reader rules under it are unpublished."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    assert native_reader_errors(contract) == []
+    moved = move_reader_rules_under_heading(contract)
+    assert moved != contract
+    assert "\n## Native reader\n" in moved
+    assert _READER_OPEN in moved
+    item = published_native_item(moved)
+    assert "`ReadMember(NodeRef, MemberSpec, NativeReader) error`" in item
+    assert _READER_OPEN not in item
+    assert "## Native reader" not in item
+    errors = native_reader_errors(moved)
+    for rule in NATIVE_READER_RULES:
+        assert f"driver contract NativeReader rule missing: {rule}" in errors
+    assert native_reader_mutation_escapes(contract) == []
+
+
+def test_consumer_rate_device_sample_wait_is_a_detected_mutation():
+    """Extending the consumer-rate clause with a device-sample wait fails the check."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    extended = replace_consumer_rate(contract, "call it at its own rate " + _DEVICE_SAMPLE_WAIT)
+    assert extended != contract
+    assert _DEVICE_SAMPLE_WAIT in extended
+    item = published_native_item(extended)
+    assert "a consumer such as a metrics scrape may call it at its own rate" in item
+    errors = native_reader_errors(extended)
+    assert f"driver contract NativeReader rule reversed: {_DEVICE_SAMPLE_WAIT}" in errors
+    assert native_reader_mutation_escapes(contract) == []
+
+
+def test_line_break_before_rate_reports_no_undetected_mutation():
+    """A line break before rate leaves the published clause, and real edits still fail."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    old = "call it at its own rate"
+    wrapped = contract.replace(old, "call it at its own\n  rate", 1)
+    assert wrapped != contract
+    assert old not in wrapped
+    assert published_native_item(wrapped) == published_native_item(contract)
+    assert native_reader_errors(wrapped) == []
+    assert native_reader_mutation_escapes(wrapped) == []
+    waited = replace_consumer_rate(wrapped, "wait for the driver's acquisition schedule")
+    assert waited != wrapped
+    waited_errors = native_reader_errors(waited)
+    assert any(error.startswith("driver contract NativeReader rule missing:") for error in waited_errors)
+    assert any(error.startswith("driver contract NativeReader rule reversed:") for error in waited_errors)
+    qualified = replace_consumer_rate(
+        wrapped, "call it at its own rate only after waiting for the driver's acquisition schedule")
+    assert qualified != wrapped
+    qualified_errors = native_reader_errors(qualified)
+    assert any(error.startswith("driver contract NativeReader rule reversed:") for error in qualified_errors)
 
 
 def main():
