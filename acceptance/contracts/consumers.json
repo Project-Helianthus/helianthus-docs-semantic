@@ -196,5 +196,15 @@
       "pinned_cut_unavailable": "revision_conflict"
     },
     "explanation": "Resume independent of retained cuts."
+  },
+  {
+    "id": "C-NATIVE-READER",
+    "expected": {
+      "outcome": "a registered reader returns the driver's retained value with its time, starts, schedules or sends no bus request, and the number of reader calls at each capture and each read through a cut is independent of the driver's own acquisition",
+      "retained": "driver's retained value with its time",
+      "bus_request": "starts, schedules or sends none",
+      "reader_calls": "each capture and each read through a cut, independent of the driver's own acquisition"
+    },
+    "explanation": "ReadMember."
   }
 ]

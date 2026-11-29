@@ -5,6 +5,12 @@ The expectation map below is written from the rules of api/v1/driver-contract.md
 and not read from the vector files. A vector file is accepted only when its
 identifiers are exactly the required set and every canonical `expected` member is
 equal to the expectation. Explanatory text is kept outside the compared outcome.
+The native-reader rules are also required in the published native registry
+item of that page. HTML comments and fenced examples are not that item, and a
+source line break does not change the rule. The consumer-rate clause stays:
+a consumer calls the reader at its own rate, and a wait for the driver's
+acquisition schedule does not replace or qualify that clause. A fixture that
+matches this map does not pass once those sentences are removed.
 Behaviour rules that have an executable form (retry normalization, path-node
 allocation, composition evidence, the kernel Quality promotion wording) are
 recomputed here as well.
@@ -14,6 +20,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 import struct
 import sys
 from pathlib import Path
@@ -282,6 +289,13 @@ EXPECTED = {
         "C-NATIVE-RESUME": {
             "outcome": "unavailable history resyncs and an unavailable pinned cut returns revision_conflict",
             "history_unavailable": "resync", "pinned_cut_unavailable": "revision_conflict"},
+        "C-NATIVE-READER": {
+            "outcome": "a registered reader returns the driver's retained value with its time, starts, schedules or "
+                       "sends no bus request, and the number of reader calls at each capture and each read through a "
+                       "cut is independent of the driver's own acquisition",
+            "retained": "driver's retained value with its time",
+            "bus_request": "starts, schedules or sends none",
+            "reader_calls": "each capture and each read through a cut, independent of the driver's own acquisition"},
     },
     "namespaces.json": {
         "N-CUT": {
@@ -599,6 +613,198 @@ def kernel_errors(text):
     return errors
 
 
+NATIVE_ITEM_START = "- `Session.Native() NativeRegistry`"
+NATIVE_READER_RULES = (
+    "A `NativeReader` returns the driver's retained value of the member and performs no transport input or output",
+    "it returns that value with its time and starts, schedules or sends no bus request",
+    "The host may call a registered reader at each capture and at each read through a cut",
+    "a consumer such as a metrics scrape may call it at its own rate",
+    "A driver whose value needs a device exchange obtains it in its own schedule and registers a reader of the value it holds",
+)
+# A wait on the driver's acquisition reverses C-NATIVE-READER. The driver's own
+# exchange schedule is a different sentence and is not one of these phrases.
+NATIVE_READER_REVERSALS = (
+    "wait for the driver's acquisition",
+    "waits for the driver's acquisition",
+    "waiting for the driver's acquisition",
+)
+# Phrases of the native registry item. Each one sits inside a rule above.
+# Counted on that bullet after comments are removed and whitespace is collapsed.
+NATIVE_READER_ANCHORS = (
+    "returns the driver's retained value of the member and performs no transport",
+    "input or output",
+    "returns that value with its time",
+    "sends no bus request",
+    "at each capture",
+    "at each read through a cut",
+    "at its own rate",
+    "in its own schedule",
+    "registers a reader of the value it holds",
+)
+
+
+_HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+_UNCLOSED_HTML_COMMENT = re.compile(r"<!--.*", re.DOTALL)
+_READER_OPEN = "A `NativeReader`"
+_READER_CLOSE = "registers a reader of the value it holds."
+
+
+def strip_html_comments(text):
+    """Drop HTML comments. An unclosed comment hides the rest of the document."""
+    return _UNCLOSED_HTML_COMMENT.sub(" ", _HTML_COMMENT.sub(" ", text))
+
+
+def strip_fenced_blocks(text):
+    """Drop fenced Markdown examples. An unclosed fence hides the rest of the document."""
+    lines = text.split("\n")
+    kept = []
+    index = 0
+    while index < len(lines):
+        opened = _fence_open(lines[index])
+        if opened is None:
+            kept.append(lines[index])
+            index += 1
+            continue
+        char, length = opened
+        index += 1
+        while index < len(lines) and not _fence_close(lines[index], char, length):
+            index += 1
+        if index < len(lines):
+            index += 1
+    return "\n".join(kept)
+
+
+def _fence_open(line):
+    """Return the fence character and length when line opens a Markdown fence."""
+    match = re.match(r"^[ ]*(`{3,}|~{3,})(.*)$", line)
+    if match is None:
+        return None
+    token = match.group(1)
+    info = match.group(2)
+    if token[0] == "`" and "`" in info:
+        return None
+    return token[0], len(token)
+
+
+def _fence_close(line, char, length):
+    """Report whether line closes a fence of this character and minimum length."""
+    return re.match(r"^[ ]*" + re.escape(char) + "{" + str(length) + r",}[ ]*$", line) is not None
+
+
+def native_registry_item(text):
+    """Return the Session.Native registry bullet, or empty when it is absent."""
+    start = text.find(NATIVE_ITEM_START)
+    if start < 0:
+        return ""
+    end = text.find("\n- ", start + 1)
+    if end < 0:
+        end = len(text)
+    return text[start:end]
+
+
+def published_contract(text):
+    """Contract prose with comments and fenced examples removed."""
+    return strip_fenced_blocks(strip_html_comments(text))
+
+
+def published_native_item(text):
+    """Native registry bullet as published: comments and fences removed, whitespace collapsed."""
+    return " ".join(native_registry_item(published_contract(text)).split())
+
+
+def native_reader_span(text):
+    """Return the source span of the NativeReader sentences, or None."""
+    start = text.find(_READER_OPEN)
+    if start < 0:
+        return None
+    end = text.find(_READER_CLOSE, start)
+    if end < 0:
+        return None
+    return start, end + len(_READER_CLOSE)
+
+
+def native_reader_errors(text):
+    """Require the NativeReader rules in the published native registry item."""
+    item = published_native_item(text)
+    if "`ReadMember(NodeRef, MemberSpec, NativeReader) error`" not in item:
+        return ["driver contract: NativeRegistry ReadMember item missing"]
+    errors = [f"driver contract NativeReader rule missing: {rule}"
+              for rule in NATIVE_READER_RULES if rule not in item]
+    folded = item.lower()
+    errors += [f"driver contract NativeReader rule reversed: {phrase}"
+               for phrase in NATIVE_READER_REVERSALS if phrase in folded]
+    return errors
+
+
+def replace_consumer_rate(text, replacement):
+    """Replace the consumer-rate clause, or return the text when it is absent."""
+    clause = "call it at its own rate"
+    if clause not in text:
+        return text
+    return text.replace(clause, replacement, 1)
+
+
+def fence_native_registry_item(text):
+    """Move the native registry bullet into a fenced Markdown example."""
+    item = native_registry_item(text)
+    if not item:
+        return text
+    return text.replace(item, "```markdown\n" + item + "\n```", 1)
+
+
+def drop_native_reader_paragraph(text):
+    """Remove the NativeReader sentences from the native registry item."""
+    span = native_reader_span(text)
+    if span is None:
+        return text
+    start, end = span
+    return text[:start] + text[end:]
+
+
+def hide_native_reader_paragraph(text):
+    """Wrap the NativeReader sentences so a publisher drops them."""
+    span = native_reader_span(text)
+    if span is None:
+        return text
+    start, end = span
+    return text[:start] + "<!-- " + text[start:end] + " -->" + text[end:]
+
+
+def native_reader_mutation_escapes(text):
+    """Return contract mutations that leave the native-reader check green."""
+    escaped = []
+    reverted = drop_native_reader_paragraph(text)
+    if reverted == text or not native_reader_errors(reverted):
+        escaped.append("NativeReader paragraph reverted")
+    hidden = hide_native_reader_paragraph(text)
+    if hidden == text or not native_reader_errors(hidden):
+        escaped.append("NativeReader paragraph wrapped in an HTML comment")
+    waited = replace_consumer_rate(text, "wait for the driver's acquisition schedule")
+    if waited == text or not native_reader_errors(waited):
+        escaped.append("consumer rate replaced by an acquisition wait")
+    qualified = replace_consumer_rate(
+        text, "call it at its own rate only after waiting for the driver's acquisition schedule")
+    if qualified == text or not native_reader_errors(qualified):
+        escaped.append("consumer rate kept but tied to an acquisition wait")
+    fenced = fence_native_registry_item(text)
+    if fenced == text or not native_reader_errors(fenced):
+        escaped.append("native registry item moved into a fenced example")
+    visible = strip_html_comments(text)
+    item = native_registry_item(visible)
+    published = " ".join(item.split())
+    for anchor in NATIVE_READER_ANCHORS:
+        if published.count(anchor) != 1:
+            escaped.append(f"NativeReader anchor not unique: {anchor}")
+            continue
+        if not item:
+            escaped.append(f"NativeReader anchor removed: {anchor}")
+            continue
+        mutated = visible.replace(item, published.replace(anchor, "", 1), 1)
+        if not native_reader_errors(mutated):
+            escaped.append(f"NativeReader anchor removed: {anchor}")
+    return escaped
+
+
 def stem_errors():
     errors = []
     outcomes = {k: v["outcome"] for table in EXPECTED.values() for k, v in table.items()}
@@ -610,7 +816,7 @@ def stem_errors():
     return errors
 
 
-def run(directory, kernel_text, page_text):
+def run(directory, kernel_text, page_text, contract_text):
     errors = stem_errors()
     files = {}
     for name, expected in EXPECTED.items():
@@ -623,6 +829,7 @@ def run(directory, kernel_text, page_text):
     if not errors:
         errors += executable_errors(files)
     errors += kernel_errors(kernel_text)
+    errors += native_reader_errors(contract_text)
     errors += [f"Family page: {e}" for e in family.check(page_text)]
     return errors
 
@@ -692,7 +899,7 @@ def release_mutation_failures():
     return escaped
 
 
-def mutation_failures(files, kernel_text, page_text):
+def mutation_failures(files, kernel_text, page_text, contract_text):
     """Return the mutations that did not make the check fail."""
     escaped = []
 
@@ -720,6 +927,15 @@ def mutation_failures(files, kernel_text, page_text):
         "altered status": vectors_with("structure.json", "G-POS-QUAL-1", lambda v: v["expected"].update(accepted=False)),
         "altered identity": vectors_with(
             "identity.json", "I-ALLOC-PATH-SLOT", lambda v: v["expected"].update(id="resource:" + "0" * 32)),
+        "C-NATIVE-READER retained value": vectors_with(
+            "consumers.json", "C-NATIVE-READER",
+            lambda v: v["expected"].update(retained="a fresh device read")),
+        "C-NATIVE-READER bus request": vectors_with(
+            "consumers.json", "C-NATIVE-READER",
+            lambda v: v["expected"].update(bus_request="sent")),
+        "C-NATIVE-READER reader calls": vectors_with(
+            "consumers.json", "C-NATIVE-READER",
+            lambda v: v["expected"].update(reader_calls="only when the driver acquires")),
     }
     cases["missing id"] = {**files, "limits.json": files["limits.json"][:1]}
     cases["duplicate id"] = {**files, "limits.json": files["limits.json"] + files["limits.json"][:1]}
@@ -732,15 +948,84 @@ def mutation_failures(files, kernel_text, page_text):
         mutated = kernel_text.replace(QUALITY_HEADING, QUALITY_HEADING + "\n\n" + ban + "\n", 1)
         if not kernel_errors(mutated) or family.check(page_text):
             escaped.append(f"kernel ban restored on the kernel alone: {name}")
-    return escaped + release_mutation_failures()
+    return escaped + native_reader_mutation_escapes(contract_text) + release_mutation_failures()
+
+
+def test_reverted_native_reader_paragraph_fails_checker():
+    """The checker reads the contract; reverting the NativeReader sentences fails."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    kernel_text = (ROOT / "api/v1/kernel.md").read_text(encoding="utf-8")
+    page_text = (ROOT / "api/v1/family-catalog-v1.md").read_text(encoding="utf-8")
+    assert native_reader_errors(contract) == []
+    assert run(HERE, kernel_text, page_text, contract) == []
+    reverted = drop_native_reader_paragraph(contract)
+    assert reverted != contract
+    errors = run(HERE, kernel_text, page_text, reverted)
+    assert any(error.startswith("driver contract NativeReader rule missing:") for error in errors)
+    hidden = hide_native_reader_paragraph(contract)
+    assert hidden != contract
+    assert "<!--" in hidden and _READER_OPEN in hidden
+    assert native_reader_errors(hidden)
+    assert any(error.startswith("driver contract NativeReader rule missing:")
+               for error in native_reader_errors(hidden))
+    assert native_reader_mutation_escapes(contract) == []
+
+
+def test_consumer_rate_cannot_wait_for_acquisition():
+    """Replacing or qualifying the consumer rate with an acquisition wait fails."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    waited = replace_consumer_rate(contract, "wait for the driver's acquisition schedule")
+    assert waited != contract
+    errors = native_reader_errors(waited)
+    assert any(error.startswith("driver contract NativeReader rule missing:") for error in errors)
+    assert any(error.startswith("driver contract NativeReader rule reversed:") for error in errors)
+    qualified = replace_consumer_rate(
+        contract, "call it at its own rate only after waiting for the driver's acquisition schedule")
+    assert qualified != contract
+    qualified_errors = native_reader_errors(qualified)
+    assert any(error.startswith("driver contract NativeReader rule reversed:") for error in qualified_errors)
+    assert native_reader_mutation_escapes(contract) == []
+
+
+def test_fenced_native_registry_item_is_unpublished():
+    """Moving the registry bullet into a fenced example removes it from the published list."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    item = native_registry_item(contract)
+    assert item.startswith(NATIVE_ITEM_START)
+    fenced = fence_native_registry_item(contract)
+    assert fenced != contract
+    assert "```markdown" in fenced
+    assert published_native_item(fenced) == ""
+    errors = native_reader_errors(fenced)
+    assert "driver contract: NativeRegistry ReadMember item missing" in errors
+    indented = contract.replace(item, "    ```markdown\n" + item + "\n    ```", 1)
+    assert indented != contract
+    assert published_native_item(indented) == ""
+    assert "driver contract: NativeRegistry ReadMember item missing" in native_reader_errors(indented)
+    assert native_reader_errors(contract) == []
+
+
+def test_native_reader_line_break_keeps_published_anchor():
+    """A line break that preserves the published sentence is not a missing anchor."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    old = "performs no transport\n  input or output"
+    new = "performs no transport input\n  or output"
+    assert old in contract
+    reflowed = contract.replace(old, new, 1)
+    assert reflowed != contract
+    assert published_native_item(reflowed) == published_native_item(contract)
+    assert native_reader_errors(reflowed) == []
+    assert native_reader_mutation_escapes(reflowed) == []
 
 
 def main():
     kernel_text = (ROOT / "api/v1/kernel.md").read_text(encoding="utf-8")
     page_text = (ROOT / "api/v1/family-catalog-v1.md").read_text(encoding="utf-8")
-    errors = run(HERE, kernel_text, page_text)
+    contract_text = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    errors = run(HERE, kernel_text, page_text, contract_text)
     if not errors:
-        errors += [f"mutation not detected: {m}" for m in mutation_failures(load(HERE), kernel_text, page_text)]
+        errors += [f"mutation not detected: {m}"
+                   for m in mutation_failures(load(HERE), kernel_text, page_text, contract_text)]
     for error in errors:
         print(error, file=sys.stderr)
     if errors:
