@@ -18,8 +18,10 @@ item and end its paragraph; rules resumed at column zero are outside the item.
 An unindented thematic break ends the item on that line; a lazy continuation
 above the break stays inside it. An indented code block does not reopen a
 paragraph that a heading closed, so rules resumed at column zero after that
-code block are outside the item. An unindented line of equals signs after a
-lazy continuation stays in the item with that continuation. The NativeReader
+code block are outside the item. An indented thematic break does not reopen
+that paragraph either, so rules resumed at column zero after the break are
+outside the item. An unindented line of equals signs, or a standalone `--`,
+after a lazy continuation stays in the item with that continuation. The NativeReader
 sentences are the ones in that item: an earlier sentence that begins the same
 way is not those sentences. A source line break does not change the rule,
 including a break before `rate`. A copy of that clause earlier in the page,
@@ -790,9 +792,10 @@ def _line_ends_list_item(line, next_line, content_indent, paragraph_open=False):
     content column is a heading inside the item, so the line before it does not
     end the item. A hyphen line that is a thematic break is not that underline:
     the break closes the item on its own line, and the line above it stays.
-    An unindented equals line is a heading outside the item only when the
-    paragraph is already closed. While the paragraph is open, that line and the
-    lazy continuation above it stay inside the item.
+    An unindented equals line, or a hyphen line that is not a thematic break,
+    is outside the item only when the paragraph is already closed. While the
+    paragraph is open, that line and the lazy continuation above it stay
+    inside the item. A standalone `--` is such a hyphen line.
     """
     if _leading_spaces(line) >= content_indent:
         return False
@@ -804,7 +807,9 @@ def _line_ends_list_item(line, next_line, content_indent, paragraph_open=False):
         return False
     if _leading_spaces(next_line) >= content_indent:
         return False
-    if paragraph_open and next_line.lstrip(" \t").startswith("="):
+    # A thematic break already returned. What remains is a setext underline
+    # that does not interrupt an open paragraph, so the lazy line stays.
+    if paragraph_open:
         return False
     return True
 
@@ -881,7 +886,10 @@ def native_registry_item(text):
     ends the bullet, and a lazy continuation above that break stays inside it.
     An indented code block after a heading stays in the bullet and does not
     reopen the paragraph, so a later column-zero line is outside the bullet.
-    An unindented equals line after a lazy continuation stays in the bullet.
+    An indented thematic break after a heading stays in the bullet and does not
+    reopen the paragraph, so a later column-zero line is outside the bullet.
+    An unindented equals line, or a standalone `--`, after a lazy continuation
+    stays in the bullet.
     """
     start = text.find(NATIVE_ITEM_START)
     if start < 0:
@@ -910,7 +918,11 @@ def native_registry_item(text):
             content = expanded[content_indent:]
             if not heading_line.strip():
                 paragraph_open = False
-            elif _contained_setext_underline(expanded, content_indent) or _is_atx_heading(content):
+            elif (
+                _contained_setext_underline(expanded, content_indent)
+                or _is_atx_heading(content)
+                or _is_thematic_break(content)
+            ):
                 paragraph_open = False
             elif not paragraph_open and _leading_spaces(content) >= 4:
                 pass
@@ -1074,6 +1086,29 @@ def move_reader_rules_below_indented_code_sample(text):
     return moved.replace(needle, needle + code + "\n\n", 1)
 
 
+def move_reader_rules_below_indented_thematic_break(text):
+    """Place a heading and a two-space `* * *` in the bullet, rules on the next line.
+
+    Rendered GFM keeps the heading and the break in the item. The break does
+    not open a paragraph, so the column-zero rules stay outside. The rules
+    follow the break on the next line; a blank line would close the paragraph
+    for a different reason.
+    """
+    moved = move_reader_rules_below_indented_heading(text)
+    span = native_reader_span(text)
+    if span is None:
+        return text
+    start, _end = span
+    item_at = text.rfind(NATIVE_ITEM_START, 0, start)
+    content_indent = _list_content_indent(text, item_at) if item_at >= 0 else 2
+    heading = " " * content_indent + "## Native reader"
+    break_line = " " * content_indent + "* * *"
+    needle = "\n" + heading + "\n\n"
+    if needle not in moved:
+        return text
+    return moved.replace(needle, needle + break_line + "\n", 1)
+
+
 def move_reader_rules_below_four_space_heading(text):
     """Place a four-space heading in a two-space bullet and the rules at column zero.
 
@@ -1124,6 +1159,27 @@ def append_equals_after_lazy_reader_line(text):
     if indent == 0:
         return text
     return text[:line_start] + line[indent:] + "\n===" + text[line_end:]
+
+
+def append_two_hyphens_after_lazy_reader_line(text):
+    """Unindent the final reader line and follow it with a standalone `--`.
+
+    Rendered GFM keeps that lazy continuation inside the item. Two hyphens
+    are not a thematic break and do not make the line a heading before it.
+    """
+    span = native_reader_span(text)
+    if span is None:
+        return text
+    _start, end = span
+    line_start = text.rfind("\n", 0, end) + 1
+    line_end = text.find("\n", end)
+    if line_end < 0:
+        return text
+    line = text[line_start:line_end]
+    indent = _leading_spaces(line)
+    if indent == 0:
+        return text
+    return text[:line_start] + line[indent:] + "\n--" + text[line_end:]
 
 
 def unindent_final_reader_line_before_break(text):
@@ -1193,6 +1249,9 @@ def native_reader_mutation_escapes(text):
     coded = move_reader_rules_below_indented_code_sample(text)
     if coded == text or not native_reader_errors(coded):
         escaped.append("reader rules resumed at column zero under an indented code sample")
+    broken = move_reader_rules_below_indented_thematic_break(text)
+    if broken == text or not native_reader_errors(broken):
+        escaped.append("reader rules resumed at column zero under an indented thematic break")
     waited = replace_consumer_rate(text, "wait for the driver's acquisition schedule")
     if waited == text or not native_reader_errors(waited):
         escaped.append("consumer rate replaced by an acquisition wait")
@@ -1690,6 +1749,36 @@ def test_equals_line_keeps_lazy_reader_continuation():
         assert rule in item
     assert native_reader_errors(changed) == []
     assert native_reader_mutation_escapes(changed) == []
+
+
+def test_two_hyphen_line_keeps_lazy_reader_continuation():
+    """A standalone `--` keeps the lazy continuation in the registry item."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    changed = append_two_hyphens_after_lazy_reader_line(contract)
+    assert changed != contract
+    assert "\nit in its own schedule and registers a reader of the value it holds.\n--\n" in changed
+    item = published_native_item(changed)
+    for rule in NATIVE_READER_RULES:
+        assert rule in item
+    assert native_reader_errors(changed) == []
+    assert native_reader_mutation_escapes(changed) == []
+
+
+def test_column_zero_rules_after_indented_thematic_break_fail_checker():
+    """A two-space thematic break does not publish column-zero rules after a heading."""
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    assert native_reader_errors(contract) == []
+    moved = move_reader_rules_below_indented_thematic_break(contract)
+    assert moved != contract
+    assert "\n  ## Native reader\n\n  * * *\nA `NativeReader`\n" in moved
+    item = published_native_item(moved)
+    assert "`ReadMember(NodeRef, MemberSpec, NativeReader) error`" in item
+    assert "* * *" in item
+    assert _READER_OPEN not in item
+    errors = native_reader_errors(moved)
+    for rule in NATIVE_READER_RULES:
+        assert f"driver contract NativeReader rule missing: {rule}" in errors
+    assert native_reader_mutation_escapes(contract) == []
 
 
 def test_earlier_native_reader_sentence_is_not_the_registry_span():
