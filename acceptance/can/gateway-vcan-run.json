@@ -1,0 +1,15 @@
+{
+  "binary_sha256": "4e5b470674d71c446e7ddf72a741cc5eba737ce82c70199774c9991b357492bd",
+  "target": "linux/arm64",
+  "environment": "isolated network namespace with loopback and the four fixture vcan interfaces",
+  "evidence_basis": "SHA-256 of the retained GB04 executable and test outcomes transcribed from the retained vcan run output. The executable build metadata carries no source revision.",
+  "live_test_name": "TestGatewayCANVcan",
+  "live_test_exit_code": 0,
+  "live_test_elapsed_seconds": 4.43,
+  "passed_case_elapsed_seconds": {
+    "v104": 1.15,
+    "pcs-standard": 1.35,
+    "pcs-extended": 1.10,
+    "link-two-sources": 0.82
+  }
+}
