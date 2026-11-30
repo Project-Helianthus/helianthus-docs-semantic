@@ -74,6 +74,50 @@ func receiptReadings(t *testing.T, row, name string) map[string]reading {
 }
 
 func TestGB02ConfiguredCAN(t *testing.T) {
+	instances, scripts := configuredCANMatrix(t)
+	var names []string
+	for _, configured := range instances {
+		names = append(names, configured.Name)
+		t.Run(configured.Name, func(t *testing.T) {
+			ctx, site, p := openSite(t, configured.Instance, scripts[configured.Name])
+			cut, readings, methods := walk(t, ctx, site)
+			switch configured.Name {
+			case "v104":
+				assertQuantity(t, ctx, site, "can/growatt-bms-can-v104/battery", "storage.state.soc", "unit.ratio", "0.5")
+			case "pcs-standard":
+				assertQuantity(t, ctx, site, "can/growatt-bms-can-pcs/pack", "storage.pack.current", "unit.ampere", "-1")
+				assertReading(t, readings["growatt.bms.pcs.standard.313.soc"], reading{"85", "percent", "invalid", "1000000"})
+				assertReading(t, readings["growatt.bms.pcs.standard.313.current"], reading{"-1", "A", "good", "2000000"})
+			case "pcs-extended":
+				assertQuantity(t, ctx, site, "can/growatt-bms-can-pcs/pack", "storage.pack.voltage", "unit.volt", "466")
+				for name, want := range receiptReadings(t, "CC05", configured.Name) {
+					assertReading(t, readings[name], want)
+				}
+			case "link-two-sources":
+				assertQuantity(t, ctx, site, "can/growatt-bms-can-link/pack.02", "storage.pack.current", "unit.ampere", "1")
+				for name, want := range receiptReadings(t, "CC03", configured.Name) {
+					assertReading(t, readings[name], want)
+				}
+			default:
+				t.Fatal("unexpected CAN instance")
+			}
+			for _, command := range configuredCommands(configured.Name) {
+				if command.refused != "" {
+					assertBlocked(t, ctx, site, cut, p, methods, command.name, command.args, command.refused)
+				} else {
+					assertSent(t, ctx, site, cut, p, methods, command.name, command.args, command.id, command.extended, command.data, "")
+				}
+			}
+		})
+	}
+	slices.Sort(names)
+	if !slices.Equal(names, []string{"link-two-sources", "pcs-extended", "pcs-standard", "v104"}) {
+		t.Fatalf("GB02 CAN matrix %v", names)
+	}
+}
+
+func configuredCANMatrix(t *testing.T) ([]namedInstance, map[string]replay.Script) {
+	t.Helper()
 	var instances []namedInstance
 	decode(t, readFile(t, dataDir+"instances.json"), &instances)
 	project, err := replay.Parse(readFile(t, dataDir+"project-frames.json"))
@@ -92,64 +136,43 @@ func TestGB02ConfiguredCAN(t *testing.T) {
 	for _, script := range project.Scripts {
 		scripts[script.Name] = script
 	}
-	var names []string
-	for _, configured := range instances {
-		names = append(names, configured.Name)
-		t.Run(configured.Name, func(t *testing.T) {
-			ctx, site, p := openSite(t, configured.Instance, scripts[configured.Name])
-			cut, readings, methods := walk(t, ctx, site)
-			switch configured.Name {
-			case "v104":
-				assertQuantity(t, ctx, site, "can/growatt-bms-can-v104/battery", "storage.state.soc", "unit.ratio", "0.5")
-				assertBlocked(t, ctx, site, cut, p, methods, "growatt.bms.low_voltage.can.v1_04.command.301", "{}", "command sends nothing")
-			case "pcs-standard":
-				assertQuantity(t, ctx, site, "can/growatt-bms-can-pcs/pack", "storage.pack.current", "unit.ampere", "-1")
-				assertReading(t, readings["growatt.bms.pcs.standard.313.soc"], reading{"85", "percent", "invalid", "1000000"})
-				assertReading(t, readings["growatt.bms.pcs.standard.313.current"], reading{"-1", "A", "good", "2000000"})
-				assertPCSCommands(t, ctx, site, cut, p, methods, false)
-			case "pcs-extended":
-				assertQuantity(t, ctx, site, "can/growatt-bms-can-pcs/pack", "storage.pack.voltage", "unit.volt", "466")
-				for name, want := range receiptReadings(t, "CC05", configured.Name) {
-					assertReading(t, readings[name], want)
-				}
-				assertPCSCommands(t, ctx, site, cut, p, methods, true)
-			case "link-two-sources":
-				assertQuantity(t, ctx, site, "can/growatt-bms-can-link/pack.02", "storage.pack.current", "unit.ampere", "1")
-				for name, want := range receiptReadings(t, "CC03", configured.Name) {
-					assertReading(t, readings[name], want)
-				}
-				assertSent(t, ctx, site, cut, p, methods, "growatt.bms.link.command.188A",
-					`{"destination":245,"source":1,"year":2026,"month":11,"day":26,"hour":13,"minute":45,"second":30,"extra":7}`,
-					0x188af501, true, "ea070b1a0d2d1e07", "")
-			default:
-				t.Fatal("unexpected CAN instance")
-			}
-		})
-	}
-	slices.Sort(names)
-	if !slices.Equal(names, []string{"link-two-sources", "pcs-extended", "pcs-standard", "v104"}) {
-		t.Fatalf("GB02 CAN matrix %v", names)
-	}
+	return instances, scripts
 }
 
-func assertPCSCommands(t *testing.T, ctx context.Context, site *host.Site, cut *host.Cut, p *peer, methods map[string]tree.MethodRef, extended bool) {
-	t.Helper()
+type namedCommand struct {
+	name, args string
+	id         uint32
+	extended   bool
+	data       string
+	refused    string
+}
+
+func configuredCommands(profile string) []namedCommand {
+	switch profile {
+	case "v104":
+		return []namedCommand{{name: "growatt.bms.low_voltage.can.v1_04.command.301", args: "{}", refused: "command sends nothing"}}
+	case "link-two-sources":
+		return []namedCommand{{
+			name: "growatt.bms.link.command.188A",
+			args: `{"destination":245,"source":1,"year":2026,"month":11,"day":26,"hour":13,"minute":45,"second":30,"extra":7}`,
+			id:   0x188af501, extended: true, data: "ea070b1a0d2d1e07",
+		}}
+	}
 	const prefix = "growatt.bms.pcs.command."
+	const refused = "extended command is not the configured selection"
 	const clock = `{"year":26,"month":11,"day":26,"hour":13,"minute":45,"second":30}`
 	const extendedClock = `{"contract":"legacy-extended-19","year":26,"month":11,"day":26,"hour":13,"minute":45,"second":30}`
-	assertSent(t, ctx, site, cut, p, methods, prefix+"211", clock, 0x211, false, "001a0b1a0d2d1e00", "")
-	assertSent(t, ctx, site, cut, p, methods, prefix+"6F0", `{"phase":3,"parameter":9}`, 0x6f0, false, "0309000000000000", "")
-	if extended {
-		assertSent(t, ctx, site, cut, p, methods, prefix+"190B", extendedClock, 0x190bdff2, true, "1a0b1a0d2d1e0000", "")
-	} else {
-		assertBlocked(t, ctx, site, cut, p, methods, prefix+"190B", extendedClock, "extended command is not the configured selection")
+	extended := namedCommand{name: prefix + "190B", args: extendedClock, refused: refused}
+	if profile == "pcs-extended" {
+		extended = namedCommand{prefix + "190B", extendedClock, 0x190bdff2, true, "1a0b1a0d2d1e0000", ""}
 	}
-	for name, args := range map[string]string{
-		"191A": `{"contract":"legacy-extended-19","current_code":1027,"state_of_charge":1541}`,
-		"191C": `{"contract":"legacy-extended-19","percentage":513,"byte_four":9}`,
-		"191E": `{"contract":"legacy-extended-19","parameter":4}`,
-	} {
-		assertBlocked(t, ctx, site, cut, p, methods, prefix+name, args, "extended command is not the configured selection")
+	return []namedCommand{
+		{prefix + "211", clock, 0x211, false, "001a0b1a0d2d1e00", ""},
+		{prefix + "6F0", `{"phase":3,"parameter":9}`, 0x6f0, false, "0309000000000000", ""},
+		extended,
+		{name: prefix + "191A", args: `{"contract":"legacy-extended-19","current_code":1027,"state_of_charge":1541}`, refused: refused},
+		{name: prefix + "191C", args: `{"contract":"legacy-extended-19","percentage":513,"byte_four":9}`, refused: refused},
+		{name: prefix + "191E", args: `{"contract":"legacy-extended-19","parameter":4}`, refused: refused},
 	}
 }
 

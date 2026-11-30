@@ -4,15 +4,19 @@
   "status": "partial",
   "gateway": {
     "pr": "https://github.com/Project-Helianthus/helianthus-gateway/pull/1847",
-    "evidence": "configuration and constructor admission",
-    "low_voltage_integration": "GB04 pin update and simulated gateway acquisition-to-consumer and named command proof remain open",
-    "live_simulated_process": "open",
+    "evidence": "configuration and constructor admission, plus a cross-compiled gateway binary and vcan test",
+    "low_voltage_integration": "GB04 checkout and acceptance module resolve the same CAN transport, CAN registry and SemReg modules",
+    "live_simulated_process": "pending execution in an isolated Linux vcan namespace",
+    "live_test": "../twohost/can/gateway_linux_test.go",
+    "live_test_name": "TestGatewayCANVcan",
+    "live_test_scope": "four configured instance documents and their shared replay vectors; native MCP member and independent host parity, exact named command submission frames and existing refusals",
     "instances": ["v104", "pcs-standard", "pcs-extended", "link-two-sources"],
     "configuration_fixture": "../can/testdata/instances.json"
   },
   "dependencies": {
     "go_module": "../go.mod",
-    "checksums": "../go.sum"
+    "checksums": "../go.sum",
+    "comparison": "acceptance go list -m all and Linux gateway binary go version -m agree for CAN, CAN registry and SemReg"
   },
   "independent_host": {
     "matrix_test": "../twohost/can/matrix_test.go",
@@ -29,12 +33,12 @@
         "acquisition": "semantic quantity and native serial and history response rows from the replay peer",
         "test": "TestSecondHostLowVoltageProfiles/v108",
         "submitted": ["clock event, five frames at one-second cadence", "serial query, one frame", "history query, one frame"],
-        "outcome": "the named methods return local submission receipts; response rows expose frame observations without a query-correlated outcome"
+        "outcome": "the named methods return local submission receipts, and the native response rows expose documented frame observations"
       },
       {"profile": "Growatt Common", "acquisition": "semantic quantity", "commands": "none documented"},
       {"profile": "Growatt Monitor", "acquisition": "semantic quantity", "commands": "none documented"},
       {"profile": "Growatt PCS standard", "acquisition": "semantic quantity and last-known native reading", "submitted": ["clock", "discovery"], "denied": ["extended time", "extended stack state", "extended secondary quantity", "extended update coordination"]},
-      {"profile": "Growatt PCS extended", "acquisition": "semantic quantity and CC05 native readings", "submitted": ["clock", "discovery", "extended time"], "denied": ["extended stack state", "extended secondary quantity", "extended update coordination"]},
+      {"profile": "Growatt PCS extended", "acquisition": "semantic quantity and CC05 native readings", "submitted": ["clock", "discovery", "extended time"], "denied": ["extended stack state", "extended secondary quantity", "extended update coordination"], "availability_evidence": "TestLegacyIdentitiesRefuseTheOtherExtendedWrites verifies the existing refusals; the typed send tests exercise the legacy layouts"},
       {"profile": "Growatt LINK", "acquisition": "semantic quantity and CC03 native readings", "submitted": ["clock"]},
       {"profile": "Gree VRF", "acquisition": "zone setpoint before and after observed readback", "submitted": ["time", "clock", "one property", "manual setpoint"], "reported": ["manual setpoint with matching in-deadline report"]}
     ]
@@ -52,9 +56,8 @@
     {"path": "../manifests/CC05.json", "case": "gree-candidate", "scope": "opaque candidate snapshot"}
   ],
   "open": [
-    "GB04 integration of the restored CAN driver and simulated acquisition-to-consumer and named command execution through gateway composition",
-    "End-to-end V108 query correspondence at the host consumer boundary; the named outcomes expose submission and the native rows expose frame observations",
-    "PCS extended method availability for the three denied legacy writes",
+    "Execute TestGatewayCANVcan with the GB04 gateway in an isolated Linux namespace and record the results",
+    "The gateway configuredFieldbusInstances composition exposes V104, PCS and LINK. V108, Common, Monitor and Gree have no configured gateway route",
     "Remaining Gree named command inventory and generation replacement at the host boundary"
   ],
   "hardware": "not exercised"

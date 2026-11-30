@@ -130,8 +130,9 @@ func startSite(t *testing.T, cfg host.InstanceConfig, script replay.Script, now 
 }
 
 type namedInstance struct {
-	Name     string              `json:"name"`
-	Instance host.InstanceConfig `json:"instance"`
+	Name           string                     `json:"name"`
+	Instance       host.InstanceConfig        `json:"instance"`
+	GatewayOptions map[string]json.RawMessage `json:"gateway_options"`
 }
 
 func readFile(t *testing.T, path string) []byte {
