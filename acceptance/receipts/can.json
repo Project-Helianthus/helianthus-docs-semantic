@@ -1,0 +1,42 @@
+{
+  "issue": 298,
+  "row": "QQ17",
+  "status": "partial",
+  "gateway": {
+    "pr": "https://github.com/Project-Helianthus/helianthus-gateway/pull/1847",
+    "evidence": "configuration and constructor admission",
+    "live_simulated_process": "open",
+    "instances": ["v104", "pcs-standard", "pcs-extended", "link-two-sources"],
+    "configuration_fixture": "../can/testdata/instances.json"
+  },
+  "dependencies": {
+    "go_module": "../go.mod",
+    "checksums": "../go.sum"
+  },
+  "independent_host": {
+    "matrix_test": "../twohost/can/matrix_test.go",
+    "profiles_test": "../twohost/can/profiles_test.go",
+    "profiles": [
+      {"profile": "Growatt V104", "acquisition": "semantic quantity", "commands": "observer silent; inverter heartbeat unbound in host"},
+      {"profile": "Growatt V108", "acquisition": "semantic quantity", "commands": "clock event, serial query and history query unbound in host"},
+      {"profile": "Growatt Common", "acquisition": "semantic quantity", "commands": "none documented"},
+      {"profile": "Growatt Monitor", "acquisition": "semantic quantity", "commands": "none documented"},
+      {"profile": "Growatt PCS standard", "acquisition": "semantic quantity and last-known native reading", "submitted": ["clock", "discovery"], "denied": ["extended time", "extended stack state", "extended secondary quantity", "extended update coordination"]},
+      {"profile": "Growatt PCS extended", "acquisition": "semantic quantity and CC05 native readings", "submitted": ["clock", "discovery", "extended time"], "denied": ["extended stack state", "extended secondary quantity", "extended update coordination"]},
+      {"profile": "Growatt LINK", "acquisition": "semantic quantity and CC03 native readings", "submitted": ["clock"]},
+      {"profile": "Gree VRF", "acquisition": "zone setpoint before and after observed readback", "submitted": ["time", "clock", "one property", "manual setpoint"], "reported": ["manual setpoint with matching in-deadline report"]}
+    ]
+  },
+  "companion_receipts": [
+    {"path": "../manifests/CC03.json", "case": "link-two-sources", "scope": "receive-only whole session"},
+    {"path": "../manifests/CC05.json", "case": "pcs-extended", "scope": "receive-only whole session"},
+    {"path": "../manifests/CC05.json", "case": "gree-candidate", "scope": "opaque candidate snapshot"}
+  ],
+  "open": [
+    "Simulated gateway acquisition and named command execution on merged GB02",
+    "V104 inverter and V108 send binding and dispatch in the CAN driver",
+    "PCS extended method availability for the three denied legacy writes",
+    "Remaining Gree named command inventory and generation replacement at the host boundary"
+  ],
+  "hardware": "not exercised"
+}

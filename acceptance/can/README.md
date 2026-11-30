@@ -1,0 +1,35 @@
+# QQ17 CAN acceptance
+
+Status: partial. The [receipt](../receipts/can.json) records the independent host observations and what remains open for [issue #298](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/298).
+
+The independent test opens the enabled GB02 CAN instance documents one at a time with the CAN factory and SemReg host selected by the [acceptance module](../go.mod). A replay peer supplies frames and records submissions. Consumers read the host's semantic cut and native tree and invoke methods through Prepare, Invoke and WaitOutcome.
+
+## Configured GB02 instances
+
+| Instance | Independent host observations | Named command results |
+| --- | --- | --- |
+| V104 | Battery state of charge is available as an exact ratio of 0.5 | The configured observer sends nothing. The inverter variant also exposes the heartbeat name but does not bind a send path |
+| PCS standard | Pack current is available as −1 A. A partial update refreshes the current while the invalid state-of-charge field retains its prior value and receipt | Clock and discovery submit. Extended commands are denied |
+| PCS extended | Pack voltage is available as 466 V. Native readings match the CC05 receipt after exact numeric comparison | Clock, discovery and extended time submit. The named stack state, secondary quantity and update coordination commands are denied |
+| LINK, two sources | Pack 02 current is available as 1 A. The source-specific native readings match the CC03 receipt | The LINK clock submits |
+
+[Independent GB02 matrix test](../twohost/can/matrix_test.go) · [CC03 receipt](../manifests/CC03.json) · [CC05 receipt](../manifests/CC05.json) · [GB02 gateway PR](https://github.com/Project-Helianthus/helianthus-gateway/pull/1847)
+
+The gateway's `TestDriversHostInstanceDocuments` checks option translation and planning. `TestGatewayHostRegistrationAdmitsConfiguredInstances` checks the enabled/unmatched and disabled/planned partition with no CAN factory selected. GB02 selects `NewFactory()` for its process path. A gateway-level simulated acquisition and command run remains open. The CC03 LINK and CC05 PCS whole-session receipts compare acquisitions, native readings and withdrawal across two lifecycles with empty sends. The CC05 Gree comparison is an opaque candidate snapshot.
+
+[Gateway option translation and planning](https://github.com/Project-Helianthus/helianthus-gateway/blob/main/cmd/gateway/drivers_test.go) · [Gateway registration partition](https://github.com/Project-Helianthus/helianthus-gateway/blob/main/cmd/gateway/gateway_host_assembly_test.go) · [Gateway factory selection](https://github.com/Project-Helianthus/helianthus-gateway/blob/main/cmd/gateway/drivers.go)
+
+## Additional CAN profiles
+
+- V108 exposes three native method names. Clock event, serial query and history query each return `command sends nothing` through the host.
+- Common projection and monitor have no documented commands for these profiles. Their independent host method inventories are empty.
+- Gree exposes native time and clock methods and a property method that submit to the simulated bus. The manual setpoint method requires an explicit deadline. Before submission the cut shows 295.15 K. A matching report changes the cut to 296.15 K and returns `reported`. A different interface name, interface index, family, unit, type, coordinate, or value, a receipt tied with submission, and a receipt after the deadline leave the call at `not reported` despite local submission. The test observes a simulated report and the host value. Hardware application is outside this receipt.
+
+[Independent profile and Gree tests](../twohost/can/profiles_test.go) · [Growatt native contracts](https://github.com/Project-Helianthus/helianthus-docs-canbus/tree/main/protocols/growatt) · [Gree command contract](https://github.com/Project-Helianthus/helianthus-docs-canbus/blob/main/protocols/gree/gree-vrf-can-command-contract.md)
+
+## Component evidence and follow-up
+
+- `TestSecondHostReplaysConfiguredProfiles` compares the semantic capture of two driver-owned host runs for Growatt profiles. `TestSecondHostCommandsMatchAcrossRuns` opens a package-local typed send path and compares its traces. These traces cover the V104 heartbeat and V108 command legs. The normal host still needs the driver to bind those send paths and dispatch through the discovered names, preserving observer silence and the V104 periodic cadence. The driver owns this at `instance.openProjectSend`, `Path.invokeNamed` and `nsBook.bindMethod`. [Host replay and typed send tests](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_host_test.go) · [Driver startup and dispatch](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory.go) · [Native method binding](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_namespace.go)
+- `TestGreeHostedSettingObservesMatchingReport` checks the running instance's package-local named dispatch and matching report. `TestEverySettingAndPropertyRowSendsExactlyOneFrameThroughTheRecordingSender` checks the broader Gree command inventory at the typed sender. `TestGreeVRFWriteOutcomeReceiptFences` covers the generation field at the public outcome function. The independent host exercises one property, both clocks and the manual setpoint. Other named settings and properties, plus generation replacement through the real host, remain open. [Instance readback test](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_gree_instance_test.go) · [Command inventory tests](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/rows/gree/sendproof_test.go) · [Receipt fences](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/gree_vrf_write_outcome_test.go)
+- `TestGatewayCANWholeSessionReplay` is the donor comparison. `TestCANSessionFactoryReplaysBothLifecycles` checks the driver replay path. The Gree candidate leg in the donor comparison covers classifier output. The driver-only replay uses package-local namespace insertion for that leg. The gateway owns a simulated integration check through its composition and consumer path. The check needs an injection point for the simulated source and sender at factory selection, or a supported simulated SocketCAN environment for the existing opener. [Whole-session tests](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_migration_session_test.go)
+- PCS exposes extended method names that its configured dispatch refuses. Whether the three legacy extended writes should become callable or be declared unavailable belongs to the CAN driver and its command contract. Keep the current fail-closed dispatch until that decision. [Extended admission and dispatch](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_send.go) · [Named refusal test](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_project_test.go)
