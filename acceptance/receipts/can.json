@@ -1,15 +1,23 @@
 {
   "issue": 298,
   "row": "QQ17",
-  "status": "partial",
+  "status": "simulated acceptance passed",
   "gateway": {
     "pr": "https://github.com/Project-Helianthus/helianthus-gateway/pull/1847",
-    "evidence": "configuration and constructor admission, plus a cross-compiled gateway binary and vcan test",
-    "low_voltage_integration": "GB04 checkout and acceptance module resolve the same CAN transport, CAN registry and SemReg modules",
-    "live_simulated_process": "pending execution in an isolated Linux vcan namespace",
+    "evidence": "GB02 configuration and constructor admission, plus simulated execution of the gateway process built from the GB04 candidate",
+    "low_voltage_integration": "GB04 candidate and acceptance module resolve the same CAN transport, CAN registry and SemReg modules",
+    "live_simulated_process": "passed against the GB04 Linux ARM64 candidate in a private network namespace containing only loopback and four Linux vcan interfaces",
     "live_test": "../twohost/can/gateway_linux_test.go",
     "live_test_name": "TestGatewayCANVcan",
     "live_test_scope": "four configured instance documents and their shared replay vectors; native MCP member and independent host parity, exact named command submission frames and existing refusals",
+    "live_test_exit_code": 0,
+    "live_test_elapsed_seconds": 4.43,
+    "passed_case_elapsed_seconds": {
+      "v104": 1.15,
+      "pcs-standard": 1.35,
+      "pcs-extended": 1.10,
+      "link-two-sources": 0.82
+    },
     "instances": ["v104", "pcs-standard", "pcs-extended", "link-two-sources"],
     "configuration_fixture": "../can/testdata/instances.json"
   },
@@ -18,9 +26,16 @@
     "checksums": "../go.sum",
     "comparison": "acceptance go list -m all and Linux gateway binary go version -m agree for CAN, CAN registry and SemReg"
   },
+  "merge_dependency": {
+    "name": "GB04",
+    "status": "pending",
+    "condition": "GB04 lands in gateway main and the merged CAN registry module matches the tested pin in the acceptance module"
+  },
   "independent_host": {
+    "status": "passed",
     "matrix_test": "../twohost/can/matrix_test.go",
     "profiles_test": "../twohost/can/profiles_test.go",
+    "cumulative_semreg_probes": "passed",
     "profiles": [
       {
         "profile": "Growatt V104",
@@ -40,7 +55,7 @@
       {"profile": "Growatt PCS standard", "acquisition": "semantic quantity and last-known native reading", "submitted": ["clock", "discovery"], "denied": ["extended time", "extended stack state", "extended secondary quantity", "extended update coordination"]},
       {"profile": "Growatt PCS extended", "acquisition": "semantic quantity and CC05 native readings", "submitted": ["clock", "discovery", "extended time"], "denied": ["extended stack state", "extended secondary quantity", "extended update coordination"], "availability_evidence": "TestLegacyIdentitiesRefuseTheOtherExtendedWrites verifies the existing refusals; the typed send tests exercise the legacy layouts"},
       {"profile": "Growatt LINK", "acquisition": "semantic quantity and CC03 native readings", "submitted": ["clock"]},
-      {"profile": "Gree VRF", "acquisition": "zone setpoint before and after observed readback", "submitted": ["time", "clock", "one property", "manual setpoint"], "reported": ["manual setpoint with matching in-deadline report"]}
+      {"profile": "Gree VRF", "acquisition": "zone setpoint before and after observed simulated readback", "submitted": ["time", "clock", "one property", "manual setpoint"], "reported": ["manual setpoint with matching in-deadline report"], "readback_test": "TestGreeNamedSettingReadback"}
     ]
   },
   "low_voltage_owner_evidence": {
@@ -56,7 +71,6 @@
     {"path": "../manifests/CC05.json", "case": "gree-candidate", "scope": "opaque candidate snapshot"}
   ],
   "open": [
-    "Execute TestGatewayCANVcan with the GB04 gateway in an isolated Linux namespace and record the results",
     "The gateway configuredFieldbusInstances composition exposes V104, PCS and LINK. V108, Common, Monitor and Gree have no configured gateway route",
     "Remaining Gree named command inventory and generation replacement at the host boundary"
   ],

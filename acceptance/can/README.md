@@ -1,10 +1,10 @@
 ---
-status: "partial"
+status: "simulated acceptance passed"
 ---
 
 # QQ17 CAN acceptance
 
-The receipt records the independent host observations and the open acceptance legs. [CAN receipt](../receipts/can.json) · [Issue #298](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/298)
+The receipt records the gateway and independent host results with simulated CAN traffic and the remaining coverage limits. [CAN receipt](../receipts/can.json) · [Issue #298](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/298)
 
 The independent test opens the enabled GB02 CAN instance documents one at a time with the CAN factory and SemReg host selected by the acceptance module. The module uses the merged CAN registry low-voltage driver. A replay peer supplies frames and records submissions. Consumers read the host's semantic cut and native tree and invoke methods through Prepare, Invoke and WaitOutcome. [Acceptance module](../go.mod) · [CAN registry PR #262](https://github.com/Project-Helianthus/helianthus-canbusreg/pull/262)
 
@@ -19,13 +19,17 @@ The independent test opens the enabled GB02 CAN instance documents one at a time
 
 [Independent GB02 matrix test](../twohost/can/matrix_test.go) · [CC03 receipt](../manifests/CC03.json) · [CC05 receipt](../manifests/CC05.json) · [GB02 gateway PR](https://github.com/Project-Helianthus/helianthus-gateway/pull/1847)
 
-The gateway's `TestDriversHostInstanceDocuments` checks option translation and planning. `TestGatewayHostRegistrationAdmitsConfiguredInstances` checks the enabled/unmatched and disabled/planned partition with no CAN factory selected. GB02 selects `NewFactory()` for its process path. GB04 supplies the CAN dependency selected by both test hosts. The CC03 LINK and CC05 PCS whole-session receipts compare acquisitions, native readings and withdrawal across two lifecycles with empty sends. The CC05 Gree comparison is an opaque candidate snapshot.
+The gateway's `TestDriversHostInstanceDocuments` checks option translation and planning. `TestGatewayHostRegistrationAdmitsConfiguredInstances` checks the enabled/unmatched and disabled/planned partition with no CAN factory selected. GB02 selects `NewFactory()` for its process path. The CC03 LINK and CC05 PCS whole-session receipts compare acquisitions, native readings and withdrawal across two lifecycles with empty sends. The CC05 Gree comparison is an opaque candidate snapshot.
 
 [Gateway option translation and planning](https://github.com/Project-Helianthus/helianthus-gateway/blob/main/cmd/gateway/drivers_test.go) · [Gateway registration partition](https://github.com/Project-Helianthus/helianthus-gateway/blob/main/cmd/gateway/gateway_host_assembly_test.go) · [Gateway factory selection](https://github.com/Project-Helianthus/helianthus-gateway/blob/main/cmd/gateway/drivers.go)
 
 ## Linux gateway replay
 
 `TestGatewayCANVcan` starts the unmodified gateway once per fixture configuration. It compares the gateway fixture with the independent host fixture and substitutes the Linux interface index in each explicit route context. A peer injects the existing frames on vcan. The test compares the MCP member identity, availability, exact value, unit and validity with the independent host's native rows. It checks source-specific LINK rows and that the PCS partial update retains the prior state-of-charge receipt. Each host uses its own receipt clock. The test invokes the same named methods through MCP and checks the exact bus frames for submissions and silence after refusals. [Gateway vcan test](../twohost/can/gateway_linux_test.go) · [Independent host vectors](../twohost/can/matrix_test.go)
+
+The orchestrator ran `TestGatewayCANVcan` against the GB04 Linux ARM64 candidate in a private network namespace with only loopback and four Linux vcan interfaces. The candidate's CAN registry module matched the acceptance module pin. The test exited 0 in 4.43 s. All four configured cases passed (`v104` in 1.15 s, `pcs-standard` in 1.35 s, `pcs-extended` in 1.10 s, and `link-two-sources` in 0.82 s). The independent host and cumulative SemReg probes also passed. [Acceptance module](../go.mod) · [Cumulative probes](../probes/README.md)
+
+QQ17 merge remains pending until GB04 lands in gateway main and its CAN registry module matches the tested pin. The gateway run covers the four configured instances. The independent host covers the Gree deadline and qualified report. Physical verification was outside the run.
 
 Use a disposable Linux environment with SocketCAN and vcan available, iproute2, permission to create an isolated network namespace, and both source trees and their Go modules available locally. Run from the semantic repository root. Set `QQ17_GATEWAY_CHECKOUT` to the absolute path of the GB04 gateway checkout or its merged equivalent, with the same CAN and SemReg modules as the acceptance module.
 
@@ -51,7 +55,7 @@ unshare --user --map-root-user --net sh -eu -c '
 )
 ```
 
-The test accepts only loopback and the four vcan links. It creates a fresh state directory per gateway process under `.tmp/codex-fix-r3` and keeps the process logs there. The gateway binary and test cross-compiled on macOS. The vcan process test still needs a Linux execution.
+The test accepts only loopback and the four vcan links. It creates a fresh state directory per gateway process under `.tmp/codex-fix-r3` and keeps the process logs there.
 
 ## Additional CAN profiles
 
