@@ -13604,6 +13604,14 @@
             "id": "helianthus.pack.evse",
             "version": "1.0.0"
           },
+          "id": "evse.limit.allocated_current_phase_active",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
           "id": "evse.limit.charging_enabled_until",
           "version": "1.0.0"
         },
@@ -13653,6 +13661,14 @@
             "version": "1.0.0"
           },
           "id": "evse.limit.recommended_current_phase",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.limit.recommended_current_phase_active",
           "version": "1.0.0"
         },
         {
@@ -18691,6 +18707,25 @@
               "id": "helianthus.pack.evse",
               "version": "1.0.0"
             },
+            "id": "evse.limit.allocated_current_phase_active",
+            "version": "1.0.0"
+          },
+          "canonical_unit": null,
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.dimension.phase",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
             "id": "evse.limit.charging_enabled_until",
             "version": "1.0.0"
           },
@@ -18844,6 +18879,25 @@
             "id": "unit.ampere",
             "version": "1.0.0"
           },
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.dimension.phase",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.limit.recommended_current_phase_active",
+            "version": "1.0.0"
+          },
+          "canonical_unit": null,
           "dimension": {
             "pack": {
               "id": "helianthus.pack.evse",
@@ -21505,7 +21559,7 @@
               "id": "helianthus.pack.evse",
               "version": "1.0.0"
             },
-            "id": "evse.limit.allocated_current_phase",
+            "id": "evse.limit.allocated_current_phase_active",
             "version": "1.0.0"
           },
           "effect": {
@@ -21515,7 +21569,17 @@
             },
             "id": "evse.effect.set_allocated_current_phase",
             "version": "1.0.0"
-          }
+          },
+          "parameters": [
+            {
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              },
+              "id": "evse.limit.allocated_current_phase",
+              "version": "1.0.0"
+            }
+          ]
         },
         {
           "ref": {
@@ -21725,7 +21789,7 @@
               "id": "helianthus.pack.evse",
               "version": "1.0.0"
             },
-            "id": "evse.limit.recommended_current_phase",
+            "id": "evse.limit.recommended_current_phase_active",
             "version": "1.0.0"
           },
           "effect": {
@@ -21735,7 +21799,17 @@
             },
             "id": "evse.effect.set_recommended_current_phase",
             "version": "1.0.0"
-          }
+          },
+          "parameters": [
+            {
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              },
+              "id": "evse.limit.recommended_current_phase",
+              "version": "1.0.0"
+            }
+          ]
         },
         {
           "ref": {

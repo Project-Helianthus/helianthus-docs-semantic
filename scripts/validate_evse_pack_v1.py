@@ -60,6 +60,8 @@ FIELD_CONTRACTS = {
     "evse.limit.configured_current": ("quantity", "unit.ampere", "evse.dimension.evse", True, None, ("0", 0, "1", 3)),
     "evse.limit.allocated_current": ("quantity", "unit.ampere", "evse.dimension.connector", True, None, ("0", 0, "1", 3)),
     "evse.limit.allocated_current_phase": ("quantity", "unit.ampere", "evse.dimension.phase", True, None, ("0", 0, "1", 3)),
+    "evse.limit.allocated_current_phase_active": ("boolean", None, "evse.dimension.phase", True, None, None),
+    "evse.limit.recommended_current_phase_active": ("boolean", None, "evse.dimension.phase", True, None, None),
     "evse.limit.actual_current": ("quantity", "unit.ampere", "evse.dimension.connector", True, None, ("0", 0, "1", 3)),
     "evse.status.connection": ("symbol", None, "evse.dimension.connector", True, ("evse.status.connection.connected", "evse.status.connection.disconnected"), None),
     "evse.status.charging": ("symbol", None, "evse.dimension.connector", True, ("evse.status.charging.charging", "evse.status.charging.complete", "evse.status.charging.idle"), None),
@@ -400,7 +402,7 @@ STAGES = ["admission", "dispatch", "acknowledgement", "readback", "terminal_outc
 OUTCOMES = ["rejected", "failed_no_contact", "acknowledged_unverified", "applied", "no_effect", "conflict", "indeterminate"]
 PORTAL_READS = {"evse.portal.read.evse": ("evse.service.evse", ("evse.ac.frequency", "evse.limit.configured_current", "evse.status.fault", "evse.status.readiness", "evse.status.supply", "evse.status.fault_cause", "evse.limit.charging_enabled_until", "evse.limit.discharging_enabled_until", "evse.limit.user_maximum_charge_current", "evse.limit.failsafe_current", "evse.configuration.randomization_delay_window", "evse.mode", "evse.mode_supported", "evse.ac.total_active_power", "evse.target.schedule_count", "evse.target.days", "evse.target.time_of_day", "evse.target.state_of_charge", "evse.target.added_energy", "evse.target.next_start", "evse.target.next_target_time", "evse.target.next_required_energy", "evse.target.next_state_of_charge", "evse.vehicle.approximate_efficiency")),
                 "evse.portal.read.connector": ("evse.service.connector", ("evse.limit.actual_current", "evse.limit.advertised_current", "evse.limit.allocated_current", "evse.status.charging", "evse.status.connection", "evse.status.interlock", "evse.status.state", "evse.limit.allocated_current_expiry", "evse.limit.minimum_charge_current", "evse.limit.maximum_discharge_current", "evse.ac.connected_phases", "evse.cevc.actor", "evse.cevc.brand_name", "evse.cevc.cevc_001", "evse.cevc.cevc_007", "evse.cevc.cevc_012", "evse.cevc.cevc_015", "evse.cevc.cevc_023", "evse.cevc.cevc_028", "evse.cevc.cevc_054", "evse.cevc.device_code", "evse.cevc.earliest_time_series_start_time", "evse.cevc.electrical_connection_id", "evse.cevc.hardware_revision", "evse.cevc.heartbeat_counter", "evse.cevc.heartbeat_timeout", "evse.cevc.heartbeat_timestamp", "evse.cevc.incentive_slot", "evse.cevc.incentive_slot_constraints", "evse.cevc.incentive_table", "evse.cevc.incentive_table_constraints", "evse.cevc.incentive_table_description", "evse.cevc.manufacturer_label", "evse.cevc.measurement_id", "evse.cevc.operating_state", "evse.cevc.permitted_value_set", "evse.cevc.scope_type", "evse.cevc.serial_number", "evse.cevc.slot_count_max", "evse.cevc.slot_count_min", "evse.cevc.slot_duration_min", "evse.cevc.slot_value_max", "evse.cevc.slot_value_min", "evse.cevc.slot_value_step_size", "evse.cevc.software_revision", "evse.cevc.tariff_constraints", "evse.cevc.tariff_description", "evse.cevc.tier", "evse.cevc.time_period", "evse.cevc.time_series_constraints_data", "evse.cevc.time_series_description_data", "evse.cevc.time_series_id", "evse.cevc.time_series_slot", "evse.cevc.time_series_type", "evse.cevc.time_series_writeable", "evse.cevc.unit", "evse.cevc.use_case_name", "evse.cevc.use_case_version", "evse.cevc.vendor_code", "evse.cevc.vendor_name", "evse.evcc.actor", "evse.evcc.brand_name", "evse.evcc.device_code", "evse.evcc.device_name", "evse.evcc.electrical_connection_id", "evse.evcc.evcc_006", "evse.evcc.evcc_007", "evse.evcc.evcc_017", "evse.evcc.evcc_018", "evse.evcc.evcc_019", "evse.evcc.hardware_revision", "evse.evcc.identification_id", "evse.evcc.identification_value", "evse.evcc.iso15118", "evse.evcc.key_id", "evse.evcc.key_name", "evse.evcc.manufacturer_description", "evse.evcc.manufacturer_label", "evse.evcc.measurement_id", "evse.evcc.one", "evse.evcc.operating_state", "evse.evcc.parameter_id", "evse.evcc.permitted_value_set", "evse.evcc.scope_type", "evse.evcc.serial_number", "evse.evcc.software_revision", "evse.evcc.use_case_name", "evse.evcc.use_case_version", "evse.evcc.value_type", "evse.evcc.vendor_code", "evse.evcc.vendor_name", "evse.evcem.ac_measured_phases", "evse.evcem.ac_measurement_variant", "evse.evcem.actor", "evse.evcem.brand_name", "evse.evcem.current", "evse.evcem.device_code", "evse.evcem.electrical_connection_id", "evse.evcem.hardware_revision", "evse.evcem.manufacturer_label", "evse.evcem.measurement_constraints_data", "evse.evcem.measurement_id", "evse.evcem.measurement_type", "evse.evcem.parameter_id", "evse.evcem.permitted_value_set", "evse.evcem.scope_type", "evse.evcem.serial_number", "evse.evcem.software_revision", "evse.evcem.timestamp", "evse.evcem.use_case_name", "evse.evcem.use_case_version", "evse.evcem.value_range_min", "evse.evcem.value_source", "evse.evcem.vendor_code", "evse.evcem.vendor_name", "evse.evcem.voltage_type", "evse.evcs.actor", "evse.evcs.bill_constraints_data", "evse.evcs.bill_data", "evse.evcs.bill_description_data", "evse.evcs.bill_writeable", "evse.evcs.brand_name", "evse.evcs.device_code", "evse.evcs.electrical_connection_id", "evse.evcs.evcs_009", "evse.evcs.hardware_revision", "evse.evcs.manufacturer_label", "evse.evcs.permitted_value_set", "evse.evcs.position", "evse.evcs.position_count_max", "evse.evcs.position_count_min", "evse.evcs.scope_type", "evse.evcs.serial_number", "evse.evcs.software_revision", "evse.evcs.supported_bill_type", "evse.evcs.total", "evse.evcs.use_case_name", "evse.evcs.use_case_version", "evse.evcs.vendor_code", "evse.evcs.vendor_name", "evse.evsecc.actor", "evse.evsecc.brand_name", "evse.evsecc.device_code", "evse.evsecc.device_name", "evse.evsecc.electrical_connection_id", "evse.evsecc.hardware_revision", "evse.evsecc.manufacturer_label", "evse.evsecc.operating_state", "evse.evsecc.permitted_value_set", "evse.evsecc.scope_type", "evse.evsecc.serial_number", "evse.evsecc.software_revision", "evse.evsecc.use_case_name", "evse.evsecc.use_case_version", "evse.evsecc.vendor_code", "evse.evsecc.vendor_name", "evse.evsoc.actor", "evse.evsoc.brand_name", "evse.evsoc.characteristic_context", "evse.evsoc.commodity_type", "evse.evsoc.current", "evse.evsoc.device_code", "evse.evsoc.electrical_connection_id", "evse.evsoc.evsoc_002", "evse.evsoc.hardware_revision", "evse.evsoc.manufacturer_label", "evse.evsoc.measurement_constraints_data", "evse.evsoc.measurement_id", "evse.evsoc.measurement_type", "evse.evsoc.permitted_value_set", "evse.evsoc.scope_type", "evse.evsoc.serial_number", "evse.evsoc.software_revision", "evse.evsoc.timestamp", "evse.evsoc.use_case_name", "evse.evsoc.use_case_version", "evse.evsoc.value_range_min", "evse.evsoc.value_source", "evse.evsoc.value_state", "evse.evsoc.vendor_code", "evse.evsoc.vendor_name", "evse.opev.actor", "evse.opev.brand_name", "evse.opev.device_code", "evse.opev.electrical_connection_id", "evse.opev.hardware_revision", "evse.opev.heartbeat_counter", "evse.opev.heartbeat_timeout", "evse.opev.heartbeat_timestamp", "evse.opev.is_limit_changeable", "evse.opev.last_error_code", "evse.opev.limit_category", "evse.opev.limit_type", "evse.opev.load_control_limit_data", "evse.opev.load_control_limit_description_data", "evse.opev.manufacturer_label", "evse.opev.measurement_id", "evse.opev.opev_004", "evse.opev.parameter_id", "evse.opev.permitted_value_set", "evse.opev.scale", "evse.opev.scope_type", "evse.opev.serial_number", "evse.opev.software_revision", "evse.opev.unit", "evse.opev.use_case_name", "evse.opev.use_case_version", "evse.opev.vendor_code", "evse.opev.vendor_name", "evse.oscev.actor", "evse.oscev.brand_name", "evse.oscev.device_code", "evse.oscev.electrical_connection_id", "evse.oscev.hardware_revision", "evse.oscev.heartbeat_counter", "evse.oscev.heartbeat_timeout", "evse.oscev.heartbeat_timestamp", "evse.oscev.is_limit_changeable", "evse.oscev.limit_category", "evse.oscev.limit_type", "evse.oscev.load_control_limit_data", "evse.oscev.load_control_limit_description_data", "evse.oscev.manufacturer_label", "evse.oscev.measurement_id", "evse.oscev.operating_state", "evse.oscev.parameter_id", "evse.oscev.permitted_value_set", "evse.oscev.scale", "evse.oscev.scope_type", "evse.oscev.serial_number", "evse.oscev.software_revision", "evse.oscev.unit", "evse.oscev.use_case_name", "evse.oscev.use_case_version", "evse.oscev.vendor_code", "evse.oscev.vendor_name")),
-                "evse.portal.read.phase": ("evse.service.phase", ("evse.ac.active_power", "evse.ac.current", "evse.ac.voltage", "evse.limit.allocated_current_phase", "evse.limit.recommended_current_phase", "evse.limit.vehicle_minimum_current_phase", "evse.limit.vehicle_maximum_current_phase")),
+                "evse.portal.read.phase": ("evse.service.phase", ("evse.ac.active_power", "evse.ac.current", "evse.ac.voltage", "evse.limit.allocated_current_phase", "evse.limit.allocated_current_phase_active", "evse.limit.recommended_current_phase", "evse.limit.recommended_current_phase_active", "evse.limit.vehicle_minimum_current_phase", "evse.limit.vehicle_maximum_current_phase")),
                 "evse.portal.read.session": ("evse.service.session", ("evse.energy.session", "evse.session.identifier", "evse.session.start", "evse.session.duration", "evse.energy.session_discharged", "evse.session.rfid_token", "evse.session.communication_standard", "evse.session.asymmetric_charging", "evse.demand.minimum_energy", "evse.demand.optimal_energy", "evse.demand.maximum_energy", "evse.demand.departure_time", "evse.summary.energy_grid", "evse.summary.energy_self_produced", "evse.summary.self_produced_ratio", "evse.summary.cost", "evse.summary.currency", "evse.summary.end")),
                 "evse.portal.read.meter": ("evse.service.meter", ("evse.energy.lifetime", "evse.energy.lifetime_exported", "evse.accuracy.measured", "evse.accuracy.ratio_maximum", "evse.accuracy.measured_minimum_active_current", "evse.accuracy.measured_maximum_active_current", "evse.accuracy.range_minimum_active_current", "evse.accuracy.range_maximum_active_current", "evse.accuracy.measured_minimum_active_power", "evse.accuracy.measured_maximum_active_power", "evse.accuracy.range_minimum_active_power", "evse.accuracy.range_maximum_active_power")),
                 "evse.portal.read.vehicle": ("evse.service.vehicle", ("evse.vehicle.state_of_charge", "evse.vehicle.battery_capacity", "evse.vehicle.state_of_health", "evse.vehicle.travel_range", "evse.vehicle.identifier", "evse.vehicle.minimum_power", "evse.vehicle.maximum_power", "evse.vehicle.standby_power", "evse.vehicle.sleep", "evse.vehicle.connection", "evse.vehicle.ac_power"))}
@@ -435,8 +437,8 @@ NEW_OPERATIONS = {
     'evse.operation.set_target': ('evse.capability.set_target', 'evse.target.time_of_day', 'evse.effect.set_target', ('evse.target.added_energy', 'evse.target.days', 'evse.target.state_of_charge')),
     'evse.operation.clear_targets': ('evse.capability.clear_targets', 'evse.target.schedule_count', 'evse.effect.clear_targets', ()),
     'evse.operation.set_evse_mode': ('evse.capability.set_evse_mode', 'evse.mode', 'evse.effect.set_evse_mode', ()),
-    'evse.operation.set_allocated_current_phase': ('evse.capability.set_allocated_current_phase', 'evse.limit.allocated_current_phase', 'evse.effect.set_allocated_current_phase', ()),
-    'evse.operation.set_recommended_current_phase': ('evse.capability.set_recommended_current_phase', 'evse.limit.recommended_current_phase', 'evse.effect.set_recommended_current_phase', ()),
+    'evse.operation.set_allocated_current_phase': ('evse.capability.set_allocated_current_phase', 'evse.limit.allocated_current_phase_active', 'evse.effect.set_allocated_current_phase', ('evse.limit.allocated_current_phase',)),
+    'evse.operation.set_recommended_current_phase': ('evse.capability.set_recommended_current_phase', 'evse.limit.recommended_current_phase_active', 'evse.effect.set_recommended_current_phase', ('evse.limit.recommended_current_phase',)),
     'evse.operation.set_failsafe_current': ('evse.capability.set_failsafe_current', 'evse.limit.failsafe_current', 'evse.effect.set_failsafe_current', ()),
 }
 NEW_EFFECTS = {
@@ -448,10 +450,19 @@ NEW_EFFECTS = {
     'evse.effect.set_target': ('evse.operation.set_target', 'evse.target.time_of_day'),
     'evse.effect.clear_targets': ('evse.operation.clear_targets', 'evse.target.schedule_count'),
     'evse.effect.set_evse_mode': ('evse.operation.set_evse_mode', 'evse.mode'),
-    'evse.effect.set_allocated_current_phase': ('evse.operation.set_allocated_current_phase', 'evse.limit.allocated_current_phase'),
-    'evse.effect.set_recommended_current_phase': ('evse.operation.set_recommended_current_phase', 'evse.limit.recommended_current_phase'),
+    'evse.effect.set_allocated_current_phase': ('evse.operation.set_allocated_current_phase', 'evse.limit.allocated_current_phase_active'),
+    'evse.effect.set_recommended_current_phase': ('evse.operation.set_recommended_current_phase', 'evse.limit.recommended_current_phase_active'),
     'evse.effect.set_failsafe_current': ('evse.operation.set_failsafe_current', 'evse.limit.failsafe_current'),
 }
+PHASE_OPERATIONS = {
+    "evse.operation.set_allocated_current_phase",
+    "evse.operation.set_recommended_current_phase",
+}
+PHASE_CASES = {
+    "set": {"active": True, "current": "required"},
+    "deactivate": {"active": False, "current": "optional_ignored"},
+}
+PHASE_SERVICE = {"pack": PACK, "id": "evse.service.phase", "version": "1.0.0"}
 EVENTS = {
     'evse.event.fault': {'service': 'evse.service.evse', 'trigger': 'evse.status.fault_cause', 'condition': 'changed', 'payload': (), 'origin': 'emitted'},
     'evse.event.rfid': {'service': 'evse.service.session', 'trigger': 'evse.session.rfid_token', 'condition': 'changed', 'payload': (), 'origin': 'emitted'},
@@ -607,6 +618,11 @@ def check_new_operations(operations):
         expected = {"id", "ref", "capability", "arguments", "effect_rule", "order"}
         if parameters:
             expected.add("parameters")
+        if ident in PHASE_OPERATIONS:
+            expected.add("phase_current_cases")
+            cases = item.get("phase_current_cases")
+            if json.dumps(cases, sort_keys=True) != json.dumps(PHASE_CASES, sort_keys=True):
+                raise ValueError("phase current case declarations")
         if set(item) != expected or item.get("capability") != capability or tuple(item.get("arguments", ())) != (argument,) or item.get("effect_rule") != effect or tuple(item.get("parameters", ())) != parameters:
             raise ValueError("operation association")
 
@@ -713,6 +729,74 @@ def mutate(catalog, mutation):
         raise ValueError("unknown vector mutation")
 
 
+def phase_current_fields(fields, state_field, current_field):
+    values = {}
+    for item in fields:
+        field, value = item["id"], item["value"]
+        if field in values:
+            raise ValueError("duplicate phase field")
+        if field == state_field:
+            if set(value) != {"kind", "boolean"} or value["kind"] != "boolean" or type(value["boolean"]) is not bool:
+                raise ValueError("phase state must be boolean")
+            values[field] = value["boolean"]
+        elif field == current_field:
+            if set(value) != {"kind", "quantity"} or value["kind"] != "quantity":
+                raise ValueError("phase current must be a quantity")
+            quantity = value["quantity"]
+            if set(quantity) != {"unit", "number"} or quantity["unit"] != "unit.ampere":
+                raise ValueError("phase current must be in amperes")
+            number = quantity["number"]
+            coefficient, _ = decimal(number)
+            _, maximum = contract_bounds(FIELD_CONTRACTS[field][-1])
+            if coefficient < 0 or (maximum is not None and decimal_less(maximum, number)):
+                raise ValueError("phase current outside field range")
+            values[field] = number
+        else:
+            raise ValueError("undeclared phase field")
+    return values
+
+
+def phase_current_result(operation, target, arguments, readback=None):
+    """Evaluate the pack cases after kernel route and evidence resolution."""
+    if target["service"] != PHASE_SERVICE:
+        raise ValueError("phase service required")
+    state_field = operation["arguments"][0]
+    current_field = operation["parameters"][0]
+    values = phase_current_fields(arguments, state_field, current_field)
+    if state_field not in values:
+        raise ValueError("phase state required")
+    active = values[state_field]
+    cases = operation["phase_current_cases"]
+    case = cases["set" if active else "deactivate"]
+    if case["current"] == "required" and current_field not in values:
+        raise ValueError("active phase current required")
+    result = {"case": "set" if active else "deactivate", "state_effect": "unknown", "arguments": values}
+    if readback is None or readback["target"] != target or readback["qualified_current"] is not True:
+        return result
+    try:
+        observed = phase_current_fields(readback["fields"], state_field, current_field)
+    except ValueError:
+        return result
+    result["observed"] = observed
+    if state_field in observed:
+        result["state_effect"] = "confirms" if observed[state_field] == active else "contradicts"
+    return result
+
+
+def validate_phase_current_vectors(document):
+    operations = {item["id"]: item for item in document["catalog"]["definitions"]["operations"]}
+    vectors = document["phase_current_vectors"]
+    exact({vector["operation"] for vector in vectors}, PHASE_OPERATIONS, "phase current vector operations")
+    for vector in vectors:
+        operation = operations[vector["operation"]]
+        expected = vector["expect"]
+        try:
+            result = phase_current_result(operation, **vector["input"])
+        except ValueError as error:
+            result = {"error": str(error)}
+        exact(result, expected, f"phase current vector {vector['id']}")
+
+
 def validate_document(document):
     if document.get("contract") != "helianthus.semantic.pack.evse.acceptance/v1" or document.get("pack_contract") != "helianthus.pack.evse/v1":
         raise ValueError("contract ID")
@@ -734,6 +818,7 @@ def validate_document(document):
                     raise ValueError(f"{vector.get('id')}: {error}") from error
             else:
                 raise ValueError(f"{vector.get('id')}: accepted")
+    validate_phase_current_vectors(document)
 
 
 def main():

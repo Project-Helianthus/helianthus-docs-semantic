@@ -469,6 +469,49 @@ it cannot admit this operation. Another exact qualified native owner may expose
 the generic shape only when its own route and action-time authority contract
 permit it.
 
+### Per-phase current limits
+
+| Operation | Required state argument and effect fact | Current parameter and readback fact | Role |
+| --- | --- | --- | --- |
+| `evse.operation.set_allocated_current_phase` | `evse.limit.allocated_current_phase_active` | `evse.limit.allocated_current_phase` | Overload protection, obligation |
+| `evse.operation.set_recommended_current_phase` | `evse.limit.recommended_current_phase_active` | `evse.limit.recommended_current_phase` | Self-consumption, recommendation |
+
+Each operation uses its own `evse.capability.set_allocated_current_phase` or
+`evse.capability.set_recommended_current_phase` on the exact
+`evse.service.phase` instance. Resolve that phase through
+`evse.relation.connector_phase` for the connector associated with the EVSE
+and, for a vehicle route, with the vehicle. Admission requires the qualified
+active capability and its current setting-owner route. An allocation and a
+recommendation on the same phase are independent.
+
+The `phase_current_cases` in the acceptance vectors define the two cases.
+A set supplies boolean `true` and the corresponding exact nonnegative
+quantity in `unit.ampere`, including an explicit zero. Deactivation
+supplies boolean `false`. It may omit the quantity, or carry a supplied
+quantity whose presence is preserved and whose magnitude has no effect while
+inactive. Reject a missing state, a set without a quantity, or a duplicate,
+undeclared, wrong-role or wrong-unit argument. An omitted native active flag
+does not by itself establish an effective state or supply a canonical argument.
+
+Each existing `evse.effect.set_allocated_current_phase` or
+`evse.effect.set_recommended_current_phase` tests the explicit boolean on
+that same phase against the requested state. Qualified current-generation
+readback of that state and the corresponding current fact reports whether the
+limit is effective and whether a magnitude was supplied. Active readback with
+no magnitude leaves the effective amperes unknown. While inactive, a supplied
+magnitude remains evidence and is not an effective cap. A partial observation
+preserves permitted last-known-good evidence with its original lineage and
+freshness. It does not fill a missing field in the new observation. An
+acknowledgement, a stale observation, or readback from another phase or role
+does not confirm the effect.
+
+OPEV and OSCEV scenario 1 distinguish these roles and the active state.
+Phase duration, expiry, and command deadlines are unspecified here. The
+scenario descriptions mention a period without an unambiguous phase field
+contract. Changeability, measurement linkage and permitted-value presence
+need qualified native evidence. The connector-wide allocation, release and
+expiry retain their connector scope and existing effect rules.
+
 ## Lifecycle, counters, and projection loss
 
 Source epoch, driver generation, semantic revision, qualification, activation,

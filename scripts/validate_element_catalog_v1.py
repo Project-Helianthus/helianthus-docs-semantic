@@ -329,10 +329,19 @@ def load_vector_pack(path, model):
     for item in defs.get("fields", []):
         qualifiers = tuple(dimension(ident) for ident in item.get("qualifiers", ()))
         model.field(item_key(item["ref"]), item["kind"], dimension(item["dimension"]), qualifiers)
+    load_phase_current_parameters(defs.get("operations", []), model, pack)
     load_qualifier_dimensions(defs, model, dimension)
     for item in defs.get("relations", []):
         ends = tuple(tuple(dimension(ident) for ident in endpoint_ids(path, item[side])) for side in ("from", "to"))
         model.relation(item_key(item["ref"]), ends, item["cardinality"])
+
+
+def load_phase_current_parameters(operations, model, pack):
+    for item in operations:
+        if "phase_current_cases" in item:
+            model.agree(item_key(item["ref"]), "operation", "phase current parameters",
+                        tuple(pack_key(pack, field, pack["version"]) for field in item["parameters"]),
+                        operation_parameter_keys)
 
 
 def load_qualifier_dimensions(defs, model, dimension):
@@ -381,6 +390,10 @@ def load_storage_pack(path, model):
 def release_signature(record):
     """Compare the literal without conflating JSON false with numeric zero."""
     return json.dumps(record['release'], sort_keys=True) if 'release' in record else None
+
+
+def operation_parameter_keys(record):
+    return tuple(optional_key(item) for item in record.get("parameters", ()))
 
 
 def metadata_agreements(metadata):

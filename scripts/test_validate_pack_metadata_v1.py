@@ -64,9 +64,38 @@ def check_release_metadata(baseline):
     print("PV and EVSE release literals: catalog parity and closed-shape mutations PASS")
 
 
+def check_phase_current_metadata(baseline):
+    for role in ("allocated", "recommended"):
+        operation_id = f"evse.operation.set_{role}_current_phase"
+        operation = next(item for item in operations(baseline) if item["ref"]["id"] == operation_id)
+        current = f"evse.limit.{role}_current_phase"
+        assert operation["argument"]["id"] == current + "_active"
+        assert operation["service"]["id"] == "evse.service.phase"
+        assert [item["id"] for item in operation["parameters"]] == [current]
+        assert "release" not in operation
+        for path, changed in (
+            (("id",), "evse.limit.allocated_current"),
+            (("version",), "9.9.9"),
+            (("pack", "id"), "helianthus.pack.other"),
+            (("pack", "version"), "9.9.9"),
+        ):
+            candidate = copy.deepcopy(baseline)
+            parameter = next(item for item in operations(candidate)
+                             if item["ref"]["id"] == operation_id)["parameters"][0]
+            for component in path[:-1]:
+                parameter = parameter[component]
+            parameter[path[-1]] = changed
+            rejects(candidate)
+        candidate = copy.deepcopy(baseline)
+        next(item for item in operations(candidate) if item["ref"]["id"] == operation_id).pop("parameters")
+        rejects(candidate)
+    print("phase current metadata: 10 parameter mutations rejected")
+
+
 def main():
     baseline = module.load(module.FIXTURE); module.validate(baseline); registry = module.Registry(baseline["packs"])
     check_release_metadata(baseline)
+    check_phase_current_metadata(baseline)
     packs = registry.packs(); packs[0]["id"] = "mutated"; assert registry.packs()[0]["id"] != "mutated"
     field = baseline["packs"][0]["fields"][0]; unit = registry.canonical_unit(field["ref"])
     if unit: unit["id"] = "mutated"; assert registry.canonical_unit(field["ref"])["id"] != "mutated"
