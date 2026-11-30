@@ -561,8 +561,9 @@ IncentiveTable units apply only when the owner establishes their applicability
 to the selected tariff. Project currency as given, energy-denominated price
 as currency per joule, percentages as ratios, and emission intensity as
 kilograms per joule. A bare scaled number with no established kind and unit
-stays native evidence. [CEVC-sc1–sc4][coord-actors],
-[merged actor and remote-source reference][coord-actors-change],
+stays native evidence. The CEVC role assignments above use the “Actors and
+use cases” section of `api/_candidate/eebus-remote-sources-v1.md` as merged
+in [eeBUS documentation PR 201][coord-actors].
 [SPINE TimeSeries §5.3.29 and IncentiveTable §§4.3.14 and 5.2.1][coord-spine]
 
 #### Setting cases and observed effect
@@ -586,14 +587,15 @@ The adapter must resolve the exact writable series or tariff and establish
 field-level support and merge behavior before translating a typed patch.
 Unresolved or ambiguous selectors, unsupported fields, missing grants, and
 wrong peers yield no dispatch. The eeBUS documentation owner defines native
-selection and dispatch. The bound-client test `TestPeerCEVCTimeSeriesLimit`
-covers the curve selector and effects at the eeBUS edge.
-`TestPeerCEVCIncentiveTable` covers the tariff selector and the description
-and values effects. Serving admission depends on the actor contract and the
-applicable capability and authority.
-[CEVC-sc2–sc3][coord-actors], [curve exemplar][coord-series],
-[description and value exemplar][coord-incentive],
-[merged exemplar changes][coord-exemplars-change]
+selection and dispatch. The write, inverse and readback evidence for these
+cases comes from the bound-client tests as merged in eeBUS registry PR 281.
+[`TestPeerCEVCTimeSeriesLimit`][coord-series] in
+`driver/examples/peer/peer_cevc_series_test.go` covers the curve selector
+and effects. [`TestPeerCEVCIncentiveTable`][coord-incentive] in
+`driver/examples/peer/peer_cevc_incentive_test.go` covers the tariff selector
+and the separate description and values effects. Serving admission depends
+on the actor contract and the applicable capability and authority.
+[CEVC-sc2–sc3][coord-actors]
 
 Capture acknowledgement separately for each dispatch, including description
 and values. Confirm with qualified current-generation readback of the same
@@ -739,14 +741,12 @@ evse.operation.change_vehicle_tariff_description
 ```
 
 [coord-topology]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#entities
-[coord-actors]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-remote-sources-v1.md#actors-and-use-cases
-[coord-actors-change]: https://github.com/Project-Helianthus/helianthus-docs-eebus/pull/201/files
+[coord-actors]: https://github.com/Project-Helianthus/helianthus-docs-eebus/pull/201/files
 [coord-ev-leaf]: https://github.com/Project-Helianthus/helianthus-eebusreg/tree/main/driver/output/ev
 [coord-ledger]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/protocols/eebus-normative-source-ledger.md
 [coord-spine]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/protocols/spine-resources-1.3.0.md
-[coord-series]: https://github.com/Project-Helianthus/helianthus-eebusreg/blob/main/driver/examples/peer/peer_cevc_series_test.go
-[coord-incentive]: https://github.com/Project-Helianthus/helianthus-eebusreg/blob/main/driver/examples/peer/peer_cevc_incentive_test.go
-[coord-exemplars-change]: https://github.com/Project-Helianthus/helianthus-eebusreg/pull/281/files
+[coord-series]: https://github.com/Project-Helianthus/helianthus-eebusreg/pull/281/files
+[coord-incentive]: https://github.com/Project-Helianthus/helianthus-eebusreg/pull/281/files
 
 ## Lifecycle, counters, and projection loss
 

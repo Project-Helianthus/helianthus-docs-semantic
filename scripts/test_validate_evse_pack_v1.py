@@ -775,11 +775,22 @@ def test_coordination_pack_leaves_native_dispatch_to_owner():
     assert "[coord-incentive]" in coordination
 
 
+def test_coordination_evidence_uses_merged_changes():
+    text = validator.DOCUMENT.read_text(encoding="utf-8")
+    references = dict(line[1:].split("]: ", 1) for line in text.splitlines() if line.startswith("[coord-"))
+    upstream = "https://github.com/Project-Helianthus/"
+    assert references["coord-actors"] == upstream + "helianthus-docs-eebus/pull/201/files"
+    exemplars = upstream + "helianthus-eebusreg/pull/281/files"
+    assert references["coord-series"] == exemplars
+    assert references["coord-incentive"] == exemplars
+
+
 def check_coordination_contract(document):
     check_coordination_identity(document)
     test_coordination_read_quantity_bounds()
     test_coordination_readback_accepts_read_only_fields()
     test_coordination_pack_leaves_native_dispatch_to_owner()
+    test_coordination_evidence_uses_merged_changes()
 
 
 def main():
