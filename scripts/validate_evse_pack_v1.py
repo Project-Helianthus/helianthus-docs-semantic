@@ -477,7 +477,7 @@ MAPPINGS = {
 
 
 VEHICLE_SERVICE = "evse.service.vehicle"
-PEER_ROLES = ('energy_broker', 'energy_guard')
+PEER_ROLES = ('cem', 'energy_broker', 'energy_guard')
 COORDINATION_FIELDS = {
     'key.series': ('quantity', 'unit.one', ('series',), (), None),
     'key.series_slot': ('quantity', 'unit.one', ('series', 'series_slot'), (), None),
@@ -530,6 +530,7 @@ COORDINATION_FIELDS = {
     'peer.counter': ('quantity', 'unit.one', ('peer_role',), (), None),
     'peer.timestamp': ('time', None, ('peer_role',), (), None),
     'peer.operating_state': ('symbol', None, ('peer_role',), ('failure', 'normal_operation'), None),
+    'peer.last_error_code': ('text', None, ('peer_role',), (), None),
 }
 COORDINATION_OPERATIONS = {
     'change_vehicle_power_curve': ('curve.slots_present', 'energy_guard', 'series',
@@ -974,6 +975,13 @@ def coordination_value(name, value):
             raise ValueError("invalid coordination presence argument")
     elif kind == "symbol":
         check_coordination_symbol(name, value, symbols)
+    elif name == "peer.last_error_code":
+        code = value.get("text")
+        if (set(value) != {"kind", "text"} or not isinstance(code, str)
+                or unicodedata.normalize("NFC", code) != code
+                or len(code.encode("utf-8")) > 4096
+                or any(unicodedata.category(char) == "Cc" and char not in "\t\n\r" for char in code)):
+            raise ValueError("invalid kernel error code text")
     elif kind == "text" and (set(value) != {"kind", kind} or not isinstance(value[kind], str) or not value[kind]):
         raise ValueError("invalid coordination text")
 
@@ -1209,6 +1217,29 @@ def validate_coordination_reads(document):
                         ("plan", ("series", "series_slot"))}, "coordination reads")
 
 
+def coordination_peer_read(selector, observation):
+    """Select current fields from a qualified vehicle cut for one peer role."""
+    if selector["role"] not in PEER_ROLES:
+        raise ValueError("unknown coordination peer role")
+    if observation["selector"] != selector:
+        return {}
+    values = coordination_read(observation["fields"], "peer", ("peer_role",))
+    timeout = values.get("peer.timeout")
+    if selector["role"] == "cem" and timeout is not None:
+        check_coordination_quantity("peer.timeout", timeout, "unit.second", (None, None, "4", 0))
+    return values
+
+
+def validate_coordination_peer_reads(document):
+    for vector in document["coordination_peer_read_vectors"]:
+        try:
+            values = coordination_peer_read(vector["selector"], vector["observation"])
+        except ValueError as error:
+            exact(str(error), vector.get("error"), vector["id"])
+        else:
+            exact(values, vector["expect"], vector["id"])
+
+
 def validate_document(document):
     if document.get("contract") != "helianthus.semantic.pack.evse.acceptance/v1" or document.get("pack_contract") != "helianthus.pack.evse/v1":
         raise ValueError("contract ID")
@@ -1233,6 +1264,7 @@ def validate_document(document):
     validate_phase_current_vectors(document)
     validate_coordination_vectors(document)
     validate_coordination_reads(document)
+    validate_coordination_peer_reads(document)
 
 
 def main():

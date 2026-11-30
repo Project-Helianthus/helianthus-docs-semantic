@@ -696,6 +696,7 @@ class Matter161TargetTests(unittest.TestCase):
             'evse.coordination.key.time_slot',
             'evse.coordination.key.time_table',
             'evse.coordination.peer.counter',
+            'evse.coordination.peer.last_error_code',
             'evse.coordination.peer.operating_state',
             'evse.coordination.peer.timeout',
             'evse.coordination.peer.timestamp',

@@ -29484,11 +29484,71 @@
         "arm": "eebus",
         "evidence": [
           "api/v1/packs/evse-v1.md",
-          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295"
+          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295",
+          "https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#ev-actor-diagnosis"
         ]
       },
       "attributes": {
         "value_kind": "quantity",
+        "subject": {
+          "status": "resolved",
+          "dimension": {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          },
+          "kind": "resource.vehicle"
+        },
+        "aggregation": "not_applicable",
+        "direction": "not_applicable",
+        "qualifiers": [
+          {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.coordination_peer_role",
+            "version": "1.0.0"
+          }
+        ]
+      }
+    },
+    {
+      "ref": {
+        "owner": {
+          "kind": "pack",
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          }
+        },
+        "id": "evse.coordination.peer.last_error_code",
+        "version": "1.0.0"
+      },
+      "element_kind": "fact",
+      "disposition": "member",
+      "planes": [
+        "diagnostic"
+      ],
+      "admission": {
+        "arm": "eebus",
+        "evidence": [
+          "api/v1/packs/evse-v1.md",
+          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/301",
+          "https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#ev-actor-diagnosis"
+        ]
+      },
+      "attributes": {
+        "value_kind": "text",
         "subject": {
           "status": "resolved",
           "dimension": {
@@ -29542,7 +29602,8 @@
         "arm": "eebus",
         "evidence": [
           "api/v1/packs/evse-v1.md",
-          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295"
+          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295",
+          "https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#ev-actor-diagnosis"
         ]
       },
       "attributes": {
@@ -29600,7 +29661,8 @@
         "arm": "eebus",
         "evidence": [
           "api/v1/packs/evse-v1.md",
-          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295"
+          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295",
+          "https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#ev-actor-diagnosis"
         ]
       },
       "attributes": {
@@ -29658,7 +29720,8 @@
         "arm": "eebus",
         "evidence": [
           "api/v1/packs/evse-v1.md",
-          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295"
+          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295",
+          "https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#ev-actor-diagnosis"
         ]
       },
       "attributes": {
@@ -32448,13 +32511,15 @@
         "arm": "eebus",
         "evidence": [
           "api/v1/packs/evse-v1.md",
-          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295"
+          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295",
+          "https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#ev-actor-diagnosis"
         ]
       },
       "attributes": {
         "role": "qualifier",
         "value_kind": "symbol",
         "symbols": [
+          "cem",
           "energy_broker",
           "energy_guard"
         ]

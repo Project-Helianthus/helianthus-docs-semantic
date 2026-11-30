@@ -12692,6 +12692,14 @@
             "id": "helianthus.pack.evse",
             "version": "1.0.0"
           },
+          "id": "evse.coordination.peer.last_error_code",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
           "id": "evse.coordination.peer.operating_state",
           "version": "1.0.0"
         },
@@ -17196,6 +17204,25 @@
             "id": "unit.one",
             "version": "1.0.0"
           },
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.coordination.peer.last_error_code",
+            "version": "1.0.0"
+          },
+          "canonical_unit": null,
           "dimension": {
             "pack": {
               "id": "helianthus.pack.evse",

@@ -912,6 +912,7 @@ def main():
     print(f"phase current cases: {len(document['phase_current_vectors'])} vectors valid")
     check_phase_readback_target(document)
     check_coordination_contract(document)
+    print(f"vehicle peer diagnosis: {len(document['coordination_peer_read_vectors'])} vectors valid")
     print("close_decimal_interval: PASS")
     check_si_units(document)
     TestAllocatedCurrentPhaseStaysOffConnector(document)
