@@ -62,11 +62,25 @@ func (p *peer) Submit(frame canbus.Frame) (periodic.Submission, error) {
 
 func openSite(t *testing.T, cfg host.InstanceConfig, script replay.Script) (context.Context, *host.Site, *peer) {
 	t.Helper()
+	ctx, site, p := startSite(t, cfg, script, func() time.Duration { return time.Millisecond })
+	assertQuietBus(t, p)
+	return ctx, site, p
+}
+
+func assertQuietBus(t *testing.T, p *peer) {
+	t.Helper()
+	if frames := p.bus.Frames(); len(frames) != 0 {
+		t.Fatalf("acquisition submitted %d frames", len(frames))
+	}
+}
+
+func startSite(t *testing.T, cfg host.InstanceConfig, script replay.Script, now func() time.Duration) (context.Context, *host.Site, *peer) {
+	t.Helper()
 	source, err := replay.Open(script)
 	if err != nil {
 		t.Fatal(err)
 	}
-	bus, err := replay.NewBus(func() time.Duration { return time.Millisecond })
+	bus, err := replay.NewBus(now)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,9 +125,6 @@ func openSite(t *testing.T, cfg host.InstanceConfig, script replay.Script) (cont
 	case <-drained:
 	case <-ctx.Done():
 		t.Fatalf("receive loop: %v", ctx.Err())
-	}
-	if frames := bus.Frames(); len(frames) != 0 {
-		t.Fatalf("acquisition submitted %d frames", len(frames))
 	}
 	return ctx, site, p
 }

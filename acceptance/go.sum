@@ -1,7 +1,7 @@
 github.com/Project-Helianthus/helianthus-canbus v0.0.0-20261125185731-7e636d3b3361 h1:igMtxxuo7Yot29s5vrAJSU+0f644yOcx8tcAaFWhJeE=
 github.com/Project-Helianthus/helianthus-canbus v0.0.0-20261125185731-7e636d3b3361/go.mod h1:kzIUMrpUktsj0JMYU5Tl+g56Qsi4uM4kbOKAOnpKn34=
-github.com/Project-Helianthus/helianthus-canbusreg v0.0.0-20261129224402-1dbaae40a5f9 h1:q7uEvEodnmEm6/LGsV6DLSBEO+UpMt/3h2CQPs0ezPY=
-github.com/Project-Helianthus/helianthus-canbusreg v0.0.0-20261129224402-1dbaae40a5f9/go.mod h1:To1M2IHHCUVUUeHxHGHAp5+WLCLpVL1MgsBqZXv2NsM=
+github.com/Project-Helianthus/helianthus-canbusreg v0.0.0-20261130023741-c7a121a2eff3 h1:/RjaVRyEfzGUR8/jgIguDI0k6yGKAfE16TX6ihFLKDQ=
+github.com/Project-Helianthus/helianthus-canbusreg v0.0.0-20261130023741-c7a121a2eff3/go.mod h1:To1M2IHHCUVUUeHxHGHAp5+WLCLpVL1MgsBqZXv2NsM=
 github.com/Project-Helianthus/helianthus-semreg v0.0.0-20261124081710-143dd2995a0f h1:o2K4J7EMbyl3w1lCkTEh0iu22HfXF7nCweB5z4tNjjs=
 github.com/Project-Helianthus/helianthus-semreg v0.0.0-20261124081710-143dd2995a0f/go.mod h1:Nk9VAXLA7iJBXbWPRL6s5+DWqc2OJkUzg8zdlDdUdes=
 github.com/Project-Helianthus/helianthus-semreg v0.0.0-20261124100158-93b56d48797e h1:ya/niokvAejA+4mgp1yOgcJiqlgGrErRJcIoklyHBUM=

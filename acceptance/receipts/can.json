@@ -5,6 +5,7 @@
   "gateway": {
     "pr": "https://github.com/Project-Helianthus/helianthus-gateway/pull/1847",
     "evidence": "configuration and constructor admission",
+    "low_voltage_integration": "GB04 pin update and simulated gateway acquisition-to-consumer and named command proof remain open",
     "live_simulated_process": "open",
     "instances": ["v104", "pcs-standard", "pcs-extended", "link-two-sources"],
     "configuration_fixture": "../can/testdata/instances.json"
@@ -17,8 +18,19 @@
     "matrix_test": "../twohost/can/matrix_test.go",
     "profiles_test": "../twohost/can/profiles_test.go",
     "profiles": [
-      {"profile": "Growatt V104", "acquisition": "semantic quantity", "commands": "observer silent; inverter heartbeat unbound in host"},
-      {"profile": "Growatt V108", "acquisition": "semantic quantity", "commands": "clock event, serial query and history query unbound in host"},
+      {
+        "profile": "Growatt V104",
+        "acquisition": "semantic quantity",
+        "test": "TestSecondHostLowVoltageProfiles/v104-inverter",
+        "commands": "the configured observer sends nothing, including after an inbound heartbeat; the explicitly configured inverter sends the standard heartbeat at one-second cadence from startup"
+      },
+      {
+        "profile": "Growatt V108",
+        "acquisition": "semantic quantity and native serial and history response rows from the replay peer",
+        "test": "TestSecondHostLowVoltageProfiles/v108",
+        "submitted": ["clock event, five frames at one-second cadence", "serial query, one frame", "history query, one frame"],
+        "outcome": "the named methods return local submission receipts; response rows expose frame observations without a query-correlated outcome"
+      },
       {"profile": "Growatt Common", "acquisition": "semantic quantity", "commands": "none documented"},
       {"profile": "Growatt Monitor", "acquisition": "semantic quantity", "commands": "none documented"},
       {"profile": "Growatt PCS standard", "acquisition": "semantic quantity and last-known native reading", "submitted": ["clock", "discovery"], "denied": ["extended time", "extended stack state", "extended secondary quantity", "extended update coordination"]},
@@ -27,15 +39,21 @@
       {"profile": "Gree VRF", "acquisition": "zone setpoint before and after observed readback", "submitted": ["time", "clock", "one property", "manual setpoint"], "reported": ["manual setpoint with matching in-deadline report"]}
     ]
   },
+  "low_voltage_owner_evidence": {
+    "pr": "https://github.com/Project-Helianthus/helianthus-canbusreg/pull/262",
+    "TestHostRunsConfiguredInverterHeartbeat": "deterministic startup and one-second cadence for the inverter, observer and common silence, and no heartbeat after close",
+    "TestHostDispatchesLowVoltageNativeCommands": "named event and query dispatch, event cadence and cancellation, and internal same-interface and target-battery response correspondence",
+    "serial": "matching frame zero establishes the documented response; later fragments are retained without asserting wire order or an end marker",
+    "history": "matching frame zero establishes correspondence; the history body remains pending/raw"
+  },
   "companion_receipts": [
     {"path": "../manifests/CC03.json", "case": "link-two-sources", "scope": "receive-only whole session"},
     {"path": "../manifests/CC05.json", "case": "pcs-extended", "scope": "receive-only whole session"},
     {"path": "../manifests/CC05.json", "case": "gree-candidate", "scope": "opaque candidate snapshot"}
   ],
   "open": [
-    "Simulated gateway acquisition and named command execution on merged GB02",
-    "V104 inverter heartbeat send binding and dispatch in the CAN driver. When the send path is bound, update TestSecondHostLowVoltageProfiles/v104-inverter to verify heartbeat submission.",
-    "V108 send binding and dispatch in the CAN driver",
+    "GB04 integration of the restored CAN driver and simulated acquisition-to-consumer and named command execution through gateway composition",
+    "End-to-end V108 query correspondence at the host consumer boundary; the named outcomes expose submission and the native rows expose frame observations",
     "PCS extended method availability for the three denied legacy writes",
     "Remaining Gree named command inventory and generation replacement at the host boundary"
   ],

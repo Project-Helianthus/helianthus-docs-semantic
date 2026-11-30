@@ -175,6 +175,19 @@ func assertSent(t *testing.T, ctx context.Context, site *host.Site, cut *host.Cu
 	t.Helper()
 	before := len(p.bus.Frames())
 	out := invoke(t, ctx, site, cut, methodRef(t, methods, name), []byte(args))
+	assertNativeSubmission(t, name, out, status)
+	frames := p.bus.Frames()
+	if len(frames) != before+1 {
+		t.Fatalf("%s: %d new frames, want 1", name, len(frames)-before)
+	}
+	got := frames[before].Frame
+	if got.ID().Value() != id || got.ID().Extended() != extended || hex.EncodeToString(got.Data()) != data {
+		t.Fatalf("%s: got %x extended=%v %x, want %x extended=%v %s", name, got.ID().Value(), got.ID().Extended(), got.Data(), id, extended, data)
+	}
+}
+
+func assertNativeSubmission(t *testing.T, name string, out tree.Outcome, status string) {
+	t.Helper()
 	if out.Error != "" {
 		t.Fatalf("%s: %s", name, out.Error)
 	}
@@ -183,13 +196,8 @@ func assertSent(t *testing.T, ctx context.Context, site *host.Site, cut *host.Cu
 		Status   string `json:"status"`
 	}
 	decode(t, out.Native, &result)
-	frames := p.bus.Frames()
-	if !result.Accepted || result.Status != status || len(frames) != before+1 {
-		t.Fatalf("%s: result %+v, %d new frames", name, result, len(frames)-before)
-	}
-	got := frames[before].Frame
-	if got.ID().Value() != id || got.ID().Extended() != extended || hex.EncodeToString(got.Data()) != data {
-		t.Fatalf("%s: got %x extended=%v %x, want %x extended=%v %s", name, got.ID().Value(), got.ID().Extended(), got.Data(), id, extended, data)
+	if !result.Accepted || result.Status != status {
+		t.Fatalf("%s: submission result %+v, want accepted with status %q", name, result, status)
 	}
 }
 
