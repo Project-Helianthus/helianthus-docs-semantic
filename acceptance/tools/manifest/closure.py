@@ -696,6 +696,8 @@ def analyze_symbols(
     revision: str,
     moves: list[dict[str, str]],
     stays: list[dict[str, str]],
+    *,
+    donor_repository: str = "",
 ) -> SymbolFacts:
     """Closure of a symbol-level move over each donor package it names.
 
@@ -824,12 +826,37 @@ def analyze_symbols(
     # A test reaches a moved symbol through a helper that its package declares
     # in a test file just as it reaches it directly.
     helper_uses: dict[tuple[str, str], set[tuple[str, str]]] = {}
+    local_moves = {
+        identity(item["package"].rstrip("/"), item["symbol"], item["path"])
+        for item in moves
+        if donor_repository and item.get("destination_repository") == donor_repository
+    }
+    callers: dict[tuple[str, str], set[tuple[str, str]]] = {}
     for item in resolved["packages"]:
+        here = label(item)
         for declaration in item["decls"]:
+            reference = (here, declaration["key"])
             if declaration["test"]:
                 # Helpers that share a name in files under different build
                 # constraints each keep their reach: the closure is their union.
-                helper_uses.setdefault((label(item), declaration["key"]), set()).update(_refs(declaration["uses"]))
+                helper_uses.setdefault(reference, set()).update(_refs(declaration["uses"]))
+            elif local_moves and reference not in moved_refs and declaration["kind"] in ("func", "method", "var"):
+                for operand in _refs(declaration["uses"]):
+                    callers.setdefault(operand, set()).add(reference)
+
+    # Retained production callables and package variables can lead a test
+    # to a local move. Keep the retained operand as well as the moved endpoint
+    # so the test and its assertions still classify as mixed.
+    reached_moves: dict[tuple[str, str], set[tuple[str, str]]] = {}
+    for moved in local_moves:
+        visited = {moved}
+        pending = [moved]
+        while pending:
+            for caller in callers.get(pending.pop(), ()):
+                if caller not in visited:
+                    visited.add(caller)
+                    pending.append(caller)
+                    reached_moves.setdefault(caller, set()).add(moved)
 
     def expand(direct: set[tuple[str, str]]) -> set[tuple[str, str]]:
         reached = set(direct)
@@ -839,7 +866,7 @@ def analyze_symbols(
                 if found not in reached:
                     reached.add(found)
                     pending.append(found)
-        return reached
+        return reached | {moved for operand in reached for moved in reached_moves.get(operand, ())}
 
     moved_pairs = {(item["file"], item["name"]) for item in facts.moved}
     seen: set[str] = set()

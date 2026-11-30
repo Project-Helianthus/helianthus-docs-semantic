@@ -516,7 +516,8 @@ def _accounting(donor: Path, spec: dict[str, Any]) -> tuple[dict[str, Any], list
     hits: dict[tuple[str, str | None], set[str]] = {}
     if symbol_level:
         symbol_facts = closure.analyze_symbols(
-            donor, spec["donor_sha"], spec["symbol_moves"], spec.get("stay_symbols") or []
+            donor, spec["donor_sha"], spec["symbol_moves"], spec.get("stay_symbols") or [],
+            donor_repository=spec["donor_repository"],
         )
         if symbol_facts.errors:
             return {}, symbol_facts.errors
@@ -1078,6 +1079,14 @@ def _pattern_check(donor: Path, tool: Path, manifest: dict[str, Any]) -> list[st
     return errors
 
 
+def _same_repository_destinations(manifest: dict[str, Any]) -> set[str]:
+    repository = manifest.get("donor", {}).get("repository")
+    return {
+        entry["path"] for entry in manifest["destinations"]
+        if repository and entry.get("repository") == repository and entry.get("path")
+    }
+
+
 def _closure_check(donor: Path, manifest: dict[str, Any]) -> list[str]:
     errors = []
     if gitstore.head_sha(donor) != manifest["donor"]["sha"]:
@@ -1088,13 +1097,18 @@ def _closure_check(donor: Path, manifest: dict[str, Any]) -> list[str]:
         None,
     )
     moved = sorted({item["file"] for item in manifest["symbols"]})
-    for path in moved:
+    destination_paths = _same_repository_destinations(manifest)
+    source_paths = set(moved)
+    if donor_entry:
+        # One list seals the union when a repository is on both sides.
+        source_paths.update(set(donor_entry["paths"]) - destination_paths)
+    source_paths.update(
+        item["file"] for item in manifest["assertions"] + manifest["stays"] + manifest["destinations"]
+        if item.get("file") in destination_paths
+    )
+    for path in sorted(source_paths):
         if not gitstore.path_exists(donor, manifest["donor"]["sha"], path):
             errors.append(f"absent: {path}")
-    if donor_entry:
-        for path in donor_entry["paths"]:
-            if not gitstore.path_exists(donor, manifest["donor"]["sha"], path):
-                errors.append(f"absent: {path}")
     # A move needs the sealed list of the donor and that list covers each moved file.
     if moved and donor_entry is None:
         errors.append(f"unsealed-donor: {manifest['donor']['repository']}")
@@ -1708,6 +1722,10 @@ def compare(manifest_path: Path, destination: Path) -> int:
     reference_errors.extend(_absence_contradiction_errors(manifest))
     reference_errors.extend(_binding_problems(manifest))
     reference_errors.extend(_test_comparison_problems(manifest))
+    reference_errors.extend(
+        f"absent: {path}" for path in sorted(_same_repository_destinations(manifest))
+        if not (destination / path).is_file()
+    )
     if reference_errors:
         return emit(reference_errors)
     expectations = {item["case"]: item for item in manifest["expectations"]}

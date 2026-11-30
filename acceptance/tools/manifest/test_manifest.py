@@ -751,6 +751,99 @@ class ManifestCLITest(unittest.TestCase):
         self.assert_fail(self.repo.generate(spec), "absent: closure/missing.go")
         self.assert_absent("absent-sample")
 
+    def test_same_repository_symbol_move_checks_each_side_at_its_revision(self) -> None:
+        repo, spec = self.constrained_donor("local-move-")
+        row = "local-move"
+        source = spec["symbol_moves"][0]
+        target = source["destination_path"]
+        spec = {
+            **spec, "row": row,
+            "symbol_moves": [{**source, "destination_repository": "gateway"}],
+        }
+        self.assert_ok(repo.generate(spec))
+        manifest = repo.manifest(row)
+        self.assertEqual(len(manifest["paths"]), 1)
+        self.assertEqual(manifest["paths"][0]["paths"], [target, source["path"]])
+        self.assert_ok(repo.check(row))
+        self.assert_fail(repo.compare(row, repo.root), f"absent: {target}")
+
+        consumer = repo.root.parent / "consumer"
+        git(repo.root.parent, "clone", str(repo.root), str(consumer))
+        (consumer / target).parent.mkdir()
+        (consumer / target).write_text("package out\nfunc Moved() int { return 1 }\n", encoding="utf-8")
+        git(consumer, "add", target)
+        git(consumer, "commit", "-m", "move destination")
+        consumer_revision = git_out(consumer, "rev-parse", "HEAD")
+        self.assertNotEqual(consumer_revision, repo.sha)
+        self.assert_ok(repo.compare(row, consumer))
+        receipt = repo.result("gateway", "row", consumer_revision)
+        self.assert_ok(repo.receipt(row, receipt, consumer, "gateway"))
+        donor_receipt = repo.result("gateway", "row", repo.sha)
+        self.assert_fail(repo.receipt(row, donor_receipt, consumer, "gateway"), f"absent: {target}")
+
+        missing_source = {**spec, "row": "missing-local-source",
+                          "symbol_moves": [{**spec["symbol_moves"][0], "path": "p/missing.go"}]}
+        self.assert_fail(repo.generate(missing_source), "absent: p/missing.go")
+        self.assertFalse(repo.manifest_path(missing_source["row"]).exists())
+        # A source operand cannot borrow a destination's exemption from the donor check.
+        manifest["symbols"][0]["file"] = target
+        repo.write_json(f"acceptance/manifests/{row}.json", manifest)
+        self.assert_fail(repo.check(row), f"absent: {target}")
+
+    def test_same_repository_retained_test_reaches_move_through_typed_loader(self) -> None:
+        repo, spec = self.constrained_donor("local-loader-")
+        test_file = "p/loader_test.go"
+        self.commit_files(repo, {
+            "p/loader.go": "package p\nvar load = Moved\nfunc fill() int { return load() }\n",
+            test_file: '''package p
+import "testing"
+func TestRetained(t *testing.T) {
+    if fill() != 1 { t.Fatal("loaded value") }
+}
+func TestUnrelated(t *testing.T) {
+    if unrelated() != 1 { t.Fatal("other value") }
+}
+func unrelated() int { return 1 }
+''',
+        })
+        comparison = {
+            "file": test_file, "name": "TestRetained", "repository": "gateway",
+            "path": test_file, "test": "TestRetained",
+        }
+        row = "local-loader"
+        spec = {
+            **spec, "row": row, "donor_sha": repo.sha,
+            "symbol_moves": [{**spec["symbol_moves"][0], "destination_repository": "gateway"}],
+            "shared": [{"repository": "gateway", "path": test_file}],
+            "test_comparisons": [comparison],
+        }
+        self.assert_ok(repo.generate(spec))
+        manifest = repo.manifest(row)
+        self.assertEqual(manifest["assertions"], [])
+        self.assertIn({
+            "kind": "test", "file": test_file, "name": "TestRetained",
+            "function": "TestRetained", "moved_uses": ["p:Moved"],
+        }, manifest["stays"])
+        self.assertIn({"kind": "test", **comparison}, manifest["destinations"])
+        self.assert_ok(repo.check(row))
+
+        wrong_test = {**comparison, "name": "TestUnrelated"}
+        self.assert_fail(repo.generate({**spec, "test_comparisons": [wrong_test]}),
+                         f"unaccounted-test-comparison source={test_file}:TestUnrelated")
+        wrong_assertion = {
+            "package": "p", "function": "TestRetained", "name": "loaded-value",
+            "destination_repository": "gateway", "destination_path": test_file, "test": "TestRetained",
+        }
+        self.assert_fail(repo.generate({**spec, "assertions": [wrong_assertion]}),
+                         "unknown-assertion function=TestRetained assertion=loaded-value")
+        self.commit_files(repo, {"p/unaccounted_test.go": '''package p
+import "testing"
+func TestUnaccounted(t *testing.T) {
+    if Moved() != 1 { t.Fatal("moved value") }
+}
+'''})
+        self.assert_fail(repo.generate({**spec, "donor_sha": repo.sha}), "left-behind: TestUnaccounted")
+
     def test_mixed_host_keeps_the_whole_test_without_a_destination(self) -> None:
         spec = self.repo.base("mixed-sample", moves=[self.repo.move("closure/mixed/moved.go", "engine/mixed.go")])
         self.assert_ok(self.repo.generate(spec))
