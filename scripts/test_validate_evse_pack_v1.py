@@ -414,6 +414,8 @@ def qq12_evse_ids():
         return {row["id"] for row in csv.DictReader(handle, delimiter="\t") if row["id"].startswith("evse.")}
 
 
+QR09_FIELDS = {validator.coordination_field(name) for name in validator.COORDINATION_FIELDS}
+
 def check_qq12_field_set():
     """FIELD_CONTRACTS is the frozen PE06 field ids plus every QQ12 evse id.
 
@@ -422,7 +424,7 @@ def check_qq12_field_set():
     """
     qq12 = qq12_evse_ids()
     contracts = set(validator.FIELD_CONTRACTS)
-    if contracts != PE06_FIELD_IDS | qq12 | CR02_ACCURACY_IDS | QR08_PHASE_STATE_IDS:
+    if contracts != PE06_FIELD_IDS | qq12 | CR02_ACCURACY_IDS | QR08_PHASE_STATE_IDS | QR09_FIELDS:
         raise AssertionError("FIELD_CONTRACTS differs from the accepted EVSE field roster")
     if PE06_FIELD_IDS & qq12 or CR02_ACCURACY_IDS & (PE06_FIELD_IDS | qq12):
         raise AssertionError("a QQ12 evse id collides with a PE06 field")
@@ -449,7 +451,12 @@ def check_qq12_catalog_shape():
     contracts = set(validator.FIELD_CONTRACTS)
     if facts != contracts:
         raise AssertionError("catalog evse facts differ from FIELD_CONTRACTS")
-    if all_ids != STRUCTURAL_EVSE_IDS | contracts:
+    coordination_structure = set(validator.COORDINATION_READS)
+    for name in validator.COORDINATION_OPERATIONS:
+        coordination_structure.update(f"evse.{kind}.{name}" for kind in ("capability", "effect", "operation"))
+    for _, _, qualifiers, _, _ in validator.COORDINATION_FIELDS.values():
+        coordination_structure.update(validator.coordination_dimension(key) for key in qualifiers)
+    if all_ids != STRUCTURAL_EVSE_IDS | contracts | coordination_structure:
         raise AssertionError("catalog evse ids differ from the previous ids plus the QQ12 fields")
     by_id = {entry["ref"]["id"]: entry for entry in evse}
     evidence = ["api/v1/packs/evse-v1.md", "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/177"]
@@ -645,6 +652,84 @@ def check_phase_readback_target(document):
     print("phase readback target: 12 independent identity mutations rejected")
 
 
+def change_leaf(mapping, path, replacement):
+    child = mapping
+    for member in path[:-1]:
+        child = child[member]
+    child[path[-1]] = replacement
+
+
+def identity_leaves(mapping, path=()):
+    for member, value in mapping.items():
+        child = path + (member,)
+        if isinstance(value, dict):
+            yield from identity_leaves(value, child)
+        else:
+            yield child, value
+
+
+def check_coordination_route_identity(operation, inputs):
+    count = 0
+    for path, value in identity_leaves(inputs["target"]):
+        replacement = value + "-other"
+        changed = copy.deepcopy(inputs)
+        change_leaf(changed["target"], path, replacement)
+        try:
+            validator.coordination_result(operation, **changed)
+        except ValueError as error:
+            assert str(error) == "coordination route mismatch", path
+        else:
+            raise AssertionError(f"admitted mismatched coordination target {path}")
+        changed = copy.deepcopy(inputs)
+        change_leaf(changed["readback"]["target"], path, replacement)
+        assert validator.coordination_result(operation, **changed) == "unknown", path
+        count += 2
+    return count
+
+
+def check_coordination_effect_fields(operation, inputs):
+    count = 0
+    for index, field in enumerate(inputs["readback"]["fields"]):
+        changed = copy.deepcopy(inputs)
+        changed["readback"]["fields"].pop(index)
+        assert validator.coordination_result(operation, **changed) == "unknown", field["id"]
+        if field["id"].startswith("evse.coordination.key."):
+            changed = copy.deepcopy(inputs)
+            selector = changed["readback"]["fields"][index]["value"]
+            selector["quantity"]["number"] = {"coefficient": "9", "exponent10": 0}
+            assert validator.coordination_result(operation, **changed) == "unknown", field["id"]
+            count += 1
+        count += 1
+    return count
+
+
+def check_coordination_identity(document):
+    operations = {item["id"]: item for item in document["catalog"]["definitions"]["operations"]}
+    checks = 0
+    for vector in document["coordination_vectors"]:
+        if not vector["id"].endswith("-patch") or vector["expect"] != "confirms":
+            continue
+        operation, inputs = operations[vector["operation"]], vector["input"]
+        assert validator.coordination_result(operation, **inputs) == "confirms"
+        checks += check_coordination_route_identity(operation, inputs)
+        checks += check_coordination_effect_fields(operation, inputs)
+        for member in ("qualified", "writable"):
+            changed = copy.deepcopy(inputs)
+            changed["route"][member] = False
+            try:
+                validator.coordination_result(operation, **changed)
+            except ValueError as error:
+                assert str(error) == "coordination route mismatch", member
+            else:
+                raise AssertionError(f"admitted coordination route without {member}")
+            checks += 1
+        changed = copy.deepcopy(inputs)
+        changed["readback"]["current_observed"] = False
+        assert validator.coordination_result(operation, **changed) == "unknown"
+        checks += 1
+    print(f"coordination cases: {len(document['coordination_vectors'])} vectors, {checks} route and effect mutations PASS")
+
+
 def main():
     document = validator.load_document(validator.VECTORS)
     validator.validate_document(document)
@@ -652,6 +737,7 @@ def main():
     print("baseline_exact_chain: PASS")
     print(f"phase current cases: {len(document['phase_current_vectors'])} vectors valid")
     check_phase_readback_target(document)
+    check_coordination_identity(document)
     print("close_decimal_interval: PASS")
     check_si_units(document)
     TestAllocatedCurrentPhaseStaysOffConnector(document)

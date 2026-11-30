@@ -92,10 +92,41 @@ def check_phase_current_metadata(baseline):
     print("phase current metadata: 10 parameter mutations rejected")
 
 
+def check_coordination_metadata(baseline):
+    cases = {
+        "change_vehicle_power_curve": "key.series",
+        "change_vehicle_tariff_description": "key.tariff",
+        "change_vehicle_incentives": "key.tariff",
+    }
+    for name, root in cases.items():
+        ident = "evse.operation." + name
+        operation = next(item for item in operations(baseline) if item["ref"]["id"] == ident)
+        assert operation["service"]["id"] == "evse.service.vehicle"
+        assert operation["capability"]["id"] == "evse.capability." + name
+        assert operation["effect"]["id"] == "evse.effect." + name
+        assert "release" not in operation
+        root_field = "evse.coordination." + root
+        position = next(i for i, item in enumerate(operation["parameters"]) if item["id"] == root_field)
+        for path, replacement in (
+            (("pack", "id"), "wrong.pack"),
+            (("pack", "version"), "0.0.0"),
+            (("id",), "evse.coordination.key.time_slot"),
+            (("version",), "0.0.0"),
+        ):
+            wrong = copy.deepcopy(baseline)
+            changed = next(item for item in operations(wrong) if item["ref"]["id"] == ident)
+            parameter = changed["parameters"][position]
+            target = parameter["pack"] if path[0] == "pack" else parameter
+            target[path[-1]] = replacement
+            rejects(wrong)
+    print("vehicle coordination metadata: 12 root-selector reference mutations rejected")
+
+
 def main():
     baseline = module.load(module.FIXTURE); module.validate(baseline); registry = module.Registry(baseline["packs"])
     check_release_metadata(baseline)
     check_phase_current_metadata(baseline)
+    check_coordination_metadata(baseline)
     packs = registry.packs(); packs[0]["id"] = "mutated"; assert registry.packs()[0]["id"] != "mutated"
     field = baseline["packs"][0]["fields"][0]; unit = registry.canonical_unit(field["ref"])
     if unit: unit["id"] = "mutated"; assert registry.canonical_unit(field["ref"])["id"] != "mutated"
@@ -123,7 +154,7 @@ def main():
             assert registry.operation_matches(operation["ref"], operation["capability"], operation["service"], operation["argument"], operation["effect"])
             wrong = copy.deepcopy(operation["effect"]); wrong["id"] += ".wrong"
             assert not registry.operation_matches(operation["ref"], operation["capability"], operation["service"], operation["argument"], wrong)
-    assert typed_relation_probes == 644
+    assert typed_relation_probes == 676
     print(f"FieldMatches typed-reference probes: {typed_relation_probes} REJECTED")
     unknown = copy.deepcopy(baseline["packs"][0]["definitions"][0]); unknown["version"] = "0.0.0"
     assert not registry.has_definition(unknown) and registry.canonical_unit(unknown) is None
