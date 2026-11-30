@@ -548,12 +548,13 @@ identifier stays in evidence if the owner cannot resolve its exact key.
 | `incentives` | Independent values presence, interval start and end offsets in seconds, lower and supplied upper boundaries, and typed incentive values under the description's corresponding IDs. Power boundaries use watts, energy boundaries use joules, and count boundaries use `unit.one`. |
 | `charging_plan` | Read-only plan series with relative period, source slot ordering, each slot's ID and duration in seconds, maximum watts and supplied minimum or nominal watts. A plan received after a write is a separate observation. |
 
-For CEVC 1.0.1, the Guard and Broker read demand and charging-plan series in
-scenarios 1 and 4. The Guard is the curve-setting peer in scenario 2, and
-the Broker is the tariff-setting peer in scenario 3. A CEM can fill both
-roles. Keep the grants and read evidence independent. Match a relative
-offset to the established origin of its own series or interval within the
-bound exchange. An unresolved origin or omitted endpoint stays unknown.
+For Coordinated EV Charging (CEVC) 1.0.1, the Guard and Broker read demand
+and charging-plan series in scenarios 1 and 4. The Guard is the curve-setting
+peer in scenario 2, and the Broker is the tariff-setting peer in scenario 3.
+A CEM can fill both roles. Keep the grants and read evidence independent.
+Match a relative offset to the established origin of its own series or
+interval within the bound exchange. An unresolved origin or omitted endpoint
+stays unknown.
 The adapter retains native timing, units, sign, precision and presence with
 the projected fields. It does not infer a UTC time from a duration. Generic
 IncentiveTable units apply only when the owner establishes their applicability
@@ -561,6 +562,7 @@ to the selected tariff. Project currency as given, energy-denominated price
 as currency per joule, percentages as ratios, and emission intensity as
 kilograms per joule. A bare scaled number with no established kind and unit
 stays native evidence. [CEVC-sc1–sc4][coord-actors],
+[merged actor and remote-source reference][coord-actors-change],
 [SPINE TimeSeries §5.3.29 and IncentiveTable §§4.3.14 and 5.2.1][coord-spine]
 
 #### Setting cases and observed effect
@@ -584,11 +586,14 @@ The adapter must resolve the exact writable series or tariff and establish
 field-level support and merge behavior before translating a typed patch.
 Unresolved or ambiguous selectors, unsupported fields, missing grants, and
 wrong peers yield no dispatch. The eeBUS documentation owner defines native
-selection and dispatch. The bound-client exemplars show the selectors and
-effects tested at the eeBUS edge. Serving admission depends on the actor
-contract and the applicable capability and authority.
+selection and dispatch. The bound-client test `TestPeerCEVCTimeSeriesLimit`
+covers the curve selector and effects at the eeBUS edge.
+`TestPeerCEVCIncentiveTable` covers the tariff selector and the description
+and values effects. Serving admission depends on the actor contract and the
+applicable capability and authority.
 [CEVC-sc2–sc3][coord-actors], [curve exemplar][coord-series],
-[description and value exemplar][coord-incentive]
+[description and value exemplar][coord-incentive],
+[merged exemplar changes][coord-exemplars-change]
 
 Capture acknowledgement separately for each dispatch, including description
 and values. Confirm with qualified current-generation readback of the same
@@ -735,11 +740,13 @@ evse.operation.change_vehicle_tariff_description
 
 [coord-topology]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#entities
 [coord-actors]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-remote-sources-v1.md#actors-and-use-cases
+[coord-actors-change]: https://github.com/Project-Helianthus/helianthus-docs-eebus/pull/201/files
 [coord-ev-leaf]: https://github.com/Project-Helianthus/helianthus-eebusreg/tree/main/driver/output/ev
 [coord-ledger]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/protocols/eebus-normative-source-ledger.md
 [coord-spine]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/protocols/spine-resources-1.3.0.md
 [coord-series]: https://github.com/Project-Helianthus/helianthus-eebusreg/blob/main/driver/examples/peer/peer_cevc_series_test.go
 [coord-incentive]: https://github.com/Project-Helianthus/helianthus-eebusreg/blob/main/driver/examples/peer/peer_cevc_incentive_test.go
+[coord-exemplars-change]: https://github.com/Project-Helianthus/helianthus-eebusreg/pull/281/files
 
 ## Lifecycle, counters, and projection loss
 
