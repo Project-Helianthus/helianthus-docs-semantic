@@ -174,6 +174,14 @@ for a current-value adjustment
 `energy.operation.set_direct_control_energy`: isEnergyChangeable; timestamp duration
 zero for a current-value adjustment
 
+Vehicle charging coordination uses the vehicle service and key contract in
+the [EVSE pack](evse-v1.md#vehicle-charging-coordination). The shared concepts
+are relative timing, maximum power in watts, and the typed tariff quantities.
+`energy.operation.modify_series_slot` retains its Energy Management subject and
+nominal-power argument. `energy.operation.write_incentive_slot` retains its
+tariff subject and currency-per-joule argument. Vehicle series and tariff
+settings use their own effect rules and match the vehicle's exact readback.
+
 ## Events
 
 `energy.event.power_adjust_start` is `entered` on `energy.esa.state` for symbol

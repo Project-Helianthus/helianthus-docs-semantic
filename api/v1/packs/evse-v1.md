@@ -512,6 +512,267 @@ contract. Changeability, measurement linkage and permitted-value presence
 need qualified native evidence. The connector-wide allocation, release and
 expiry retain their connector scope and existing effect rules.
 
+### Vehicle charging coordination
+
+The coordination subject is the exact committed `ResourceRef` (asset ID and
+resource ID) of kind `resource.vehicle`, carried by `evse.dimension.vehicle`
+on `evse.service.vehicle`. Resolve the vehicle, connector, and owning EVSE
+through `evse.relation.connector_vehicle` and `evse.relation.evse_connector`
+in the same committed graph cut. Use the exact qualified service, capability
+instance, native binding, source epoch, and driver generation for that cut.
+An EVSE, connector, native address, or reported vehicle identifier alone
+cannot select the vehicle. The connector is relationship context for these
+routes. Existing connector and phase operations retain their authority and
+subjects. [EV output entity binding][coord-topology]
+
+The following fields and qualifiers form the v1 typed input. Every qualifier
+listed for a field is part of its key. Series and tariff identifiers come
+from the selected vehicle binding and stay stable across patches, reads,
+and deletes. Demand, curve, and plan have distinct series identities. A
+curve write requires the selected curve identity. Series slots use a series
+plus slot ID.
+Tariff descriptions use tariff, tier, boundary and incentive IDs as
+applicable. Tariff intervals use tariff, time-table and time-slot IDs
+before tier, boundary or incentive qualifiers are added. The `key.*` fields
+carry those same nonnegative integral IDs in `unit.one` when an intent
+needs to select them. Position within a list or a time value does not
+stand in for an identity. A native interval that lacks a stable slot
+identifier stays in evidence if the owner cannot resolve its exact key.
+[SPINE TimeSeries §§5.3.29.2–4 and IncentiveTable §§5.2.1.2–4][coord-spine]
+
+| Read capability suffix under `evse.capability.read.vehicle_` | Projection under `evse.coordination.` |
+| --- | --- |
+| `charging_demand` | Read-only single demand series with relative arrival and departure offsets (`demand.start`, `demand.end`) in seconds and supplied minimum, optimum and maximum demand in joules. Convert a Wh value to joules by multiplying by 3600. |
+| `power_curve` | Relative start and end offsets and the selected slot ID, duration in seconds and maximum power in watts. An independently observed nominal value stays separate from maximum power. Publish the server's update-request flag when supplied. |
+| `tariff_description` | The selected tariff's description presence, tier kind, boundary kind, incentive kind and applicable currency. Preserve other description metadata in native evidence. Publish the server's update-request flag when supplied. |
+| `incentives` | Independent values presence, interval start and end offsets in seconds, lower and supplied upper boundaries, and typed incentive values under the description's corresponding IDs. Power boundaries use watts, energy boundaries use joules, and count boundaries use `unit.one`. |
+| `charging_plan` | Read-only plan series with relative period, source slot ordering, each slot's ID and duration in seconds, maximum watts and supplied minimum or nominal watts. A plan received after a write is a separate observation. |
+
+For Coordinated EV Charging (CEVC) 1.0.1, the Guard and Broker read demand
+and charging-plan series in scenarios 1 and 4. The Guard is the curve-setting
+peer in scenario 2, and the Broker is the tariff-setting peer in scenario 3.
+A CEM can fill both roles. Keep the grants and read evidence independent.
+Match a relative offset to the established origin of its own series or
+interval within the bound exchange. An unresolved origin or omitted endpoint
+stays unknown.
+The adapter retains native timing, units, sign, precision and presence with
+the projected fields. It does not infer a UTC time from a duration. Generic
+IncentiveTable units apply only when the owner establishes their applicability
+to the selected tariff. Project currency as given, energy-denominated price
+as currency per joule, percentages as ratios, and emission intensity as
+kilograms per joule. A bare scaled number with no established kind and unit
+stays native evidence. The CEVC role assignments above use the “Actors and
+use cases” section of `api/_candidate/eebus-remote-sources-v1.md` as merged
+in [eeBUS documentation PR 201][coord-actors].
+[SPINE TimeSeries §5.3.29 and IncentiveTable §§4.3.14 and 5.2.1][coord-spine]
+
+#### Setting cases and observed effect
+
+Each operation below has the capability and effect rule with the same suffix
+in `evse.capability.*` and `evse.effect.*`. The argument is a boolean on the
+selected series or tariff. The typed true case patches the selected record.
+The false case carries the root selector alone and requests keyed deletion
+of the indicated data. Both cases carry a predicate. Reject duplicate,
+undeclared, mixed-case or incorrectly typed arguments before dispatch.
+
+| Operation | Role and primary argument | True case | False case |
+| --- | --- | --- | --- |
+| `evse.operation.change_vehicle_power_curve` | Guard, `evse.coordination.curve.slots_present` | Select one writable curve series and one existing slot, with relative period, positive duration, and maximum watts. Patch the period and selected slot fields. Preserve nominal power, sibling slots and other series. | Clear the selected series' slot data. A slot-level delete is unknown. |
+| `evse.operation.change_vehicle_tariff_description` | Broker, `evse.coordination.tariff.description_present` | Select one writable tariff and supply a keyed tier, boundary and incentive description with their kinds, plus currency when applicable and established. Partial updates preserve unaddressed data. | Delete the selected description entry by tariff ID where the owner exposes that inverse. |
+| `evse.operation.change_vehicle_incentives` | Broker, `evse.coordination.tariff.values_present` | Select the writable tariff and a keyed relative interval with tier, boundary and incentive IDs. An admitted patch supplies an ordered pair of relative endpoints, one lower boundary matching the keyed description, an explicitly supplied upper boundary of the same kind when supported, and exactly one value of the selected incentive kind and unit. | Delete the selected values entry by tariff ID independently of the description. |
+
+The adapter must resolve the exact writable series or tariff and establish
+field-level support and merge behavior before translating a typed patch.
+Unresolved or ambiguous selectors, unsupported fields, missing grants, and
+wrong peers yield no dispatch. The eeBUS documentation owner defines native
+selection and dispatch. The write, inverse and readback evidence for these
+cases comes from the bound-client tests as merged in eeBUS registry PR 281.
+[`TestPeerCEVCTimeSeriesLimit`][coord-series] in
+`driver/examples/peer/peer_cevc_series_test.go` covers the curve selector
+and effects. [`TestPeerCEVCIncentiveTable`][coord-incentive] in
+`driver/examples/peer/peer_cevc_incentive_test.go` covers the tariff selector
+and the separate description and values effects. Serving admission depends
+on the actor contract and the applicable capability and authority.
+[CEVC-sc2–sc3][coord-actors]
+
+Capture acknowledgement separately for each dispatch, including description
+and values. Confirm with qualified current-generation readback of the same
+vehicle, binding, role and exact keys. Each effect rule derives one
+`ExpectedEffect` from the admitted intent. The FactKey includes the pack ID
+and version, the fact ID below, and dimensions sorted by ID. The vehicle
+dimension carries the committed vehicle resource ID as text. Each selector
+dimension carries its exact `key.*` quantity.
+
+| Patch fact under `evse.coordination.` | Selector dimensions besides vehicle |
+| --- | --- |
+| `curve.slot_record` | Series and series slot |
+| `tariff.description_record` | Tariff, tier, boundary and incentive |
+| `tariff.values_record` | Tariff, time table, time slot, tier, boundary and incentive |
+
+For a patch, the catalog's effect fact is the corresponding record fact.
+Its `Value` has kind `text` and carries one canonical JSON object. The keys
+are the field IDs without the `evse.coordination.` prefix, and the members
+are their canonical kernel `Value` objects. Use the kernel's canonical JSON
+and text rules. The `contains` predicate expects exactly the supplied
+non-selector patch fields. The adapter projects the independently observed
+fields of the exact keyed block from the qualified native read, with the
+native evidence retained. It omits unobserved fields. The pack evaluator
+takes that one candidate and compares every requested field by exact typed
+value. Missing requested fields are inconclusive. A complete observation
+with a differing requested value contradicts the patch. Additional valid
+fields from the same record leave the comparison unchanged. Curve readback
+may also carry the nominal power and curve update-request flag. Description
+readback may also carry its update-request flag. A boolean presence
+candidate has a different FactKey and cannot confirm a patch.
+
+For deletion, the effect uses the operation's boolean presence fact, keyed
+by vehicle and root selector, with `equal` and expected `false`. For a curve
+deletion observe empty slot data for that series. For a tariff deletion
+require an authoritative read showing absence of the selected entry in the
+particular list. An omitted row, stale observation or acknowledgement leaves
+the effect unknown unless the evidence establishes the exact effect.
+Retain permitted last-known-good candidates with their own lineage and
+freshness. Keep a server's update request separate from a client's
+acknowledgement and from its effect. [Curve exemplar][coord-series],
+[description and value exemplar][coord-incentive],
+[SPINE update-required behavior][coord-spine]
+
+#### Timing and unresolved owner facts
+
+Keep the Guard and Broker heartbeat and diagnosis separately at the eeBUS
+edge, even for one CEM. Project the supplied timestamp, counter, timeout and
+operating state under the corresponding role. The CEVC heartbeat bound is
+60 seconds (CEVC-046 and CEVC-049). A missed heartbeat can stale the affected
+role's data and supplies no replacement power, tariff or plan. CEVC-sc2
+and CEVC-sc3 specify a 55-second response window for the applicable
+curve or tariff refresh. The owner resolves its scenario trigger and the
+plan's publication timing for CEVC-sc4 at the edge. These windows do not
+supply an Intent deadline. [CEVC-sc2–sc8][coord-actors],
+[SPINE DeviceDiagnosis][coord-spine]
+
+- The eeBUS demand and plan mapping owns the conflicting presence and sign
+  rows for demand time/value/bounds and plan optional power. It must also
+  resolve which plan ID references constraints and the optional measurement
+  link. Keep those details unknown until the bound feature establishes them.
+- The eeBUS curve mapping owns relative period and slot-time omissions,
+  exponent/default handling, conditional constraint hints, and the conflict
+  between the actor rows on partial-write obligation. The exemplar proves
+  the concrete relative-period update and series inverse. Initial charging
+  parameters after timeout stay unknown.
+- The eeBUS tariff mapping owns the description write-table reference,
+  tier-field presence, supported interval and slot-ID forms, upper-boundary
+  presence and sign, and incentive type, unit, currency and constraint
+  presence where the actor tables disagree. The relative keyed interval,
+  separate description and values acknowledgements and both tariff-key
+  inverses are exemplar evidence. An exemplar number alone establishes no
+  CEVC incentive unit.
+- The eeBUS serving and diagnosis mappings own the applicable timing trigger
+  for the 55-second response and plan publication windows, the conflicting
+  heartbeat function labels, and the representation of the last error code.
+  Reused or missing clause numbers supply no extra field or route.
+  [CEVC revision and actors][coord-actors]
+
+The native use-case details belong in the [eeBUS actor and projection
+contract][coord-actors]. The [EV leaf][coord-ev-leaf] owns the serving
+implementation and its role-specific proof, including verification on the
+committed EV topology.
+
+Reject a claimed mapping if an owner shows a different writer for the
+same native scenario, a different selected subject or identity, or
+readback that cannot separate the requested series, tariff or list.
+The acceptance vectors are synthetic typed fixtures. Catalog membership
+does not qualify hardware, enable a route, or assert a protocol projection
+in either target roster.
+
+The exact coordination identifiers are:
+
+```text
+evse.capability.change_vehicle_incentives
+evse.capability.change_vehicle_power_curve
+evse.capability.change_vehicle_tariff_description
+evse.capability.read.vehicle_charging_demand
+evse.capability.read.vehicle_charging_plan
+evse.capability.read.vehicle_incentives
+evse.capability.read.vehicle_power_curve
+evse.capability.read.vehicle_tariff_description
+evse.coordination.curve.duration
+evse.coordination.curve.end
+evse.coordination.curve.maximum_power
+evse.coordination.curve.nominal_power
+evse.coordination.curve.slot_record
+evse.coordination.curve.slots_present
+evse.coordination.curve.start
+evse.coordination.curve.update_requested
+evse.coordination.demand.end
+evse.coordination.demand.maximum_energy
+evse.coordination.demand.minimum_energy
+evse.coordination.demand.optimum_energy
+evse.coordination.demand.start
+evse.coordination.key.boundary
+evse.coordination.key.incentive
+evse.coordination.key.series
+evse.coordination.key.series_slot
+evse.coordination.key.tariff
+evse.coordination.key.tier
+evse.coordination.key.time_slot
+evse.coordination.key.time_table
+evse.coordination.peer.counter
+evse.coordination.peer.operating_state
+evse.coordination.peer.timeout
+evse.coordination.peer.timestamp
+evse.coordination.plan.duration
+evse.coordination.plan.end
+evse.coordination.plan.maximum_power
+evse.coordination.plan.minimum_power
+evse.coordination.plan.nominal_power
+evse.coordination.plan.slot_order
+evse.coordination.plan.start
+evse.coordination.tariff.absolute_cost
+evse.coordination.tariff.absolute_cost_per_energy
+evse.coordination.tariff.boundary_kind
+evse.coordination.tariff.carbon_intensity
+evse.coordination.tariff.currency
+evse.coordination.tariff.description_present
+evse.coordination.tariff.description_record
+evse.coordination.tariff.incentive_kind
+evse.coordination.tariff.lower_count
+evse.coordination.tariff.lower_energy
+evse.coordination.tariff.lower_power
+evse.coordination.tariff.relative_cost
+evse.coordination.tariff.renewable_ratio
+evse.coordination.tariff.slot_end
+evse.coordination.tariff.slot_start
+evse.coordination.tariff.tier_kind
+evse.coordination.tariff.update_requested
+evse.coordination.tariff.upper_count
+evse.coordination.tariff.upper_energy
+evse.coordination.tariff.upper_power
+evse.coordination.tariff.values_present
+evse.coordination.tariff.values_record
+evse.dimension.coordination_boundary
+evse.dimension.coordination_incentive
+evse.dimension.coordination_peer_role
+evse.dimension.coordination_series
+evse.dimension.coordination_series_slot
+evse.dimension.coordination_tariff
+evse.dimension.coordination_tier
+evse.dimension.coordination_time_slot
+evse.dimension.coordination_time_table
+evse.effect.change_vehicle_incentives
+evse.effect.change_vehicle_power_curve
+evse.effect.change_vehicle_tariff_description
+evse.operation.change_vehicle_incentives
+evse.operation.change_vehicle_power_curve
+evse.operation.change_vehicle_tariff_description
+```
+
+[coord-topology]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#entities
+[coord-actors]: https://github.com/Project-Helianthus/helianthus-docs-eebus/pull/201/files
+[coord-ev-leaf]: https://github.com/Project-Helianthus/helianthus-eebusreg/tree/main/driver/output/ev
+[coord-spine]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/protocols/spine-resources-1.3.0.md
+[coord-series]: https://github.com/Project-Helianthus/helianthus-eebusreg/pull/281/files
+[coord-incentive]: https://github.com/Project-Helianthus/helianthus-eebusreg/pull/281/files
+
 ## Lifecycle, counters, and projection loss
 
 Source epoch, driver generation, semantic revision, qualification, activation,

@@ -329,19 +329,36 @@ def load_vector_pack(path, model):
     for item in defs.get("fields", []):
         qualifiers = tuple(dimension(ident) for ident in item.get("qualifiers", ()))
         model.field(item_key(item["ref"]), item["kind"], dimension(item["dimension"]), qualifiers)
-    load_phase_current_parameters(defs.get("operations", []), model, pack)
+    load_evse_case_parameters(defs, model, pack)
     load_qualifier_dimensions(defs, model, dimension)
     for item in defs.get("relations", []):
         ends = tuple(tuple(dimension(ident) for ident in endpoint_ids(path, item[side])) for side in ("from", "to"))
         model.relation(item_key(item["ref"]), ends, item["cardinality"])
 
 
-def load_phase_current_parameters(operations, model, pack):
-    for item in operations:
+def load_evse_case_parameters(definitions, model, pack):
+    effects = {item["id"]: item for item in definitions.get("effect_rules", [])}
+    for item in definitions.get("operations", []):
         if "phase_current_cases" in item:
-            model.agree(item_key(item["ref"]), "operation", "phase current parameters",
-                        tuple(pack_key(pack, field, pack["version"]) for field in item["parameters"]),
-                        operation_parameter_keys)
+            label = "phase current parameters"
+        elif vehicle_coordination_operation(item["id"]):
+            label = "vehicle coordination parameters"
+            effect = effects[item["effect_rule"]]
+            model.agree(item_key(effect["ref"]), "effect_rule", "vehicle coordination patch fact",
+                        pack_key(pack, effect["fact"], pack["version"]), ref_at("fact"))
+        else:
+            continue
+        model.agree(item_key(item["ref"]), "operation", label,
+                    tuple(pack_key(pack, field, pack["version"]) for field in item["parameters"]),
+                    operation_parameter_keys)
+
+
+def vehicle_coordination_operation(ident):
+    return ident in {
+        "evse.operation.change_vehicle_power_curve",
+        "evse.operation.change_vehicle_tariff_description",
+        "evse.operation.change_vehicle_incentives",
+    }
 
 
 def load_qualifier_dimensions(defs, model, dimension):
@@ -419,15 +436,17 @@ def metadata_agreements(metadata):
 
 
 def operation_agreements(item):
-    return [
+    agreements = [
         (item["ref"], "operation", "capability", item["capability"], ref_at("capability")),
         (item["ref"], "operation", "argument", item["argument"], ref_at("argument")),
         (item["ref"], "operation", "effect_rule", item["effect"], ref_at("effect_rule")),
         (item["capability"], "capability", "operation", item["ref"], ref_at("operation")),
         (item["capability"], "capability", "service", item["service"], ref_at("service")),
         (item["effect"], "effect_rule", "operation", item["ref"], ref_at("operation")),
-        (item["effect"], "effect_rule", "fact", item["argument"], ref_at("fact")),
     ]
+    if not vehicle_coordination_operation(item["ref"]["id"]):
+        agreements.append((item["effect"], "effect_rule", "fact", item["argument"], ref_at("fact")))
+    return agreements
 
 
 # -------------------------------------------------------------- graph inputs

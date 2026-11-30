@@ -330,7 +330,7 @@ class CommittedCatalog(unittest.TestCase):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             self.assertEqual(validator.main(), 0)
-        self.assertTrue(output.getvalue().startswith("PASS: element catalog CAT-1..CAT-9: 1943 entries"))
+        self.assertTrue(output.getvalue().startswith("PASS: element catalog CAT-1..CAT-9: 2020 entries"))
 
     def test_same_repository_pages_are_relative_paths(self):
         relative = []
@@ -586,10 +586,10 @@ class CommittedCatalog(unittest.TestCase):
 
     def test_reference_set_counts(self):
         kinds = list(INPUTS.pack_kinds.values())
-        self.assertEqual(len(kinds), 1861)
+        self.assertEqual(len(kinds), 1938)
         self.assertEqual(kinds.count("relation"), 40)
         self.assertEqual(kinds.count("presentation"), 55)
-        self.assertEqual(kinds.count("dimension"), 89)
+        self.assertEqual(kinds.count("dimension"), 98)
         self.assertEqual(len(INPUTS.kernel_types), 28)
 
     def test_room_planes_and_containment(self):
@@ -1082,6 +1082,34 @@ class Mutations(unittest.TestCase):
                         else:
                             attributes.pop("parameters")
                     self.rejects(mutate, "invalid_value", "CAT-2", ident, "phase current parameters")
+
+    def test_vehicle_coordination_parameters_compare_each_reference_axis(self):
+        ident = "evse.operation.change_vehicle_power_curve"
+        variants = (
+            (("owner", "kind"), "core"),
+            (("owner", "pack", "id"), "helianthus.pack.synthetic"),
+            (("owner", "pack", "version"), "9.9.9"),
+            (("id",), "evse.coordination.key.tariff"),
+            (("version",), "9.9.9"),
+        )
+        for path, value in variants:
+            with self.subTest(path=path):
+                def mutate(catalog):
+                    parameter = entry_of(catalog, ident)["attributes"]["parameters"][0]
+                    for part in path[:-1]:
+                        parameter = parameter[part]
+                    parameter[path[-1]] = value
+                self.rejects(mutate, "invalid_value", "CAT-2", ident, "vehicle coordination parameters")
+
+    def test_vehicle_coordination_effect_rejects_boolean_argument_fact(self):
+        for name in ("change_vehicle_power_curve", "change_vehicle_tariff_description", "change_vehicle_incentives"):
+            ident = "evse.effect." + name
+            with self.subTest(effect=ident):
+                def mutate(catalog):
+                    effect = entry_of(catalog, ident)["attributes"]
+                    operation = entry_of(catalog, "evse.operation." + name)["attributes"]
+                    effect["fact"] = copy.deepcopy(operation["argument"])
+                self.rejects(mutate, "invalid_value", "CAT-2", ident, "vehicle coordination patch fact")
 
     def test_parameter_equal_to_the_argument(self):
         def mutate(catalog):

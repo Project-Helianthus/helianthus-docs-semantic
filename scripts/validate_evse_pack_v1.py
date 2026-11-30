@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -475,6 +476,141 @@ MAPPINGS = {
 }
 
 
+VEHICLE_SERVICE = "evse.service.vehicle"
+PEER_ROLES = ('energy_broker', 'energy_guard')
+COORDINATION_FIELDS = {
+    'key.series': ('quantity', 'unit.one', ('series',), (), None),
+    'key.series_slot': ('quantity', 'unit.one', ('series', 'series_slot'), (), None),
+    'key.tariff': ('quantity', 'unit.one', ('tariff',), (), None),
+    'key.tier': ('quantity', 'unit.one', ('tariff', 'tier'), (), None),
+    'key.boundary': ('quantity', 'unit.one', ('boundary', 'tariff', 'tier'), (), None),
+    'key.incentive': ('quantity', 'unit.one', ('incentive', 'tariff', 'tier'), (), None),
+    'key.time_table': ('quantity', 'unit.one', ('tariff', 'time_table'), (), None),
+    'key.time_slot': ('quantity', 'unit.one', ('tariff', 'time_slot', 'time_table'), (), None),
+    'demand.start': ('quantity', 'unit.second', ('series',), (), None),
+    'demand.end': ('quantity', 'unit.second', ('series',), (), None),
+    'curve.start': ('quantity', 'unit.second', ('series',), (), None),
+    'curve.end': ('quantity', 'unit.second', ('series',), (), None),
+    'plan.start': ('quantity', 'unit.second', ('series',), (), None),
+    'plan.end': ('quantity', 'unit.second', ('series',), (), None),
+    'demand.minimum_energy': ('quantity', 'unit.joule', ('series',), (), None),
+    'demand.optimum_energy': ('quantity', 'unit.joule', ('series',), (), None),
+    'demand.maximum_energy': ('quantity', 'unit.joule', ('series',), (), None),
+    'curve.duration': ('quantity', 'unit.second', ('series', 'series_slot'), (), ('0', 0, None, None)),
+    'curve.maximum_power': ('quantity', 'unit.watt', ('series', 'series_slot'), (), None),
+    'curve.nominal_power': ('quantity', 'unit.watt', ('series', 'series_slot'), (), None),
+    'plan.duration': ('quantity', 'unit.second', ('series', 'series_slot'), (), ('0', 0, None, None)),
+    'plan.maximum_power': ('quantity', 'unit.watt', ('series', 'series_slot'), (), None),
+    'plan.nominal_power': ('quantity', 'unit.watt', ('series', 'series_slot'), (), None),
+    'plan.minimum_power': ('quantity', 'unit.watt', ('series', 'series_slot'), (), None),
+    'plan.slot_order': ('quantity', 'unit.one', ('series', 'series_slot'), (), ('0', 0, None, None)),
+    'curve.slots_present': ('boolean', None, ('series',), (), None),
+    'curve.update_requested': ('boolean', None, ('series',), (), None),
+    'tariff.description_present': ('boolean', None, ('tariff',), (), None),
+    'tariff.values_present': ('boolean', None, ('tariff',), (), None),
+    'tariff.update_requested': ('boolean', None, ('tariff',), (), None),
+    'tariff.currency': ('text', None, ('incentive', 'tariff', 'tier'), (), None),
+    'tariff.tier_kind': ('symbol', None, ('tariff', 'tier'), ('dynamic_cost', 'fixed_cost'), None),
+    'tariff.boundary_kind': ('symbol', None, ('boundary', 'tariff', 'tier'), ('count', 'energy', 'power'), None),
+    'tariff.incentive_kind': ('symbol', None, ('incentive', 'tariff', 'tier'), ('absolute_cost', 'carbon_intensity', 'relative_cost', 'renewable_ratio'), None),
+    'tariff.slot_start': ('quantity', 'unit.second', ('tariff', 'time_slot', 'time_table'), (), None),
+    'tariff.slot_end': ('quantity', 'unit.second', ('tariff', 'time_slot', 'time_table'), (), None),
+    'tariff.lower_power': ('quantity', 'unit.watt', ('boundary', 'tariff', 'tier', 'time_slot', 'time_table'), (), None),
+    'tariff.upper_power': ('quantity', 'unit.watt', ('boundary', 'tariff', 'tier', 'time_slot', 'time_table'), (), None),
+    'tariff.lower_energy': ('quantity', 'unit.joule', ('boundary', 'tariff', 'tier', 'time_slot', 'time_table'), (), None),
+    'tariff.upper_energy': ('quantity', 'unit.joule', ('boundary', 'tariff', 'tier', 'time_slot', 'time_table'), (), None),
+    'tariff.lower_count': ('quantity', 'unit.one', ('boundary', 'tariff', 'tier', 'time_slot', 'time_table'), (), None),
+    'tariff.upper_count': ('quantity', 'unit.one', ('boundary', 'tariff', 'tier', 'time_slot', 'time_table'), (), None),
+    'tariff.absolute_cost': ('quantity', 'unit.currency', ('incentive', 'tariff', 'tier', 'time_slot', 'time_table'), (), None),
+    'tariff.absolute_cost_per_energy': ('quantity', 'unit.currency_per_joule', ('incentive', 'tariff', 'tier', 'time_slot', 'time_table'), (), None),
+    'tariff.relative_cost': ('quantity', 'unit.ratio', ('incentive', 'tariff', 'tier', 'time_slot', 'time_table'), (), None),
+    'tariff.renewable_ratio': ('quantity', 'unit.ratio', ('incentive', 'tariff', 'tier', 'time_slot', 'time_table'), (), None),
+    'tariff.carbon_intensity': ('quantity', 'unit.kilogram_per_joule', ('incentive', 'tariff', 'tier', 'time_slot', 'time_table'), (), None),
+    'peer.timeout': ('quantity', 'unit.second', ('peer_role',), (), (None, None, '6', 1)),
+    'peer.counter': ('quantity', 'unit.one', ('peer_role',), (), None),
+    'peer.timestamp': ('time', None, ('peer_role',), (), None),
+    'peer.operating_state': ('symbol', None, ('peer_role',), ('failure', 'normal_operation'), None),
+}
+COORDINATION_OPERATIONS = {
+    'change_vehicle_power_curve': ('curve.slots_present', 'energy_guard', 'series',
+        ('series_slot',),
+        ('curve.start', 'curve.end', 'curve.duration',
+                 'curve.maximum_power')),
+    'change_vehicle_tariff_description': ('tariff.description_present', 'energy_broker', 'tariff',
+        ('tier', 'boundary', 'incentive'),
+        ('tariff.tier_kind', 'tariff.boundary_kind', 'tariff.incentive_kind',
+                 'tariff.currency')),
+    'change_vehicle_incentives': ('tariff.values_present', 'energy_broker', 'tariff',
+        ('time_table', 'time_slot', 'tier', 'boundary', 'incentive'),
+        ('tariff.slot_start', 'tariff.slot_end', 'tariff.lower_power',
+                 'tariff.upper_power', 'tariff.lower_energy', 'tariff.upper_energy',
+                 'tariff.lower_count', 'tariff.upper_count', 'tariff.absolute_cost',
+                 'tariff.absolute_cost_per_energy', 'tariff.relative_cost', 'tariff.renewable_ratio',
+                 'tariff.carbon_intensity')),
+}
+COORDINATION_PATCH_FACTS = {
+    "change_vehicle_power_curve": "curve.slot_record",
+    "change_vehicle_tariff_description": "tariff.description_record",
+    "change_vehicle_incentives": "tariff.values_record",
+}
+for operation, fact in COORDINATION_PATCH_FACTS.items():
+    _, _, root, components, _ = COORDINATION_OPERATIONS[operation]
+    COORDINATION_FIELDS[fact] = ("text", None, tuple(sorted((root, *components))), (), None)
+
+CURVE_SLOT_FIELDS = {
+    f"evse.coordination.{name}" for name, spec in COORDINATION_FIELDS.items()
+    if name.startswith(("curve.", "key.")) and "series_slot" in spec[2]
+}
+
+COORDINATION_READS = (
+    'evse.capability.read.vehicle_charging_demand',
+    'evse.capability.read.vehicle_power_curve',
+    'evse.capability.read.vehicle_tariff_description',
+    'evse.capability.read.vehicle_incentives',
+    'evse.capability.read.vehicle_charging_plan',
+)
+
+def coordination_field(name):
+    return "evse.coordination." + name
+
+
+def coordination_dimension(key):
+    return "evse.dimension.coordination_" + key
+
+
+def coordination_parameters(key, patch_keys, patch_fields):
+    return tuple(sorted(coordination_field(name) for name in (
+        ("key." + key,) + tuple("key." + part for part in patch_keys) + patch_fields
+    )))
+
+
+for name, (kind, unit, qualifiers, symbols, bounds) in COORDINATION_FIELDS.items():
+    ident = coordination_field(name)
+    FIELD_CONTRACTS[ident] = (
+        kind, unit, "evse.dimension.vehicle", True,
+        tuple(ident + "." + symbol for symbol in symbols) or None, bounds,
+    )
+    QUALIFIED[ident] = tuple(coordination_dimension(key) for key in qualifiers)
+    for key in qualifiers:
+        QUALIFIER_DIMS[coordination_dimension(key)] = (
+            ("symbol", None) if key == "peer_role" else ("quantity", "unit.one")
+        )
+
+for cap in COORDINATION_READS:
+    CAPS[cap] = (VEHICLE_SERVICE, ())
+
+for name, (argument, _, key, patch_keys, patch_fields) in COORDINATION_OPERATIONS.items():
+    operation = "evse.operation." + name
+    capability = "evse.capability." + name
+    effect = "evse.effect." + name
+    fact = coordination_field(argument)
+    CAPS[capability] = (VEHICLE_SERVICE, ())
+    NEW_OPERATIONS[operation] = (
+        capability, fact, effect, coordination_parameters(key, patch_keys, patch_fields)
+    )
+    NEW_EFFECTS[effect] = (operation, coordination_field(COORDINATION_PATCH_FACTS[name]))
+
+
 def pairs(items):
     result = {}
     for key, value in items:
@@ -603,7 +739,7 @@ def check_qualifier_dimensions(definitions):
     for ident, item in items.items():
         value_kind, unit = QUALIFIER_DIMS[ident]
         if value_kind == "symbol":
-            if set(item) != {"id", "ref", "value_kind", "symbols", "order"} or item.get("value_kind") != "symbol" or tuple(item.get("symbols", ())) != MEASUREMENT_SYMBOLS:
+            if set(item) != {"id", "ref", "value_kind", "symbols", "order"} or item.get("value_kind") != "symbol" or tuple(item.get("symbols", ())) != (PEER_ROLES if ident == coordination_dimension("peer_role") else MEASUREMENT_SYMBOLS):
                 raise ValueError("qualifier dimension")
             continue
         if set(item) != {"id", "ref", "value_kind", "unit", "order"} or item.get("value_kind") != value_kind or item.get("unit") != unit:
@@ -632,7 +768,9 @@ def check_new_effects(effects):
         if ident == EFFECT:
             continue
         operation, fact = NEW_EFFECTS[ident]
-        if set(item) != {"id", "ref", "operation", "fact", "operator", "order"} or item.get("operation") != operation or item.get("fact") != fact or item.get("operator") != "equal":
+        name = operation.removeprefix("evse.operation.")
+        operator = "contains" if name in COORDINATION_PATCH_FACTS else "equal"
+        if set(item) != {"id", "ref", "operation", "fact", "operator", "order"} or item.get("operation") != operation or item.get("fact") != fact or item.get("operator") != operator:
             raise ValueError("effect association")
 
 
@@ -691,7 +829,8 @@ def validate_defs(catalog):
             coverage.update(facts)
         elif item.get("kind") != "operation" or item.get("operation") != OP or item.get("admission") != "current_only" or set(item) != {"id", "ref", "kind", "operation", "admission", "order"}:
             raise ValueError("Portal operation association")
-    exact(coverage, set(fields), "Portal read field coverage")
+    exact(coverage, set(fields) - {coordination_field(name) for name in COORDINATION_FIELDS},
+          "Portal read field coverage")
 
 
 def validate_catalog(catalog):
@@ -797,6 +936,279 @@ def validate_phase_current_vectors(document):
         exact(result, expected, f"phase current vector {vector['id']}")
 
 
+def check_coordination_quantity(name, value, unit, bounds):
+    if set(value) != {"kind", "quantity"} or set(value["quantity"]) != {"number", "unit"}:
+        raise ValueError("malformed coordination quantity")
+    quantity = value["quantity"]
+    if quantity["unit"] != unit:
+        raise ValueError("wrong coordination unit")
+    number = quantity["number"]
+    coefficient, exponent = decimal(number)
+    if name.startswith("key.") and (coefficient < 0 or exponent < 0):
+        raise ValueError("coordination identifier must be a nonnegative integer")
+    if name == "curve.duration" and coefficient <= 0:
+        raise ValueError("curve duration must be positive")
+    minimum, maximum = contract_bounds(bounds)
+    if ((minimum is not None and decimal_less(number, minimum))
+            or (maximum is not None and decimal_less(maximum, number))):
+        raise ValueError("coordination quantity outside declared bounds")
+
+
+def check_coordination_symbol(name, value, symbols):
+    symbol = value.get("symbol")
+    if set(value) != {"kind", "symbol"} or not isinstance(symbol, dict) or symbol.get("known") is not True:
+        raise ValueError("invalid coordination symbol")
+    token = symbol.get("token")
+    if symbol != {"namespace": coordination_field(name), "token": token, "known": True} or token not in symbols:
+        raise ValueError("invalid coordination symbol")
+
+
+def coordination_value(name, value):
+    kind, unit, _, symbols, bounds = COORDINATION_FIELDS[name]
+    if not isinstance(value, dict) or value.get("kind") != kind:
+        raise ValueError("wrong coordination value kind")
+    if kind == "quantity":
+        check_coordination_quantity(name, value, unit, bounds)
+    elif kind == "boolean":
+        if set(value) != {"kind", kind} or type(value[kind]) is not bool:
+            raise ValueError("invalid coordination presence argument")
+    elif kind == "symbol":
+        check_coordination_symbol(name, value, symbols)
+    elif kind == "text" and (set(value) != {"kind", kind} or not isinstance(value[kind], str) or not value[kind]):
+        raise ValueError("invalid coordination text")
+
+
+def coordination_arguments(arguments, allowed):
+    result = {}
+    for item in arguments:
+        ident = item["id"]
+        name = ident.removeprefix("evse.coordination.")
+        if set(item) != {"id", "value"} or ident != coordination_field(name) or name not in allowed or name in result:
+            raise ValueError("undeclared or repeated coordination argument")
+        coordination_value(name, item["value"])
+        result[name] = item["value"]
+    return result
+
+
+def check_incentive_patch(values, supplied):
+    boundary_fields = {field for field in supplied if field.startswith(("tariff.lower_", "tariff.upper_"))}
+    kinds = {field.rsplit("_", 1)[1] for field in boundary_fields}
+    incentives = supplied - boundary_fields - {"tariff.slot_start", "tariff.slot_end"}
+    if len(kinds) != 1 or not any(field.startswith("tariff.lower_") for field in boundary_fields) or len(incentives) != 1:
+        raise ValueError("incomplete or mixed incentive patch")
+    incentive = next(iter(incentives))
+    if incentive in ("tariff.relative_cost", "tariff.renewable_ratio"):
+        number = values[incentive]["quantity"]["number"]
+        if decimal_less(number, {"coefficient": "0", "exponent10": 0}) or decimal_less({"coefficient": "1", "exponent10": 0}, number):
+            raise ValueError("incentive ratio out of range")
+
+
+def coordination_patch(name, values, patch_keys, patch_fields):
+    if any("key." + key not in values for key in patch_keys):
+        raise ValueError("coordination patch key missing")
+    supplied = {field for field in patch_fields if field in values}
+    if name == "change_vehicle_power_curve":
+        if supplied != set(patch_fields):
+            raise ValueError("incomplete curve patch")
+        start, end = "curve.start", "curve.end"
+    elif name == "change_vehicle_tariff_description":
+        if not set(patch_fields[:3]) <= supplied:
+            raise ValueError("incomplete tariff tier description")
+        kind = values["tariff.incentive_kind"]["symbol"]["token"]
+        if "tariff.currency" in supplied and kind != "absolute_cost":
+            raise ValueError("currency requires an absolute cost")
+        return
+    else:
+        check_incentive_patch(values, supplied)
+        start, end = "tariff.slot_start", "tariff.slot_end"
+    if not {start, end} <= supplied or not decimal_less(values[start]["quantity"]["number"], values[end]["quantity"]["number"]):
+        raise ValueError("coordination interval must have increasing relative endpoints")
+
+
+def check_incentive_description(values, description):
+    if any(values["key." + key] != description[key] for key in ("tier", "boundary", "incentive")):
+        raise ValueError("incentive description key mismatch")
+    boundary = description["boundary_kind"]
+    if "tariff.lower_" + boundary not in values or description["incentive_field"] not in values:
+        raise ValueError("incentive description kind mismatch")
+
+
+def coordination_route_matches(operation, route, target, role, key):
+    expected_kind = "constraints" if key == "series" else "simpleIncentiveTable"
+    expected_feature = "TimeSeries" if key == "series" else "IncentiveTable"
+    function = {
+        "evse.operation.change_vehicle_power_curve": "timeSeriesListData",
+        "evse.operation.change_vehicle_tariff_description": "incentiveTableDescriptionData",
+        "evse.operation.change_vehicle_incentives": "incentiveTableData",
+    }[operation["id"]]
+    native = target["native"]
+    selector_function = ("timeSeriesListData" if key == "series" else "incentiveTableDescriptionData")
+    return (
+        target == route["target"] and target["service"]["id"] == VEHICLE_SERVICE
+        and target["operation"] == operation["ref"] and target["capability"]["id"] == operation["capability"]
+        and target["role"] == role and route["writable"] is True and route["qualified"] is True
+        and native["feature"] == expected_feature and native["selector_function"] == selector_function
+        and native["function"] == function
+        and native["kind"] == expected_kind and native.get("unit") == ("W" if key == "series" else None)
+    )
+
+
+def coordination_result(operation, route, target, arguments, readback=None, expected_effect=None):
+    """Evaluate a fixture after binding and topology resolution in one committed cut."""
+    name = operation["id"].removeprefix("evse.operation.")
+    argument, role, key, patch_keys, patch_fields = COORDINATION_OPERATIONS[name]
+    if not coordination_route_matches(operation, route, target, role, key):
+        raise ValueError("coordination route mismatch")
+    allowed = (argument, "key." + key) + tuple("key." + part for part in patch_keys) + patch_fields
+    values = coordination_arguments(arguments, allowed)
+    root_key = "key." + key
+    if argument not in values or root_key not in values:
+        raise ValueError("coordination case or root selector missing")
+    if values[root_key] != route["selector"]:
+        raise ValueError("coordination selector mismatch")
+    patch = values[argument]["boolean"]
+    if patch:
+        coordination_patch(name, values, patch_keys, patch_fields)
+        if name == "change_vehicle_incentives":
+            check_incentive_description(values, route["description"])
+        if key == "series" and values["key.series_slot"] != route.get("slot"):
+            raise ValueError("curve slot is outside the bound series")
+    elif set(values) != {argument, root_key}:
+        raise ValueError("delete carries patch fields")
+
+    effect = coordination_expected_effect(name, target, values)
+    exact(canonical_coordination_json(expected_effect), canonical_coordination_json(effect),
+          "coordination expected effect")
+    if not readback or readback["target"] != target or readback["current_observed"] is not True:
+        return "unknown"
+    candidate = readback.get("candidate")
+    if (
+        not candidate or candidate.get("key") != effect["fact"]
+        or (
+            key == "series" and not patch and candidate.get("value") == effect["expected"]
+            and any(field["id"] in CURVE_SLOT_FIELDS for field in readback.get("fields", ()))
+        )
+    ):
+        return "unknown"
+    relation = coordination_effect(effect, candidate, coordination_readback_fields(name))
+    return "unknown" if relation == "inconclusive" else relation
+
+
+def coordination_readback_fields(name):
+    _, _, key, _, patch_fields = COORDINATION_OPERATIONS[name]
+    if key == "series":
+        return set(patch_fields) | {"curve.nominal_power", "curve.update_requested"}
+    if name == "change_vehicle_tariff_description":
+        return set(patch_fields) | {"tariff.update_requested"}
+    return set(patch_fields)
+
+
+def canonical_coordination_json(value):
+    # Field and object member names are ASCII. Typed decimals avoid JSON floats.
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def coordination_record_value(fields):
+    text = canonical_coordination_json(fields)
+    if unicodedata.normalize("NFC", text) != text or len(text.encode("utf-8")) > 4096:
+        raise ValueError("coordination record is outside kernel text constraints")
+    return {"kind": "text", "text": text}
+
+
+def coordination_expected_effect(name, target, values):
+    argument, _, root, components, patch_fields = COORDINATION_OPERATIONS[name]
+    patch = values[argument]["boolean"]
+    fact = COORDINATION_PATCH_FACTS[name] if patch else argument
+    selectors = (root, *components) if patch else (root,)
+    dimensions = [{"id": coordination_dimension(part), "value": values["key." + part]}
+                  for part in sorted(selectors)]
+    dimensions.append({"id": "evse.dimension.vehicle",
+                       "value": {"kind": "text", "text": target["resource"]["resource_id"]}})
+    return {
+        "rule": {"pack": PACK, "id": "evse.effect." + name, "version": PACK["version"]},
+        "fact": {"pack_id": PACK["id"], "pack_version": PACK["version"],
+                 "fact_id": coordination_field(fact), "dimensions": dimensions},
+        "operator": "contains" if patch else "equal",
+        "expected": (coordination_record_value({field: values[field] for field in patch_fields if field in values})
+                     if patch else values[argument]),
+    }
+
+
+def coordination_effect(expected_effect, candidate, readback_fields):
+    exact(candidate["key"], expected_effect["fact"], "coordination readback fact key")
+    value = candidate.get("value")
+    expected = expected_effect["expected"]
+    if expected_effect["operator"] == "equal":
+        if not isinstance(value, dict) or set(value) != {"kind", "boolean"}:
+            return "inconclusive"
+        if value["kind"] != "boolean" or type(value["boolean"]) is not bool:
+            return "inconclusive"
+        return "confirms" if value == expected else "contradicts"
+    if not isinstance(value, dict) or not isinstance(value.get("text"), str):
+        return "inconclusive"
+    return compare_coordination_records(expected, value, readback_fields)
+
+
+def compare_coordination_records(expected, value, readback_fields):
+    try:
+        observed = json.loads(value["text"], object_pairs_hook=pairs)
+        if not isinstance(observed, dict) or observed.keys() - readback_fields:
+            return "inconclusive"
+        if value != coordination_record_value(observed):
+            return "inconclusive"
+        for field, observed_value in observed.items():
+            coordination_value(field, observed_value)
+    except (KeyError, TypeError, ValueError):
+        return "inconclusive"
+    requested = json.loads(expected["text"])
+    if requested.keys() - observed.keys():
+        return "inconclusive"
+    return "confirms" if all(observed[field] == value for field, value in requested.items()) else "contradicts"
+
+
+def validate_coordination_vectors(document):
+    operations = {item["id"]: item for item in document["catalog"]["definitions"]["operations"]}
+    cases = set()
+    for vector in document["coordination_vectors"]:
+        ident = vector["operation"]
+        try:
+            outcome = coordination_result(operations[ident], **vector["input"])
+        except ValueError as error:
+            outcome = str(error)
+        exact(outcome, vector["expect"], f"coordination vector {vector['id']}")
+        if outcome == "confirms":
+            args = vector["input"]["arguments"]
+            fact = operations[ident]["arguments"][0]
+            cases.add((ident, next(item["value"]["boolean"] for item in args if item["id"] == fact)))
+    exact(cases, {("evse.operation." + name, patch) for name in COORDINATION_OPERATIONS
+                  for patch in (False, True)}, "coordination case coverage")
+
+
+def coordination_read(fields, family, qualifiers):
+    """Validate one projected series or slot without filling optional fields."""
+    allowed = {name for name, spec in COORDINATION_FIELDS.items()
+               if name.startswith(family + ".") and spec[2] == qualifiers}
+    return coordination_arguments(fields, allowed)
+
+
+def validate_coordination_reads(document):
+    projections = set()
+    for vector in document["coordination_read_vectors"]:
+        family = vector["family"]
+        qualifiers = tuple(vector["qualifiers"])
+        try:
+            values = coordination_read(vector["fields"], family, qualifiers)
+        except ValueError as error:
+            exact(str(error), vector["error"], vector["id"])
+            continue
+        if "error" in vector:
+            raise ValueError(f"{vector['id']}: accepted")
+        exact(sorted(values), vector["present"], vector["id"])
+        projections.add((family, qualifiers))
+    exact(projections, {("demand", ("series",)), ("plan", ("series",)),
+                        ("plan", ("series", "series_slot"))}, "coordination reads")
+
+
 def validate_document(document):
     if document.get("contract") != "helianthus.semantic.pack.evse.acceptance/v1" or document.get("pack_contract") != "helianthus.pack.evse/v1":
         raise ValueError("contract ID")
@@ -819,6 +1231,8 @@ def validate_document(document):
             else:
                 raise ValueError(f"{vector.get('id')}: accepted")
     validate_phase_current_vectors(document)
+    validate_coordination_vectors(document)
+    validate_coordination_reads(document)
 
 
 def main():
