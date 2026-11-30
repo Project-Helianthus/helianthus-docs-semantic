@@ -639,12 +639,48 @@ acknowledgement and from its effect. [Curve exemplar][coord-series],
 
 #### Timing and unresolved owner facts
 
-Keep the Guard and Broker heartbeat and diagnosis separately at the eeBUS
-edge, even for one CEM. Project the supplied timestamp, counter, timeout and
-operating state under the corresponding role. The CEVC heartbeat bound is
-60 seconds (CEVC-046 and CEVC-049). A missed heartbeat can stale the affected
-role's data and supplies no replacement power, tariff or plan. CEVC-sc2
-and CEVC-sc3 specify a 55-second response window for the applicable
+##### Vehicle peer diagnosis
+
+Project the peer observations on `evse.service.vehicle` in the qualified
+vehicle cut. Use the committed vehicle subject and the
+`evse.dimension.coordination_peer_role` qualifier for each fact. The role
+is `cem`, `energy_guard` or `energy_broker`. Guard and Broker keys remain
+distinct when a shared peer entity supplies both roles. The same role on a
+different vehicle has a separate key. [EV actor diagnosis][coord-diagnosis]
+
+| Peer role | Heartbeat | Operating state and last-error code |
+| --- | --- | --- |
+| `cem` | OSCEV-sc2, advertised timeout at most 4 seconds | OSCEV-sc3, mandatory state and optional code |
+| `energy_guard` | CEVC-sc5, advertised timeout at most 60 seconds | CEVC-sc7, mandatory state and code |
+| `energy_broker` | CEVC-sc6, advertised timeout at most 60 seconds | CEVC-sc8, mandatory state and code |
+
+The heartbeat carries the creation timestamp, unsigned counter in `unit.one`
+and timeout in `unit.second`. Preserve the timestamp's native time domain.
+Project `peer.timestamp` as a kernel time point where the time and clock are
+established. Keep a relative timestamp without an established origin in native
+evidence. A duration alone supplies no wall-clock time. Project the admitted
+`normal_operation` and `failure` symbols as `peer.operating_state` and
+preserve any native extension in evidence. [EV actor diagnosis][coord-diagnosis]
+
+`evse.coordination.peer.last_error_code` carries the supplied code as opaque
+kernel text. A state-only observation, including `failure`, has no current
+code. A state-only CEVC read leaves that role's mandatory code missing.
+Omission in a partial notification supplies no replacement for the retained
+code on that exact key. A return to normal operation alone also supplies no
+replacement. Code vocabulary, a no-error sentinel and retention across restart
+are unknown. The native contract allows for receiver truncation of codes
+beyond 128 characters. Preserve the observed text and its native evidence
+under the kernel text contract without adding a truncation rule.
+[EV actor diagnosis][coord-diagnosis]
+
+A missing heartbeat field supplies no new field value. A missed heartbeat
+concerns availability or freshness for that role and supplies no code,
+code-receipt deadline, replacement power, tariff or plan.
+[EV actor diagnosis][coord-diagnosis]
+
+##### Coordination timing and owner gaps
+
+CEVC-sc2 and CEVC-sc3 specify a 55-second response window for the applicable
 curve or tariff refresh. The owner resolves its scenario trigger and the
 plan's publication timing for CEVC-sc4 at the edge. These windows do not
 supply an Intent deadline. [CEVC-sc2–sc8][coord-actors],
@@ -666,9 +702,8 @@ supply an Intent deadline. [CEVC-sc2–sc8][coord-actors],
   separate description and values acknowledgements and both tariff-key
   inverses are exemplar evidence. An exemplar number alone establishes no
   CEVC incentive unit.
-- The eeBUS serving and diagnosis mappings own the applicable timing trigger
-  for the 55-second response and plan publication windows, the conflicting
-  heartbeat function labels, and the representation of the last error code.
+- The eeBUS serving mapping owns the applicable timing trigger for the
+  55-second response and plan publication windows.
   Reused or missing clause numbers supply no extra field or route.
   [CEVC revision and actors][coord-actors]
 
@@ -717,6 +752,7 @@ evse.coordination.key.tier
 evse.coordination.key.time_slot
 evse.coordination.key.time_table
 evse.coordination.peer.counter
+evse.coordination.peer.last_error_code
 evse.coordination.peer.operating_state
 evse.coordination.peer.timeout
 evse.coordination.peer.timestamp
@@ -772,6 +808,7 @@ evse.operation.change_vehicle_tariff_description
 [coord-spine]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/protocols/spine-resources-1.3.0.md
 [coord-series]: https://github.com/Project-Helianthus/helianthus-eebusreg/pull/281/files
 [coord-incentive]: https://github.com/Project-Helianthus/helianthus-eebusreg/pull/281/files
+[coord-diagnosis]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#ev-actor-diagnosis
 
 ## Lifecycle, counters, and projection loss
 
