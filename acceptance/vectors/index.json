@@ -10637,6 +10637,86 @@
       "reference": "current",
       "role": "expected-output",
       "recorder": "recorders/gorun.py --reference current --entry eebusreg --package internal/eebusservicebridge --sources eebusreg/bridge --test TestOracleServiceBridge --output .tmp/oracle-record/eebusreg/bridge"
+    },
+    {
+      "path": "current/transport/can-receive/linux-bms-identity-mismatch/expected.json",
+      "sha256": "5fdef1de333ace2130a70d41617d83a623b211203cf1a139c97a4c14ca5c38a0",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "check.py --record-can-native current",
+      "case": "linux-bms-identity-mismatch",
+      "platform": "linux"
+    },
+    {
+      "path": "current/transport/can-receive/linux-bms-identity-mismatch/input.json",
+      "sha256": "0fda2d1f056c658401a87fa423e5d1a158fdf24609d321c8d9903f21a137d0c5",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "check.py --record-can-native current",
+      "case": "linux-bms-identity-mismatch",
+      "platform": "linux"
+    },
+    {
+      "path": "current/transport/can-receive/linux-bms-missing-interface/expected.json",
+      "sha256": "ff1e5b9b620a9eefda2dd7a82ff2952de570e61c6276e2a5d27f07d875b5df2d",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "check.py --record-can-native current",
+      "case": "linux-bms-missing-interface",
+      "platform": "linux"
+    },
+    {
+      "path": "current/transport/can-receive/linux-bms-missing-interface/input.json",
+      "sha256": "40379118318d542e02011843a50b37b29df3ae2adbce5440dfd31bd73056e5c8",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "check.py --record-can-native current",
+      "case": "linux-bms-missing-interface",
+      "platform": "linux"
+    },
+    {
+      "path": "current/transport/can-receive/linux-bms-receive/expected.json",
+      "sha256": "285d8d870958af3ebe22be05b8492125fff36b5ea2a8378f73a1407c5ca669ed",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "check.py --record-can-native current",
+      "case": "linux-bms-receive",
+      "platform": "linux"
+    },
+    {
+      "path": "current/transport/can-receive/linux-bms-receive/input.json",
+      "sha256": "46463d78517c30a1cd73d2df090847a05cbe5b41a85e87b7eebf3ce469f562b9",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "check.py --record-can-native current",
+      "case": "linux-bms-receive",
+      "platform": "linux"
+    },
+    {
+      "path": "current/transport/can-receive/linux-project-reopen-clock/expected.json",
+      "sha256": "f35cb785dc5f74bbd0fdd8038aeafc564cc030eb21dd3453236835d77f06e429",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "check.py --record-can-native current",
+      "case": "linux-project-reopen-clock",
+      "platform": "linux"
+    },
+    {
+      "path": "current/transport/can-receive/linux-project-reopen-clock/input.json",
+      "sha256": "15f49fb2dd5f8a9126eef0847f547475c56af226ea45d80a61e256245adb49f9",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "check.py --record-can-native current",
+      "case": "linux-project-reopen-clock",
+      "platform": "linux"
     }
   ]
 }

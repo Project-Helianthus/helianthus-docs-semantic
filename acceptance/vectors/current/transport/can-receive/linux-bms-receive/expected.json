@@ -1,0 +1,77 @@
+{
+  "format": "helianthus-oracle-qv05-expected/1",
+  "case": "linux-bms-receive",
+  "partition": "linux",
+  "calls": [
+    {
+      "name": "synthetic0",
+      "operation": "lookup",
+      "step": 1
+    },
+    {
+      "domain": "AF_CAN",
+      "operation": "socket",
+      "protocol": "CAN_RAW",
+      "step": 2,
+      "type": "SOCK_RAW|SOCK_NONBLOCK|SOCK_CLOEXEC"
+    },
+    {
+      "fd": 11,
+      "level": "SOL_CAN_RAW",
+      "operation": "setsockopt",
+      "option": "CAN_RAW_FD_FRAMES",
+      "step": 3,
+      "value": 0
+    },
+    {
+      "fd": 11,
+      "ifindex": 3,
+      "operation": "bind",
+      "step": 4
+    },
+    {
+      "events": "POLLIN",
+      "fd": 11,
+      "fds": 1,
+      "operation": "poll",
+      "step": 5,
+      "timeout_ms": 25
+    },
+    {
+      "buffer_length": 72,
+      "fd": 11,
+      "operation": "read",
+      "step": 6
+    },
+    {
+      "fd": 11,
+      "operation": "close",
+      "step": 7
+    }
+  ],
+  "result": {
+    "close": {
+      "error": null
+    },
+    "identity": {
+      "index": 3,
+      "name": "synthetic0"
+    },
+    "open": {
+      "error": null,
+      "is_config_error": false,
+      "is_identity_error": false,
+      "receiver_returned": true
+    },
+    "receive": {
+      "error": null,
+      "interface": {
+        "index": 3,
+        "name": "synthetic0"
+      },
+      "interface_equals_identity": true,
+      "raw_hex": "11030000080000000102030405060708",
+      "raw_length": 16
+    }
+  }
+}

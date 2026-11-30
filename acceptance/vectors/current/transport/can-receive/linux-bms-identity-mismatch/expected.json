@@ -1,0 +1,56 @@
+{
+  "format": "helianthus-oracle-qv05-expected/1",
+  "case": "linux-bms-identity-mismatch",
+  "partition": "linux",
+  "calls": [
+    {
+      "name": "synthetic0",
+      "operation": "lookup",
+      "step": 1
+    },
+    {
+      "name": "synthetic0",
+      "operation": "lookup",
+      "step": 2
+    },
+    {
+      "name": "synthetic0",
+      "operation": "lookup",
+      "step": 3
+    }
+  ],
+  "result": {
+    "attempts": [
+      {
+        "attempt": "different-name",
+        "operations": 1,
+        "outcome": {
+          "error": "growatt BMS CAN receiver identity does not match the configured interface",
+          "is_config_error": false,
+          "is_identity_error": true,
+          "receiver_returned": false
+        }
+      },
+      {
+        "attempt": "index-zero",
+        "operations": 1,
+        "outcome": {
+          "error": "growatt BMS CAN receiver identity does not match the configured interface",
+          "is_config_error": false,
+          "is_identity_error": true,
+          "receiver_returned": false
+        }
+      },
+      {
+        "attempt": "index-negative",
+        "operations": 1,
+        "outcome": {
+          "error": "growatt BMS CAN receiver identity does not match the configured interface",
+          "is_config_error": false,
+          "is_identity_error": true,
+          "receiver_returned": false
+        }
+      }
+    ]
+  }
+}
