@@ -34,7 +34,8 @@
   ],
   "open": [
     "Simulated gateway acquisition and named command execution on merged GB02",
-    "V104 inverter and V108 send binding and dispatch in the CAN driver",
+    "V104 inverter heartbeat send binding and dispatch in the CAN driver. When the send path is bound, update TestSecondHostLowVoltageProfiles/v104-inverter to verify heartbeat submission.",
+    "V108 send binding and dispatch in the CAN driver",
     "PCS extended method availability for the three denied legacy writes",
     "Remaining Gree named command inventory and generation replacement at the host boundary"
   ],

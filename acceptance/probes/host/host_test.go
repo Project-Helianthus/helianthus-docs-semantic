@@ -105,6 +105,9 @@ func (markedSession) SemanticInput() driver.SemanticInput       { return nil }
 func (markedSession) ScopedOperations() driver.ScopedOperations { return nil }
 func (markedSession) Calendar() driver.Calendar                 { return nil }
 func (markedSession) Publisher() driver.Publisher               { return nil }
+func (markedSession) Prepare(func(*v1.PublicationBatch)) (v1.PublicationBatch, error) {
+	return v1.PublicationBatch{}, errors.New("publication preparation is unavailable in this probe")
+}
 func (markedSession) RegisterExecutor(driver.SettingRoute, driver.Executor) (func(), error) {
 	return nil, errors.New("the merged module exports no executor registry")
 }

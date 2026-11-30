@@ -2,6 +2,8 @@ package can_test
 
 import (
 	"encoding/json"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -34,6 +36,17 @@ func TestSecondHostLowVoltageProfiles(t *testing.T) {
 			cut, _, methods := walk(t, ctx, site)
 			switch tc.name {
 			case "v104-inverter":
+				var receipt struct {
+					Open []string `json:"open"`
+				}
+				decode(t, readFile(t, "../../receipts/can.json"), &receipt)
+				followUp := slices.IndexFunc(receipt.Open, func(item string) bool {
+					return strings.HasPrefix(item, "V104 inverter heartbeat ") && strings.Contains(item, "update "+t.Name()+" ")
+				})
+				if followUp < 0 {
+					t.Fatalf("CAN receipt must identify %s as the test to update when the heartbeat send path is bound", t.Name())
+				}
+				t.Log(receipt.Open[followUp])
 				if len(methods) != 1 {
 					t.Fatalf("heartbeat inventory: %v", methods)
 				}
