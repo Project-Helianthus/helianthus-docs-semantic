@@ -316,7 +316,9 @@ def load_vector_pack(path, page):
                           "service": item["service"]} for item in defs["capabilities"]],
         "operations": [{"id": item["id"], "version": item["ref"]["version"],
                         "capability": item["capability"], "arguments": item["arguments"],
-                        "effect": item["effect_rule"]} for item in defs["operations"]],
+                        "effect": item["effect_rule"],
+                        **({"parameters": item["parameters"]} if "phase_current_cases" in item else {})}
+                       for item in defs["operations"]],
         "effects": [{"id": item["id"], "version": item["ref"]["version"],
                      "operation": item["operation"], "fact": item["fact"]} for item in defs["effect_rules"]],
         "portals": [(item["id"], item["ref"]["version"]) for item in defs["portal_contributions"]],
@@ -764,9 +766,12 @@ def operation_entries(pack, model, refs):
         effect_ref = pack_ref(pack["pack"], effect["id"], effect["version"])
         fact_ref = refs[argument]
         admission = accepted_pack([pack["page"]])
-        entries.append(placed(operation_ref, "operation", planes, admission, {
+        attributes = {
             "capability": refs[operation["capability"]], "argument": fact_ref, "effect_rule": effect_ref,
-        }, REASON_ARGUMENT))
+        }
+        if "parameters" in operation:
+            attributes["parameters"] = [refs[parameter] for parameter in operation["parameters"]]
+        entries.append(placed(operation_ref, "operation", planes, admission, attributes, REASON_ARGUMENT))
         entries.append(placed(effect_ref, "effect_rule", planes, admission, {
             "operation": operation_ref, "fact": fact_ref,
         }, REASON_ARGUMENT))

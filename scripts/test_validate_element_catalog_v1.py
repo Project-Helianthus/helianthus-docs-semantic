@@ -330,7 +330,7 @@ class CommittedCatalog(unittest.TestCase):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             self.assertEqual(validator.main(), 0)
-        self.assertTrue(output.getvalue().startswith("PASS: element catalog CAT-1..CAT-9: 1941 entries"))
+        self.assertTrue(output.getvalue().startswith("PASS: element catalog CAT-1..CAT-9: 1943 entries"))
 
     def test_same_repository_pages_are_relative_paths(self):
         relative = []
@@ -586,7 +586,7 @@ class CommittedCatalog(unittest.TestCase):
 
     def test_reference_set_counts(self):
         kinds = list(INPUTS.pack_kinds.values())
-        self.assertEqual(len(kinds), 1859)
+        self.assertEqual(len(kinds), 1861)
         self.assertEqual(kinds.count("relation"), 40)
         self.assertEqual(kinds.count("presentation"), 55)
         self.assertEqual(kinds.count("dimension"), 89)
@@ -1069,6 +1069,19 @@ class Mutations(unittest.TestCase):
                     self.assertEqual(list(validator.release_findings(probe)), [validator.Finding(
                         "invalid_value", "CAT-2", validator.show(changed), "operation does not declare a release case",
                     )])
+
+    def test_phase_current_parameter_uses_exact_role_field(self):
+        for role, other in (("allocated", "recommended"), ("recommended", "allocated")):
+            ident = f"evse.operation.set_{role}_current_phase"
+            for parameters in ([], [entry_of(CATALOG, f"evse.limit.{other}_current_phase")["ref"]]):
+                with self.subTest(operation=ident, parameters=parameters):
+                    def mutate(catalog):
+                        attributes = entry_of(catalog, ident)["attributes"]
+                        if parameters:
+                            attributes["parameters"] = parameters
+                        else:
+                            attributes.pop("parameters")
+                    self.rejects(mutate, "invalid_value", "CAT-2", ident, "phase current parameters")
 
     def test_parameter_equal_to_the_argument(self):
         def mutate(catalog):

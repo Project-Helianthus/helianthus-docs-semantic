@@ -401,6 +401,10 @@ CR02_ACCURACY_IDS = frozenset({
     "evse.accuracy.measured_minimum_active_power", "evse.accuracy.measured_maximum_active_power",
     "evse.accuracy.range_minimum_active_power", "evse.accuracy.range_maximum_active_power",
 })
+QR08_PHASE_STATE_IDS = {
+    "evse.limit.allocated_current_phase_active",
+    "evse.limit.recommended_current_phase_active",
+}
 
 
 def qq12_evse_ids():
@@ -418,8 +422,8 @@ def check_qq12_field_set():
     """
     qq12 = qq12_evse_ids()
     contracts = set(validator.FIELD_CONTRACTS)
-    if contracts != PE06_FIELD_IDS | qq12 | CR02_ACCURACY_IDS:
-        raise AssertionError("FIELD_CONTRACTS is not the PE06 fields plus the QQ12 evse fields")
+    if contracts != PE06_FIELD_IDS | qq12 | CR02_ACCURACY_IDS | QR08_PHASE_STATE_IDS:
+        raise AssertionError("FIELD_CONTRACTS differs from the accepted EVSE field roster")
     if PE06_FIELD_IDS & qq12 or CR02_ACCURACY_IDS & (PE06_FIELD_IDS | qq12):
         raise AssertionError("a QQ12 evse id collides with a PE06 field")
     if len(qq12) != 225:
@@ -615,11 +619,39 @@ def check_cr02_accuracy_fields(document):
     print("cr02_accuracy_fields: PASS")
 
 
+def check_phase_readback_target(document):
+    operations = {item["id"]: item for item in document["catalog"]["definitions"]["operations"]}
+    changed_members = (
+        (("service", "pack", "id"), "helianthus.pack.other"),
+        (("service", "pack", "version"), "9.9.9"),
+        (("service", "id"), "evse.service.connector"),
+        (("service", "version"), "9.9.9"),
+        (("resource", "asset_id"), "asset-2"),
+        (("resource", "resource_id"), "phase-2"),
+    )
+    for vector in document["phase_current_vectors"]:
+        if not vector["id"].endswith("-inactive-absent-value"):
+            continue
+        inputs = vector["input"]
+        operation = operations[vector["operation"]]
+        for path, value in changed_members:
+            probe = copy.deepcopy(inputs)
+            parent = probe["readback"]["target"]
+            for segment in path[:-1]:
+                parent = parent[segment]
+            parent[path[-1]] = value
+            result = validator.phase_current_result(operation, **probe)
+            assert result["state_effect"] == "unknown" and "observed" not in result, path
+    print("phase readback target: 12 independent identity mutations rejected")
+
+
 def main():
     document = validator.load_document(validator.VECTORS)
     validator.validate_document(document)
     validator.decimal_less({"coefficient": "9007199254740992", "exponent10": -18}, {"coefficient": "9007199254740993", "exponent10": -18}) or (_ for _ in ()).throw(AssertionError("exact Decimal comparison"))
     print("baseline_exact_chain: PASS")
+    print(f"phase current cases: {len(document['phase_current_vectors'])} vectors valid")
+    check_phase_readback_target(document)
     print("close_decimal_interval: PASS")
     check_si_units(document)
     TestAllocatedCurrentPhaseStaysOffConnector(document)

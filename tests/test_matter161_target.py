@@ -664,6 +664,8 @@ class Matter161TargetTests(unittest.TestCase):
             'evse.limit.user_maximum_charge_current',
             'evse.limit.failsafe_current',
             'evse.limit.recommended_current_phase',
+            'evse.limit.allocated_current_phase_active',
+            'evse.limit.recommended_current_phase_active',
             'evse.limit.vehicle_minimum_current_phase',
             'evse.limit.vehicle_maximum_current_phase',
             'evse.configuration.randomization_delay_window',
