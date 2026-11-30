@@ -28376,6 +28376,75 @@
             "version": "1.0.0"
           }
         },
+        "id": "evse.coordination.curve.slot_record",
+        "version": "1.0.0"
+      },
+      "element_kind": "fact",
+      "disposition": "member",
+      "planes": [
+        "energy"
+      ],
+      "admission": {
+        "arm": "eebus",
+        "evidence": [
+          "api/v1/packs/evse-v1.md",
+          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295"
+        ]
+      },
+      "attributes": {
+        "value_kind": "text",
+        "subject": {
+          "status": "resolved",
+          "dimension": {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          },
+          "kind": "resource.vehicle"
+        },
+        "aggregation": "not_applicable",
+        "direction": "not_applicable",
+        "qualifiers": [
+          {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.coordination_series",
+            "version": "1.0.0"
+          },
+          {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.coordination_series_slot",
+            "version": "1.0.0"
+          }
+        ]
+      }
+    },
+    {
+      "ref": {
+        "owner": {
+          "kind": "pack",
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          }
+        },
         "id": "evse.coordination.curve.slots_present",
         "version": "1.0.0"
       },
@@ -30620,6 +30689,97 @@
             "version": "1.0.0"
           }
         },
+        "id": "evse.coordination.tariff.description_record",
+        "version": "1.0.0"
+      },
+      "element_kind": "fact",
+      "disposition": "member",
+      "planes": [
+        "energy"
+      ],
+      "admission": {
+        "arm": "eebus",
+        "evidence": [
+          "api/v1/packs/evse-v1.md",
+          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295"
+        ]
+      },
+      "attributes": {
+        "value_kind": "text",
+        "subject": {
+          "status": "resolved",
+          "dimension": {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          },
+          "kind": "resource.vehicle"
+        },
+        "aggregation": "not_applicable",
+        "direction": "not_applicable",
+        "qualifiers": [
+          {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.coordination_boundary",
+            "version": "1.0.0"
+          },
+          {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.coordination_incentive",
+            "version": "1.0.0"
+          },
+          {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.coordination_tariff",
+            "version": "1.0.0"
+          },
+          {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.coordination_tier",
+            "version": "1.0.0"
+          }
+        ]
+      }
+    },
+    {
+      "ref": {
+        "owner": {
+          "kind": "pack",
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          }
+        },
         "id": "evse.coordination.tariff.incentive_kind",
         "version": "1.0.0"
       },
@@ -31861,6 +32021,119 @@
             "version": "1.0.0"
           }
         },
+        "id": "evse.coordination.tariff.values_record",
+        "version": "1.0.0"
+      },
+      "element_kind": "fact",
+      "disposition": "member",
+      "planes": [
+        "energy"
+      ],
+      "admission": {
+        "arm": "eebus",
+        "evidence": [
+          "api/v1/packs/evse-v1.md",
+          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295"
+        ]
+      },
+      "attributes": {
+        "value_kind": "text",
+        "subject": {
+          "status": "resolved",
+          "dimension": {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          },
+          "kind": "resource.vehicle"
+        },
+        "aggregation": "not_applicable",
+        "direction": "not_applicable",
+        "qualifiers": [
+          {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.coordination_boundary",
+            "version": "1.0.0"
+          },
+          {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.coordination_incentive",
+            "version": "1.0.0"
+          },
+          {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.coordination_tariff",
+            "version": "1.0.0"
+          },
+          {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.coordination_tier",
+            "version": "1.0.0"
+          },
+          {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.coordination_time_slot",
+            "version": "1.0.0"
+          },
+          {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.coordination_time_table",
+            "version": "1.0.0"
+          }
+        ]
+      }
+    },
+    {
+      "ref": {
+        "owner": {
+          "kind": "pack",
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          }
+        },
         "id": "evse.demand.departure_time",
         "version": "1.0.0"
       },
@@ -32668,7 +32941,7 @@
               "version": "1.0.0"
             }
           },
-          "id": "evse.coordination.tariff.values_present",
+          "id": "evse.coordination.tariff.values_record",
           "version": "1.0.0"
         }
       }
@@ -32717,7 +32990,7 @@
               "version": "1.0.0"
             }
           },
-          "id": "evse.coordination.curve.slots_present",
+          "id": "evse.coordination.curve.slot_record",
           "version": "1.0.0"
         }
       }
@@ -32766,7 +33039,7 @@
               "version": "1.0.0"
             }
           },
-          "id": "evse.coordination.tariff.description_present",
+          "id": "evse.coordination.tariff.description_record",
           "version": "1.0.0"
         }
       }

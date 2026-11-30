@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import copy
 import importlib.util
+import json
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -689,17 +690,27 @@ def check_coordination_route_identity(operation, inputs):
 
 def check_coordination_effect_fields(operation, inputs):
     count = 0
-    for index, field in enumerate(inputs["readback"]["fields"]):
+    candidate = inputs["readback"]["candidate"]
+    for field in json.loads(candidate["value"]["text"]):
         changed = copy.deepcopy(inputs)
-        changed["readback"]["fields"].pop(index)
-        assert validator.coordination_result(operation, **changed) == "unknown", field["id"]
-        if field["id"].startswith("evse.coordination.key."):
-            changed = copy.deepcopy(inputs)
-            selector = changed["readback"]["fields"][index]["value"]
-            selector["quantity"]["number"] = {"coefficient": "9", "exponent10": 0}
-            assert validator.coordination_result(operation, **changed) == "unknown", field["id"]
-            count += 1
+        fields = json.loads(candidate["value"]["text"])
+        del fields[field]
+        changed["readback"]["candidate"]["value"] = validator.coordination_record_value(fields)
+        assert validator.coordination_result(operation, **changed) == "unknown", field
         count += 1
+    for index, dimension in enumerate(candidate["key"]["dimensions"]):
+        changed = copy.deepcopy(inputs)
+        dimensions = changed["readback"]["candidate"]["key"]["dimensions"]
+        dimensions.pop(index)
+        assert validator.coordination_result(operation, **changed) == "unknown", dimension["id"]
+        changed = copy.deepcopy(inputs)
+        selector = changed["readback"]["candidate"]["key"]["dimensions"][index]["value"]
+        if selector["kind"] == "quantity":
+            selector["quantity"]["number"] = {"coefficient": "9", "exponent10": 0}
+        else:
+            selector["text"] = "vehicle-other"
+        assert validator.coordination_result(operation, **changed) == "unknown", dimension["id"]
+        count += 2
     return count
 
 
@@ -759,8 +770,10 @@ def test_coordination_readback_accepts_read_only_fields():
     for name, field, value in cases:
         vector = vectors[name + "-patch"]
         inputs = copy.deepcopy(vector["input"])
-        observation = {"id": validator.coordination_field(field), "value": value}
-        inputs["readback"]["fields"].append(observation)
+        candidate = inputs["readback"]["candidate"]
+        fields = json.loads(candidate["value"]["text"])
+        fields[field] = value
+        candidate["value"] = validator.coordination_record_value(fields)
         assert validator.coordination_result(operations[vector["operation"]], **inputs) == "confirms", field
 
 
@@ -773,6 +786,80 @@ def test_coordination_pack_leaves_native_dispatch_to_owner():
     assert "[coord-actors]" in coordination
     assert "[coord-series]" in coordination
     assert "[coord-incentive]" in coordination
+
+
+def test_coordination_patch_requires_single_kernel_candidate():
+    document = validator.load_document(validator.VECTORS)
+    operations = {item["id"]: item for item in document["catalog"]["definitions"]["operations"]}
+    cases = {vector["id"]: vector for vector in document["coordination_vectors"]}
+    for vector in cases.values():
+        if not vector["id"].endswith("-patch"):
+            continue
+        operation = operations[vector["operation"]]
+        inputs = copy.deepcopy(vector["input"])
+        readback = inputs["readback"]
+        expected = inputs["expected_effect"]
+        candidate = readback["candidate"]
+        assert "fields" not in readback
+        assert candidate["key"] == expected["fact"]
+        assert candidate["value"]["kind"] == expected["expected"]["kind"] == "text"
+        assert expected["operator"] == "contains"
+        assert validator.coordination_result(operation, **inputs) == "confirms"
+        deletion = cases[vector["id"].removesuffix("-patch") + "-delete"]["input"]
+        presence = copy.deepcopy(deletion["readback"]["candidate"])
+        presence["value"]["boolean"] = True
+        readback["candidate"] = presence
+        assert validator.coordination_result(operation, **inputs) == "unknown"
+        try:
+            validator.coordination_effect(expected, presence, ())
+        except ValueError as error:
+            assert str(error) == "coordination readback fact key differs"
+        else:
+            raise AssertionError("the pack evaluator accepted a different fact key")
+        inputs["expected_effect"] = deletion["expected_effect"]
+        try:
+            validator.coordination_result(operation, **inputs)
+        except ValueError as error:
+            assert str(error) == "coordination expected effect differs"
+        else:
+            raise AssertionError("accepted a caller-supplied presence predicate for a patch")
+
+
+def test_coordination_optional_patch_field_must_be_observed():
+    document = validator.load_document(validator.VECTORS)
+    case = "change_vehicle_tariff_description"
+    operation = next(op for op in document["catalog"]["definitions"]["operations"]
+                     if op["id"] == "evse.operation." + case)
+    inputs = next(vector["input"] for vector in document["coordination_vectors"]
+                  if vector["id"] == case + "-patch")
+    field = "tariff.incentive_kind"
+    kind = {"kind": "symbol", "symbol": {
+        "namespace": validator.coordination_field(field), "token": "absolute_cost", "known": True,
+    }}
+    for item in inputs["arguments"]:
+        if item["id"] == validator.coordination_field(field):
+            item["value"] = kind
+    currency = {"kind": "text", "text": "EUR"}
+    inputs["arguments"].append({"id": validator.coordination_field("tariff.currency"), "value": currency})
+    expected_fields = json.loads(inputs["expected_effect"]["expected"]["text"])
+    expected_fields.update({field: kind, "tariff.currency": currency})
+    inputs["expected_effect"]["expected"] = validator.coordination_record_value(expected_fields)
+
+    candidate = inputs["readback"]["candidate"]
+    observed_fields = json.loads(candidate["value"]["text"])
+    observed_fields[field] = kind
+    candidate["value"] = validator.coordination_record_value(observed_fields)
+    assert validator.coordination_result(operation, **inputs) == "unknown"
+    observed_fields["tariff.currency"] = currency
+    candidate["value"] = validator.coordination_record_value(observed_fields)
+    assert validator.coordination_result(operation, **inputs) == "confirms"
+
+
+def test_coordination_timing_citations_follow_publication_rules():
+    text = validator.DOCUMENT.read_text(encoding="utf-8")
+    coordination = text.split("### Vehicle charging coordination\n", 1)[1].split("\n## Lifecycle", 1)[0]
+    assert ("led" + "ger") not in coordination.lower()
+    assert "[CEVC-sc2–sc8][coord-actors]" in coordination
 
 
 def test_coordination_evidence_uses_merged_changes():
@@ -789,6 +876,9 @@ def check_coordination_contract(document):
     check_coordination_identity(document)
     test_coordination_read_quantity_bounds()
     test_coordination_readback_accepts_read_only_fields()
+    test_coordination_patch_requires_single_kernel_candidate()
+    test_coordination_optional_patch_field_must_be_observed()
+    test_coordination_timing_citations_follow_publication_rules()
     test_coordination_pack_leaves_native_dispatch_to_owner()
     test_coordination_evidence_uses_merged_changes()
 

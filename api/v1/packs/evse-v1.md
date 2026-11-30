@@ -572,10 +572,8 @@ Each operation below has the capability and effect rule with the same suffix
 in `evse.capability.*` and `evse.effect.*`. The argument is a boolean on the
 selected series or tariff. The typed true case patches the selected record.
 The false case carries the root selector alone and requests keyed deletion
-of the indicated data. These are normal predicate-bearing cases. Derive the
-effect FactKey from the service's committed vehicle and the typed root
-selector. Reject duplicate, undeclared, mixed-case or incorrectly typed
-arguments before dispatch.
+of the indicated data. Both cases carry a predicate. Reject duplicate,
+undeclared, mixed-case or incorrectly typed arguments before dispatch.
 
 | Operation | Role and primary argument | True case | False case |
 | --- | --- | --- | --- |
@@ -599,17 +597,42 @@ on the actor contract and the applicable capability and authority.
 
 Capture acknowledgement separately for each dispatch, including description
 and values. Confirm with qualified current-generation readback of the same
-vehicle, binding, role and exact keys. For a curve patch verify the period,
-slot, duration and maximum, and for a tariff patch verify the exact written
-description or values block with its component keys. Presence alone is
-insufficient for a true case. Additional valid fields in the same readback
-projection leave the comparison of the requested fields unchanged. For a
-curve deletion observe empty slot data for that same series. For a tariff
-deletion require an authoritative read showing absence of the selected entry
-in the particular list. A partial observation, omitted row, stale observation
-or acknowledgement leaves the effect unknown unless the evidence establishes
-that exact effect. Retain permitted last-known-good candidates with their own
-lineage and freshness. Keep a server's update request separate from a client's
+vehicle, binding, role and exact keys. Each effect rule derives one
+`ExpectedEffect` from the admitted intent. The FactKey includes the pack ID
+and version, the fact ID below, and dimensions sorted by ID. The vehicle
+dimension carries the committed vehicle resource ID as text. Each selector
+dimension carries its exact `key.*` quantity.
+
+| Patch fact under `evse.coordination.` | Selector dimensions besides vehicle |
+| --- | --- |
+| `curve.slot_record` | Series and series slot |
+| `tariff.description_record` | Tariff, tier, boundary and incentive |
+| `tariff.values_record` | Tariff, time table, time slot, tier, boundary and incentive |
+
+For a patch, the catalog's effect fact is the corresponding record fact.
+Its `Value` has kind `text` and carries one canonical JSON object. The keys
+are the field IDs without the `evse.coordination.` prefix, and the members
+are their canonical kernel `Value` objects. Use the kernel's canonical JSON
+and text rules. The `contains` predicate expects exactly the supplied
+non-selector patch fields. The adapter projects the independently observed
+fields of the exact keyed block from the qualified native read, with the
+native evidence retained. It omits unobserved fields. The pack evaluator
+takes that one candidate and compares every requested field by exact typed
+value. Missing requested fields are inconclusive. A complete observation
+with a differing requested value contradicts the patch. Additional valid
+fields from the same record leave the comparison unchanged. Curve readback
+may also carry the nominal power and curve update-request flag. Description
+readback may also carry its update-request flag. A boolean presence
+candidate has a different FactKey and cannot confirm a patch.
+
+For deletion, the effect uses the operation's boolean presence fact, keyed
+by vehicle and root selector, with `equal` and expected `false`. For a curve
+deletion observe empty slot data for that series. For a tariff deletion
+require an authoritative read showing absence of the selected entry in the
+particular list. An omitted row, stale observation or acknowledgement leaves
+the effect unknown unless the evidence establishes the exact effect.
+Retain permitted last-known-good candidates with their own lineage and
+freshness. Keep a server's update request separate from a client's
 acknowledgement and from its effect. [Curve exemplar][coord-series],
 [description and value exemplar][coord-incentive],
 [SPINE update-required behavior][coord-spine]
@@ -624,7 +647,7 @@ role's data and supplies no replacement power, tariff or plan. CEVC-sc2
 and CEVC-sc3 specify a 55-second response window for the applicable
 curve or tariff refresh. The owner resolves its scenario trigger and the
 plan's publication timing for CEVC-sc4 at the edge. These windows do not
-supply an Intent deadline. [CEVC-sc2–sc8][coord-ledger],
+supply an Intent deadline. [CEVC-sc2–sc8][coord-actors],
 [SPINE DeviceDiagnosis][coord-spine]
 
 - The eeBUS demand and plan mapping owns the conflicting presence and sign
@@ -647,7 +670,7 @@ supply an Intent deadline. [CEVC-sc2–sc8][coord-ledger],
   for the 55-second response and plan publication windows, the conflicting
   heartbeat function labels, and the representation of the last error code.
   Reused or missing clause numbers supply no extra field or route.
-  [CEVC revision and scenarios][coord-ledger], [CEVC actors][coord-actors]
+  [CEVC revision and actors][coord-actors]
 
 The native use-case details belong in the [eeBUS actor and projection
 contract][coord-actors]. The [EV leaf][coord-ev-leaf] owns the serving
@@ -676,6 +699,7 @@ evse.coordination.curve.duration
 evse.coordination.curve.end
 evse.coordination.curve.maximum_power
 evse.coordination.curve.nominal_power
+evse.coordination.curve.slot_record
 evse.coordination.curve.slots_present
 evse.coordination.curve.start
 evse.coordination.curve.update_requested
@@ -709,6 +733,7 @@ evse.coordination.tariff.boundary_kind
 evse.coordination.tariff.carbon_intensity
 evse.coordination.tariff.currency
 evse.coordination.tariff.description_present
+evse.coordination.tariff.description_record
 evse.coordination.tariff.incentive_kind
 evse.coordination.tariff.lower_count
 evse.coordination.tariff.lower_energy
@@ -723,6 +748,7 @@ evse.coordination.tariff.upper_count
 evse.coordination.tariff.upper_energy
 evse.coordination.tariff.upper_power
 evse.coordination.tariff.values_present
+evse.coordination.tariff.values_record
 evse.dimension.coordination_boundary
 evse.dimension.coordination_incentive
 evse.dimension.coordination_peer_role
@@ -743,7 +769,6 @@ evse.operation.change_vehicle_tariff_description
 [coord-topology]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#entities
 [coord-actors]: https://github.com/Project-Helianthus/helianthus-docs-eebus/pull/201/files
 [coord-ev-leaf]: https://github.com/Project-Helianthus/helianthus-eebusreg/tree/main/driver/output/ev
-[coord-ledger]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/protocols/eebus-normative-source-ledger.md
 [coord-spine]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/protocols/spine-resources-1.3.0.md
 [coord-series]: https://github.com/Project-Helianthus/helianthus-eebusreg/pull/281/files
 [coord-incentive]: https://github.com/Project-Helianthus/helianthus-eebusreg/pull/281/files

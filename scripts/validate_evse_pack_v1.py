@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -547,6 +548,15 @@ COORDINATION_OPERATIONS = {
                  'tariff.absolute_cost_per_energy', 'tariff.relative_cost', 'tariff.renewable_ratio',
                  'tariff.carbon_intensity')),
 }
+COORDINATION_PATCH_FACTS = {
+    "change_vehicle_power_curve": "curve.slot_record",
+    "change_vehicle_tariff_description": "tariff.description_record",
+    "change_vehicle_incentives": "tariff.values_record",
+}
+for operation, fact in COORDINATION_PATCH_FACTS.items():
+    _, _, root, components, _ = COORDINATION_OPERATIONS[operation]
+    COORDINATION_FIELDS[fact] = ("text", None, tuple(sorted((root, *components))), (), None)
+
 COORDINATION_READS = (
     'evse.capability.read.vehicle_charging_demand',
     'evse.capability.read.vehicle_power_curve',
@@ -593,7 +603,7 @@ for name, (argument, _, key, patch_keys, patch_fields) in COORDINATION_OPERATION
     NEW_OPERATIONS[operation] = (
         capability, fact, effect, coordination_parameters(key, patch_keys, patch_fields)
     )
-    NEW_EFFECTS[effect] = (operation, fact)
+    NEW_EFFECTS[effect] = (operation, coordination_field(COORDINATION_PATCH_FACTS[name]))
 
 
 def pairs(items):
@@ -753,7 +763,9 @@ def check_new_effects(effects):
         if ident == EFFECT:
             continue
         operation, fact = NEW_EFFECTS[ident]
-        if set(item) != {"id", "ref", "operation", "fact", "operator", "order"} or item.get("operation") != operation or item.get("fact") != fact or item.get("operator") != "equal":
+        name = operation.removeprefix("evse.operation.")
+        operator = "contains" if name in COORDINATION_PATCH_FACTS else "equal"
+        if set(item) != {"id", "ref", "operation", "fact", "operator", "order"} or item.get("operation") != operation or item.get("fact") != fact or item.get("operator") != operator:
             raise ValueError("effect association")
 
 
@@ -1036,7 +1048,7 @@ def coordination_route_matches(operation, route, target, role, key):
     )
 
 
-def coordination_result(operation, route, target, arguments, readback=None):
+def coordination_result(operation, route, target, arguments, readback=None, expected_effect=None):
     """Evaluate a fixture after binding and topology resolution in one committed cut."""
     name = operation["id"].removeprefix("evse.operation.")
     argument, role, key, patch_keys, patch_fields = COORDINATION_OPERATIONS[name]
@@ -1059,32 +1071,88 @@ def coordination_result(operation, route, target, arguments, readback=None):
     elif set(values) != {argument, root_key}:
         raise ValueError("delete carries patch fields")
 
-    return coordination_effect(target, values, coordination_readback_fields(argument, key, patch_keys), readback)
-
-
-def coordination_readback_fields(argument, key, patch_keys):
-    selectors = {"key." + part for part in (key, *patch_keys)}
-    if key == "series":
-        return selectors | {field for field in COORDINATION_FIELDS if field.startswith("curve.")}
-    values_record = argument == "tariff.values_present"
-    fields = {field for field, (_, _, qualifiers, _, _) in COORDINATION_FIELDS.items()
-              if field.startswith("tariff.") and not field.endswith("_present")
-              and ("time_table" in qualifiers) == values_record}
-    return selectors | fields | {argument}
-
-
-def coordination_effect(target, values, readback_fields, readback):
+    effect = coordination_expected_effect(name, target, values)
+    exact(canonical_coordination_json(expected_effect), canonical_coordination_json(effect),
+          "coordination expected effect")
     if not readback or readback["target"] != target or readback["current_observed"] is not True:
         return "unknown"
+    candidate = readback.get("candidate")
+    if not candidate or candidate.get("key") != effect["fact"]:
+        return "unknown"
+    relation = coordination_effect(effect, candidate, coordination_readback_fields(name))
+    return "unknown" if relation == "inconclusive" else relation
+
+
+def coordination_readback_fields(name):
+    _, _, key, _, patch_fields = COORDINATION_OPERATIONS[name]
+    if key == "series":
+        return set(patch_fields) | {"curve.nominal_power", "curve.update_requested"}
+    if name == "change_vehicle_tariff_description":
+        return set(patch_fields) | {"tariff.update_requested"}
+    return set(patch_fields)
+
+
+def canonical_coordination_json(value):
+    # Field and object member names are ASCII. Typed decimals avoid JSON floats.
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def coordination_record_value(fields):
+    text = canonical_coordination_json(fields)
+    if unicodedata.normalize("NFC", text) != text or len(text.encode("utf-8")) > 4096:
+        raise ValueError("coordination record is outside kernel text constraints")
+    return {"kind": "text", "text": text}
+
+
+def coordination_expected_effect(name, target, values):
+    argument, _, root, components, patch_fields = COORDINATION_OPERATIONS[name]
+    patch = values[argument]["boolean"]
+    fact = COORDINATION_PATCH_FACTS[name] if patch else argument
+    selectors = (root, *components) if patch else (root,)
+    dimensions = [{"id": coordination_dimension(part), "value": values["key." + part]}
+                  for part in sorted(selectors)]
+    dimensions.append({"id": "evse.dimension.vehicle",
+                       "value": {"kind": "text", "text": target["resource"]["resource_id"]}})
+    return {
+        "rule": {"pack": PACK, "id": "evse.effect." + name, "version": PACK["version"]},
+        "fact": {"pack_id": PACK["id"], "pack_version": PACK["version"],
+                 "fact_id": coordination_field(fact), "dimensions": dimensions},
+        "operator": "contains" if patch else "equal",
+        "expected": (coordination_record_value({field: values[field] for field in patch_fields if field in values})
+                     if patch else values[argument]),
+    }
+
+
+def coordination_effect(expected_effect, candidate, readback_fields):
+    exact(candidate["key"], expected_effect["fact"], "coordination readback fact key")
+    value = candidate.get("value")
+    expected = expected_effect["expected"]
+    if expected_effect["operator"] == "equal":
+        if not isinstance(value, dict) or set(value) != {"kind", "boolean"}:
+            return "inconclusive"
+        if value["kind"] != "boolean" or type(value["boolean"]) is not bool:
+            return "inconclusive"
+        return "confirms" if value == expected else "contradicts"
+    if not isinstance(value, dict) or not isinstance(value.get("text"), str):
+        return "inconclusive"
+    return compare_coordination_records(expected, value, readback_fields)
+
+
+def compare_coordination_records(expected, value, readback_fields):
     try:
-        observed = coordination_arguments(readback["fields"], readback_fields)
-    except ValueError:
-        return "unknown"
-    if any(observed.get(field) != values[field] for field in values if field.startswith("key.")):
-        return "unknown"
-    if set(values) - observed.keys():
-        return "unknown"
-    return "confirms" if all(observed[field] == value for field, value in values.items()) else "contradicts"
+        observed = json.loads(value["text"], object_pairs_hook=pairs)
+        if not isinstance(observed, dict) or observed.keys() - readback_fields:
+            return "inconclusive"
+        if value != coordination_record_value(observed):
+            return "inconclusive"
+        for field, observed_value in observed.items():
+            coordination_value(field, observed_value)
+    except (KeyError, TypeError, ValueError):
+        return "inconclusive"
+    requested = json.loads(expected["text"])
+    if requested.keys() - observed.keys():
+        return "inconclusive"
+    return "confirms" if all(observed[field] == value for field, value in requested.items()) else "contradicts"
 
 
 def validate_coordination_vectors(document):
