@@ -557,6 +557,11 @@ for operation, fact in COORDINATION_PATCH_FACTS.items():
     _, _, root, components, _ = COORDINATION_OPERATIONS[operation]
     COORDINATION_FIELDS[fact] = ("text", None, tuple(sorted((root, *components))), (), None)
 
+CURVE_SLOT_FIELDS = {
+    f"evse.coordination.{name}" for name, spec in COORDINATION_FIELDS.items()
+    if name.startswith(("curve.", "key.")) and "series_slot" in spec[2]
+}
+
 COORDINATION_READS = (
     'evse.capability.read.vehicle_charging_demand',
     'evse.capability.read.vehicle_power_curve',
@@ -1077,7 +1082,13 @@ def coordination_result(operation, route, target, arguments, readback=None, expe
     if not readback or readback["target"] != target or readback["current_observed"] is not True:
         return "unknown"
     candidate = readback.get("candidate")
-    if not candidate or candidate.get("key") != effect["fact"]:
+    if (
+        not candidate or candidate.get("key") != effect["fact"]
+        or (
+            key == "series" and not patch and candidate.get("value") == effect["expected"]
+            and any(field["id"] in CURVE_SLOT_FIELDS for field in readback.get("fields", ()))
+        )
+    ):
         return "unknown"
     relation = coordination_effect(effect, candidate, coordination_readback_fields(name))
     return "unknown" if relation == "inconclusive" else relation

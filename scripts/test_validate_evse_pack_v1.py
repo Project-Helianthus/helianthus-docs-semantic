@@ -825,6 +825,26 @@ def test_coordination_patch_requires_single_kernel_candidate():
             raise AssertionError("accepted a caller-supplied presence predicate for a patch")
 
 
+def test_curve_delete_readback_rejects_populated_slots():
+    document = validator.load_document(validator.VECTORS)
+    vectors = {vector["id"]: vector for vector in document["coordination_vectors"]}
+    deletion = vectors["change_vehicle_power_curve-delete"]
+    populated = vectors["change_vehicle_power_curve-delete-populated-readback"]
+    operation = next(op for op in document["catalog"]["definitions"]["operations"]
+                     if op["id"] == deletion["operation"])
+    assert validator.coordination_result(operation, **deletion["input"]) == "confirms"
+    assert validator.coordination_result(operation, **populated["input"]) == "unknown"
+    inputs = copy.deepcopy(populated["input"])
+    readback = inputs["readback"]
+    fields = readback["fields"]
+    for field in fields:
+        readback["fields"] = [field]
+        assert validator.coordination_result(operation, **inputs) == "unknown", field["id"]
+    readback["fields"] = fields
+    readback["candidate"]["value"]["boolean"] = True
+    assert validator.coordination_result(operation, **inputs) == "contradicts"
+
+
 def test_coordination_optional_patch_field_must_be_observed():
     document = validator.load_document(validator.VECTORS)
     case = "change_vehicle_tariff_description"
@@ -877,6 +897,7 @@ def check_coordination_contract(document):
     test_coordination_read_quantity_bounds()
     test_coordination_readback_accepts_read_only_fields()
     test_coordination_patch_requires_single_kernel_candidate()
+    test_curve_delete_readback_rejects_populated_slots()
     test_coordination_optional_patch_field_must_be_observed()
     test_coordination_timing_citations_follow_publication_rules()
     test_coordination_pack_leaves_native_dispatch_to_owner()
