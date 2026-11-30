@@ -919,13 +919,22 @@ def validate_phase_current_vectors(document):
         exact(result, expected, f"phase current vector {vector['id']}")
 
 
-def coordination_quantity(value, unit):
+def check_coordination_quantity(name, value, unit, bounds):
     if set(value) != {"kind", "quantity"} or set(value["quantity"]) != {"number", "unit"}:
         raise ValueError("malformed coordination quantity")
     quantity = value["quantity"]
     if quantity["unit"] != unit:
         raise ValueError("wrong coordination unit")
-    return decimal(quantity["number"])
+    number = quantity["number"]
+    coefficient, exponent = decimal(number)
+    if name.startswith("key.") and (coefficient < 0 or exponent < 0):
+        raise ValueError("coordination identifier must be a nonnegative integer")
+    if name == "curve.duration" and coefficient <= 0:
+        raise ValueError("curve duration must be positive")
+    minimum, maximum = contract_bounds(bounds)
+    if ((minimum is not None and decimal_less(number, minimum))
+            or (maximum is not None and decimal_less(maximum, number))):
+        raise ValueError("coordination quantity outside declared bounds")
 
 
 def check_coordination_symbol(name, value, symbols):
@@ -938,15 +947,11 @@ def check_coordination_symbol(name, value, symbols):
 
 
 def coordination_value(name, value):
-    kind, unit, _, symbols, _ = COORDINATION_FIELDS[name]
+    kind, unit, _, symbols, bounds = COORDINATION_FIELDS[name]
     if not isinstance(value, dict) or value.get("kind") != kind:
         raise ValueError("wrong coordination value kind")
     if kind == "quantity":
-        coefficient, exponent = coordination_quantity(value, unit)
-        if name.startswith("key.") and (coefficient < 0 or exponent < 0):
-            raise ValueError("coordination identifier must be a nonnegative integer")
-        if name == "curve.duration" and coefficient <= 0:
-            raise ValueError("curve duration must be positive")
+        check_coordination_quantity(name, value, unit, bounds)
     elif kind == "boolean":
         if set(value) != {"kind", kind} or type(value[kind]) is not bool:
             raise ValueError("invalid coordination presence argument")
@@ -1054,14 +1059,25 @@ def coordination_result(operation, route, target, arguments, readback=None):
     elif set(values) != {argument, root_key}:
         raise ValueError("delete carries patch fields")
 
-    return coordination_effect(target, values, allowed, readback)
+    return coordination_effect(target, values, coordination_readback_fields(argument, key, patch_keys), readback)
 
 
-def coordination_effect(target, values, allowed, readback):
+def coordination_readback_fields(argument, key, patch_keys):
+    selectors = {"key." + part for part in (key, *patch_keys)}
+    if key == "series":
+        return selectors | {field for field in COORDINATION_FIELDS if field.startswith("curve.")}
+    values_record = argument == "tariff.values_present"
+    fields = {field for field, (_, _, qualifiers, _, _) in COORDINATION_FIELDS.items()
+              if field.startswith("tariff.") and not field.endswith("_present")
+              and ("time_table" in qualifiers) == values_record}
+    return selectors | fields | {argument}
+
+
+def coordination_effect(target, values, readback_fields, readback):
     if not readback or readback["target"] != target or readback["current_observed"] is not True:
         return "unknown"
     try:
-        observed = coordination_arguments(readback["fields"], allowed)
+        observed = coordination_arguments(readback["fields"], readback_fields)
     except ValueError:
         return "unknown"
     if any(observed.get(field) != values[field] for field in values if field.startswith("key.")):

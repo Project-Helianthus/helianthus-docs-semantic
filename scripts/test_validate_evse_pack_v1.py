@@ -730,6 +730,58 @@ def check_coordination_identity(document):
     print(f"coordination cases: {len(document['coordination_vectors'])} vectors, {checks} route and effect mutations PASS")
 
 
+def test_coordination_read_quantity_bounds():
+    document = validator.load_document(validator.VECTORS)
+    vectors = document["coordination_read_vectors"]
+    slot = next(vector for vector in vectors if vector["id"] == "charging-plan-slot")
+    for name in ("plan.duration", "plan.slot_order"):
+        changed = copy.deepcopy(slot)
+        field = next(item for item in changed["fields"] if item["id"] == validator.coordination_field(name))
+        field["value"]["quantity"]["number"] = {"coefficient": "-1", "exponent10": 0}
+        changed["id"] = name + "-negative"
+        changed["error"] = "coordination quantity outside declared bounds"
+        validator.validate_coordination_reads({"coordination_read_vectors": [*vectors, changed]})
+
+
+def test_coordination_readback_accepts_read_only_fields():
+    document = validator.load_document(validator.VECTORS)
+    cases = (
+        ("change_vehicle_power_curve", "curve.nominal_power", {
+            "kind": "quantity", "quantity": {
+                "number": {"coefficient": "4", "exponent10": 3}, "unit": "unit.watt",
+            },
+        }),
+        ("change_vehicle_power_curve", "curve.update_requested", {"kind": "boolean", "boolean": True}),
+        ("change_vehicle_tariff_description", "tariff.update_requested", {"kind": "boolean", "boolean": True}),
+    )
+    operations = {item["id"]: item for item in document["catalog"]["definitions"]["operations"]}
+    vectors = {vector["id"]: vector for vector in document["coordination_vectors"]}
+    for name, field, value in cases:
+        vector = vectors[name + "-patch"]
+        inputs = copy.deepcopy(vector["input"])
+        observation = {"id": validator.coordination_field(field), "value": value}
+        inputs["readback"]["fields"].append(observation)
+        assert validator.coordination_result(operations[vector["operation"]], **inputs) == "confirms", field
+
+
+def test_coordination_pack_leaves_native_dispatch_to_owner():
+    text = validator.DOCUMENT.read_text(encoding="utf-8")
+    coordination = text.split("### Vehicle charging coordination\n", 1)[1].split("\n## Lifecycle", 1)[0]
+    for native_selector in ("`constraints`", "`simpleIncentiveTable`", "`timeSeriesListData`",
+                            "`incentiveTableDescriptionData`", "`incentiveTableData`"):
+        assert native_selector not in coordination, native_selector
+    assert "[coord-actors]" in coordination
+    assert "[coord-series]" in coordination
+    assert "[coord-incentive]" in coordination
+
+
+def check_coordination_contract(document):
+    check_coordination_identity(document)
+    test_coordination_read_quantity_bounds()
+    test_coordination_readback_accepts_read_only_fields()
+    test_coordination_pack_leaves_native_dispatch_to_owner()
+
+
 def main():
     document = validator.load_document(validator.VECTORS)
     validator.validate_document(document)
@@ -737,7 +789,7 @@ def main():
     print("baseline_exact_chain: PASS")
     print(f"phase current cases: {len(document['phase_current_vectors'])} vectors valid")
     check_phase_readback_target(document)
-    check_coordination_identity(document)
+    check_coordination_contract(document)
     print("close_decimal_interval: PASS")
     check_si_units(document)
     TestAllocatedCurrentPhaseStaysOffConnector(document)

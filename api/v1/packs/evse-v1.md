@@ -528,9 +528,9 @@ subjects. [EV output entity binding][coord-topology]
 The following fields and qualifiers form the v1 typed input. Every qualifier
 listed for a field is part of its key. Series and tariff identifiers come
 from the selected vehicle binding and stay stable across patches, reads,
-and deletes. The demand, constraint curve, and plan use their respective
-series types and series IDs. Never dispatch a curve write by looking up an
-ID in the demand or plan list. Series slots use a series plus slot ID.
+and deletes. Demand, curve, and plan have distinct series identities. A
+curve write requires the selected curve identity. Series slots use a series
+plus slot ID.
 Tariff descriptions use tariff, tier, boundary and incentive IDs as
 applicable. Tariff intervals use tariff, time-table and time-slot IDs
 before tier, boundary or incentive qualifiers are added. The `key.*` fields
@@ -576,40 +576,34 @@ arguments before dispatch.
 
 | Operation | Role and primary argument | True case | False case |
 | --- | --- | --- | --- |
-| `evse.operation.change_vehicle_power_curve` | Guard, `evse.coordination.curve.slots_present` | Select one writable watt constraint series and one existing slot, with relative period, positive duration, and maximum watts. Patch the period and selected slot fields. Preserve nominal power, sibling slots and other series. | Clear the selected series' slot data. The exemplar's delete is series-keyed. A slot-level delete is unknown. |
-| `evse.operation.change_vehicle_tariff_description` | Broker, `evse.coordination.tariff.description_present` | Select one writable simple incentive tariff and supply a keyed tier, boundary and incentive description with their kinds, plus currency when applicable and established. Partial updates preserve unaddressed data. | Delete the selected description entry by tariff ID where the owner exposes that inverse. |
+| `evse.operation.change_vehicle_power_curve` | Guard, `evse.coordination.curve.slots_present` | Select one writable curve series and one existing slot, with relative period, positive duration, and maximum watts. Patch the period and selected slot fields. Preserve nominal power, sibling slots and other series. | Clear the selected series' slot data. A slot-level delete is unknown. |
+| `evse.operation.change_vehicle_tariff_description` | Broker, `evse.coordination.tariff.description_present` | Select one writable tariff and supply a keyed tier, boundary and incentive description with their kinds, plus currency when applicable and established. Partial updates preserve unaddressed data. | Delete the selected description entry by tariff ID where the owner exposes that inverse. |
 | `evse.operation.change_vehicle_incentives` | Broker, `evse.coordination.tariff.values_present` | Select the writable tariff and a keyed relative interval with tier, boundary and incentive IDs. An admitted patch supplies an ordered pair of relative endpoints, one lower boundary matching the keyed description, an explicitly supplied upper boundary of the same kind when supported, and exactly one value of the selected incentive kind and unit. | Delete the selected values entry by tariff ID independently of the description. |
 
-The eeBUS edge matches the bound device, EV entity, feature, function, and
-writable description before selecting a series or tariff. A constraint series
-must be of type `constraints` and in W. An incentive tariff must be of
-scope `simpleIncentiveTable`. Curve selection and dispatch use
-`timeSeriesListData`. Both tariff operations select by
-`incentiveTableDescriptionData`. Description dispatch and readback use that
-list, and values dispatch and readback use `incentiveTableData` on the same
-tariff. The values inverse still needs a current writable description to
-resolve the tariff. The typed patch cases describe an admissible
-bounded update. The edge must establish the owner's field-level support and
-merge behavior before translating it. Unresolved or ambiguous selectors,
-unsupported fields, missing grants, and wrong peers yield no dispatch. The
-independent bound-client exemplars establish tested selectors and observed
-effects. Serving admission depends on the actor contract and the current
-capability and authority. [Curve exemplar][coord-series],
-[description and value exemplar][coord-incentive], [CEVC-sc2–sc3][coord-actors]
+The adapter must resolve the exact writable series or tariff and establish
+field-level support and merge behavior before translating a typed patch.
+Unresolved or ambiguous selectors, unsupported fields, missing grants, and
+wrong peers yield no dispatch. The eeBUS documentation owner defines native
+selection and dispatch. The bound-client exemplars show the selectors and
+effects tested at the eeBUS edge. Serving admission depends on the actor
+contract and the applicable capability and authority.
+[CEVC-sc2–sc3][coord-actors], [curve exemplar][coord-series],
+[description and value exemplar][coord-incentive]
 
 Capture acknowledgement separately for each dispatch, including description
 and values. Confirm with qualified current-generation readback of the same
 vehicle, binding, role and exact keys. For a curve patch verify the period,
 slot, duration and maximum, and for a tariff patch verify the exact written
 description or values block with its component keys. Presence alone is
-insufficient for a true case. For a curve deletion observe empty slot data
-for that same series. For a tariff deletion require an authoritative read
-showing absence of the selected entry in the particular list. A partial
-observation, omitted row, stale observation or acknowledgement leaves the
-effect unknown unless the evidence establishes that exact effect. Retain
-permitted last-known-good candidates with their own lineage and freshness.
-Keep a server's update request separate from a client's acknowledgement and
-from its effect. [Curve exemplar][coord-series],
+insufficient for a true case. Additional valid fields in the same readback
+projection leave the comparison of the requested fields unchanged. For a
+curve deletion observe empty slot data for that same series. For a tariff
+deletion require an authoritative read showing absence of the selected entry
+in the particular list. A partial observation, omitted row, stale observation
+or acknowledgement leaves the effect unknown unless the evidence establishes
+that exact effect. Retain permitted last-known-good candidates with their own
+lineage and freshness. Keep a server's update request separate from a client's
+acknowledgement and from its effect. [Curve exemplar][coord-series],
 [description and value exemplar][coord-incentive],
 [SPINE update-required behavior][coord-spine]
 
