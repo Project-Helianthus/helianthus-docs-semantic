@@ -29,6 +29,8 @@ The gateway's `TestDriversHostInstanceDocuments` checks option translation and p
 
 The orchestrator ran `TestGatewayCANVcan` against the GB04 Linux ARM64 candidate in a private network namespace with only loopback and four Linux vcan interfaces. The candidate's CAN registry module matched the acceptance module pin. The test exited 0 in 4.43 s. All four configured cases passed (`v104` in 1.15 s, `pcs-standard` in 1.35 s, `pcs-extended` in 1.10 s, and `link-two-sources` in 0.82 s). The independent host and cumulative SemReg probes also passed. [Acceptance module](../go.mod) · [Cumulative probes](../probes/README.md)
 
+The execution record pairs the SHA-256 of the retained gateway executable with the test results. The binary's build metadata carries no source revision. [Gateway vcan execution record](gateway-vcan-run.json)
+
 QQ17 merge remains pending until GB04 lands in gateway main and its CAN registry module matches the tested pin. The gateway run covers the four configured instances. The independent host covers the Gree deadline and qualified report. Physical verification was outside the run.
 
 Use a disposable Linux environment with SocketCAN and vcan available, iproute2, permission to create an isolated network namespace, and both source trees and their Go modules available locally. Run from the semantic repository root. Set `QQ17_GATEWAY_CHECKOUT` to the absolute path of the GB04 gateway checkout or its merged equivalent, with the same CAN and SemReg modules as the acceptance module.
@@ -43,6 +45,7 @@ export QQ17_GATEWAY_CHECKOUT
   cd "$QQ17_GATEWAY_CHECKOUT"
   GOWORK=off GOPROXY=off go build -mod=readonly -buildvcs=false -o "$QQ17_GATEWAY_BINARY" ./cmd/gateway
 )
+sha256sum "$QQ17_GATEWAY_BINARY"
 cd acceptance
 unshare --user --map-root-user --net sh -eu -c '
   ip link set lo up

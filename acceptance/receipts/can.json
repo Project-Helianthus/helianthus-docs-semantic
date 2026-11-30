@@ -4,9 +4,11 @@
   "status": "simulated acceptance passed",
   "gateway": {
     "pr": "https://github.com/Project-Helianthus/helianthus-gateway/pull/1847",
-    "evidence": "GB02 configuration and constructor admission, plus simulated execution of the gateway process built from the GB04 candidate",
+    "evidence": "GB02 configuration and constructor admission. The execution artifact records the simulated run of the GB04 executable identified by its SHA-256.",
     "low_voltage_integration": "GB04 candidate and acceptance module resolve the same CAN transport, CAN registry and SemReg modules",
     "live_simulated_process": "passed against the GB04 Linux ARM64 candidate in a private network namespace containing only loopback and four Linux vcan interfaces",
+    "binary_sha256": "4e5b470674d71c446e7ddf72a741cc5eba737ce82c70199774c9991b357492bd",
+    "execution_artifact": "../can/gateway-vcan-run.json",
     "live_test": "../twohost/can/gateway_linux_test.go",
     "live_test_name": "TestGatewayCANVcan",
     "live_test_scope": "four configured instance documents and their shared replay vectors; native MCP member and independent host parity, exact named command submission frames and existing refusals",
