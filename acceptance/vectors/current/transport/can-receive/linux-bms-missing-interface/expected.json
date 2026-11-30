@@ -1,0 +1,21 @@
+{
+  "format": "helianthus-oracle-qv05-expected/1",
+  "case": "linux-bms-missing-interface",
+  "partition": "linux",
+  "calls": [
+    {
+      "name": "synthetic0",
+      "operation": "lookup",
+      "step": 1
+    }
+  ],
+  "result": {
+    "open": {
+      "error": "lookup CAN interface: synthetic interface lookup failure",
+      "is_config_error": false,
+      "is_identity_error": false,
+      "receiver_returned": false,
+      "wraps_scripted_failure": true
+    }
+  }
+}

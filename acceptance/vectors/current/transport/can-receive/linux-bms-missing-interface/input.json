@@ -1,0 +1,82 @@
+{
+  "format": "helianthus-oracle-qv05-input/1",
+  "case": "linux-bms-missing-interface",
+  "partition": "linux",
+  "component": "growatt-bms-can-socketcan-opener-linux",
+  "source": {
+    "files": [
+      {
+        "path": "cmd/gateway/growatt_bms_can_socketcan_linux.go",
+        "sha256": "ed53069f09421c6793c96371951516a9da71f5ff647e76f97b4ee3d329db3c6c"
+      },
+      {
+        "path": "cmd/gateway/growatt_project_socketcan_linux.go",
+        "sha256": "81642046e6e47fc90c18014e5814f39488ffc8ef3dcfe37cd5358f5c12a377ee"
+      }
+    ],
+    "overlay": [
+      {
+        "file": "cmd/gateway/growatt_bms_can_socketcan_linux.go",
+        "pinned_sha256": "ed53069f09421c6793c96371951516a9da71f5ff647e76f97b4ee3d329db3c6c",
+        "substitutions": [
+          {
+            "occurrences": 1,
+            "pinned": "net.InterfaceByName(",
+            "replacement": "oracleBMSLookup("
+          },
+          {
+            "occurrences": 1,
+            "pinned": "unix.Socket(",
+            "replacement": "oracleBMSSocket("
+          },
+          {
+            "occurrences": 1,
+            "pinned": "unix.SetsockoptInt(",
+            "replacement": "oracleBMSSetsockoptInt("
+          },
+          {
+            "occurrences": 1,
+            "pinned": "unix.Bind(",
+            "replacement": "oracleBMSBind("
+          },
+          {
+            "occurrences": 1,
+            "pinned": "unix.Poll(",
+            "replacement": "oracleBMSPoll("
+          },
+          {
+            "occurrences": 1,
+            "pinned": "unix.Read(",
+            "replacement": "oracleBMSRead("
+          },
+          {
+            "occurrences": 3,
+            "pinned": "unix.Close(",
+            "replacement": "oracleBMSClose("
+          },
+          {
+            "occurrences": 1,
+            "pinned": "\t\"net\"\n",
+            "replacement": ""
+          }
+        ]
+      },
+      {
+        "file": "cmd/gateway/growatt_project_socketcan_linux.go",
+        "pinned_sha256": "81642046e6e47fc90c18014e5814f39488ffc8ef3dcfe37cd5358f5c12a377ee",
+        "substitutions": [
+          {
+            "occurrences": 1,
+            "pinned": "time.Since(growattProjectClockOrigin)",
+            "replacement": "oracleProjectSince(growattProjectClockOrigin)"
+          }
+        ]
+      }
+    ]
+  },
+  "stimulus": "openGrowattBMSCANSocket is called once; the scripted lookup fails and the configured name is never looked up in the operating system",
+  "operands": {
+    "configured_name": "synthetic0",
+    "lookup_error": "synthetic interface lookup failure"
+  }
+}
