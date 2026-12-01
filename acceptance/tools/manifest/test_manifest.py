@@ -36,6 +36,15 @@ SURFACES = (
 )
 GG11_DIR = "scripts/fixtures/transport-gate/matter-feed-gateway-sources"
 INPUTS = {"raw": "020001000300", "qualifiers": "header", "clock": "t0", "state": "idle"}
+LOCAL_PROJECTION = """package local
+
+func Moved(key string) (string, any) {
+    if key == "red" {
+        return "prior red row", nil
+    }
+    return "prior blue row", 2
+}
+"""
 EXEMPLARS = {
     "measurement_rows.go": "driver/examples/peer/measurement_rows.go",
     "opev_rows.go": "driver/examples/peer/opev_rows.go",
@@ -282,6 +291,7 @@ class Repo:
         for rel, text in gateway.items():
             self.write(rel, text)
         self.write("go.mod", "module example.test\n")
+        self.write("local/projection.go", LOCAL_PROJECTION)
         self.write("root.go", "package root\n\nfunc RootHelper() int { return 1 }\n\nfunc RootOther() int { return 2 }\n")
         ledger = "\n".join([
             "cmd/growatt-can-classify/main.go\tclassifier\toffline\tGG07",
@@ -369,12 +379,24 @@ class Repo:
         self.write_json("vec/cmd211.json", {"fields": {"witness": "211"}, "inputs": {}, "selectors": selector_map(can, can_211)})
         self.write_json("vec/cmd212.json", {"fields": {"witness": "212"}, "inputs": {}, "selectors": selector_map(can, can_212)})
         self.write_json("vec/pcs-output.json", {"fields": {"frame": "extended", "route": "selected"}, "status": 0})
+        for key, fields in (
+            ("red", {"note": "prior red row", "value": None}),
+            ("blue", {"note": "prior blue row", "value": 2}),
+        ):
+            self.write_json(f"vec/local-{key}.json", {
+                "case": f"local-{key}", "source_key": {"selector": key},
+                "fields": fields, "status": 0,
+            })
         self.write_json("vec/modbus.json", {"fields": {"register": "holding", "value": "1"}, "inputs": {}, "selectors": selector_map(modbus, MODBUS)})
         self.write_json("vec/scalar.json", {"fields": {"completion": "no-completion"}, "inputs": {}, "selectors": selector_map(scalar, SCALAR)})
         self.write_json("vec/scalar-kept.json", {"fields": {"completion": "done"}, "inputs": {}, "selectors": selector_map(scalar, SCALAR)})
         self.write_json("vec/b503.json", {"fields": {"native_outcome": "response", "transport_stamp": "epoch-1"}, "status": 0})
         self.write_json("vec/diag.json", {"fields": {"kept": "1"}, "inputs": {}, "selectors": selector_map(diag, DIAG)})
         self.write_json("vec/native.json", {"average_c": "25.0"})
+        self.write_json("vec/new-native.json", {
+            "fields": {"native.average_c": "25.0"},
+            "inputs": INPUTS, "selectors": selector_map(meas, MEAS),
+        })
         self.write_json("vec/binding.json", {"key": "temperature", "subject": "average", "value": "298.15"})
         self.write_json("vec/template.json", {
             "origin": "recorded",
@@ -789,6 +811,106 @@ class ManifestCLITest(unittest.TestCase):
         manifest["symbols"][0]["file"] = target
         repo.write_json(f"acceptance/manifests/{row}.json", manifest)
         self.assert_fail(repo.check(row), f"absent: {target}")
+
+    def test_local_move_compares_each_recorded_case(self) -> None:
+        row = "local-projection"
+        test_path = "dest/projection_test.go"
+        symbol_path = "dest/projection.go"
+        bound = {
+            "row": "projection", "assertion": "row-output",
+            "destination": {"repository": "gateway", "path": test_path, "test": "TestProjection"},
+        }
+        cases = [
+            {"case": f"local-{key}", "kind": "local-move", "rows": [bound],
+             "references": [self.repo.ref("donor-output", f"vec/local-{key}.json")]}
+            for key in ("red", "blue")
+        ]
+        spec = self.repo.base(row, expectations=cases, symbol_moves=[
+            self.repo.symbol("local", "local/projection.go", "Moved",
+                             symbol_path, repository="gateway"),
+        ])
+        self.assert_ok(self.repo.generate(spec))
+        self.assert_ok(self.repo.check(row))
+
+        dest = self.repo.private_dest()
+        projection = LOCAL_PROJECTION.replace("package local", "package dest")
+        witness = """package dest
+
+import ("encoding/json"; "fmt"; "os"; "testing")
+
+func TestProjection(t *testing.T) {
+    key := "red"
+    var expected any
+    if os.Getenv("MANIFEST_CASE") == "local-blue" {
+        key, expected = "blue", 2
+    }
+    note, value := Moved(key)
+    fmt.Printf("MANIFEST_RESULT case=local-%s row=projection assertion=row-output\\n", key)
+    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", key)
+    for _, field := range []map[string]any{
+        {"field": "note", "expected": "prior " + key + " row", "observed": note},
+        {"field": "value", "expected": expected, "observed": value},
+    } {
+        data, err := json.Marshal(field)
+        if err != nil { t.Fatal(err) }
+        fmt.Printf("MANIFEST_FIELD %s\\n", data)
+    }
+}
+"""
+        plant(dest, Path(symbol_path).name, projection)
+        plant(dest, Path(test_path).name, witness)
+        compared = self.repo.compare(row, dest)
+        self.assert_ok(compared)
+        self.assertIn("case=local-red row=projection result=pass", compared.stdout)
+        self.assertIn("case=local-blue row=projection result=pass", compared.stdout)
+        self.assertIn('field=note expected="prior red row" observed="prior red row"', compared.stdout)
+        self.assertIn("field=value expected=null observed=null", compared.stdout)
+
+        for original, changed, problem in (
+            ("case=local-%s", "case=missing-%s", "not-executed"),
+            ("row=projection", "row=other", "not-executed"),
+            ("assertion=row-output", "assertion=other", "not-executed"),
+            ('"selector", key)', '"selector", "wrong")', "input-mismatch"),
+            ('fmt.Printf("MANIFEST_FIELD %s\\n", data)', '_ = data', "missing-field"),
+            ("}\n}", "}\n    t.Fail()\n}", "field=execution_status expected=0 observed=1"),
+            ("func TestProjection(", "func TestAnotherProjection(", "not-executed"),
+        ):
+            with self.subTest(problem=problem, changed=changed):
+                mutated = witness.replace(original, changed)
+                self.assertNotEqual(mutated, witness)
+                plant(dest, Path(test_path).name, mutated)
+                self.assert_fail(self.repo.compare(row, dest), problem)
+        plant(dest, Path(test_path).name, witness)
+        plant(dest, Path(symbol_path).name, projection.replace('return "prior blue row", 2', 'return "prior blue row", "2"'))
+        wrong = self.repo.compare(row, dest)
+        self.assert_fail(wrong, 'field=value expected=2 observed="2"',
+                         "case=local-blue row=projection result=fail", "case=local-red row=projection result=pass")
+
+        for field, value, problem in (
+            ("case", "other-case", "missing-destination"),
+            ("row", "other-row", "missing-destination"),
+            ("assertion", "other-assertion", "missing-destination"),
+            ("repository", "other-repository", "invalid-destination"),
+            ("path", "ported/unsealed_test.go", "invalid-destination"),
+            ("test", "", "invalid-destination"),
+        ):
+            with self.subTest(destination_field=field):
+                manifest = self.repo.manifest(row)
+                entry = next(item for item in manifest["destinations"] if item["kind"] == "case")
+                entry[field] = value
+                changed_path = self.repo.manifest_path(row).with_name("changed-local.json")
+                changed_path.write_text(json.dumps(manifest), encoding="utf-8")
+                self.assert_fail(self.repo.check(row, manifest=changed_path), problem)
+                self.assert_fail(self.repo.compare(row, dest, manifest=changed_path), problem)
+        manifest = self.repo.manifest(row)
+        manifest["destinations"] = [entry for entry in manifest["destinations"] if entry.get("case") != "local-red"]
+        changed_path.write_text(json.dumps(manifest), encoding="utf-8")
+        self.assert_fail(self.repo.check(row, manifest=changed_path), "missing-destination case=local-red")
+        self.assert_fail(self.repo.compare(row, dest, manifest=changed_path), "missing-destination case=local-red")
+        self.assert_fail(
+            self.repo.generate({**spec, "row": "wrong-prior", "expectations": [{**cases[0], "case": "other"}]}),
+            "donor-output: case=other",
+        )
 
     def test_same_repository_retained_test_reaches_move_through_typed_loader(self) -> None:
         repo, spec = self.constrained_donor("local-loader-")
@@ -2652,6 +2774,81 @@ func TestUnaccounted(t *testing.T) {
         unbound["expectations"][0]["rows"][0]["assertion"] = "other-assert"
         self.assert_fail(self.repo.generate(unbound), "row: bind-313")
         self.assert_absent("batch-bind-unbound")
+
+    def test_new_binding_compares_independent_native_and_binding_fields(self) -> None:
+        row = "new-binding"
+        case = "new-binding-case"
+        signature = self.repo.sig["measurement_rows.go"]
+        bound = self.repo.bound(row, "new-binding-assert", "TestNewBinding")
+        path = "dest/new_binding_test.go"
+        bound["destination"]["path"] = path
+        references = [
+            self.repo.ref("specification", "vec/new-native.json"),
+            self.repo.ref("new-binding", "vec/binding.json"),
+        ]
+        spec = self.repo.base(
+            row,
+            mapping_rows=[self.repo.pattern(
+                row, "binding", [case], bound["assertion"], signature,
+                EXEMPLARS["measurement_rows.go"], fill(signature, MEAS),
+            )],
+            expectations=[self.repo.expectation(case, "binding", [bound], {}, references)],
+        )
+        self.assert_ok(self.repo.generate(spec))
+        self.assert_ok(self.repo.check(row))
+        manifest = self.repo.manifest(row)
+        self.assertEqual(list(manifest["patterns"][0][key] for key in ("old_symbol", "bom_entry")), ["", ""])
+        self.assertEqual([ref["role"] for ref in manifest["expectations"][0]["references"]],
+                         ["specification", "new-binding"])
+        dest = self.repo.private_dest()
+        witness = """package dest
+
+import "testing"
+
+func TestNewBinding(t *testing.T) {
+    t.Log("MANIFEST_RESULT case=new-binding-case row=new-binding assertion=new-binding-assert")
+    t.Log("MANIFEST_INPUT raw=020001000300 qualifiers=header clock=t0 state=idle")
+    t.Log("MANIFEST_FIELD field=native.average_c expected=25.0 observed=25.0")
+    t.Log("MANIFEST_FIELD field=binding.key expected=temperature observed=temperature")
+    t.Log("MANIFEST_FIELD field=binding.subject expected=average observed=average")
+    t.Log("MANIFEST_FIELD field=binding.value expected=298.15 observed=298.15")
+}
+"""
+        plant(dest, Path(path).name, witness)
+        compared = self.repo.compare(row, dest)
+        self.assert_ok(compared)
+        self.assertIn("field=native.average_c expected=25.0 observed=25.0", compared.stdout)
+        self.assertIn("field=binding.value expected=298.15 observed=298.15", compared.stdout)
+        for field, value in (
+            ("native.average_c", "25.0"), ("binding.key", "temperature"),
+            ("binding.subject", "average"), ("binding.value", "298.15"),
+        ):
+            with self.subTest(field=field):
+                plant(dest, Path(path).name, witness.replace(
+                    f"field={field} expected={value} observed={value}",
+                    f"field={field} expected={value} observed=wrong",
+                ))
+                self.assert_fail(self.repo.compare(row, dest), f"field={field}", "observed=wrong")
+        plant(dest, Path(path).name, witness.replace("MANIFEST_FIELD field=binding.value", "OMITTED field=binding.value"))
+        self.assert_fail(self.repo.compare(row, dest), "unexecuted-binding")
+        for missing in range(len(references)):
+            with self.subTest(missing_role=references[missing]["role"]):
+                incomplete = [ref for index, ref in enumerate(references) if index != missing]
+                changed_path = self.repo.manifest_path(row).with_name("incomplete-binding.json")
+                edited = self.repo.manifest(row)
+                edited["expectations"][0]["references"].pop(missing)
+                changed_path.write_text(json.dumps(edited), encoding="utf-8")
+                self.assert_fail(self.repo.check(row, manifest=changed_path), "binding-operand")
+                self.assert_fail(self.repo.compare(row, dest, manifest=changed_path), "binding-operand")
+                self.assert_fail(self.repo.generate({
+                    **spec, "row": "incomplete-binding",
+                    "expectations": [{**spec["expectations"][0], "references": incomplete}],
+                }), "binding-operand")
+        self.assert_fail(self.repo.generate({
+            **spec, "row": "invented-donor-binding",
+            "expectations": [{**spec["expectations"][0],
+                              "references": references + [self.repo.ref("donor-output", "vec/pcs-output.json")]}],
+        }), "invented-donor")
 
     def test_bb02_pcs_and_command_witnesses(self) -> None:
         modbus_sig = self.repo.sig["legacy_rows.go"]
