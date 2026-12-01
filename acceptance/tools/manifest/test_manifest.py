@@ -5365,6 +5365,82 @@ class ResolverRequiredTest(unittest.TestCase):
             self.assertEqual([item["name"] for item in facts.moved], ["Moved"])
 
 
+class TestManifestCaseOutput:
+    def run_case(self, tmp_path, monkeypatch, expectation, diagnostics):
+        monkeypatch.syspath_prepend(str(TOOL))
+        import manifestlib
+
+        path = tmp_path / "witness_test.go"
+        path.write_text("package witness\nfunc TestWitness(t *testing.T) {}\n", encoding="utf-8")
+        entry = {
+            "case": "sample", "row": "row-a", "assertion": "assert-a",
+            "path": path.name, "test": "TestWitness",
+        }
+        output = (
+            "    witness_test.go:5: MANIFEST_RESULT case=sample row=row-a assertion=assert-a\n"
+            f"{diagnostics}\n--- PASS: TestWitness (0.00s)\n"
+        )
+
+        def completed(args, **kwargs):
+            return subprocess.CompletedProcess(args, 0, stdout=output, stderr="")
+
+        monkeypatch.setattr(manifestlib.subprocess, "run", completed)
+        return manifestlib._run_case(tmp_path, entry, expectation, {})
+
+    def test_local_move_preserves_whitespace_in_source_key(self, tmp_path, monkeypatch):
+        raw = '{"selector":"red row qualifiers=literal"}'
+        expectation = {
+            "case": "sample", "kind": "local-move",
+            "inputs": {"raw": raw, "qualifiers": "q"},
+            "references": [{
+                "role": "donor-output",
+                "projection": {"fields": {"value": 2}, "status": 0},
+            }],
+        }
+        diagnostics = (
+            f"    witness_test.go:6: MANIFEST_INPUT raw={raw} qualifiers=q\n"
+            '    witness_test.go:7: MANIFEST_FIELD {"field":"value","expected":2,"observed":2}'
+        )
+        matched = self.run_case(tmp_path, monkeypatch, expectation, diagnostics)
+        assert matched[0].endswith("result=pass"), matched
+
+        wrong = self.run_case(tmp_path, monkeypatch, expectation, diagnostics.replace("red row", "red lane"))
+        assert wrong[0].endswith("result=fail"), wrong
+        assert any("input-mismatch" in line and "field=raw" in line for line in wrong), wrong
+
+    def test_new_binding_rejects_unpinned_caller_metadata(self, tmp_path, monkeypatch):
+        references = [
+            {"role": "specification", "projection": {"fields": {"native.value": "25.0"}}},
+            {"role": "new-binding", "projection": {"key": "temperature", "subject": "average", "value": "298.15"}},
+        ]
+        expectation = {"case": "sample", "kind": "binding", "inputs": {"raw": "aa"}, "references": references}
+        diagnostics = (
+            "MANIFEST_INPUT raw=aa\n"
+            "MANIFEST_FIELD field=native.value expected=25.0 observed=25.0\n"
+            "MANIFEST_FIELD field=binding.key expected=temperature observed=temperature\n"
+            "MANIFEST_FIELD field=binding.subject expected=average observed=average\n"
+            "MANIFEST_FIELD field=binding.value expected=298.15 observed=298.15"
+        )
+        template_free = self.run_case(tmp_path, monkeypatch, expectation, diagnostics)
+        assert template_free[0].endswith("result=pass"), template_free
+
+        with_meta = diagnostics + "\nMANIFEST_META origin=recorded quality=good source=caller timing=t0 provenance=pinned"
+        unpinned = self.run_case(tmp_path, monkeypatch, expectation, with_meta)
+        assert unpinned[0].endswith("result=fail"), unpinned
+        assert any("template-mismatch" in line and "caller-template" in line for line in unpinned), unpinned
+
+        pinned_expectation = {**expectation, "references": references + [{
+            "role": "caller-template",
+            "projection": {"origin": "recorded", "quality": "good", "source": "caller", "timing": "t0", "provenance": "pinned"},
+        }]}
+        pinned = self.run_case(tmp_path, monkeypatch, pinned_expectation, with_meta)
+        assert pinned[0].endswith("result=pass"), pinned
+
+        wrong = self.run_case(tmp_path, monkeypatch, pinned_expectation, with_meta.replace("quality=good", "quality=bad"))
+        assert wrong[0].endswith("result=fail"), wrong
+        assert any("field=template.quality expected=good observed=bad" in line for line in wrong), wrong
+
+
 class CompareTimeoutPolicyTest(unittest.TestCase):
     def test_long_destination_run_is_compared(self) -> None:
         """A destination run is not cut off, and its field result is kept."""

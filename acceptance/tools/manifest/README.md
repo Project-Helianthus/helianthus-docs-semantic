@@ -186,7 +186,7 @@ Any other kind is rejected. The error names that kind. `generate` writes no mani
 A donor-backed row names the old symbol and the BOM entry.
 A specification-only row, including a register acquisition and a command witness, has an empty old symbol, an empty BOM entry and no donor output.
 A binding row based on prior native behavior names three references and no donor output: donor native fields, the new-binding expectation (`key`, `subject`, `value`) and the caller template.
-A genuinely new binding uses the same `binding` row kind with two independent references. A `specification` reference pins the native fields and a `new-binding` reference pins the key, subject and exact value. Leave the old symbol and BOM entry empty. If the invocation uses a caller template, include its separate `caller-template` reference.
+A genuinely new binding uses the same `binding` row kind with two independent references. A `specification` reference pins the native fields and a `new-binding` reference pins the key, subject and exact value. Leave the old symbol and BOM entry empty. If the invocation uses a caller template, include its separate `caller-template` reference. An invocation that reports `MANIFEST_META` without that reference fails.
 
 `candidate.form` is `inline` or `reference`.
 Inline operands are stored on the manifest.
@@ -257,7 +257,7 @@ MANIFEST_META origin=<origin> quality=<quality> source=<source> timing=<timing> 
 MANIFEST_FIELD field=<field> expected=<expected> observed=<observed>
 ```
 
-Tokens do not contain spaces.
+Tokens do not contain spaces except inside the local move's JSON source key and JSON field payloads. Omit `MANIFEST_META` for a new binding invocation without a caller template.
 `compare` prints `outcome assertion=<assertion> test=<test> invocation-status=<status> case=<case> row=<row> result=pass` or `result=fail`, then the field lines it captured.
 A native field is the pinned donor value against the observed value.
 `binding.key`, `binding.subject` and `binding.value` are the independent new-binding expectation (the value is the exact decimal, such as `298.15`).

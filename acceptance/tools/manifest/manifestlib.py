@@ -1529,7 +1529,9 @@ def _pins(manifest: dict[str, Any], expectation: dict[str, Any]) -> dict[str, di
     return pins
 
 
-def _parse_marked(output: str, prefix: str, *, exact: bool = False) -> list[dict[str, str]]:
+def _parse_marked(
+    output: str, prefix: str, *, exact: bool = False, json_raw: bool = False,
+) -> list[dict[str, str]]:
     found = []
     for line in output.splitlines():
         if prefix not in line:
@@ -1547,6 +1549,15 @@ def _parse_marked(output: str, prefix: str, *, exact: bool = False) -> list[dict
                 })
             continue
         item = {}
+        if json_raw and (raw := re.search(r"(?:^|\s)raw=", payload)):
+            start = raw.end()
+            try:
+                _, end = json.JSONDecoder().raw_decode(payload, start)
+            except json.JSONDecodeError:
+                end = start
+            if end > start and (end == len(payload) or payload[end].isspace()):
+                item["raw"] = payload[start:end]
+                payload = payload[:raw.start()] + payload[end:]
         for part in payload.split():
             if "=" not in part:
                 continue
@@ -1569,10 +1580,13 @@ def _run_case(
     test = entry["test"]
     identity = f"case={case} row={row} assertion={assertion} test={test}"
     local_move = expectation["kind"] == "local-move"
-    if local_move or (
-        expectation["kind"] == "binding"
-        and any(reference["role"] == "specification" for reference in expectation["references"])
-    ):
+    binding_roles = (
+        {reference["role"] for reference in expectation["references"]}
+        if expectation["kind"] == "binding" else set()
+    )
+    new_binding = "specification" in binding_roles
+    template_free_binding = new_binding and "caller-template" not in binding_roles
+    if local_move or new_binding:
         path = destination / entry["path"]
         if not path.is_file() or not re.search(
             rf"\bfunc\s+{re.escape(test)}\s*\(", closure.blank_source(path.read_text(encoding="utf-8"))
@@ -1597,7 +1611,7 @@ def _run_case(
     template = {
         key: pins[f"template.{key}"]["value"]
         for key in TEMPLATE_KEYS
-        if not local_move and f"template.{key}" in pins
+        if not local_move and not template_free_binding and f"template.{key}" in pins
     }
     for key, env_key in (
         ("origin", "MANIFEST_ORIGIN"),
@@ -1640,7 +1654,7 @@ def _run_case(
         messages.append(f"not-executed {identity}")
         return messages
     failed = False
-    inputs = _parse_marked(output, "MANIFEST_INPUT ")
+    inputs = _parse_marked(output, "MANIFEST_INPUT ", json_raw=local_move)
     if inputs and (not local_move or len(inputs) == 1):
         observed_input = inputs[-1]
         for key in ("raw", "qualifiers", "clock", "state"):
@@ -1654,7 +1668,10 @@ def _run_case(
         messages.append(f"input-mismatch {identity}")
         failed = True
     metas = _parse_marked(output, "MANIFEST_META ")
-    if template:
+    if template_free_binding and metas:
+        messages.append(f"template-mismatch {identity} missing caller-template reference")
+        failed = True
+    elif template:
         if not metas:
             messages.append(f"template-mismatch {identity}")
             failed = True
