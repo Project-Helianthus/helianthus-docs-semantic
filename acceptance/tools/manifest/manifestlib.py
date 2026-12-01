@@ -80,7 +80,7 @@ def _blob(repo: Path, revision: str, path: str) -> bytes:
         raise KeyError(f"unavailable: {revision}:{path}") from error
 
 
-def _projection_for(role: str, blob: bytes) -> dict[str, Any]:
+def _projection_for(role: str, blob: bytes, *, local_move: bool = False) -> dict[str, Any]:
     data = json.loads(blob.decode())
     if not isinstance(data, dict):
         raise ValueError(f"reference {role} is not an object")
@@ -102,7 +102,10 @@ def _projection_for(role: str, blob: bytes) -> dict[str, Any]:
     if role == "donor-output":
         if "fields" not in data:
             raise ValueError("donor-output-fields")
-        return {"fields": data["fields"], "status": data.get("status")}
+        projection = {"fields": data["fields"], "status": data.get("status")}
+        if local_move:
+            projection.update(case=data.get("case"), source_key=data.get("source_key"))
+        return projection
     if role == "specification":
         if "status" in data or "donor_output" in data or "donor_symbol" in data:
             raise ValueError("specification-has-donor-status")
@@ -118,7 +121,9 @@ def _projection_for(role: str, blob: bytes) -> dict[str, Any]:
     raise ValueError(f"unknown reference role: {role}")
 
 
-def _record_reference(tool: Path, reference: dict[str, Any]) -> dict[str, Any]:
+def _record_reference(
+    tool: Path, reference: dict[str, Any], *, local_move: bool = False,
+) -> dict[str, Any]:
     revision = reference["revision"]
     path = reference["path"]
     try:
@@ -127,7 +132,7 @@ def _record_reference(tool: Path, reference: dict[str, Any]) -> dict[str, Any]:
         raise KeyError(f"unavailable: {reference.get('repository', '')}:{path}") from None
     role = reference["role"]
     try:
-        projection = _projection_for(role, blob)
+        projection = _projection_for(role, blob, local_move=local_move)
     except ValueError as error:
         raise ValueError(str(error)) from error
     recorded = {
@@ -149,7 +154,9 @@ def _reload_reference(tool: Path, recorded: dict[str, Any]) -> tuple[dict[str, A
     if digest(blob) != recorded.get("blob_sha256"):
         return None, f"mutated: {recorded['repository']}:{recorded['path']}"
     try:
-        projection = _projection_for(recorded["role"], blob)
+        projection = _projection_for(
+            recorded["role"], blob, local_move="source_key" in (recorded.get("projection") or {}),
+        )
     except ValueError as error:
         return None, str(error)
     if patternlib.canonical(projection) != patternlib.canonical(recorded.get("projection")):
@@ -209,7 +216,7 @@ def _difference_errors(manifest: dict[str, Any]) -> list[str]:
     return errors
 
 
-def _field_pins(reference: dict[str, Any]) -> dict[str, str]:
+def _field_pins(reference: dict[str, Any], *, exact: bool = False) -> dict[str, str]:
     """Field values one reference pins. Output roles share one field namespace."""
     projection = reference.get("projection") or {}
     role = reference.get("role")
@@ -225,8 +232,9 @@ def _field_pins(reference: dict[str, Any]) -> dict[str, str]:
         for key in TEMPLATE_KEYS:
             pins[f"template.{key}"] = str(projection[key])
     elif role in {"donor-output", "specification"}:
+        render = patternlib.canonical if exact else str
         for key, value in (projection.get("fields") or {}).items():
-            pins[str(key)] = str(value)
+            pins[str(key)] = render(value)
     return pins
 
 
@@ -601,10 +609,11 @@ def _pattern_records(donor: Path, tool: Path, spec: dict[str, Any]) -> tuple[lis
     expectations_in = spec.get("expectations") or []
     recorded_expectations: list[dict[str, Any]] = []
     for item in expectations_in:
+        local_move = item["kind"] == "local-move"
         references = []
         for reference in item.get("references") or []:
             try:
-                references.append(_record_reference(tool, reference))
+                references.append(_record_reference(tool, reference, local_move=local_move))
             except KeyError as error:
                 errors.append(str(error))
             except ValueError as error:
@@ -615,11 +624,14 @@ def _pattern_records(donor: Path, tool: Path, spec: dict[str, Any]) -> tuple[lis
             if bound.get("selectors"):
                 recorded_row["selectors"] = bound["selectors"]
             recorded_rows.append(recorded_row)
+        inputs = _inputs(item.get("inputs") or {})
+        if local_move and len(references) == 1 and not inputs["raw"]:
+            inputs["raw"] = patternlib.canonical(references[0]["projection"].get("source_key"))
         recorded_expectations.append({
             "case": item["case"],
             "kind": item["kind"],
             "rows": recorded_rows,
-            "inputs": _inputs(item.get("inputs") or {}),
+            "inputs": inputs,
             "selectors": item.get("selectors") or {},
             "references": references,
         })
@@ -708,12 +720,7 @@ def _pattern_records(donor: Path, tool: Path, spec: dict[str, Any]) -> tuple[lis
                 expectation = by_case.get(case)
                 if expectation is None:
                     continue
-                roles = {item["role"] for item in expectation["references"]}
-                for role in BINDING_ROLES:
-                    if role not in roles:
-                        errors.append(f"binding-operand: {role}")
-                if "donor-output" in roles:
-                    errors.append(f"invented-donor: {row_id}")
+                errors.extend(_binding_operands(expectation, row))
         signature = row["signature"]
         exemplar = row["exemplar"]
         try:
@@ -850,25 +857,30 @@ def _destinations(spec: dict[str, Any], accounted: dict[str, Any], patterns: lis
     for pattern in patterns:
         for case in pattern["cases"]:
             expectation = expectations[case]
-            destination = None
-            for item in spec.get("expectations") or []:
-                if item["case"] != case:
-                    continue
-                for row in item.get("rows") or []:
-                    if row.get("row") == pattern["row"] and row.get("assertion") == pattern["assertion"]:
-                        destination = row.get("destination") or item.get("destination")
-            if destination is None or not destination.get("test"):
-                raise ValueError(f"row: {pattern['row']}")
-            entries.append({
-                "kind": "case",
-                "case": case,
-                "row": pattern["row"],
-                "assertion": pattern["assertion"],
-                "repository": destination["repository"],
-                "path": destination["path"],
-                "test": destination["test"],
-            })
+            bound = next(
+                item for item in reversed(expectation["rows"])
+                if item["row"] == pattern["row"] and item["assertion"] == pattern["assertion"]
+            )
+            entries.append(_case_destination(expectation, bound))
+    for expectation in spec.get("expectations") or []:
+        if expectation["kind"] == "local-move":
+            entries.extend(_case_destination(expectation, bound) for bound in expectation.get("rows") or [])
     return entries
+
+
+def _case_destination(expectation: dict[str, Any], bound: dict[str, Any]) -> dict[str, Any]:
+    destination = bound.get("destination") or expectation.get("destination") or {}
+    if not all(destination.get(key) for key in ("repository", "path", "test")):
+        raise ValueError(f"row: {bound.get('row')} missing-destination case={expectation['case']}")
+    return {
+        "kind": "case",
+        "case": expectation["case"],
+        "row": bound.get("row"),
+        "assertion": bound.get("assertion"),
+        "repository": destination["repository"],
+        "path": destination["path"],
+        "test": destination["test"],
+    }
 
 
 def _repositories(spec: dict[str, Any]) -> dict[str, list[str]]:
@@ -918,7 +930,10 @@ def build_manifest(donor: Path, tool: Path, spec: dict[str, Any]) -> tuple[dict[
         "expected_differences": differences,
         "receipts": [],
     }
-    problems = _absence_contradiction_errors(manifest) + _test_comparison_problems(manifest)
+    problems = (
+        _absence_contradiction_errors(manifest) + _test_comparison_problems(manifest)
+        + _local_move_problems(manifest)
+    )
     if problems:
         return None, problems
     return manifest, []
@@ -952,6 +967,37 @@ def _list_problem(manifest_path: Path, manifest: dict[str, Any]) -> list[str]:
     return errors
 
 
+def _binding_operands(expectation: dict[str, Any], row: dict[str, Any]) -> list[str]:
+    references = {item["role"]: item["projection"] for item in expectation.get("references") or []}
+    if "specification" not in references:
+        errors = [f"binding-operand: {role}" for role in BINDING_ROLES if role not in references]
+        if "donor-output" in references:
+            errors.append(f"invented-donor: {row['row']}")
+        return errors
+
+    identity = f"case={expectation['case']} row={row['row']}"
+    errors = []
+    fields = references["specification"].get("fields")
+    if not isinstance(fields, dict) or not fields or any(
+        name.startswith(("binding.", "template.")) for name in fields
+    ):
+        errors.append(f"binding-operand: specification {identity}")
+    if "new-binding" not in references:
+        errors.append(f"binding-operand: new-binding {identity}")
+    inputs = references["specification"].get("inputs") or {}
+    if any(
+        expectation["inputs"].get(key) != value
+        for key, value in _inputs(inputs).items() if key in inputs
+    ):
+        errors.append(f"input-mismatch {identity} specification")
+    if (
+        "donor-output" in references or "donor-native" in references
+        or row.get("old_symbol") or row.get("bom_entry")
+    ):
+        errors.append(f"invented-donor: {identity}")
+    return errors
+
+
 def _binding_problems(manifest: dict[str, Any]) -> list[str]:
     errors = []
     expectations = {item["case"]: item for item in manifest["expectations"]}
@@ -975,16 +1021,14 @@ def _binding_problems(manifest: dict[str, Any]) -> list[str]:
             ]
             if wanted not in actual:
                 errors.append(f"row: {pattern['row']}")
+            if kind == "binding":
+                errors.extend(_binding_operands(expectation, pattern))
         roles: set[str] = set()
         for case in pattern["cases"]:
             expectation = expectations.get(case)
             if expectation is None:
                 continue
             roles.update(item["role"] for item in expectation.get("references") or [])
-        if kind == "binding":
-            for role in BINDING_ROLES:
-                if role not in roles:
-                    errors.append(f"binding-operand: {role}")
         if kind == "donor-backed" and "donor-output" not in roles:
             errors.append(f"donor-output: {pattern['row']}")
         if kind == "specification" and (pattern.get("old_symbol") or pattern.get("bom_entry")):
@@ -1342,6 +1386,59 @@ def _case_destination_problems(manifest: dict[str, Any]) -> list[str]:
     return errors
 
 
+def _local_move_problems(manifest: dict[str, Any]) -> list[str]:
+    errors = []
+    for expectation in manifest["expectations"]:
+        if expectation["kind"] != "local-move":
+            continue
+        case = expectation["case"]
+        repository = manifest["donor"]["repository"]
+        sealed = next((entry["paths"] for entry in manifest["paths"] if entry["repository"] == repository), [])
+        if not any(
+            entry["kind"] == "symbol" and entry["repository"] == repository
+            for entry in manifest["destinations"]
+        ):
+            errors.append(f"missing-local-move case={case}")
+        references = expectation.get("references") or []
+        prior = references[0]["projection"] if len(references) == 1 and references[0]["role"] == "donor-output" else {}
+        source_key = prior.get("source_key")
+        if (
+            prior.get("case") != case or not isinstance(source_key, dict) or not source_key
+            or not isinstance(prior.get("fields"), dict) or not prior["fields"]
+            or type(prior.get("status")) is not int
+        ):
+            errors.append(f"donor-output: case={case}")
+        elif expectation["inputs"].get("raw") != patternlib.canonical(source_key):
+            errors.append(f"input-mismatch case={case} field=raw")
+
+        rows = expectation.get("rows") or []
+        required = {(bound.get("row"), bound.get("assertion")) for bound in rows}
+        if (
+            not _text_present(case) or not rows or len(required) != len(rows)
+            or any(not _text_present(row) or not _text_present(assertion) for row, assertion in required)
+            or sum(item["case"] == case for item in manifest["expectations"]) != 1
+            or any(case in pattern["cases"] for pattern in manifest["patterns"])
+        ):
+            errors.append(f"invalid-local-case-binding case={case}")
+        for entry in manifest["destinations"]:
+            if entry["kind"] != "case" or entry.get("case") != case:
+                continue
+            key = (entry.get("row"), entry.get("assertion"))
+            identity = f"case={case} row={key[0]} assertion={key[1]}"
+            if key not in required:
+                errors.append(f"unbound-destination {identity}")
+                continue
+            required.remove(key)
+            if (
+                entry.get("repository") != repository or entry.get("path") not in sealed
+                or not _go_test_name(entry.get("test"))
+            ):
+                errors.append(f"invalid-destination {identity}")
+        for row, assertion in sorted(required, key=str):
+            errors.append(f"missing-destination case={case} row={row} assertion={assertion}")
+    return errors
+
+
 def check(manifest_path: Path, donor: Path) -> int:
     manifest = load_json(manifest_path)
     before = manifest_path.read_bytes()
@@ -1350,6 +1447,7 @@ def check(manifest_path: Path, donor: Path) -> int:
     errors.extend(_closure_check(donor, manifest))
     errors.extend(_binding_problems(manifest))
     errors.extend(_case_destination_problems(manifest))
+    errors.extend(_local_move_problems(manifest))
     errors.extend(_test_comparison_problems(manifest))
     errors.extend(_pattern_check(donor, repo_root(), manifest))
     if manifest_path.read_bytes() != before:
@@ -1361,7 +1459,10 @@ def check(manifest_path: Path, donor: Path) -> int:
     return 0
 
 
-def _approved(manifest: dict[str, Any], case: str, field: str, old_present: bool, old: Any, new: Any) -> bool:
+def _approved(
+    manifest: dict[str, Any], case: str, field: str, old_present: bool, old: Any, new: Any,
+    *, exact_new: bool = False,
+) -> bool:
     for item in manifest.get("expected_differences") or []:
         vector, problem = _revalidate_difference(repo_root(), item)
         if problem or vector is None:
@@ -1370,7 +1471,8 @@ def _approved(manifest: dict[str, Any], case: str, field: str, old_present: bool
             continue
         if vector["old_present"] != old_present:
             continue
-        if vector["new"] != new:
+        approved_new = patternlib.canonical(vector["new"]) if exact_new else vector["new"]
+        if approved_new != new:
             continue
         if old_present and vector["old"] != old:
             continue
@@ -1407,7 +1509,7 @@ def _pins(manifest: dict[str, Any], expectation: dict[str, Any]) -> dict[str, di
     pins: dict[str, dict[str, Any]] = {}
     kind = expectation["kind"]
     for reference in expectation.get("references") or []:
-        for name, value in _field_pins(reference).items():
+        for name, value in _field_pins(reference, exact=kind == "local-move").items():
             proposed = {"present": True, "value": value}
             current = pins.get(name)
             # Keep the first pin when a later reference disagrees. Generation,
@@ -1431,13 +1533,35 @@ def _pins(manifest: dict[str, Any], expectation: dict[str, Any]) -> dict[str, di
     return pins
 
 
-def _parse_marked(output: str, prefix: str) -> list[dict[str, str]]:
+def _parse_marked(
+    output: str, prefix: str, *, exact: bool = False, json_raw: bool = False,
+) -> list[dict[str, str]]:
     found = []
     for line in output.splitlines():
         if prefix not in line:
             continue
         payload = line[line.index(prefix) + len(prefix):].strip()
+        if exact:
+            try:
+                body = json.loads(payload)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(body, dict) and isinstance(body.get("field"), str):
+                found.append({
+                    key: value if key == "field" else patternlib.canonical(value)
+                    for key, value in body.items()
+                })
+            continue
         item = {}
+        if json_raw and (raw := re.search(r"(?:^|\s)raw=", payload)):
+            start = raw.end()
+            try:
+                value, end = json.JSONDecoder().raw_decode(payload, start)
+            except json.JSONDecodeError:
+                end = start
+            if end > start and (end == len(payload) or payload[end].isspace()):
+                item["raw"] = patternlib.canonical(value)
+                payload = payload[:raw.start()] + payload[end:]
         for part in payload.split():
             if "=" not in part:
                 continue
@@ -1459,8 +1583,20 @@ def _run_case(
     assertion = entry["assertion"]
     test = entry["test"]
     identity = f"case={case} row={row} assertion={assertion} test={test}"
-    package = str(Path(entry["path"]).parent)
-    target = "." if package in ("", ".") else "./" + package
+    local_move = expectation["kind"] == "local-move"
+    binding_roles = (
+        {reference["role"] for reference in expectation["references"]}
+        if expectation["kind"] == "binding" else set()
+    )
+    new_binding = "specification" in binding_roles
+    template_free_binding = new_binding and "caller-template" not in binding_roles
+    target = _package_target(entry["path"])
+    if local_move or new_binding:
+        path = destination / entry["path"]
+        if not path.is_file() or not re.search(
+            rf"\bfunc\s+{re.escape(test)}\s*\(", closure.blank_source(path.read_text(encoding="utf-8"))
+        ):
+            return [f"not-executed {identity}"]
     pins = _pins(manifest, expectation)
     environment = os.environ.copy()
     environment.update({
@@ -1480,7 +1616,7 @@ def _run_case(
     template = {
         key: pins[f"template.{key}"]["value"]
         for key in TEMPLATE_KEYS
-        if f"template.{key}" in pins
+        if not local_move and not template_free_binding and f"template.{key}" in pins
     }
     for key, env_key in (
         ("origin", "MANIFEST_ORIGIN"),
@@ -1494,8 +1630,12 @@ def _run_case(
         {key: value["value"] for key, value in pins.items()},
         sort_keys=True,
     )
+    if local_move or new_binding:
+        listed = _list_test_files(destination, target, environment)
+        if listed.returncode != 0 or path.name not in listed.stdout.splitlines():
+            return [f"not-executed {identity}", *listed.stderr.splitlines()]
     completed = subprocess.run(
-        ["go", "test", "-count=1", "-v", "-run", f"^{test}$", target],
+        ["go", "test", "-count=1", "-v", "-run", f"^{re.escape(test)}$", target],
         cwd=str(destination),
         capture_output=True,
         text=True,
@@ -1518,13 +1658,13 @@ def _run_case(
         item for item in results
         if item.get("case") == case and item.get("row") == row and item.get("assertion") == assertion
     ]
-    if not matched:
+    if not matched or (local_move and len(results) != 1):
         messages[0] += " result=fail"
         messages.append(f"not-executed {identity}")
         return messages
     failed = False
-    inputs = _parse_marked(output, "MANIFEST_INPUT ")
-    if inputs:
+    inputs = _parse_marked(output, "MANIFEST_INPUT ", json_raw=local_move)
+    if inputs and (not local_move or len(inputs) == 1):
         observed_input = inputs[-1]
         for key in ("raw", "qualifiers", "clock", "state"):
             if observed_input.get(key, "") != expectation["inputs"].get(key, ""):
@@ -1537,7 +1677,10 @@ def _run_case(
         messages.append(f"input-mismatch {identity}")
         failed = True
     metas = _parse_marked(output, "MANIFEST_META ")
-    if template:
+    if template_free_binding and metas:
+        messages.append(f"template-mismatch {identity} missing caller-template reference")
+        failed = True
+    elif template:
         if not metas:
             messages.append(f"template-mismatch {identity}")
             failed = True
@@ -1550,15 +1693,19 @@ def _run_case(
                         f"expected={template[key]} observed={meta.get(key, '')}"
                     )
                     failed = True
-    fields = _parse_marked(output, "MANIFEST_FIELD ")
+    fields = _parse_marked(output, "MANIFEST_FIELD ", exact=local_move)
     by_name = {item.get("field", ""): item for item in fields}
+    if local_move and len(by_name) != len(fields):
+        messages.append(f"duplicate-field {identity}")
+        failed = True
     for name, pin in pins.items():
-        if name.startswith("template."):
+        if not local_move and name.startswith("template."):
             continue
         emitted = by_name.get(name)
-        display = "absent" if not pin["present"] else pin["value"]
+        addition = local_move and not pin["present"]
+        display = patternlib.canonical(pin["value"]) if addition else pin["value"]
         if emitted is None or "expected" not in emitted or "observed" not in emitted:
-            if name.startswith("binding."):
+            if not local_move and name.startswith("binding."):
                 messages.append(f"unexecuted-binding assertion={assertion}")
             else:
                 messages.append(f"missing-field assertion={assertion} field={name}")
@@ -1573,19 +1720,28 @@ def _run_case(
             continue
         if pin["present"] and observed == pin["value"]:
             continue
-        if _approved(manifest, case, name, pin["present"], None if not pin["present"] else pin["value"], observed):
+        if _approved(
+            manifest, case, name, pin["present"], pin["value"] if pin["present"] else None,
+            observed, exact_new=addition,
+        ):
             continue
         failed = True
     for name, emitted in by_name.items():
         if name in pins:
             continue
-        if emitted.get("expected") != emitted.get("observed"):
+        if local_move or emitted.get("expected") != emitted.get("observed"):
             messages.append(
                 f"unapproved-difference: {name} assertion={assertion} "
                 f"expected={emitted.get('expected', '')} observed={emitted.get('observed', '')}"
             )
             failed = True
-    if completed.returncode != 0 and not failed:
+    if local_move:
+        old_status = expectation["references"][0]["projection"]["status"]
+        messages.append(
+            f"field {identity} field=execution_status expected={old_status} observed={completed.returncode}"
+        )
+        failed |= completed.returncode != old_status
+    elif completed.returncode != 0 and not failed:
         messages.append(f"invocation-failed {identity}")
         failed = True
     messages[0] += " result=fail" if failed or any(line.startswith(("input-mismatch", "not-executed", "template-mismatch", "unexecuted", "missing-field", "unapproved")) for line in messages[1:]) else " result=pass"
@@ -1595,6 +1751,14 @@ def _run_case(
 def _package_target(path: str) -> str:
     package = str(Path(path).parent)
     return "." if package in ("", ".") else "./" + package
+
+
+def _list_test_files(destination: Path, target: str, environment: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["go", "list", "-f", "{{range .TestGoFiles}}{{println .}}{{end}}"
+         "{{range .XTestGoFiles}}{{println .}}{{end}}", target],
+        cwd=destination, capture_output=True, text=True, env=environment, check=False,
+    )
 
 
 def _run_transferred(destination: Path, entry: dict[str, Any], move: str) -> tuple[list[str], bool]:
@@ -1679,11 +1843,7 @@ def _run_test_comparison(destination: Path, entry: dict[str, Any], move: str) ->
     environment = {**os.environ, "GOWORK": "off", "GOFLAGS": "-mod=mod",
                    "GOPROXY": "off", "GOSUMDB": "off", "GO111MODULE": "on"}
     target = _package_target(entry["path"])
-    listed = subprocess.run(
-        ["go", "list", "-f", "{{range .TestGoFiles}}{{println .}}{{end}}"
-         "{{range .XTestGoFiles}}{{println .}}{{end}}", target],
-        cwd=destination, capture_output=True, text=True, env=environment, check=False,
-    )
+    listed = _list_test_files(destination, target, environment)
     if listed.returncode != 0 or path.name not in listed.stdout.splitlines():
         return [missing, *listed.stderr.splitlines()]
     completed = subprocess.run(
@@ -1721,6 +1881,7 @@ def compare(manifest_path: Path, destination: Path) -> int:
     reference_errors.extend(_difference_errors(manifest))
     reference_errors.extend(_absence_contradiction_errors(manifest))
     reference_errors.extend(_binding_problems(manifest))
+    reference_errors.extend(_local_move_problems(manifest))
     reference_errors.extend(_test_comparison_problems(manifest))
     reference_errors.extend(
         f"absent: {path}" for path in sorted(_same_repository_destinations(manifest))

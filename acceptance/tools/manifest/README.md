@@ -185,7 +185,8 @@ Any other kind is rejected. The error names that kind. `generate` writes no mani
 `exemplar` is `repository`, `path` and the full `revision` of the row that matched.
 A donor-backed row names the old symbol and the BOM entry.
 A specification-only row, including a register acquisition and a command witness, has an empty old symbol, an empty BOM entry and no donor output.
-A binding row names three references and no donor output: donor native fields, the new-binding expectation (`key`, `subject`, `value`) and the caller template.
+A binding row based on prior native behavior names three references and no donor output: donor native fields, the new-binding expectation (`key`, `subject`, `value`) and the caller template.
+A genuinely new binding uses the same `binding` row kind with two independent references. A `specification` reference pins the native fields and a `new-binding` reference pins the key, subject and exact value. Leave the old symbol and BOM entry empty. If the invocation uses a caller template, include its separate `caller-template` reference. An invocation that reports `MANIFEST_META` without that reference fails.
 
 `candidate.form` is `inline` or `reference`.
 Inline operands are stored on the manifest.
@@ -211,6 +212,19 @@ An approved difference has `case`, `field`, `old_present`, `old`, `new`, `source
 `old_present: false` is a frozen old absence with the approved new value.
 An absence whose field is already pinned by a reference for that case is rejected and does not replace that pin.
 The same case and field, the same source and approval, and the same old and new values must be in the referenced object.
+
+## Local move cases
+
+Use an expectation with `kind: "local-move"` to compare a symbol move within one repository. Supply the symbol and its destination through `symbol_moves`. Bind each case to its `row`, `assertion` and destination test through the expectation's `rows`. The test path is sealed in the same repository as the move. These cases are direct comparisons of moved behavior and require no mapping pattern or BOM entry.
+
+The case references the existing `donor-output` record with its exact `case`, `source_key` object, `fields` object and integer `status`. Generation supplies the compact JSON source key as `inputs.raw` when it is omitted. The destination witness reports the key it actually used as `MANIFEST_INPUT raw=<key>` and the matching case, row and assertion as `MANIFEST_RESULT`. A local move uses a JSON payload for each `MANIFEST_FIELD` line so strings with spaces, numbers and nulls retain their types.
+`compare` canonicalizes the reported JSON source key before comparing it and requires the recorded test file to participate in the Go test build.
+
+```
+MANIFEST_FIELD {"field":"value","expected":null,"observed":null}
+```
+
+`compare` checks each observed field against its recorded prior value and compares the test invocation's exit status with the recorded status. For a field addition approved with `old_present: false`, the witness emits `"expected":"absent"` and reports the observed JSON value, which must match the approval's `new` value. A missing case execution, a missing field or an unapproved change fails.
 
 ## Destination test identity
 
@@ -244,7 +258,7 @@ MANIFEST_META origin=<origin> quality=<quality> source=<source> timing=<timing> 
 MANIFEST_FIELD field=<field> expected=<expected> observed=<observed>
 ```
 
-Tokens do not contain spaces.
+Tokens do not contain spaces except inside the local move's JSON source key and JSON field payloads. Omit `MANIFEST_META` for a new binding invocation without a caller template.
 `compare` prints `outcome assertion=<assertion> test=<test> invocation-status=<status> case=<case> row=<row> result=pass` or `result=fail`, then the field lines it captured.
 A native field is the pinned donor value against the observed value.
 `binding.key`, `binding.subject` and `binding.value` are the independent new-binding expectation (the value is the exact decimal, such as `298.15`).
