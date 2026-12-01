@@ -293,7 +293,10 @@ expectation.
 ### 4.1 Managed-driver resource identity
 
 This contract describes the managed host port under implementation in
-SemReg #219.
+SemReg #219. The [implementation under review](https://github.com/Project-Helianthus/helianthus-semreg/pull/220)
+includes `TestManagedResourceIdentityPublishesAndReopens` and
+`TestManagedResourceIdentityRefusesForeignKeysAndFailedWrites` in
+`semreg/host/resource_identity_test.go`.
 
 - The session passed to `Instance.Start` by the managed SemReg host implements
   `driver.ResourceIdentitySession`. Drivers request the port by asserting that
@@ -322,7 +325,7 @@ SemReg #219.
   [helianthus-semreg:semreg/runtime/identity/managed.go;
   helianthus-semreg:semreg/runtime/life/plan.go;
   helianthus-semreg:semreg/host/resource_identity_test.go]
-- Allocation resolves an existing key or adds an identity to the host ledger.
+- Allocation resolves an existing key or adds a host identity record.
   The host writes a new identity to its installation checkpoint before
   returning its ID. Reopening the same state directory with the same scope
   resolves the same keys to their previous IDs, including identities allocated
@@ -338,7 +341,7 @@ SemReg #219.
   or out-of-scope keys, unknown or foreign parents, identity conflicts, calls
   made after the session is fenced, and a host that is closing or lacks
   exclusive access. If writing the checkpoint fails, the host discards the new
-  ledger entry and keeps the previous checkpoint and published state. The
+  identity record and keeps the previous checkpoint and published state. The
   driver propagates the error to its caller.
   [helianthus-semreg:semreg/runtime/host_identity.go;
   helianthus-semreg:semreg/runtime/life/instance.go;
