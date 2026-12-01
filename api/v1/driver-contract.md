@@ -159,6 +159,8 @@ expectation.
 - The session passed to `Instance.Start` carries `Native()`, `SemanticInput()`,
   `ScopedOperations()`, `Calendar()` and the session's own transactional
   publisher. [sections 7 and 9]
+- The managed host also supplies the optional
+  [resource identity port](#41-managed-driver-resource-identity).
 
 ## 3. Qualification
 
@@ -287,6 +289,61 @@ expectation.
 - An unchanged installation gives the same nodes and links on every start. The
   lifecycle test reopens durable state and compares canonical graph results; it
   does not compare cut digests, timestamps or leases. [item 15; rule 20]
+
+### 4.1 Managed-driver resource identity
+
+This contract describes the managed host port under implementation in
+SemReg #219.
+
+- The session passed to `Instance.Start` by the managed SemReg host implements
+  `driver.ResourceIdentitySession`. Drivers request the port by asserting that
+  optional interface on `driver.Session` and calling
+  `ResourceIdentity() ResourceIdentity`. A driver that requires durable
+  resource IDs returns a start error if the port is unavailable. The base
+  `Session` interface keeps its existing methods.
+  [helianthus-semreg:semreg/v1/driver/session.go;
+  helianthus-semreg:semreg/runtime/life/instance.go]
+- The host supplies `Scope() ResourceScope` with `Installation`, `Driver`,
+  `Instance`, and `Bridge`. `Allocate(NodeKey) (v1.ResourceID, error)` requires
+  the first three fields to match the session scope. Use `Bridge` with the
+  returned ID when forming a `NodeRef`. The bridge homes the reference and the
+  path-node ID uses the key fields defined above.
+  [helianthus-semreg:semreg/v1/driver/identity.go;
+  helianthus-semreg:semreg/runtime/host_identity.go;
+  helianthus-semreg:semreg/runtime/identity/pathnode.go]
+- For a configured resource, supply its kind and a durable slot. Supply a
+  parent when the anchor class requires one. Any supplied parent must already
+  be allocated on that bridge and owned within the same installation, driver
+  kind, and configured instance. The same kind and slot in different configured
+  instances identify separate resources. An exact key for a planned transport
+  link resolves to the installation's existing link. For a claim with an
+  explicit `TransportClaim.LinkNodeSlot`, use kind `resource.equipment` and
+  that slot with an empty parent.
+  [helianthus-semreg:semreg/runtime/identity/managed.go;
+  helianthus-semreg:semreg/runtime/life/plan.go;
+  helianthus-semreg:semreg/host/resource_identity_test.go]
+- Allocation resolves an existing key or adds an identity to the host ledger.
+  The host writes a new identity to its installation checkpoint before
+  returning its ID. Reopening the same state directory with the same scope
+  resolves the same keys to their previous IDs, including identities allocated
+  without a publication. Drivers publish resource records separately through
+  `Session.Publisher()` under the existing transaction and ownership rules.
+  `Session.Native()` continues to handle native node, member, and view
+  registration.
+  [helianthus-semreg:semreg/runtime/identity/managed.go;
+  helianthus-semreg:semreg/runtime/host_open.go;
+  helianthus-semreg:semreg/v1/driver/namespace.go;
+  helianthus-semreg:semreg/host/resource_identity_test.go]
+- A failed allocation returns an empty ID and an error. This covers malformed
+  or out-of-scope keys, unknown or foreign parents, identity conflicts, calls
+  made after the session is fenced, and a host that is closing or lacks
+  exclusive access. If writing the checkpoint fails, the host discards the new
+  ledger entry and keeps the previous checkpoint and published state. The
+  driver propagates the error to its caller.
+  [helianthus-semreg:semreg/runtime/host_identity.go;
+  helianthus-semreg:semreg/runtime/life/instance.go;
+  helianthus-semreg:semreg/runtime/identity/managed.go;
+  helianthus-semreg:semreg/host/resource_identity_test.go]
 
 ## 5. Several sources of one element
 
