@@ -5366,7 +5366,7 @@ class ResolverRequiredTest(unittest.TestCase):
 
 
 class TestManifestCaseOutput:
-    def run_case(self, tmp_path, monkeypatch, expectation, diagnostics):
+    def run_case(self, tmp_path, monkeypatch, expectation, diagnostics, *, difference=None, listed=True):
         monkeypatch.syspath_prepend(str(TOOL))
         import manifestlib
 
@@ -5380,12 +5380,77 @@ class TestManifestCaseOutput:
             "    witness_test.go:5: MANIFEST_RESULT case=sample row=row-a assertion=assert-a\n"
             f"{diagnostics}\n--- PASS: TestWitness (0.00s)\n"
         )
+        calls = []
 
         def completed(args, **kwargs):
+            calls.append(args[1])
+            if args[1] == "list":
+                files = path.name if listed else "other_test.go"
+                return subprocess.CompletedProcess(args, 0, stdout=files + "\n", stderr="")
             return subprocess.CompletedProcess(args, 0, stdout=output, stderr="")
 
         monkeypatch.setattr(manifestlib.subprocess, "run", completed)
-        return manifestlib._run_case(tmp_path, entry, expectation, {})
+        manifest = {}
+        if difference is not None:
+            manifest["expected_differences"] = [{**difference, "reference": {"projection": difference}}]
+            monkeypatch.setattr(manifestlib, "_reload_reference", lambda _tool, ref: (ref["projection"], None))
+        messages = manifestlib._run_case(tmp_path, entry, expectation, manifest)
+        if not listed:
+            assert "test" not in calls, calls
+        return messages
+
+    def local_move(self, raw):
+        return {
+            "case": "sample", "kind": "local-move",
+            "inputs": {"raw": raw},
+            "references": [{
+                "role": "donor-output",
+                "projection": {"fields": {"value": 2}, "status": 0},
+            }],
+        }
+
+    def test_local_move_compares_equivalent_source_key_encodings(self, tmp_path, monkeypatch):
+        expectation = self.local_move(r'{"group":1,"selector":"r\u00f6d"}')
+        diagnostics = (
+            'MANIFEST_INPUT raw={"selector": "röd", "group": 1}\n'
+            'MANIFEST_FIELD {"field":"value","expected":2,"observed":2}'
+        )
+        matched = self.run_case(tmp_path, monkeypatch, expectation, diagnostics)
+        assert matched[0].endswith("result=pass"), matched
+
+    def test_local_move_accepts_only_the_approved_addition(self, tmp_path, monkeypatch):
+        raw = '{"selector":"red"}'
+        expectation = self.local_move(raw)
+        difference = {
+            "case": "sample", "field": "added", "old_present": False, "new": "present",
+            "source": "prior and destination records", "approval": "approved addition",
+        }
+        diagnostics = (
+            f"MANIFEST_INPUT raw={raw}\n"
+            'MANIFEST_FIELD {"field":"value","expected":2,"observed":2}\n'
+            'MANIFEST_FIELD {"field":"added","expected":"absent","observed":"present"}'
+        )
+        matched = self.run_case(tmp_path, monkeypatch, expectation, diagnostics, difference=difference)
+        assert matched[0].endswith("result=pass"), matched
+
+        unapproved = self.run_case(tmp_path, monkeypatch, expectation, diagnostics)
+        assert unapproved[0].endswith("result=fail"), unapproved
+        for wrong in (
+            diagnostics.replace('"observed":"present"', '"observed":"other"'),
+            diagnostics.replace('"expected":"absent"', '"expected":null'),
+        ):
+            rejected = self.run_case(tmp_path, monkeypatch, expectation, wrong, difference=difference)
+            assert rejected[0].endswith("result=fail"), rejected
+
+    def test_local_move_rejects_witness_file_excluded_from_test_build(self, tmp_path, monkeypatch):
+        raw = '{"selector":"red"}'
+        expectation = self.local_move(raw)
+        diagnostics = (
+            f"MANIFEST_INPUT raw={raw}\n"
+            'MANIFEST_FIELD {"field":"value","expected":2,"observed":2}'
+        )
+        excluded = self.run_case(tmp_path, monkeypatch, expectation, diagnostics, listed=False)
+        assert excluded == ["not-executed case=sample row=row-a assertion=assert-a test=TestWitness"], excluded
 
     def test_local_move_preserves_whitespace_in_source_key(self, tmp_path, monkeypatch):
         raw = '{"selector":"red row qualifiers=literal"}'

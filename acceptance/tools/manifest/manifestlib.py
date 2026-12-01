@@ -1459,7 +1459,10 @@ def check(manifest_path: Path, donor: Path) -> int:
     return 0
 
 
-def _approved(manifest: dict[str, Any], case: str, field: str, old_present: bool, old: Any, new: Any) -> bool:
+def _approved(
+    manifest: dict[str, Any], case: str, field: str, old_present: bool, old: Any, new: Any,
+    *, exact_new: bool = False,
+) -> bool:
     for item in manifest.get("expected_differences") or []:
         vector, problem = _revalidate_difference(repo_root(), item)
         if problem or vector is None:
@@ -1468,7 +1471,8 @@ def _approved(manifest: dict[str, Any], case: str, field: str, old_present: bool
             continue
         if vector["old_present"] != old_present:
             continue
-        if vector["new"] != new:
+        approved_new = patternlib.canonical(vector["new"]) if exact_new else vector["new"]
+        if approved_new != new:
             continue
         if old_present and vector["old"] != old:
             continue
@@ -1552,11 +1556,11 @@ def _parse_marked(
         if json_raw and (raw := re.search(r"(?:^|\s)raw=", payload)):
             start = raw.end()
             try:
-                _, end = json.JSONDecoder().raw_decode(payload, start)
+                value, end = json.JSONDecoder().raw_decode(payload, start)
             except json.JSONDecodeError:
                 end = start
             if end > start and (end == len(payload) or payload[end].isspace()):
-                item["raw"] = payload[start:end]
+                item["raw"] = patternlib.canonical(value)
                 payload = payload[:raw.start()] + payload[end:]
         for part in payload.split():
             if "=" not in part:
@@ -1586,6 +1590,7 @@ def _run_case(
     )
     new_binding = "specification" in binding_roles
     template_free_binding = new_binding and "caller-template" not in binding_roles
+    target = _package_target(entry["path"])
     if local_move or new_binding:
         path = destination / entry["path"]
         if not path.is_file() or not re.search(
@@ -1625,8 +1630,12 @@ def _run_case(
         {key: value["value"] for key, value in pins.items()},
         sort_keys=True,
     )
+    if local_move or new_binding:
+        listed = _list_test_files(destination, target, environment)
+        if listed.returncode != 0 or path.name not in listed.stdout.splitlines():
+            return [f"not-executed {identity}", *listed.stderr.splitlines()]
     completed = subprocess.run(
-        ["go", "test", "-count=1", "-v", "-run", f"^{re.escape(test)}$", _package_target(entry["path"])],
+        ["go", "test", "-count=1", "-v", "-run", f"^{re.escape(test)}$", target],
         cwd=str(destination),
         capture_output=True,
         text=True,
@@ -1693,7 +1702,8 @@ def _run_case(
         if not local_move and name.startswith("template."):
             continue
         emitted = by_name.get(name)
-        display = "absent" if not pin["present"] else pin["value"]
+        addition = local_move and not pin["present"]
+        display = patternlib.canonical(pin["value"]) if addition else pin["value"]
         if emitted is None or "expected" not in emitted or "observed" not in emitted:
             if not local_move and name.startswith("binding."):
                 messages.append(f"unexecuted-binding assertion={assertion}")
@@ -1710,7 +1720,10 @@ def _run_case(
             continue
         if pin["present"] and observed == pin["value"]:
             continue
-        if _approved(manifest, case, name, pin["present"], None if not pin["present"] else pin["value"], observed):
+        if _approved(
+            manifest, case, name, pin["present"], pin["value"] if pin["present"] else None,
+            observed, exact_new=addition,
+        ):
             continue
         failed = True
     for name, emitted in by_name.items():
@@ -1738,6 +1751,14 @@ def _run_case(
 def _package_target(path: str) -> str:
     package = str(Path(path).parent)
     return "." if package in ("", ".") else "./" + package
+
+
+def _list_test_files(destination: Path, target: str, environment: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["go", "list", "-f", "{{range .TestGoFiles}}{{println .}}{{end}}"
+         "{{range .XTestGoFiles}}{{println .}}{{end}}", target],
+        cwd=destination, capture_output=True, text=True, env=environment, check=False,
+    )
 
 
 def _run_transferred(destination: Path, entry: dict[str, Any], move: str) -> tuple[list[str], bool]:
@@ -1822,11 +1843,7 @@ def _run_test_comparison(destination: Path, entry: dict[str, Any], move: str) ->
     environment = {**os.environ, "GOWORK": "off", "GOFLAGS": "-mod=mod",
                    "GOPROXY": "off", "GOSUMDB": "off", "GO111MODULE": "on"}
     target = _package_target(entry["path"])
-    listed = subprocess.run(
-        ["go", "list", "-f", "{{range .TestGoFiles}}{{println .}}{{end}}"
-         "{{range .XTestGoFiles}}{{println .}}{{end}}", target],
-        cwd=destination, capture_output=True, text=True, env=environment, check=False,
-    )
+    listed = _list_test_files(destination, target, environment)
     if listed.returncode != 0 or path.name not in listed.stdout.splitlines():
         return [missing, *listed.stderr.splitlines()]
     completed = subprocess.run(

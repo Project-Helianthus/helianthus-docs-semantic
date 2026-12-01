@@ -218,12 +218,13 @@ The same case and field, the same source and approval, and the same old and new 
 Use an expectation with `kind: "local-move"` to compare a symbol move within one repository. Supply the symbol and its destination through `symbol_moves`. Bind each case to its `row`, `assertion` and destination test through the expectation's `rows`. The test path is sealed in the same repository as the move. These cases are direct comparisons of moved behavior and require no mapping pattern or BOM entry.
 
 The case references the existing `donor-output` record with its exact `case`, `source_key` object, `fields` object and integer `status`. Generation supplies the compact JSON source key as `inputs.raw` when it is omitted. The destination witness reports the key it actually used as `MANIFEST_INPUT raw=<key>` and the matching case, row and assertion as `MANIFEST_RESULT`. A local move uses a JSON payload for each `MANIFEST_FIELD` line so strings with spaces, numbers and nulls retain their types.
+`compare` canonicalizes the reported JSON source key before comparing it and requires the recorded test file to participate in the Go test build.
 
 ```
 MANIFEST_FIELD {"field":"value","expected":null,"observed":null}
 ```
 
-`compare` checks each observed field against its recorded prior value and compares the test invocation's exit status with the recorded status. A missing case execution, a missing field or a changed result fails.
+`compare` checks each observed field against its recorded prior value and compares the test invocation's exit status with the recorded status. For a field addition approved with `old_present: false`, the witness emits `"expected":"absent"` and reports the observed JSON value, which must match the approval's `new` value. A missing case execution, a missing field or an unapproved change fails.
 
 ## Destination test identity
 
