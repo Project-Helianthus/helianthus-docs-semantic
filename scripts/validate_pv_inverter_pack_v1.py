@@ -571,10 +571,26 @@ def validate_document(document):
                 raise ValueError(f"{vector.get('id')}: accepted")
 
 
+def validate_setting_constraints(text):
+    """Check the two documented qualified PV watt admission forms."""
+    expected = [
+        ("Explicit empty list", "Typed watt argument within the setting route limits"),
+        ("Scalar", "Exact equality and setting route limits"),
+    ]
+    owner_check = "Exact qualified owner verifies manufacturer bounds and native representation"
+    rows = []
+    for line in text.splitlines():
+        if line.startswith(("| Explicit empty list |", "| Scalar |")):
+            rows.append(tuple(cell.strip() for cell in line.strip("|").split("|")))
+    if rows != [(form, admission, owner_check) for form, admission in expected]:
+        raise ValueError("qualified PV setting constraint forms")
+
+
 def main():
     document = load_document(VECTORS)
     validate_document(document)
     text = DOCUMENT.read_text(encoding="utf-8")
+    validate_setting_constraints(text)
     for definitions in document["catalog"]["definitions"].values():
         for definition in definitions:
             if definition["id"] not in text:

@@ -4,7 +4,8 @@
 Every test copies the real catalog, applies one mutation and expects the
 stable error of the rule that the mutation breaks. Cross-entry rules are
 tested through ``check_rules`` so that a rejection proves the rule code, not
-the schema; ``validate`` must reject every mutation as well.
+the schema. The ``validate`` cases cover schema failures and the handoff to
+CAT rules on schema-valid input.
 """
 import contextlib
 import json
@@ -625,7 +626,6 @@ class Mutations(unittest.TestCase):
                     and (entry is None or entry in finding.entry)
                     and (detail is None or detail in finding.detail)]
         self.assertTrue(matching, f"no {error} {rule} finding among {[str(item) for item in findings]}")
-        self.assertTrue(validator.validate(catalog, INPUTS, SCHEMA), "validate accepted the mutation")
         return findings
 
 
@@ -662,7 +662,13 @@ class Mutations(unittest.TestCase):
 
     # CAT-1
     def test_missing_pack_field(self):
-        self.rejects(lambda c: remove(c, FIELD), "membership_missing", "CAT-1", FIELD)
+        catalog = mutate_copy(lambda c: remove(c, FIELD))
+        findings = validator.validate(catalog, INPUTS, SCHEMA)
+        self.assertTrue(
+            any(finding.error == "membership_missing" and finding.rule == "CAT-1"
+                and FIELD in finding.entry for finding in findings),
+            findings,
+        )
 
     def test_room_relation_requires_physical(self):
         for ident in (

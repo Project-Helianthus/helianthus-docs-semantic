@@ -118,6 +118,21 @@ expectation.
   `JitterRatio` of 0 becomes 0.2, a negative one becomes 0, and one above 0.5
   becomes 0.5. When `Persistent.Enabled`, its delays are normalized with the same
   initial and maximum rules; when it is not enabled they are left as given.
+- The embedding application can set `StartupBudget` on `OpenHost` to extend
+  the deadline for new START and RESTART work. A driver may need additional time
+  to finish its first native acquisition at the protocol's own cadence.
+  Values from zero through 30 seconds keep the default 30-second budget.
+  A negative value is invalid. RESTART shares one deadline between cleanup and
+  replacement. Each STOP or cleanup attempt keeps its existing bound. When
+  STOP or RESTART cancels an in-progress START, its cleanup deadline is the
+  earlier of the existing startup deadline and one operation budget from
+  cancellation. Retry, wake, repeated desired-state requests and recovery do
+  not extend a persisted deadline. Attempt count, source fencing and shutdown
+  rules remain in force. The
+  [host startup test](https://github.com/Project-Helianthus/helianthus-semreg/blob/001e2cc926f5d870a1d310d0ba088c3dcfd1c992/semreg/runtime/host_startup_budget_test.go)
+  covers normalization and the deadline for new RESTART work. The
+  [lifecycle startup test](https://github.com/Project-Helianthus/helianthus-semreg/blob/001e2cc926f5d870a1d310d0ba088c3dcfd1c992/semreg/runtime/life/startup_budget_test.go)
+  verifies the cleanup clamp when typed and untyped drivers cancel startup.
 - One installation clock feeds the ordinary lifecycle and the managed publisher
   through the runtime configuration, with the wall sample and the recovery
   continuity kept as distinct operands. The runtime's installation calendar
@@ -489,7 +504,8 @@ includes `TestManagedResourceIdentityPublishesAndReopens` and
   and `Native()` registry. A driver imports neither the SemReg host nor a
   concrete runtime. [item 17; SR75]
 - `SemanticInput` captures a cut and resumes from a cursor, and exposes the
-  typed graph operations on an already captured cut. `graph` is the public
+  typed graph operations on a captured cut or a retained commit delivered by
+  `Resume`. `graph` is the public
   `semreg/v1/graph` leaf that owns the graph query and result types.
 
   ```go
@@ -501,7 +517,7 @@ includes `TestManagedResourceIdentityPublishesAndReopens` and
   }
   ```
 
-  The session supplies the captured cut id, the scoped members and omissions,
+  The session supplies the cut id, the scoped members and omissions,
   and the retained catalog and evaluation context. The caller supplies the lens,
   traversal and paging selection and the sum's member definition and scope. The
   caller cannot switch revisions, supply replacement snapshots or widen the
@@ -511,13 +527,21 @@ includes `TestManagedResourceIdentityPublishesAndReopens` and
   calls the frozen graph reducer on that result and returns its exact typed
   value, or the absence reason, and the observed aggregate beside it; the
   reducer decides when an omission makes the sum unavailable. The lens result and
-  the sum absence are verified separately on the same captured cut.
+  the sum absence are verified separately on the same retained cut.
 - The `Cursor` is an incarnation plus an ordered commit position, separate from
   the cut id. `Resume` replays every intervening commit in order, so A to B to A
   returns both transitions and not only the endpoint state. The scoped wait is
   atomic under the caller's context, so a commit between handoff and wait is not
-  lost. Unavailable history returns an explicit resync; expiry of a retained cut
-  is a separate error. [SR43; SR56]
+  lost. Unavailable history returns an explicit resync. A session can pass the
+  full `CutRef` of a commit it received through `Resume` to `RetrieveLens` or
+  `SumMembers`. Both read that commit’s members, omissions and evaluation
+  context under the original filter. Another session needs its own reference
+  to the cut. Resuming leaves the session’s digest-only capture pin in place.
+  A read of an expired resumed reference returns `revision_conflict`.
+  A newer commit in the same scope starts the previous commit’s retention
+  period. The last commit in scope remains readable until it is superseded
+  and that period elapses.
+  [SR43; SR56]
 - The returned scoped `SemanticCut` exposes detached `Snapshots []v1.Snapshot`
   and `SettingRoutes []SettingRoute` from the same commit, filtered to the
   session's scope, carrying the frozen snapshot capabilities, bindings and
