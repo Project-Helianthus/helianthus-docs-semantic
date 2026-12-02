@@ -1062,6 +1062,16 @@ def coordination_route_matches(operation, route, target, role, key):
     )
 
 
+def coordination_delete(argument, root_key, values, bound_slot):
+    selectors = {argument, root_key}
+    if root_key == "key.series" and "key.series_slot" in values:
+        selectors.add("key.series_slot")
+        if values["key.series_slot"] != bound_slot:
+            raise ValueError("curve slot is outside the bound series")
+    if set(values) != selectors:
+        raise ValueError("delete carries patch fields")
+
+
 def coordination_result(operation, route, target, arguments, readback=None, expected_effect=None):
     """Evaluate a fixture after binding and topology resolution in one committed cut."""
     name = operation["id"].removeprefix("evse.operation.")
@@ -1083,13 +1093,7 @@ def coordination_result(operation, route, target, arguments, readback=None, expe
         if key == "series" and values["key.series_slot"] != route.get("slot"):
             raise ValueError("curve slot is outside the bound series")
     else:
-        selectors = {argument, root_key}
-        if key == "series" and "key.series_slot" in values:
-            selectors.add("key.series_slot")
-            if values["key.series_slot"] != route.get("slot"):
-                raise ValueError("curve slot is outside the bound series")
-        if set(values) != selectors:
-            raise ValueError("delete carries patch fields")
+        coordination_delete(argument, root_key, values, route.get("slot"))
 
     effect = coordination_expected_effect(name, target, values)
     exact(canonical_coordination_json(expected_effect), canonical_coordination_json(effect),
