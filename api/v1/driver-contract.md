@@ -523,8 +523,9 @@ includes `TestManagedResourceIdentityPublishesAndReopens` and
   context under the original filter. Another session needs its own reference
   to the cut. Resuming leaves the session’s digest-only capture pin in place.
   A read of an expired resumed reference returns `revision_conflict`.
-  A newer commit starts the previous commit’s retention period. The last
-  commit remains readable until it is superseded and that period elapses.
+  A newer commit in the same scope starts the previous commit’s retention
+  period. The last commit in scope remains readable until it is superseded
+  and that period elapses.
   [SR43; SR56]
 - The returned scoped `SemanticCut` exposes detached `Snapshots []v1.Snapshot`
   and `SettingRoutes []SettingRoute` from the same commit, filtered to the
