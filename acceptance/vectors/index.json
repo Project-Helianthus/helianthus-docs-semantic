@@ -10757,6 +10757,36 @@
       "recorder": "check.py --record-can-native current",
       "case": "linux-project-reopen-clock",
       "platform": "linux"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-cycle-count.caller-template.json",
+      "sha256": "377fbfd92a842a5b1256944d042656b5cbe0a01a8ebe261d1b6b3324afe94bc2",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-cycle-count",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-cycle-count.new-binding.json",
+      "sha256": "c97bd21b90ba72bf1f80eb62921b617c12de3f07967d2e5c86226b22127fd154",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-cycle-count",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-cycle-count.specification.json",
+      "sha256": "43268c0cf9a4d95163d9d9b5a5dcaf9159f7b629de904b53bff3cb6effc6edf4",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-cycle-count",
+      "kind": "specification"
     }
   ]
 }

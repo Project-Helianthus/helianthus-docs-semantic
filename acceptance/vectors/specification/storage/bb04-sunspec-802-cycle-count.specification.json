@@ -1,0 +1,34 @@
+{
+  "case": "bb04-sunspec-802-cycle-count",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/959e8c2d42130865a3a91710ba7a84b6074725df/protocols/sunspec/read-only-core-v2.md",
+  "fields": {
+    "native.cycle_count": "73"
+  },
+  "inputs": {
+    "raw": "00000049",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {
+    "function_code": 3,
+    "model_id": 802,
+    "occurrence": 2,
+    "word_offset": 14,
+    "word_count": 2,
+    "table": "holding-registers"
+  },
+  "signature": {
+    "family": "modbus",
+    "direction": "read",
+    "inverse": "none",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "model_id",
+      "occurrence",
+      "word_offset",
+      "word_count"
+    ]
+  }
+}

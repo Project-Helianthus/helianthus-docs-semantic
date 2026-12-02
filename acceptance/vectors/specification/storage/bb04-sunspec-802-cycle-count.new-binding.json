@@ -1,0 +1,9 @@
+{
+  "case": "bb04-sunspec-802-cycle-count",
+  "key": "storage.state.cycle_count",
+  "subject": "resource:synthetic-pack",
+  "value": "73",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.one",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}
