@@ -31,9 +31,26 @@ SELECTORS = [{"selector": "profile", "classification": "provenance", "evidence":
 # EN-1: subject kind and dimension come from the element catalog; the gate states the measurement point.
 FIELD_RULES = [
     {"source": "provisional.readback.ConfiguredCurrentAmps", "target": "evse.limit.configured_current", "measurement_point": "limit_defined_at_evse_output", "unit": "unit.ampere", "disposition": "exact"},
-    {"source": "provisional.readback.LimitCurrentMaxAmps", "target": "evse.limit.allocated_current", "measurement_point": "limit_defined_at_connector_output", "unit": "unit.ampere", "disposition": "exact_when_finite_timeout_and_not_inhibited"},
+    {"source": "provisional.readback.LimitCurrentMaxAmps", "target": "evse.limit.allocated_current", "measurement_point": "limit_defined_at_connector_output", "unit": "unit.ampere", "disposition": "finite_timeout_current_or_zero_for_inhibit"},
 ]
-PINS = {"docs_semantic_base": "f830ace6c2b9dd1af0e87ce808fa545662578418", "semreg": "f3f761bc67e10d6a65eba6c13cb4dc51002d6955", "docs_modbus_current_limit": "6611e20ac8b2c3e8b953934757346f8a847b30bf", "docs_modbus_native_projection": "1127c333de1f1d02305952a58f8745ee05c42e12", "modbusreg": "57f7eb84f7d4e1173621711bf64624726c71bc75", "gateway_main": "32244901c4c8337266cd348bdad90fb9e8eb0a61"}
+PINS = {"docs_semantic_base": "f830ace6c2b9dd1af0e87ce808fa545662578418", "semreg": "f3f761bc67e10d6a65eba6c13cb4dc51002d6955", "docs_modbus_current_limit": "d14d815d1bcca7d0e0cdc250cf3b2f20931712c2", "docs_modbus_native_projection": "1127c333de1f1d02305952a58f8745ee05c42e12", "modbusreg": "57f7eb84f7d4e1173621711bf64624726c71bc75", "gateway_main": "32244901c4c8337266cd348bdad90fb9e8eb0a61"}
+MANAGED_OPERATION = {
+    "operation": "evse.operation.set_allocated_current",
+    "capability": "evse.capability.set_allocated_current",
+    "constraints": [],
+    "argument": "evse.limit.allocated_current",
+    "unit": "unit.ampere",
+    "owner": "qualified_current_generation_connector",
+    "configured_current_evidence": "latest_t28_in_current_lifecycle_generation",
+    "prerequisite": "read_t27_t28_before_mutation_if_no_current_readback",
+    "pause_request_amps": 0,
+    "minimum_nonzero_request_amps": 6,
+}
+MANAGED_CASES = {
+    "TESLA-WC-SET", "TESLA-WC-PAUSE", "TESLA-WC-PREREQUISITE",
+    "TESLA-WC-STALE-READBACK", "TESLA-WC-OVER-BOUND", "TESLA-WC-PAUSE-OVER-BOUND",
+    "TESLA-WC-BELOW-MINIMUM", "TESLA-WC-FRACTION", "TESLA-WC-UNQUALIFIED",
+}
 ERRORS = ["profile_or_version_invalid", "identity_invalid", "source_path_invalid", "evidence_binding_invalid", "lifecycle_invalid", "unsupported_fact_or_operation"]
 OPAQUE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
 DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
@@ -195,6 +212,8 @@ def validate_contract(contract, catalog=None):
     native = contract.get("native_contract")
     if native != {"profile": "wc3_24_44_3", "source_path": "modbus.v1.tesla.gen3.evse.current_limit.get", "function": "FC100", "read_only": True, "outbound_allowed": False, "persistent": {"request_response": "family_6.t7_to_t8", "field": "MaxOutputCurrentAmps", "unit": "unit.ampere"}, "provisional": {"set_ack": "family_6.t25_to_t26", "readback": "family_6.t27_to_t28", "configured_field": "ConfiguredCurrentAmps", "allocated_field": "LimitCurrentMaxAmps", "timeout": "LimitTimeoutSeconds", "inhibit": "InhibitCharging", "unit": "unit.ampere"}}:
         fail("native_contract")
+    if contract.get("managed_operation") != MANAGED_OPERATION:
+        fail("managed_operation")
     validate_graph(contract, catalog)
     validate_identity(contract.get("identity", {}))
     lifecycle = contract.get("lifecycle", {})
@@ -202,7 +221,7 @@ def validate_contract(contract, catalog=None):
         fail("lifecycle_contract")
     if contract.get("field_rules") != expected_field_rules(catalog):
         fail("field_rules")
-    if len(contract.get("withheld", [])) != 3 or contract.get("unsupported") != ["power", "energy", "phase", "session", "readiness", "connector_topology", "state_of_charge", "thermal", "fault", "interlock", "meter", "set_allocated_current", "sender", "route", "authority", "acknowledgement_authority", "readback_authority", "retry", "live_control"]:
+    if len(contract.get("withheld", [])) != 3 or contract.get("unsupported") != ["power", "energy", "phase", "session", "readiness", "connector_topology", "state_of_charge", "thermal", "fault", "interlock", "meter", "sender", "route", "authority", "acknowledgement_authority", "readback_authority", "retry", "live_control"]:
         fail("withheld_or_unsupported")
     projection = contract.get("projection", {})
     if projection.get("source_path") != "modbus.v1.tesla.gen3.evse.current_limit.get" or projection.get("error_precedence") != ERRORS or projection.get("operations") != "all_unavailable_no_authority" or projection.get("missing_native") != "withheld_unavailable_never_zero":
@@ -263,19 +282,54 @@ def project(case, contract):
         withheld.extend({"id": fact_id, "reason": "provisional_evidence_invalid"} for fact_id in both)
     else:
         publish_configured_current(facts, withheld, provisional)
-        if provisional.get("LimitTimeoutSeconds") == 0:
+        timeout = provisional.get("LimitTimeoutSeconds")
+        inhibit = provisional.get("InhibitCharging")
+        allocated = provisional.get("LimitCurrentMaxAmps")
+        if timeout == 0 and not isinstance(timeout, bool):
             withheld.append({"id": "evse.limit.allocated_current", "reason": "zero_timeout_unresolved"})
-        elif provisional.get("InhibitCharging") is not False:
-            withheld.append({"id": "evse.limit.allocated_current", "reason": "inhibit_state_not_semantically_representable"})
-        elif not isinstance(provisional.get("LimitCurrentMaxAmps"), int) or isinstance(provisional["LimitCurrentMaxAmps"], bool) or not 6 <= provisional["LimitCurrentMaxAmps"] <= 1000 or not isinstance(provisional.get("LimitTimeoutSeconds"), int) or not 1 <= provisional["LimitTimeoutSeconds"] <= 86399:
+        elif not non_negative_int(timeout) or not 1 <= timeout <= 86399 or not isinstance(inhibit, bool):
             withheld.append({"id": "evse.limit.allocated_current", "reason": "provisional_record_malformed"})
+        elif inhibit or (non_negative_int(allocated) and 6 <= allocated <= 1000):
+            value = 0 if inhibit else allocated
+            facts.append({"id": "evse.limit.allocated_current", "dimension": "connector", "value": {"coefficient": str(value), "exponent10": 0}, "unit": "unit.ampere"})
         else:
-            facts.append({"id": "evse.limit.allocated_current", "dimension": "connector", "value": {"coefficient": str(provisional["LimitCurrentMaxAmps"]), "exponent10": 0}, "unit": "unit.ampere"})
+            withheld.append({"id": "evse.limit.allocated_current", "reason": "provisional_record_malformed"})
     return {"facts": facts, "withheld": withheld, "operations": []}
+
+
+def managed_admission(case, operation):
+    amps, generation = case.get("amps"), case.get("generation")
+    minimum = operation["minimum_nonzero_request_amps"]
+    pause = operation["pause_request_amps"]
+    if case.get("qualified") is not True or not non_negative_int(generation) or generation == 0:
+        return "refuse"
+    if not non_negative_int(amps) or (amps != pause and amps < minimum):
+        return "refuse"
+    readback = case.get("readback")
+    if readback is None:
+        return "read_configured_current"
+    if not isinstance(readback, dict) or not non_negative_int(readback.get("generation")) or readback["generation"] == 0:
+        return "refuse"
+    if readback["generation"] != generation:
+        return "read_configured_current"
+    configured = readback.get("amps")
+    if not non_negative_int(configured) or configured < max(amps, minimum):
+        return "refuse"
+    return "admit_pause" if amps == pause else "admit_set"
+
+
+def validate_managed_scenarios(contract):
+    managed = contract.get("managed_scenarios", [])
+    if set(case["id"] for case in managed) != MANAGED_CASES or len(managed) != len(MANAGED_CASES):
+        fail("managed_scenario_coverage")
+    for case in managed:
+        if managed_admission(case, contract["managed_operation"]) != case["expect"]:
+            fail("managed_scenario_output")
 
 
 def document(contract):
     validate_contract(contract)
+    validate_managed_scenarios(contract)
     scenarios = contract.get("scenarios", [])
     if not scenarios or scenarios[0].get("polarity") != "positive": fail("scenario_coverage")
     baseline = scenarios[0]["input"]
@@ -294,10 +348,10 @@ def document(contract):
 def main():
     contract = load(); document(contract)
     text = DOC.read_text(encoding="utf-8")
-    for token in ("FC100", "outbound_allowed=false", "field-scoped immutable evidence", "Every operation is unavailable", "mTLS GraphQL", "operator label", "unknown, not absent", "EN-1", "section 15"):
+    for token in ("FC100", "outbound_allowed=false", "field-scoped immutable evidence", "injected projection remains read-only", "A finite-timeout inhibited readback publishes 0 A.", "mTLS GraphQL", "operator label", "unknown, not absent", "EN-1", "section 15"):
         if token not in text: fail("document_boundary")
     positive = sum(s["polarity"] == "positive" for s in contract["scenarios"])
-    print(f"Tesla Gen3 WC3 24.44.3 EVSE current-limit mapping: PASS; {positive} executable outputs and {len(contract['scenarios']) - positive} rejected scenarios")
+    print(f"Tesla Gen3 WC3 24.44.3 EVSE current-limit mapping: PASS; {positive} executable outputs and {len(contract['scenarios']) - positive} rejected scenarios, {len(contract['managed_scenarios'])} managed admission outcomes")
 
 
 if __name__ == "__main__": main()

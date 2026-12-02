@@ -63,19 +63,37 @@ def main():
             if str(error) != expected: raise AssertionError(error)
         else: raise AssertionError(name + " accepted")
         print(name + ": REJECTED")
-    for name, path, value, reason in [("persistent_only", "provisional", None, "provisional_record_absent"), ("inhibited_provisional", "provisional.InhibitCharging", True, "inhibit_state_not_semantically_representable"), ("malformed_provisional", "evidence.provisional.provisional_ack", "bad", "provisional_evidence_invalid"), ("mismatched_provisional", "evidence.provisional.correlation_id", "evidence.wc3.other", "provisional_evidence_invalid")]:
+    for name, path, value, reason in [("persistent_only", "provisional", None, "provisional_record_absent"), ("inhibited_provisional", "provisional.InhibitCharging", True, ""), ("malformed_provisional", "evidence.provisional.provisional_ack", "bad", "provisional_evidence_invalid"), ("mismatched_provisional", "evidence.provisional.correlation_id", "evidence.wc3.other", "provisional_evidence_invalid")]:
         candidate = copy.deepcopy(baseline); mapping.mutate(candidate, {"path": path, "value": value})
         if name == "persistent_only": mapping.mutate(candidate, {"path": "evidence.provisional", "value": None})
         result = mapping.project(candidate, contract)
         if name == "inhibited_provisional":
-            expected_facts, expected_withheld = ["evse.limit.configured_current"], [{"id": "evse.limit.allocated_current", "reason": reason}]
+            expected_facts, expected_withheld = ["evse.limit.configured_current", "evse.limit.allocated_current"], []
+            assert result["facts"][-1]["value"]["coefficient"] == "0"
         else:
             expected_facts, expected_withheld = [], [{"id": "evse.limit.configured_current", "reason": reason}, {"id": "evse.limit.allocated_current", "reason": reason}]
         if [fact["id"] for fact in result["facts"]] != expected_facts or result["withheld"] != expected_withheld:
             raise AssertionError(name + " did not follow the readback")
         print(name + ": READBACK")
     print("baseline: PASS; 21 focused mutations rejected or followed the readback")
+    managed_setting_mutations(contract)
     graph_cases()
+
+
+def managed_setting_mutations(contract):
+    for path, value in (("constraints", ["evse.limit.allocated_current"]), ("minimum_nonzero_request_amps", 5)):
+        changed = copy.deepcopy(contract)
+        changed["managed_operation"][path] = value
+        try:
+            mapping.validate_contract(changed)
+        except ValueError as error:
+            assert str(error) == "managed_operation"
+        else:
+            raise AssertionError(f"managed setter accepted an altered {path}")
+    for readback in ([], {"generation": True, "amps": 32}, {"generation": 2, "amps": None}):
+        case = {"amps": 12, "generation": 2, "readback": readback, "qualified": True}
+        assert mapping.managed_admission(case, contract["managed_operation"]) == "refuse"
+    print("managed setting: exact contract and malformed readback mutations rejected")
 
 
 SESSION = {"kind": "resource.charging_session", "anchor_class": "episode", "anchor_basis": "native_slot", "anchor_source": "native_position", "identification_scheme": "none_listed", "parent_kind": "resource.connector", "evidence": ["synthetic:session"]}

@@ -110,6 +110,15 @@ set arguments is rejected. There is no numeric fallback. The release outcome
 is acknowledgement only: at best `acknowledged_unverified`, with no readback.
 The enabled state remains Unknown.
 
+A qualified `evse.capability.set_allocated_current` instance may publish an
+empty constraint list when its exact registered setting owner determines
+quantitative admission from the current device state. SemReg still validates
+the operation argument, binding, generation, capability and intent before
+dispatch. The setting owner evaluates its device rules before transmission and
+refuses unsupported values. An explicitly declared
+`evse.limit.allocated_current` constraint retains exact-match semantics. The
+phase-scoped operation retains its own constraint rule.
+
 A watt value becomes ampere by the watt-to-ampere rule. RR05 is the row that
 converts it: measured voltage when SemReg has one, else the specification
 nominal voltage, marked declared. The gateway does not convert it. A
