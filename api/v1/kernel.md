@@ -450,6 +450,7 @@ type Value struct {
     Symbol    *Symbol    `json:"symbol,omitempty"`
     Symbols   []Symbol   `json:"symbols,omitempty"`
     Time      *TimePoint `json:"time,omitempty"`
+    Records   *[]FieldRecord `json:"records,omitempty"`
 }
 
 type Quantity struct {
@@ -458,11 +459,15 @@ type Quantity struct {
 }
 ```
 
-`ValueKind` is `quantity`, `boolean`, `text`, `symbol`, `symbols`, or `time`.
+`ValueKind` is `quantity`, `boolean`, `text`, `symbol`, `symbols`, `time`, or
+`records`.
 Exactly one matching payload is present; every other payload is omitted. JSON
 `null` is invalid. `text` is NFC UTF-8 of at most 4096 bytes without control
 characters other than tab, line feed, and carriage return. A `symbols` value
-contains 1 through 64 unique symbols sorted by namespace then token. A pack
+contains 1 through 64 unique symbols sorted by namespace then token. A
+`records` value carries an ordered list of `FieldRecord` values. A present
+empty list is distinct from an omitted payload. A pack defines the row order,
+member identity, cardinality and meaning of an empty list. A pack
 defines the allowed kind, dimension, unit, range, resolution, and symbol set for
 each fact or argument.
 
@@ -1134,11 +1139,14 @@ type TypedField struct {
     ID    DefinitionID `json:"id"`
     Value Value        `json:"value"`
 }
+
+type FieldRecord []TypedField
 ```
 
 `TypedField` is used only where an accepted capability pack declares the field,
 its value kind, unit, range, and required presence. Collections contain at most
-64 fields, sorted by ID, with no duplicates.
+64 fields, sorted by ID, with no duplicates. A `FieldRecord` contains at
+least one field. Its members use scalar values. An omitted field stays absent.
 
 ### Type: PredicateOp
 

@@ -108,6 +108,7 @@ digested input.
 | `Derivation.inputs` | `candidate_id` |
 | `DerivationInput.source_paths` | `(source_id, source_epoch_id, driver_generation, binding_id)` |
 | `Value.symbols` | `(namespace, token)` |
+| `FieldRecord` | Field `id` |
 | `FactKey.dimensions` | `Dimension.id`, then canonical value bytes |
 | `Quality.reasons` | `DefinitionID` |
 | `FactEnvelope.candidates` | `CandidateID` |

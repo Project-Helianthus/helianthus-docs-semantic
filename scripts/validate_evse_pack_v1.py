@@ -504,6 +504,8 @@ COORDINATION_FIELDS = {
     'plan.nominal_power': ('quantity', 'unit.watt', ('series', 'series_slot'), (), None),
     'plan.minimum_power': ('quantity', 'unit.watt', ('series', 'series_slot'), (), None),
     'plan.slot_order': ('quantity', 'unit.one', ('series', 'series_slot'), (), ('0', 0, None, None)),
+    'curve.records': ('records', None, ('series',), (), None),
+    'curve.slot_count_max': ('quantity', 'unit.one', ('series',), (), None),
     'curve.slot_present': ('boolean', None, ('series', 'series_slot'), (), None),
     'curve.slots_present': ('boolean', None, ('series',), (), None),
     'curve.update_requested': ('boolean', None, ('series',), (), None),
@@ -607,9 +609,10 @@ for name, (argument, _, key, patch_keys, patch_fields) in COORDINATION_OPERATION
     effect = "evse.effect." + name
     fact = coordination_field(argument)
     CAPS[capability] = (VEHICLE_SERVICE, ())
-    NEW_OPERATIONS[operation] = (
-        capability, fact, effect, coordination_parameters(key, patch_keys, patch_fields)
-    )
+    parameters = coordination_parameters(key, patch_keys, patch_fields)
+    if key == "series":
+        parameters = tuple(sorted((*parameters, coordination_field("curve.records"))))
+    NEW_OPERATIONS[operation] = (capability, fact, effect, parameters)
     NEW_EFFECTS[effect] = (operation, coordination_field(COORDINATION_PATCH_FACTS[name]))
 
 
@@ -695,7 +698,7 @@ def validate_fields(fields):
         elif kind in ("symbol", "symbols"):
             if set(field) != base | {"symbols"} or tuple(field.get("symbols", ())) != symbols or field.get("symbols") != sorted(field.get("symbols", [])) or any(not isinstance(value, str) or not ID.fullmatch(value) for value in field["symbols"]):
                 raise ValueError("field has invalid canonical symbol contract")
-        elif kind in ("boolean", "text", "time"):
+        elif kind in ("boolean", "text", "time", "records"):
             if set(field) != base:
                 raise ValueError("field has invalid canonical text contract")
         else:
@@ -946,7 +949,7 @@ def check_coordination_quantity(name, value, unit, bounds):
         raise ValueError("wrong coordination unit")
     number = quantity["number"]
     coefficient, exponent = decimal(number)
-    if name.startswith("key.") and (coefficient < 0 or exponent < 0):
+    if (name.startswith("key.") or name == "curve.slot_count_max") and (coefficient < 0 or exponent < 0):
         raise ValueError("coordination identifier must be a nonnegative integer")
     if name == "curve.duration" and coefficient <= 0:
         raise ValueError("curve duration must be positive")
@@ -976,6 +979,8 @@ def coordination_value(name, value):
             raise ValueError("invalid coordination presence argument")
     elif kind == "symbol":
         check_coordination_symbol(name, value, symbols)
+    elif kind == "records":
+        curve_records(value)
     elif name == "peer.last_error_code":
         code = value.get("text")
         if (set(value) != {"kind", "text"} or not isinstance(code, str)
@@ -997,6 +1002,69 @@ def coordination_arguments(arguments, allowed):
         coordination_value(name, item["value"])
         result[name] = item["value"]
     return result
+
+
+def curve_records(value):
+    if set(value) != {"kind", "records"} or not isinstance(value["records"], list):
+        raise ValueError("invalid curve records")
+    result = {}
+    prior = -1
+    for index, row in enumerate(value["records"]):
+        if not isinstance(row, list) or not row:
+            raise ValueError("invalid curve record")
+        ids = [field["id"] for field in row]
+        if ids != sorted(set(ids)):
+            raise ValueError("curve record fields must be unique and ordered")
+        if index == 0 and coordination_field("key.series_slot") not in ids:
+            values = coordination_arguments(row, {"curve.start", "curve.end"})
+            validate_curve_period(values)
+            result[None] = values
+            continue
+        values = coordination_arguments(row, {"key.series_slot", "curve.duration", "curve.maximum_power", "curve.nominal_power"})
+        coefficient, exponent = decimal(values["key.series_slot"]["quantity"]["number"])
+        slot = coefficient * 10 ** exponent
+        if slot <= prior:
+            raise ValueError("curve slots must be uniquely ordered")
+        result[slot] = values
+        prior = slot
+    return result
+
+
+def validate_curve_period(values):
+    if {"curve.start", "curve.end"} <= values.keys():
+        if not decimal_less(values["curve.start"]["quantity"]["number"], values["curve.end"]["quantity"]["number"]):
+            raise ValueError("curve period must have increasing endpoints")
+
+
+def validate_curve_group(values, route):
+    if set(values) != {"curve.slots_present", "key.series", "curve.records"}:
+        raise ValueError("invalid grouped curve arguments")
+    records = curve_records(values["curve.records"])
+    slots = {key: fields for key, fields in records.items() if key is not None}
+    if not slots or any(set(fields) != {"key.series_slot", "curve.duration", "curve.maximum_power"} for fields in slots.values()):
+        raise ValueError("incomplete grouped curve slot")
+    baseline = route.get("curve_records")
+    if baseline is None:
+        raise ValueError("setting owner has no observed grouped curve")
+    current = curve_records(baseline)
+    if "slot_count_max" in route:
+        limit = route["slot_count_max"]
+        coordination_value("curve.slot_count_max", limit)
+        coefficient, exponent = decimal(limit["quantity"]["number"])
+        if len((slots.keys() | current.keys()) - {None}) > coefficient * 10 ** exponent:
+            raise ValueError("advertised curve slot count exceeded")
+
+
+def compare_curve_groups(expected, observed):
+    try:
+        actual = curve_records(observed)
+    except (KeyError, TypeError, ValueError):
+        return "inconclusive"
+    required = curve_records(expected)
+    if required.keys() - actual.keys() or any(fields.keys() - actual[key].keys() for key, fields in required.items()):
+        return "inconclusive"
+    return "confirms" if all(actual[key][field] == value for key, fields in required.items()
+                             for field, value in fields.items()) else "contradicts"
 
 
 def check_incentive_patch(values, supplied):
@@ -1072,6 +1140,17 @@ def coordination_delete(argument, root_key, values, bound_slot):
         raise ValueError("delete carries patch fields")
 
 
+def validate_bound_patch(name, values, route, key, patch_keys, patch_fields):
+    if "curve.records" in values:
+        validate_curve_group(values, route)
+        return
+    coordination_patch(name, values, patch_keys, patch_fields)
+    if name == "change_vehicle_incentives":
+        check_incentive_description(values, route["description"])
+    if key == "series" and values["key.series_slot"] != route.get("slot"):
+        raise ValueError("curve slot is outside the bound series")
+
+
 def coordination_result(operation, route, target, arguments, readback=None, expected_effect=None):
     """Evaluate a fixture after binding and topology resolution in one committed cut."""
     name = operation["id"].removeprefix("evse.operation.")
@@ -1079,6 +1158,8 @@ def coordination_result(operation, route, target, arguments, readback=None, expe
     if not coordination_route_matches(operation, route, target, role, key):
         raise ValueError("coordination route mismatch")
     allowed = (argument, "key." + key) + tuple("key." + part for part in patch_keys) + patch_fields
+    if key == "series":
+        allowed += ("curve.records",)
     values = coordination_arguments(arguments, allowed)
     root_key = "key." + key
     if argument not in values or root_key not in values:
@@ -1087,11 +1168,7 @@ def coordination_result(operation, route, target, arguments, readback=None, expe
         raise ValueError("coordination selector mismatch")
     patch = values[argument]["boolean"]
     if patch:
-        coordination_patch(name, values, patch_keys, patch_fields)
-        if name == "change_vehicle_incentives":
-            check_incentive_description(values, route["description"])
-        if key == "series" and values["key.series_slot"] != route.get("slot"):
-            raise ValueError("curve slot is outside the bound series")
+        validate_bound_patch(name, values, route, key, patch_keys, patch_fields)
     else:
         coordination_delete(argument, root_key, values, route.get("slot"))
 
@@ -1139,6 +1216,9 @@ def coordination_expected_effect(name, target, values):
     patch = values[argument]["boolean"]
     fact = COORDINATION_PATCH_FACTS[name] if patch else argument
     selectors = (root, *components) if patch else (root,)
+    group = values.get("curve.records")
+    if group is not None:
+        fact, selectors = "curve.records", (root,)
     if not patch and root == "series" and "key.series_slot" in values:
         fact = "curve.slot_present"
         selectors = (root, "series_slot")
@@ -1151,7 +1231,8 @@ def coordination_expected_effect(name, target, values):
         "fact": {"pack_id": PACK["id"], "pack_version": PACK["version"],
                  "fact_id": coordination_field(fact), "dimensions": dimensions},
         "operator": "contains" if patch else "equal",
-        "expected": (coordination_record_value({field: values[field] for field in patch_fields if field in values})
+        "expected": (group if group is not None else
+                     coordination_record_value({field: values[field] for field in patch_fields if field in values})
                      if patch else values[argument]),
     }
 
@@ -1166,6 +1247,8 @@ def coordination_effect(expected_effect, candidate, readback_fields):
         if value["kind"] != "boolean" or type(value["boolean"]) is not bool:
             return "inconclusive"
         return "confirms" if value == expected else "contradicts"
+    if expected.get("kind") == "records":
+        return compare_curve_groups(expected, value)
     if not isinstance(value, dict) or not isinstance(value.get("text"), str):
         return "inconclusive"
     return compare_coordination_records(expected, value, readback_fields)

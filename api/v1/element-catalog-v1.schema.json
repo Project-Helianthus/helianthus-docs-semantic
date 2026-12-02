@@ -765,7 +765,8 @@
             "text",
             "symbol",
             "symbols",
-            "time"
+            "time",
+            "records"
           ]
         },
         "subject": {

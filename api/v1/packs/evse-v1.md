@@ -615,6 +615,7 @@ dimension carries its exact `key.*` quantity.
 | Patch fact under `evse.coordination.` | Selector dimensions besides vehicle |
 | --- | --- |
 | `curve.slot_record` | Series and series slot |
+| `curve.records` | Series |
 | `tariff.description_record` | Tariff, tier, boundary and incentive |
 | `tariff.values_record` | Tariff, time table, time slot, tier, boundary and incentive |
 
@@ -633,6 +634,25 @@ fields from the same record leave the comparison unchanged. Curve readback
 may also carry the nominal power and curve update-request flag. Description
 readback may also carry its update-request flag. A boolean presence
 candidate has a different FactKey and cannot confirm a patch.
+
+A grouped curve patch uses the same series setting and one intent. Its
+arguments are the series selector, `curve.slots_present=true`, and
+`curve.records`. The `records` value contains one or more slot records ordered
+by their numeric slot identifiers. Each record supplies its slot identifier,
+positive duration and maximum watts. An optional first record carries supplied
+relative series endpoints. Unobserved endpoints remain absent. A grouped
+write keeps sibling slots and unspecified fields outside its requested patch.
+The setting owner receives the complete group in one call after validation.
+
+The qualified setting owner must supply a current aggregate for the addressed
+series. An advertised `curve.slot_count_max` constrains the requested slots
+and the resulting set formed with existing siblings. An absent advertisement
+is not replaced by a default. The `contains` effect on `curve.records` checks
+all requested fields of every selected slot plus the supplied relative series
+endpoints. A complete current, qualified same-owner aggregate that differs on
+a requested field contradicts the request. Missing requested fields or slots
+leave it inconclusive. The pack groups the intent without claiming physical
+rollback or safety across multiple owners. [Native CEVC write scope][coord-native-write]
 
 A deletion uses `equal` and expected `false` on a boolean presence fact.
 Whole-series deletion uses `curve.slots_present` keyed by vehicle and series.
@@ -751,6 +771,8 @@ evse.coordination.curve.duration
 evse.coordination.curve.end
 evse.coordination.curve.maximum_power
 evse.coordination.curve.nominal_power
+evse.coordination.curve.records
+evse.coordination.curve.slot_count_max
 evse.coordination.curve.slot_present
 evse.coordination.curve.slot_record
 evse.coordination.curve.slots_present
