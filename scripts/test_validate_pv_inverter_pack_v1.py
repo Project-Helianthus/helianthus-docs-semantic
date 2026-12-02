@@ -351,8 +351,31 @@ def case(document, name, expected, mutate):
     print(f"{name}: REJECTED")
 
 
+def check_setting_constraints():
+    text = validator.DOCUMENT.read_text(encoding="utf-8")
+    validator.validate_setting_constraints(text)
+    cases = (
+        ("Explicit empty list", "Any missing constraints"),
+        ("Exact equality and setting route limits", "Setting route limits"),
+        ("Exact qualified owner verifies manufacturer bounds and native representation", "No native owner check required"),
+    )
+    for original, changed in cases:
+        mutated = text.replace(original, changed, 1)
+        if mutated == text:
+            raise AssertionError("constraint mutation matched no documented row: " + original)
+        try:
+            validator.validate_setting_constraints(mutated)
+        except ValueError as error:
+            if str(error) != "qualified PV setting constraint forms":
+                raise
+        else:
+            raise AssertionError("accepted mutation: " + changed)
+    print("qualified_pv_setting_constraints: PASS (3 mutations rejected)")
+
+
 def main():
     document = load_checked_document()
+    check_setting_constraints()
     validator.decimal_less({"coefficient": "9007199254740992", "exponent10": -18}, {"coefficient": "9007199254740993", "exponent10": -18}) or (_ for _ in ()).throw(AssertionError("exact close Decimal comparison"))
     print("baseline_exact_chain: PASS")
     print("close_decimal_interval: PASS")

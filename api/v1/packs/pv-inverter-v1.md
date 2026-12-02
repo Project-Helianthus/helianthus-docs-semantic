@@ -152,14 +152,18 @@ operation. This contract supplies neither generic inverter enable/disable nor a
 native write recipe.
 
 A qualified `pv.capability.set_active_power_limit` or
-`pv.capability.set_export_limit` instance may carry an explicit empty
-`constraints` list when the exact native owner determines which watt values
-the device accepts. The numeric request still carries its typed watt argument.
-The runtime applies the limits declared on the setting route, and the owner
-checks its manufacturer-defined bounds and native representation before any
-write. An instance that declares a scalar constraint still requires exact
-equality to that value. A device's current setting is an observation and does
-not define the native admissible range.
+`pv.capability.set_export_limit` instance declares one of these constraint
+forms. The numeric request carries a typed watt argument. The device's
+current setting is an observation and does not define the admissible range.
+
+| Instance constraints | Watt admission | Before a native write |
+| --- | --- | --- |
+| Explicit empty list | Typed watt argument within the setting route limits | Exact qualified owner verifies manufacturer bounds and native representation |
+| Scalar | Exact equality and setting route limits | Exact qualified owner verifies manufacturer bounds and native representation |
+
+The [pack validator tests](https://github.com/Project-Helianthus/helianthus-semreg/blob/c47c14643240caa366aba3d23f9d8410c97ac1e2/semreg/v1/packs/pv/owner_bounds_test.go)
+cover both forms. The [runtime operation tests](https://github.com/Project-Helianthus/helianthus-semreg/blob/c47c14643240caa366aba3d23f9d8410c97ac1e2/semreg/runtime/call/pv_owner_bounds_test.go)
+exercise the distinction through the qualified dispatch substrate.
 
 Admission, dispatch, acknowledgement, readback, and terminal outcome are
 separate. `applied` needs current-generation confirming readback using the
