@@ -15,6 +15,20 @@
     "model_id": 802,
     "occurrence": 2,
     "word_offset": 14,
-    "word_count": 2
+    "word_count": 2,
+    "table": "holding-registers"
+  },
+  "signature": {
+    "family": "modbus",
+    "direction": "read",
+    "inverse": "none",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "model_id",
+      "occurrence",
+      "word_offset",
+      "word_count"
+    ]
   }
 }

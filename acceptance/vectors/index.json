@@ -10780,7 +10780,7 @@
     },
     {
       "path": "specification/storage/bb04-sunspec-802-cycle-count.specification.json",
-      "sha256": "a7eb34642e2ce984cc1076b0e4c3a3413f08be28abd8d378e41c6115dd389e8d",
+      "sha256": "43268c0cf9a4d95163d9d9b5a5dcaf9159f7b629de904b53bff3cb6effc6edf4",
       "origin": "specification",
       "reference": "current",
       "role": "input",
