@@ -1062,7 +1062,7 @@ def validate_curve_period(values):
 
 
 def validate_curve_group(values, route):
-    if values.keys() - {"curve.slots_present", "key.series", "curve.records", "curve.removed_slots"}:
+    if values.keys() - {"curve.removed_slots"} != {"curve.slots_present", "key.series", "curve.records"}:
         raise ValueError("invalid grouped curve arguments")
     records = curve_records(values["curve.records"])
     slots = {key: fields for key, fields in records.items() if key is not None}
