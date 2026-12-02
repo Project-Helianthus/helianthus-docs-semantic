@@ -122,6 +122,8 @@ FIELD_TABLE = {
     "thermal.room.measurement_air_temperature": (ROOM, "unit.kelvin", None),
     "thermal.room.mode_zone": (ROOM, None, None),
     "thermal.room.mode_zone_cooling": (ROOM, None, None),
+    "thermal.room.mode_zone_cooling_supported": (ROOM, None, None),
+    "thermal.room.mode_zone_supported": (ROOM, None, None),
     "thermal.room.setpoint_occupied_cooling": (ROOM, "unit.kelvin", None),
     "thermal.room.setpoint_occupied_heating": (ROOM, "unit.kelvin", None),
     "thermal.room.setpoint_temperature_setpoint": (ROOM, "unit.kelvin", None),
@@ -970,6 +972,13 @@ def check_room_modes(fields: dict) -> None:
             raise AssertionError(f"{identifier} symbols differ")
         if any(symbol.endswith(".comfort") for symbol in symbols):
             raise AssertionError(f"{identifier} includes zone comfort")
+    for current in ROOM_MODES:
+        identifier = current + "_supported"
+        field = fields[identifier]
+        if field["kind"] != "symbols" or not field["optional"]:
+            raise AssertionError(f"{identifier} must be an optional supported-mode list")
+        if field.get("symbols") != room_symbols(identifier):
+            raise AssertionError(f"{identifier} symbols differ")
     zone_symbols = fields["thermal.mode.zone"].get("symbols", [])
     if "thermal.mode.zone.comfort" not in zone_symbols:
         raise AssertionError("zone mode lost comfort")
