@@ -1,0 +1,952 @@
+{
+  "contract": "helianthus.semantic.mapping.eebus.inbound/v1",
+  "status": "accepted_source_specific_read_only_mapping_gate",
+  "source": {
+    "repository": "Project-Helianthus/helianthus-eebusreg",
+    "revision": "eddcff9c6a2406bfb6ae4773d0dcbfb002195378",
+    "directory": "driver/inbound"
+  },
+  "entity_resources": {
+    "GridConnectionPointOfPremises": {
+      "kind": "resource.grid_connection",
+      "anchor_class": "function"
+    },
+    "HeatPumpAppliance": {
+      "kind": "resource.meter",
+      "anchor_class": "equipment"
+    },
+    "Inverter": {
+      "kind": "resource.inverter",
+      "anchor_class": "equipment"
+    },
+    "EVSE": {
+      "kind": "resource.evse",
+      "anchor_class": "component"
+    },
+    "EV": {
+      "kind": "resource.vehicle",
+      "anchor_class": "equipment"
+    },
+    "PVSystem": {
+      "kind": "resource.pv_system",
+      "anchor_class": "function"
+    },
+    "BatterySystem": {
+      "kind": "resource.storage_system",
+      "anchor_class": "function"
+    }
+  },
+  "derived_resources": {
+    "charging_station": {
+      "kind": "resource.charging_station",
+      "anchor_class": "equipment",
+      "slot_basis": "native_device_with_evse"
+    },
+    "connector": {
+      "kind": "resource.connector",
+      "anchor_class": "component",
+      "slot_basis": "evse_entity"
+    },
+    "meter": {
+      "kind": "resource.meter",
+      "anchor_class": "equipment",
+      "slot_basis": "grid_connection_entity"
+    },
+    "phase": {
+      "kind": "resource.phase",
+      "anchor_class": "component",
+      "slot_basis": "parent_and_native_phase_name"
+    },
+    "session": {
+      "kind": "resource.charging_session",
+      "anchor_class": "episode",
+      "slot_basis": "connector_and_connection_observation"
+    }
+  },
+  "relations": [
+    {
+      "element": "evse.relation.connector_phase",
+      "state": "gate_rule",
+      "from": "resource.connector",
+      "to": "resource.phase"
+    },
+    {
+      "element": "evse.relation.connector_session",
+      "state": "gate_rule",
+      "from": "resource.connector",
+      "to": "resource.charging_session"
+    },
+    {
+      "element": "pv.relation.inverter_phase",
+      "state": "gate_rule",
+      "from": "resource.inverter",
+      "to": "resource.phase"
+    },
+    {
+      "element": "evse.relation.asset_evse",
+      "state": "configuration_only",
+      "from": "resource.charging_station",
+      "to": "resource.evse"
+    },
+    {
+      "element": "evse.relation.evse_connector",
+      "state": "configuration_only",
+      "from": "resource.evse",
+      "to": "resource.connector"
+    },
+    {
+      "element": "infrastructure.relation.grid_connection_meter",
+      "state": "configuration_only",
+      "from": "resource.grid_connection",
+      "to": "resource.meter"
+    },
+    {
+      "element": "infrastructure.relation.circuit_phase",
+      "state": "configuration_only",
+      "from": "resource.electrical_circuit",
+      "to": "resource.phase"
+    }
+  ],
+  "identity": {
+    "resource_key": [
+      "installation",
+      "driver",
+      "instance",
+      "resource_kind",
+      "native_slot"
+    ],
+    "identity_root_rank": [
+      "resource.charging_station",
+      "resource.grid_connection",
+      "resource.pv_system",
+      "resource.storage_system",
+      "resource.inverter",
+      "resource.meter",
+      "resource.vehicle"
+    ],
+    "match_claims": [
+      "manufacturer_and_serial",
+      "recognized_identity_token"
+    ],
+    "token_schemes": [
+      "scheme.ieee.eui48",
+      "scheme.ieee.eui64"
+    ],
+    "native_peer_identifier_role": "transport_and_source_scope"
+  },
+  "gaps": [
+    "connector_or_session_is_not_unique",
+    "device_or_entity_identity_is_missing",
+    "native_member_has_no_catalog_publication",
+    "unsupported_native_symbol",
+    "configuration_only_relations_have_no_native_binding",
+    "aggregate_sign_reference_is_uninstantiated",
+    "battery_pack_is_not_a_battery_system",
+    "pv_inverter_is_not_a_pv_system"
+  ],
+  "rows": [
+    {
+      "entity": "GridConnectionPointOfPremises",
+      "field": "powerLimitationFactor",
+      "target": "self",
+      "resource_kind": "resource.grid_connection",
+      "conversion": "percent",
+      "fact": "infrastructure.limit.pv_curtailment_factor",
+      "dimension": "infrastructure.dimension.grid_connection",
+      "native_unit": "%",
+      "canonical_unit": "unit.ratio",
+      "accepted_domain": "ratio"
+    },
+    {
+      "entity": "GridConnectionPointOfPremises",
+      "field": "power",
+      "target": "self",
+      "resource_kind": "resource.grid_connection",
+      "conversion": "number",
+      "fact": "infrastructure.power.pcc",
+      "dimension": "infrastructure.dimension.grid_connection",
+      "native_unit": "W",
+      "canonical_unit": "unit.watt"
+    },
+    {
+      "entity": "GridConnectionPointOfPremises",
+      "field": "energyFeedIn",
+      "target": "meter",
+      "resource_kind": "resource.meter",
+      "conversion": "watt_hour",
+      "fact": "infrastructure.energy.export",
+      "dimension": "infrastructure.dimension.meter",
+      "native_unit": "Wh",
+      "canonical_unit": "unit.joule",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "GridConnectionPointOfPremises",
+      "field": "energyConsumed",
+      "target": "meter",
+      "resource_kind": "resource.meter",
+      "conversion": "watt_hour",
+      "fact": "infrastructure.energy.import",
+      "dimension": "infrastructure.dimension.meter",
+      "native_unit": "Wh",
+      "canonical_unit": "unit.joule",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "GridConnectionPointOfPremises",
+      "field": "currentPerPhase",
+      "target": "phase",
+      "resource_kind": "resource.phase",
+      "conversion": "number",
+      "fact": "infrastructure.ac.current",
+      "dimension": "infrastructure.dimension.phase",
+      "native_unit": "A",
+      "canonical_unit": "unit.ampere",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "GridConnectionPointOfPremises",
+      "field": "voltagePerPhase",
+      "target": "phase",
+      "resource_kind": "resource.phase",
+      "conversion": "number",
+      "fact": "infrastructure.ac.voltage",
+      "dimension": "infrastructure.dimension.phase",
+      "native_unit": "V",
+      "canonical_unit": "unit.volt",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "GridConnectionPointOfPremises",
+      "field": "frequency",
+      "target": "self",
+      "resource_kind": "resource.grid_connection",
+      "conversion": "number",
+      "fact": "infrastructure.ac.frequency",
+      "dimension": "infrastructure.dimension.grid_connection",
+      "native_unit": "Hz",
+      "canonical_unit": "unit.hertz",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "GridConnectionPointOfPremises",
+      "field": "powerPerPhase",
+      "target": "phase",
+      "resource_kind": "resource.phase",
+      "conversion": "number",
+      "fact": "infrastructure.ac.active_power",
+      "dimension": "infrastructure.dimension.phase",
+      "native_unit": "W",
+      "canonical_unit": "unit.watt"
+    },
+    {
+      "entity": "HeatPumpAppliance",
+      "field": "power",
+      "target": "self",
+      "resource_kind": "resource.meter",
+      "conversion": "member",
+      "native_member": "power_total"
+    },
+    {
+      "entity": "HeatPumpAppliance",
+      "field": "frequency",
+      "target": "self",
+      "resource_kind": "resource.meter",
+      "conversion": "member",
+      "native_member": "frequency"
+    },
+    {
+      "entity": "HeatPumpAppliance",
+      "field": "powerPerPhase",
+      "target": "phase",
+      "resource_kind": "resource.phase",
+      "conversion": "number",
+      "fact": "infrastructure.ac.active_power",
+      "dimension": "infrastructure.dimension.phase",
+      "native_unit": "W",
+      "canonical_unit": "unit.watt"
+    },
+    {
+      "entity": "HeatPumpAppliance",
+      "field": "currentPerPhase",
+      "target": "phase",
+      "resource_kind": "resource.phase",
+      "conversion": "number",
+      "fact": "infrastructure.ac.current",
+      "dimension": "infrastructure.dimension.phase",
+      "native_unit": "A",
+      "canonical_unit": "unit.ampere",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "HeatPumpAppliance",
+      "field": "voltagePerPhase",
+      "target": "phase",
+      "resource_kind": "resource.phase",
+      "conversion": "number",
+      "fact": "infrastructure.ac.voltage",
+      "dimension": "infrastructure.dimension.phase",
+      "native_unit": "V",
+      "canonical_unit": "unit.volt",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "HeatPumpAppliance",
+      "field": "energyConsumed",
+      "target": "self",
+      "resource_kind": "resource.meter",
+      "conversion": "watt_hour",
+      "fact": "infrastructure.energy.import",
+      "dimension": "infrastructure.dimension.meter",
+      "native_unit": "Wh",
+      "canonical_unit": "unit.joule",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "HeatPumpAppliance",
+      "field": "energyProduced",
+      "target": "self",
+      "resource_kind": "resource.meter",
+      "conversion": "watt_hour",
+      "fact": "infrastructure.energy.export",
+      "dimension": "infrastructure.dimension.meter",
+      "native_unit": "Wh",
+      "canonical_unit": "unit.joule",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "Inverter",
+      "field": "power",
+      "target": "self",
+      "resource_kind": "resource.inverter",
+      "conversion": "member",
+      "native_member": "power_total"
+    },
+    {
+      "entity": "Inverter",
+      "field": "energyProduced",
+      "target": "self",
+      "resource_kind": "resource.inverter",
+      "conversion": "member",
+      "native_member": "energy_produced"
+    },
+    {
+      "entity": "Inverter",
+      "field": "energyConsumed",
+      "target": "self",
+      "resource_kind": "resource.inverter",
+      "conversion": "member",
+      "native_member": "energy_consumed"
+    },
+    {
+      "entity": "Inverter",
+      "field": "frequency",
+      "target": "self",
+      "resource_kind": "resource.inverter",
+      "conversion": "number",
+      "fact": "pv.ac.frequency",
+      "dimension": "pv.dimension.inverter",
+      "native_unit": "Hz",
+      "canonical_unit": "unit.hertz",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "Inverter",
+      "field": "powerPerPhase",
+      "target": "phase",
+      "resource_kind": "resource.phase",
+      "conversion": "number",
+      "fact": "pv.ac.active_power",
+      "dimension": "pv.dimension.phase",
+      "native_unit": "W",
+      "canonical_unit": "unit.watt"
+    },
+    {
+      "entity": "Inverter",
+      "field": "currentPerPhase",
+      "target": "phase",
+      "resource_kind": "resource.phase",
+      "conversion": "number",
+      "fact": "pv.ac.current",
+      "dimension": "pv.dimension.phase",
+      "native_unit": "A",
+      "canonical_unit": "unit.ampere",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "Inverter",
+      "field": "voltagePerPhase",
+      "target": "phase",
+      "resource_kind": "resource.phase",
+      "conversion": "number",
+      "fact": "pv.ac.voltage",
+      "dimension": "pv.dimension.phase",
+      "native_unit": "V",
+      "canonical_unit": "unit.volt",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "EVSE",
+      "field": "power",
+      "target": "self",
+      "resource_kind": "resource.evse",
+      "conversion": "number",
+      "fact": "evse.ac.total_active_power",
+      "dimension": "evse.dimension.evse",
+      "native_unit": "W",
+      "canonical_unit": "unit.watt"
+    },
+    {
+      "entity": "EVSE",
+      "field": "frequency",
+      "target": "self",
+      "resource_kind": "resource.evse",
+      "conversion": "number",
+      "fact": "evse.ac.frequency",
+      "dimension": "evse.dimension.evse",
+      "native_unit": "Hz",
+      "canonical_unit": "unit.hertz",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "EVSE",
+      "field": "powerPerPhase",
+      "target": "phase",
+      "resource_kind": "resource.phase",
+      "conversion": "number",
+      "fact": "evse.ac.active_power",
+      "dimension": "evse.dimension.phase",
+      "native_unit": "W",
+      "canonical_unit": "unit.watt"
+    },
+    {
+      "entity": "EVSE",
+      "field": "currentPerPhase",
+      "target": "phase",
+      "resource_kind": "resource.phase",
+      "conversion": "number",
+      "fact": "evse.ac.current",
+      "dimension": "evse.dimension.phase",
+      "native_unit": "A",
+      "canonical_unit": "unit.ampere",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "EVSE",
+      "field": "voltagePerPhase",
+      "target": "phase",
+      "resource_kind": "resource.phase",
+      "conversion": "number",
+      "fact": "evse.ac.voltage",
+      "dimension": "evse.dimension.phase",
+      "native_unit": "V",
+      "canonical_unit": "unit.volt",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "EVSE",
+      "field": "energyCharged",
+      "target": "session",
+      "resource_kind": "resource.charging_session",
+      "conversion": "watt_hour",
+      "fact": "evse.energy.session",
+      "dimension": "evse.dimension.session",
+      "native_unit": "Wh",
+      "canonical_unit": "unit.joule",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "EV",
+      "field": "powerPerPhase",
+      "target": "phase",
+      "resource_kind": "resource.phase",
+      "conversion": "number",
+      "fact": "evse.ac.active_power",
+      "dimension": "evse.dimension.phase",
+      "native_unit": "W",
+      "canonical_unit": "unit.watt"
+    },
+    {
+      "entity": "EV",
+      "field": "currentPerPhase",
+      "target": "phase",
+      "resource_kind": "resource.phase",
+      "conversion": "number",
+      "fact": "evse.ac.current",
+      "dimension": "evse.dimension.phase",
+      "native_unit": "A",
+      "canonical_unit": "unit.ampere",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "EV",
+      "field": "voltagePerPhase",
+      "target": "phase",
+      "resource_kind": "resource.phase",
+      "conversion": "number",
+      "fact": "evse.ac.voltage",
+      "dimension": "evse.dimension.phase",
+      "native_unit": "V",
+      "canonical_unit": "unit.volt",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "EV",
+      "field": "energyCharged",
+      "target": "session",
+      "resource_kind": "resource.charging_session",
+      "conversion": "watt_hour",
+      "fact": "evse.energy.session",
+      "dimension": "evse.dimension.session",
+      "native_unit": "Wh",
+      "canonical_unit": "unit.joule",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "EV",
+      "field": "stateOfCharge",
+      "target": "vehicle",
+      "resource_kind": "resource.vehicle",
+      "conversion": "percent",
+      "fact": "evse.vehicle.state_of_charge",
+      "dimension": "evse.dimension.vehicle",
+      "native_unit": "%",
+      "canonical_unit": "unit.ratio",
+      "accepted_domain": "ratio"
+    },
+    {
+      "entity": "EV",
+      "field": "nominalCapacity",
+      "target": "vehicle",
+      "resource_kind": "resource.vehicle",
+      "conversion": "watt_hour",
+      "fact": "evse.vehicle.battery_capacity",
+      "dimension": "evse.dimension.vehicle",
+      "native_unit": "Wh",
+      "canonical_unit": "unit.joule",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "EV",
+      "field": "stateOfHealth",
+      "target": "vehicle",
+      "resource_kind": "resource.vehicle",
+      "conversion": "percent",
+      "fact": "evse.vehicle.state_of_health",
+      "dimension": "evse.dimension.vehicle",
+      "native_unit": "%",
+      "canonical_unit": "unit.ratio",
+      "accepted_domain": "ratio"
+    },
+    {
+      "entity": "EV",
+      "field": "travelRange",
+      "target": "vehicle",
+      "resource_kind": "resource.vehicle",
+      "conversion": "number",
+      "fact": "evse.vehicle.travel_range",
+      "dimension": "evse.dimension.vehicle",
+      "native_unit": "m",
+      "canonical_unit": "unit.metre",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "EV",
+      "field": "minimumChargingPower",
+      "target": "vehicle",
+      "resource_kind": "resource.vehicle",
+      "conversion": "number",
+      "fact": "evse.vehicle.minimum_power",
+      "dimension": "evse.dimension.vehicle",
+      "native_unit": "W",
+      "canonical_unit": "unit.watt"
+    },
+    {
+      "entity": "EV",
+      "field": "maximumChargingPower",
+      "target": "vehicle",
+      "resource_kind": "resource.vehicle",
+      "conversion": "number",
+      "fact": "evse.vehicle.maximum_power",
+      "dimension": "evse.dimension.vehicle",
+      "native_unit": "W",
+      "canonical_unit": "unit.watt"
+    },
+    {
+      "entity": "EV",
+      "field": "standbyChargingPower",
+      "target": "vehicle",
+      "resource_kind": "resource.vehicle",
+      "conversion": "number",
+      "fact": "evse.vehicle.standby_power",
+      "dimension": "evse.dimension.vehicle",
+      "native_unit": "W",
+      "canonical_unit": "unit.watt"
+    },
+    {
+      "entity": "EV",
+      "field": "identification",
+      "target": "vehicle",
+      "resource_kind": "resource.vehicle",
+      "conversion": "text",
+      "fact": "evse.vehicle.identifier",
+      "dimension": "evse.dimension.vehicle"
+    },
+    {
+      "entity": "EV",
+      "field": "communicationStandard",
+      "target": "session",
+      "resource_kind": "resource.charging_session",
+      "conversion": "symbol",
+      "fact": "evse.session.communication_standard",
+      "dimension": "evse.dimension.session",
+      "symbols": {
+        "iec61851": "iec_61851",
+        "iso15118-2ed1": "iso_15118_2"
+      }
+    },
+    {
+      "entity": "EV",
+      "field": "asymmetricChargingSupported",
+      "target": "session",
+      "resource_kind": "resource.charging_session",
+      "conversion": "boolean",
+      "fact": "evse.session.asymmetric_charging",
+      "dimension": "evse.dimension.session"
+    },
+    {
+      "entity": "PVSystem",
+      "field": "nominalPeakPower",
+      "target": "self",
+      "resource_kind": "resource.pv_system",
+      "conversion": "number",
+      "fact": "pv.nameplate.peak_power",
+      "dimension": "pv.dimension.system",
+      "native_unit": "W",
+      "canonical_unit": "unit.watt",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "PVSystem",
+      "field": "power",
+      "target": "self",
+      "resource_kind": "resource.pv_system",
+      "conversion": "number",
+      "fact": "pv.vapd.ac_power_total",
+      "dimension": "pv.dimension.system",
+      "native_unit": "W",
+      "canonical_unit": "unit.watt",
+      "sign_reference": "uninstantiated"
+    },
+    {
+      "entity": "PVSystem",
+      "field": "yieldTotal",
+      "target": "self",
+      "resource_kind": "resource.pv_system",
+      "conversion": "watt_hour",
+      "fact": "pv.vapd.ac_yield_total",
+      "dimension": "pv.dimension.system",
+      "native_unit": "Wh",
+      "canonical_unit": "unit.joule",
+      "sign_reference": "uninstantiated"
+    },
+    {
+      "entity": "BatterySystem",
+      "field": "power",
+      "target": "self",
+      "resource_kind": "resource.storage_system",
+      "conversion": "number",
+      "fact": "storage.system.ac_power",
+      "dimension": "storage.dimension.system",
+      "native_unit": "W",
+      "canonical_unit": "unit.watt",
+      "sign_reference": "uninstantiated"
+    },
+    {
+      "entity": "BatterySystem",
+      "field": "energyCharged",
+      "target": "self",
+      "resource_kind": "resource.storage_system",
+      "conversion": "watt_hour",
+      "fact": "storage.system.energy_charged",
+      "dimension": "storage.dimension.system",
+      "native_unit": "Wh",
+      "canonical_unit": "unit.joule",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "BatterySystem",
+      "field": "energyDischarged",
+      "target": "self",
+      "resource_kind": "resource.storage_system",
+      "conversion": "watt_hour",
+      "fact": "storage.system.energy_discharged",
+      "dimension": "storage.dimension.system",
+      "native_unit": "Wh",
+      "canonical_unit": "unit.joule",
+      "accepted_domain": "non_negative"
+    },
+    {
+      "entity": "BatterySystem",
+      "field": "stateOfCharge",
+      "target": "self",
+      "resource_kind": "resource.storage_system",
+      "conversion": "percent",
+      "fact": "storage.system.state_of_charge",
+      "dimension": "storage.dimension.system",
+      "native_unit": "%",
+      "canonical_unit": "unit.ratio",
+      "accepted_domain": "ratio"
+    },
+    {
+      "entity": "EVSE",
+      "field": "operatingState",
+      "target": "self",
+      "resource_kind": "resource.evse",
+      "conversion": "symbol",
+      "fact": "evse.status.fault",
+      "dimension": "evse.dimension.evse",
+      "symbols": {
+        "failure": "present",
+        "inAlarm": "present",
+        "normalOperation": "clear"
+      }
+    },
+    {
+      "entity": "EVSE",
+      "field": "operatingState",
+      "target": "self",
+      "resource_kind": "resource.evse",
+      "conversion": "symbol",
+      "fact": "evse.status.readiness",
+      "dimension": "evse.dimension.evse",
+      "symbols": {
+        "normalOperation": "ready",
+        "temporarilyNotReady": "not_ready",
+        "off": "not_ready"
+      }
+    },
+    {
+      "entity": "EV",
+      "field": "sleepMode",
+      "target": "vehicle",
+      "resource_kind": "resource.vehicle",
+      "conversion": "symbol",
+      "fact": "evse.vehicle.sleep",
+      "dimension": "evse.dimension.vehicle",
+      "symbols": {
+        "true": "sleeping",
+        "false": "awake"
+      }
+    },
+    {
+      "entity": "any",
+      "field": "chargeState",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "symbol",
+      "fact": "evse.status.charging",
+      "dimension": "evse.dimension.connector",
+      "symbols": {
+        "normalOperation": "charging",
+        "finished": "complete"
+      }
+    },
+    {
+      "entity": "any",
+      "field": "connected",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "symbol",
+      "fact": "evse.status.connection",
+      "dimension": "evse.dimension.connector",
+      "symbols": {
+        "true": "connected",
+        "false": "disconnected"
+      }
+    },
+    {
+      "entity": "any",
+      "field": "connected",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "symbol",
+      "fact": "evse.status.charging",
+      "dimension": "evse.dimension.connector",
+      "symbols": {
+        "false": "idle"
+      }
+    },
+    {
+      "entity": "EVSE",
+      "field": "device_name",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evsecc.device_name",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EVSE",
+      "field": "device_code",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evsecc.device_code",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EVSE",
+      "field": "serial_number",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evsecc.serial_number",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EVSE",
+      "field": "software_revision",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evsecc.software_revision",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EVSE",
+      "field": "hardware_revision",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evsecc.hardware_revision",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EVSE",
+      "field": "vendor_name",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evsecc.vendor_name",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EVSE",
+      "field": "vendor_code",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evsecc.vendor_code",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EVSE",
+      "field": "brand_name",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evsecc.brand_name",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EVSE",
+      "field": "manufacturer_label",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evsecc.manufacturer_label",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EV",
+      "field": "device_name",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evcc.device_name",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EV",
+      "field": "device_code",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evcc.device_code",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EV",
+      "field": "serial_number",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evcc.serial_number",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EV",
+      "field": "software_revision",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evcc.software_revision",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EV",
+      "field": "hardware_revision",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evcc.hardware_revision",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EV",
+      "field": "vendor_name",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evcc.vendor_name",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EV",
+      "field": "vendor_code",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evcc.vendor_code",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EV",
+      "field": "brand_name",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evcc.brand_name",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EV",
+      "field": "manufacturer_label",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evcc.manufacturer_label",
+      "dimension": "evse.dimension.connector"
+    },
+    {
+      "entity": "EV",
+      "field": "manufacturer_description",
+      "target": "connector",
+      "resource_kind": "resource.connector",
+      "conversion": "text",
+      "fact": "evse.evcc.manufacturer_description",
+      "dimension": "evse.dimension.connector"
+    }
+  ]
+}
