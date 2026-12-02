@@ -620,7 +620,8 @@ dimension carries its exact `key.*` quantity.
 | `tariff.values_record` | Tariff, time table, time slot, tier, boundary and incentive |
 | `tariff.interval_records` | Tariff |
 
-For a patch, the catalog's effect fact is the corresponding record fact.
+For a single-record patch, the catalog's effect fact is the corresponding
+record fact.
 Its `Value` has kind `text` and carries one canonical JSON object. The keys
 are the field IDs without the `evse.coordination.` prefix, and the members
 are their canonical kernel `Value` objects. Use the kernel's canonical JSON
@@ -643,7 +644,8 @@ by their numeric slot identifiers. Each record supplies its slot identifier,
 positive duration and maximum watts. An optional first record carries supplied
 relative series endpoints. Unobserved endpoints remain absent. A grouped
 write keeps sibling slots and unspecified fields outside its requested patch.
-The setting owner receives the complete group in one call after validation.
+Nominal power remains an observed field in this group. The setting owner
+receives the complete group in one call after validation.
 
 The qualified setting owner must supply a current aggregate for the addressed
 series. An advertised `curve.slot_count_max` constrains the requested slots
