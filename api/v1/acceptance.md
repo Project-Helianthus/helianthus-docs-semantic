@@ -504,9 +504,11 @@ Identifiers under `helianthus.synthetic.` in the kernel vectors are synthetic ke
 test facts; no capability pack defines them.
 
 The retained-observation fixture exercises the default 40-observation
-reservation. The provisioned-capacity kernel tests exercise a larger caller
-reservation, out-of-range construction refusal, a detached fork, and restore
-under a smaller reservation.
+reservation. The [provisioned-capacity kernel tests](https://github.com/Project-Helianthus/helianthus-semreg/blob/5c8b6ce210cc8256287f7d1b3a09b01f6c69e694/semreg/v1/managed_retained_capacity_test.go)
+exercise larger-reservation admission and fencing, a detached fork, smaller
+kernel restore, and out-of-range construction refusal. The
+[host recovery test](https://github.com/Project-Helianthus/helianthus-semreg/blob/5c8b6ce210cc8256287f7d1b3a09b01f6c69e694/semreg/runtime/cut_recovery_retention_test.go)
+checks journal replay and debt recovery under a smaller reservation.
 
 Issue #46 adds bounded-admission rows for H+C boundary/excess, two unexpired
 sets of twenty and third-set refusal, repeated refresh, inferred exclusion,
