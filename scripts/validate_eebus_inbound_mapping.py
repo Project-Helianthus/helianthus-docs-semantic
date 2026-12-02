@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Check the read-side eeBUS field mapping against the published SemReg catalog."""
+
+import json
+import re
+from pathlib import Path
+
+
+API = Path(__file__).resolve().parents[1] / "api" / "v1"
+MAPPING = API / "mappings" / "eebus-inbound-v1.json"
+KIND_BY_CONVERSION = {
+    "number": "quantity",
+    "percent": "quantity",
+    "watt_hour": "quantity",
+    "symbol": "symbol",
+    "text": "text",
+    "boolean": "boolean",
+}
+UNIT_PAIRS = {
+    "number": {
+        ("A", "unit.ampere"),
+        ("Hz", "unit.hertz"),
+        ("V", "unit.volt"),
+        ("W", "unit.watt"),
+        ("m", "unit.metre"),
+    },
+    "percent": {("%", "unit.ratio")},
+    "watt_hour": {("Wh", "unit.joule")},
+}
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def validate_resources(mapping, elements, catalog):
+    entities = mapping["entity_resources"]
+    derived = mapping["derived_resources"]
+    resources = (*entities.values(), *derived.values())
+    for resource in resources:
+        entry = elements.get(resource["kind"], {})
+        require(
+            entry.get("element_kind") == "resource_kind"
+            and entry["attributes"]["anchor_class"] == resource["anchor_class"],
+            f"unknown resource or anchor class: {resource['kind']}",
+        )
+
+    for link in mapping["relations"]:
+        entry = elements.get(link["element"], {})
+        require(entry.get("element_kind") == "relation", f"unknown relation: {link['element']}")
+        attrs = entry["attributes"]
+        basis = {"gate_rule": "gate_rule", "configuration_only": "configuration"}.get(link["state"])
+        require(
+            basis in attrs["basis_classes"] and link["from"] in attrs["from_kinds"]
+            and link["to"] in attrs["to_kinds"],
+            f"relation endpoints or basis differ from the catalog: {link['element']}",
+        )
+
+    identity = mapping["identity"]
+    schemes = {item["id"] for item in catalog["identification_schemes"]}
+    require(set(identity["token_schemes"]) <= schemes, "undeclared identity scheme")
+    require(
+        set(identity["identity_root_rank"]) <= {item["kind"] for item in resources},
+        "identity root is not in the mapping",
+    )
+    require(
+        identity["native_peer_identifier_role"] == "transport_and_source_scope",
+        "transport peer identifier is not an asset match claim",
+    )
+
+
+def validate_rows(mapping, elements, fields):
+    targets = {key: value["kind"] for key, value in mapping["derived_resources"].items()}
+    targets["vehicle"] = mapping["entity_resources"]["EV"]["kind"]
+    seen = set()
+    for row in mapping["rows"]:
+        label = f"{row['entity']} {row['field']}"
+        entity = mapping["entity_resources"].get(row["entity"], {})
+        if row["entity"] == "any":
+            require(row["target"] == "connector", f"{label}: wildcard is connector-scoped")
+        else:
+            require(entity, f"{label}: unknown native entity")
+        kind = entity.get("kind") if row["target"] == "self" else targets.get(row["target"])
+        require(row["resource_kind"] == kind, f"{label}: resource does not match target")
+        key = (row["entity"], row["field"], row.get("fact"))
+        require(key not in seen, f"{label}: duplicate row")
+        seen.add(key)
+        if row["conversion"] == "member":
+            require("fact" not in row and row.get("native_member"), f"{label}: invalid native member")
+            continue
+        validate_fact(row, label, kind, elements, fields)
+
+
+def validate_fact(row, label, kind, elements, fields):
+    fact = row["fact"]
+    entry = elements.get(fact, {})
+    require(
+        entry.get("element_kind") == "fact" and entry.get("disposition") == "member",
+        f"{label}: {fact} is not a catalog member fact",
+    )
+    attrs = entry["attributes"]
+    subject = attrs["subject"]
+    require(
+        subject.get("kind") == kind and subject["dimension"]["id"] == row["dimension"],
+        f"{label}: {fact} cannot be placed on {kind} with dimension {row['dimension']}",
+    )
+    conversion = row["conversion"]
+    known_kind = KIND_BY_CONVERSION.get(conversion)
+    require(known_kind == attrs["value_kind"], f"{label}: incompatible conversion")
+    if known_kind == "quantity":
+        units = row["native_unit"], row["canonical_unit"]
+        require(units in UNIT_PAIRS[conversion], f"{label}: unsupported unit conversion")
+        unit = fields[fact]["canonical_unit"]["id"]
+        require(unit == row["canonical_unit"], f"{label}: unit differs from pack metadata")
+    if isinstance(attrs.get("sign_reference"), dict):
+        require(row.get("sign_reference") == "uninstantiated", f"{label}: missing sign-reference gap")
+
+
+def validate(mapping, catalog, metadata):
+    require(mapping["contract"] == "helianthus.semantic.mapping.eebus.inbound/v1", "unknown mapping contract")
+    require(re.fullmatch(r"[a-f0-9]{40}", mapping["source"]["revision"]), "source revision must be pinned")
+    elements = {entry["ref"]["id"]: entry for entry in catalog["elements"]}
+    fields = {field["ref"]["id"]: field for pack in metadata["packs"] for field in pack["fields"]}
+    validate_resources(mapping, elements, catalog)
+    validate_rows(mapping, elements, fields)
+
+
+def main():
+    try:
+        mapping = read_json(MAPPING)
+        validate(mapping, read_json(API / "element-catalog-v1.json"), read_json(API / "pack-metadata-v1.json"))
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(f"eeBUS inbound mapping: {error}")
+        return 1
+    print(f"eeBUS inbound mapping: PASS; {len(mapping['rows'])} rows")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

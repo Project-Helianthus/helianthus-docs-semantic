@@ -36,8 +36,11 @@ documentation repositories. Affected eeBUS rows remain unknown pending STD-01.
 second typed capability pack at exact PackRef `1.1.0`. Its vectors are checked
 by `scripts/validate_storage_bms_pack_v1.py`. Version 1.0.0 is superseded and
 non-implementable for operations because its interlock was not machine-identifiable.
-CAN V1.04 and RS-485 1xSxxP rows are offline candidate evidence only; eeBUS
-remains `unknown_pending_normative_source`.
+CAN V1.04 and RS-485 1xSxxP rows remain offline candidate evidence. The
+[remote eeBUS electrical mapping gate](v1/mappings/eebus-inbound-v1.md) records
+the released inbound storage-system, PV, charger and infrastructure facts,
+their resource placement and the explicit identity and sign-reference gaps.
+Other eeBUS rows retain their declared normative-source status.
 
 The [Growatt BMS RS-485 v2.02 mapping gate](v1/mappings/growatt-bms-rs485-v202-storage-v1.md)
 freezes the accepted read-only source-specific field and lifecycle boundary for

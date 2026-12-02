@@ -1,0 +1,78 @@
+---
+status: "accepted source-specific read-only mapping gate for normalized eeBUS electrical observations"
+---
+
+# Remote eeBUS electrical mapping gate
+
+This gate records the SemReg facts produced from normalized remote eeBUS
+observations. Its [machine-readable rows](eebus-inbound-v1.json) follow the
+released [eeBUS inbound electrical field table](https://github.com/Project-Helianthus/helianthus-eebusreg/blob/eddcff9c6a2406bfb6ae4773d0dcbfb002195378/driver/inbound/electrical_rows.go)
+and its [subject selection and conversions](https://github.com/Project-Helianthus/helianthus-eebusreg/blob/eddcff9c6a2406bfb6ae4773d0dcbfb002195378/driver/inbound/electrical_read.go).
+The field names identify normalized native readings, such as `powerPerPhase`.
+They are distinct from raw SPINE paths. This gate establishes the read mapping.
+Device qualification, pairing, writes, and output use cases have separate
+contracts. No pack or contract revision changes.
+
+## Resources and subjects
+
+| Native entity | Canonical resource and anchor | Placement of observations |
+| --- | --- | --- |
+| `GridConnectionPointOfPremises` | `resource.grid_connection`, function | PCC power and frequency stay on the grid connection. Import and export energy use its derived meter. Phase current, voltage and active power use phase resources. |
+| `HeatPumpAppliance` | `resource.meter`, equipment | The electrical monitored-unit readings use the meter or its phases. Total power and frequency remain native member readings in this path. |
+| `Inverter` | `resource.inverter`, equipment | Frequency uses the inverter. Phase power, voltage and current use inverter phases. Power and energy totals remain native member readings in this path. |
+| `EVSE` | `resource.evse`, component | Total active power, frequency and operating-state mappings use the EVSE. Phase facts use the unique connector's phase. Charged energy uses the unique current session. |
+| `EV` | `resource.vehicle`, equipment | State of charge, range, capacity and the other vehicle facts use the vehicle. Phase and session facts require their unique connector or session. |
+| `PVSystem` | `resource.pv_system`, function | Peak power and the declared AC power and yield totals use the PV system. |
+| `BatterySystem` | `resource.storage_system`, function | AC power, charged energy, discharged energy and state of charge use the storage system. |
+
+A remote with an EVSE yields a charging-station resource and one derived
+connector slot per reported EVSE entity. The driver creates a charging-session
+episode from a connection observation on the unique connector. Its slot uses
+the connector and the observation timestamp, with an unspecified episode
+operand when the timestamp is absent. If either the
+connector or the current session is ambiguous, facts requiring it are withheld.
+The manufacturer fields `evse.evsecc.*` and `evse.evcc.*` also use the unique
+connector. Unlisted manufacturer fields remain native member evidence.
+An unfamiliar electrical entity with supported monitored-unit fields uses the
+meter mapping. Missing entity addresses leave identity incomplete. See the
+[resource selection rules](https://github.com/Project-Helianthus/helianthus-eebusreg/blob/eddcff9c6a2406bfb6ae4773d0dcbfb002195378/driver/inbound/electrical.go).
+
+## Conversions and evidence
+
+Native watts, amperes, volts, hertz and metres retain their numerical value and
+take the matching canonical unit. Watt-hours are multiplied by 3600 and
+percentages divided by 100. The percentage rows accept the native `%` and
+`pct` spellings. Readings with incompatible units or invalid values are
+withheld. Symbols use the row's closed table. The driver withholds unmapped
+tokens and records a projection-loss gap. The source retains reading origin and uses its
+native evidence rank. The record distinguishes direct facts from native
+members that have no catalog publication in this mapping.
+
+The PV system AC totals and storage system AC power carry their native sign.
+Their catalog sign-reference relations are uninstantiated in this mapping.
+This leaves the polarity of other sources undecided and provides no
+`resource.battery_pack` current, power or orientation. An inverter reading
+cannot stand in for a PV-system aggregate. A pack reading cannot stand in for
+a storage-system aggregate. These are resource constraints enforced against
+the catalog by `scripts/validate_eebus_inbound_mapping.py`.
+
+## Relations and identity
+
+The driver publishes connector-to-phase, connector-to-live-session and
+inverter-to-phase links with the gate-rule basis. A derived meter, phase or
+connector slot alone does not establish a configured grid-to-meter,
+circuit-to-phase, station-to-EVSE or EVSE-to-connector relation. Those are
+explicit configuration-only gaps. A real meter, connected vehicle, or
+configured relation needs its own evidence.
+
+The driver keys resources on the installation, driver kind, selected instance,
+resource kind and native slot. The native device and entity address locate a
+slot within a source. The transport peer identifier scopes source evidence.
+Neither a display label nor the peer identifier makes a cross-protocol
+asset match. The ranked device identity root can carry a manufacturer and
+serial claim when both are present. A token can produce a match claim only if
+it fits a declared identification scheme. In the released source these are
+EUI-48 and EUI-64 with uppercase hexadecimal form and no separators. Claims
+retain their native evidence and leave matching to the host. See the
+[identity claim handoff](https://github.com/Project-Helianthus/helianthus-eebusreg/blob/eddcff9c6a2406bfb6ae4773d0dcbfb002195378/driver/inbound/graph.go)
+and [token scheme rules](https://github.com/Project-Helianthus/helianthus-eebusreg/blob/eddcff9c6a2406bfb6ae4773d0dcbfb002195378/driver/inbound/identity.go).
