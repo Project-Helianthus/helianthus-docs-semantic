@@ -27,8 +27,8 @@ SI unit of the [unit rule](#unit-rule), and the pack declares fifteen relation
 definitions; the accepted thermal placement of
 [docs-semantic#68](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/68)
 is applied in place.
-Native eBUS and GREE rows remain candidate evidence owned by their native
-documentation repositories. Affected eeBUS rows remain unknown pending STD-01.
+The native eBUS and Gree candidate records name their missing subject
+bindings. The eeBUS thermal mapping follows its declared native revisions.
 
 ## Storage/BMS pack v1
 

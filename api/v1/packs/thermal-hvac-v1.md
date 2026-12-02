@@ -401,11 +401,19 @@ authority, lifecycle, or native routes.
 Inputs are semantic `da5ab4415d3bec73f9572aec1c495a6cdcbcba47`, eBUS
 `ef076cb03e6cd5612f5dcbe7839e00ab4ee666c9`, GREE/CAN
 `665a5f22f78c349b5e3063bda158af250a3f44b6`, eeBUS ledger
-`81cd647c834e88c88a3c82ef9fbc5a0194f6b0f1`, raw donor
+`28199bfebed14935fef4cbcf3c4f425fb15213ea`, raw donor
 `cedf238e34f879815ba773e9cd76b2b31c2822a3`, and Matter draft
-`29b4768a513cf566011ab8cd60df1bc495204953`. `thermal.mapping.ebus.companion`
-and `thermal.mapping.gree.vrf` are native-owner candidate rows;
-`thermal.mapping.eebus` is unknown pending STD-01. No mapping is normative.
+`29b4768a513cf566011ab8cd60df1bc495204953`. The generic eBUS companion record remains
+candidate until an exact native heating profile binds the stated subjects.
+The Gree thermal record remains candidate for the missing canonical indoor
+and outdoor subject mapping. [Gree thermal mapping gate](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/66)
+
+The eeBUS thermal mapping is `qualified` with `declared_by_specification`.
+It follows the recorded HVAC temperature, hot-water and system-function
+revisions and the [released inbound thermal rows](https://github.com/Project-Helianthus/helianthus-eebusreg/blob/eddcff9c6a2406bfb6ae4773d0dcbfb002195378/driver/inbound/rows.go).
+The declaration is scoped to the mapped rows. It leaves unsupported optional
+conditions and independent native command admission at their recorded states.
+[Declared native revisions](https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/28199bfebed14935fef4cbcf3c4f425fb15213ea/protocols/eebus-normative-source-ledger.md)
 
 ## Compatibility and follow-ons
 

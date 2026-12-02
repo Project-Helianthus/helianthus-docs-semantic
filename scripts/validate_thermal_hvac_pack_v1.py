@@ -411,7 +411,7 @@ PINS = {
     "semantic_kernel": "da5ab4415d3bec73f9572aec1c495a6cdcbcba47",
     "ebus": "ef076cb03e6cd5612f5dcbe7839e00ab4ee666c9",
     "gree_can": "665a5f22f78c349b5e3063bda158af250a3f44b6",
-    "eebus_ledger": "81cd647c834e88c88a3c82ef9fbc5a0194f6b0f1",
+    "eebus_ledger": "28199bfebed14935fef4cbcf3c4f425fb15213ea",
     "eebus_m625_donor": "cedf238e34f879815ba773e9cd76b2b31c2822a3",
     "matter_draft": "29b4768a513cf566011ab8cd60df1bc495204953",
 }
@@ -731,12 +731,19 @@ def validate_catalog(catalog):
         raise ValueError("publication/withdrawal policy")
     if set(catalog.get("loss_dispositions", [])) != LOSS:
         raise ValueError("projection-loss coverage")
-    mappings = {x.get("native_owner"): x for x in catalog.get("candidate_mappings", []) if isinstance(x, dict)}
-    for owner in ("helianthus-docs-ebus", "helianthus-docs-canbus"):
-        row = mappings.get(owner, {})
-        if row.get("state") != "candidate" or row.get("qualification") != "native_owner_required":
+    mappings = {x.get("id"): x for x in catalog.get("candidate_mappings", []) if isinstance(x, dict)}
+    candidates = {
+        "thermal.mapping.ebus.companion": ("helianthus-docs-ebus", "no_exact_profile_subject_binding"),
+        "thermal.mapping.gree.vrf": ("helianthus-docs-canbus", "indoor_and_outdoor_subject_mapping_pending"),
+    }
+    for mapping_id, (owner, missing_operand) in candidates.items():
+        row = mappings.get(mapping_id, {})
+        if (row.get("native_owner"), row.get("state"), row.get("qualification")) != (owner, "candidate", missing_operand):
             raise ValueError("native mapping boundary")
-    if mappings.get("helianthus-docs-eebus", {}).get("state") != "unknown_pending_normative_source":
+    eebus = mappings.get("thermal.mapping.eebus", {})
+    if (eebus.get("native_owner"), eebus.get("state"), eebus.get("qualification")) != (
+        "helianthus-docs-eebus", "qualified", "declared_by_specification",
+    ):
         raise ValueError("eeBUS mapping")
     validate_defs(catalog)
 
