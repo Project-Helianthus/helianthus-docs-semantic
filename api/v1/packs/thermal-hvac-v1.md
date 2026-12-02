@@ -311,6 +311,31 @@ supplies relation is named for that fact, so the catalog records direction
 symbols (MRCSF 1.0.0 scenario 1). Comfort stays a symbol of `thermal.mode.zone`
 and is not a room mode.
 
+The room's supported heating and cooling modes are separate optional
+`symbols` facts on `resource.room` at `thermal.dimension.room`.
+`thermal.room.mode_zone_supported` lists the observed heating modes and
+`thermal.room.mode_zone_cooling_supported` lists the observed cooling
+modes. Each list uses its own symbol namespace with tokens `auto`,
+`eco`, `off` and `on`. The current-mode facts remain single symbols.
+
+For eeBUS, resolve the supported mode IDs linked to the exact room
+system function in `hvacSystemFunctionOperationModeRelationListData`
+through `hvacOperationModeDescriptionListData`. The basis is Monitoring
+of Room Heating System Function V1.0.0 and Monitoring of Room Cooling
+System Function V1.0.0, §2.3.1.1 and §3.2.2.2, tables 9–10.
+The eeBUS output may announce each monitoring scenario when the
+corresponding qualified supported set has at least two modes and
+includes the current mode. Unsupported or unmapped native tokens remain
+native evidence and do not enter the supported set.
+
+For example, one room can report heating `auto` and `off`, cooling
+`on` and `eco`, with heating currently `auto` and cooling currently
+`eco`. A selected heating mode without its supported-mode relation
+admits only the selection. Missing or unavailable cooling evidence
+does not borrow the heating set or cause the consumer to assume the
+remaining vocabulary is supported. A last-known list retains its
+availability and provenance under the normal publication policy.
+
 `thermal.relation.circuit_zone` and `thermal.relation.zone_room` are the
 circuit-to-zone-to-room containment of CRHSF/MRHSF 1.0.0 section 3.2.2.1
 Figure 5 option 2. `thermal.relation.circuit_room` is Figure 5 option 1.

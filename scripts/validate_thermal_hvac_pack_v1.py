@@ -136,6 +136,8 @@ FIELD_CONTRACT = {
     "thermal.room.measurement_air_temperature": ("room", ("unit.kelvin",)),
     "thermal.room.mode_zone": ("room", ("auto", "eco", "off", "on")),
     "thermal.room.mode_zone_cooling": ("room", ("auto", "eco", "off", "on")),
+    "thermal.room.mode_zone_cooling_supported": ("room", ("auto", "eco", "off", "on")),
+    "thermal.room.mode_zone_supported": ("room", ("auto", "eco", "off", "on")),
     "thermal.room.setpoint_occupied_cooling": ("room", ("unit.kelvin",)),
     "thermal.room.setpoint_occupied_heating": ("room", ("unit.kelvin",)),
     "thermal.room.setpoint_temperature_setpoint": ("room", ("unit.kelvin",)),
@@ -605,6 +607,9 @@ def validate_field(field):
     if not isinstance(field.get("optional"), bool):
         raise ValueError("field lacks optionality")
     subject, contract = FIELD_CONTRACT[field["id"]]
+    if field["id"] in {"thermal.room.mode_zone_supported", "thermal.room.mode_zone_cooling_supported"}:
+        if field["kind"] != "symbols":
+            raise ValueError("supported room modes require a symbol list")
     if field["id"].startswith("thermal.room.mode_") and any(
             isinstance(symbol, str) and symbol.endswith(".comfort") for symbol in field.get("symbols", [])):
         raise ValueError("room mode includes zone comfort")

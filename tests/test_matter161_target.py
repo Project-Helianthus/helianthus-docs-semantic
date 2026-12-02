@@ -1758,7 +1758,17 @@ class Matter161TargetTests(unittest.TestCase):
             "equipment.time.current",
             "equipment.time.timezone",
         }
-        self.assertEqual({row['ref']['id'] for row in extra}, pilot | ep01_pv_accuracy | cr02_accuracy | room | new_facts | storage_rows | evse_rows | energy_rows | qu08_energy | qu09_thermal | qu10_thermal | qu11_thermal | qu12_equipment)
+        supported_room_modes = {
+            "thermal.room.mode_zone_supported",
+            "thermal.room.mode_zone_cooling_supported",
+        }
+        expected_extra = (
+            pilot | ep01_pv_accuracy | cr02_accuracy | room | new_facts
+            | storage_rows | evse_rows | energy_rows | qu08_energy
+            | qu09_thermal | qu10_thermal | qu11_thermal | qu12_equipment
+            | supported_room_modes
+        )
+        self.assertEqual({row['ref']['id'] for row in extra}, expected_extra)
         for row in extra:
             self.assertEqual(row['disposition'], 'unknown')
             self.assertEqual(row['reason'], 'matter.unmapped.v1')
