@@ -151,6 +151,16 @@ native owner may expose one of these routes; lack of such a route publishes no
 operation. This contract supplies neither generic inverter enable/disable nor a
 native write recipe.
 
+A qualified `pv.capability.set_active_power_limit` or
+`pv.capability.set_export_limit` instance may carry an explicit empty
+`constraints` list when the exact native owner determines which watt values
+the device accepts. The numeric request still carries its typed watt argument.
+The runtime applies the limits declared on the setting route, and the owner
+checks its manufacturer-defined bounds and native representation before any
+write. An instance that declares a scalar constraint still requires exact
+equality to that value. A device's current setting is an observation and does
+not define the native admissible range.
+
 Admission, dispatch, acknowledgement, readback, and terminal outcome are
 separate. `applied` needs current-generation confirming readback using the
 pack-owned exact effect rule. After possible dispatch or an indeterminate
