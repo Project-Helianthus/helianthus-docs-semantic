@@ -7,12 +7,12 @@
         "loss": "unknown",
         "native_owner": "helianthus-docs-canbus",
         "physical_qualified": false,
-        "qualification": "synthetic_offline_selected_interface_only",
+        "qualification": "declared_by_specification",
         "source_refs": [
           "can_docs",
           "canbusreg"
         ],
-        "state": "candidate"
+        "state": "qualified"
       },
       {
         "control_route": false,
@@ -20,7 +20,7 @@
         "loss": "unknown",
         "native_owner": "helianthus-docs-modbus",
         "physical_qualified": false,
-        "qualification": "observation_fixture_no_runtime_or_command",
+        "qualification": "managed_storage_producer_unbound",
         "source_refs": [
           "rs485_docs",
           "modbusreg"
@@ -823,7 +823,7 @@
       },
       {
         "id": "canbusreg",
-        "revision": "8c827ea26ffbad8b50aba2c6ae89028622ba4343"
+        "revision": "f7faed93c81332c0878fc1c12feca1c86d1475a8"
       },
       {
         "id": "rs485_docs",

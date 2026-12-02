@@ -2431,7 +2431,7 @@
           "matter_draft"
         ],
         "state": "candidate_design_input_only",
-        "qualification": "not_conformance",
+        "qualification": "runtime_mapping_not_selected",
         "control_route": "none",
         "live_authority": false,
         "loss": "unknown"
