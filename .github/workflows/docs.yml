@@ -14,8 +14,8 @@ concurrency:
 
 jobs:
   validate:
-    # fork pull requests never run on the persistent runners
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || 'synology' }}
+    # The full pull-request check uses the hosted runner for both contributor paths.
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || 'synology' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
