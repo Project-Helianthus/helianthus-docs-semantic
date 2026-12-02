@@ -504,6 +504,7 @@ COORDINATION_FIELDS = {
     'plan.nominal_power': ('quantity', 'unit.watt', ('series', 'series_slot'), (), None),
     'plan.minimum_power': ('quantity', 'unit.watt', ('series', 'series_slot'), (), None),
     'plan.slot_order': ('quantity', 'unit.one', ('series', 'series_slot'), (), ('0', 0, None, None)),
+    'curve.slot_present': ('boolean', None, ('series', 'series_slot'), (), None),
     'curve.slots_present': ('boolean', None, ('series',), (), None),
     'curve.update_requested': ('boolean', None, ('series',), (), None),
     'tariff.description_present': ('boolean', None, ('tariff',), (), None),
@@ -1061,6 +1062,16 @@ def coordination_route_matches(operation, route, target, role, key):
     )
 
 
+def coordination_delete(argument, root_key, values, bound_slot):
+    selectors = {argument, root_key}
+    if root_key == "key.series" and "key.series_slot" in values:
+        selectors.add("key.series_slot")
+        if values["key.series_slot"] != bound_slot:
+            raise ValueError("curve slot is outside the bound series")
+    if set(values) != selectors:
+        raise ValueError("delete carries patch fields")
+
+
 def coordination_result(operation, route, target, arguments, readback=None, expected_effect=None):
     """Evaluate a fixture after binding and topology resolution in one committed cut."""
     name = operation["id"].removeprefix("evse.operation.")
@@ -1081,8 +1092,8 @@ def coordination_result(operation, route, target, arguments, readback=None, expe
             check_incentive_description(values, route["description"])
         if key == "series" and values["key.series_slot"] != route.get("slot"):
             raise ValueError("curve slot is outside the bound series")
-    elif set(values) != {argument, root_key}:
-        raise ValueError("delete carries patch fields")
+    else:
+        coordination_delete(argument, root_key, values, route.get("slot"))
 
     effect = coordination_expected_effect(name, target, values)
     exact(canonical_coordination_json(expected_effect), canonical_coordination_json(effect),
@@ -1128,6 +1139,9 @@ def coordination_expected_effect(name, target, values):
     patch = values[argument]["boolean"]
     fact = COORDINATION_PATCH_FACTS[name] if patch else argument
     selectors = (root, *components) if patch else (root,)
+    if not patch and root == "series" and "key.series_slot" in values:
+        fact = "curve.slot_present"
+        selectors = (root, "series_slot")
     dimensions = [{"id": coordination_dimension(part), "value": values["key." + part]}
                   for part in sorted(selectors)]
     dimensions.append({"id": "evse.dimension.vehicle",

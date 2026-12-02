@@ -586,7 +586,7 @@ undeclared, mixed-case or incorrectly typed arguments before dispatch.
 
 | Operation | Role and primary argument | True case | False case |
 | --- | --- | --- | --- |
-| `evse.operation.change_vehicle_power_curve` | Guard, `evse.coordination.curve.slots_present` | Select one writable curve series and one existing slot, with relative period, positive duration, and maximum watts. Patch the period and selected slot fields. Preserve nominal power, sibling slots and other series. | Clear the selected series' slot data. A slot-level delete is unknown. |
+| `evse.operation.change_vehicle_power_curve` | Guard, `evse.coordination.curve.slots_present` | Select one writable curve series and one existing slot, with relative period, positive duration, and maximum watts. Patch the period and selected slot fields. Preserve nominal power, sibling slots and other series. | With the series selector alone, clear the selected series' slot data. With the series and slot selectors, delete only the selected slot. |
 | `evse.operation.change_vehicle_tariff_description` | Broker, `evse.coordination.tariff.description_present` | Select one writable tariff and supply a keyed tier, boundary and incentive description with their kinds, plus currency when applicable and established. Partial updates preserve unaddressed data. | Delete the selected description entry by tariff ID where the owner exposes that inverse. |
 | `evse.operation.change_vehicle_incentives` | Broker, `evse.coordination.tariff.values_present` | Select the writable tariff and a keyed relative interval with tier, boundary and incentive IDs. An admitted patch supplies an ordered pair of relative endpoints, one lower boundary matching the keyed description, an explicitly supplied upper boundary of the same kind when supported, and exactly one value of the selected incentive kind and unit. | Delete the selected values entry by tariff ID independently of the description. |
 
@@ -634,9 +634,17 @@ may also carry the nominal power and curve update-request flag. Description
 readback may also carry its update-request flag. A boolean presence
 candidate has a different FactKey and cannot confirm a patch.
 
-For deletion, the effect uses the operation's boolean presence fact, keyed
-by vehicle and root selector, with `equal` and expected `false`. For a curve
-deletion observe empty slot data for that series. For a tariff deletion
+A deletion uses `equal` and expected `false` on a boolean presence fact.
+Whole-series deletion uses `curve.slots_present` keyed by vehicle and series.
+Confirm whole-series deletion from a current observation of empty slot data.
+Single-slot deletion uses `curve.slot_present` keyed by vehicle, series and
+slot. Admit that deletion only against a currently observed slot of the
+qualified setting owner. Confirm from a current, qualified observation of
+that slot's absence. Other slots, series and vehicles stay outside the mutation
+scope. CEVC 1.0.1 §3.4.2 (cover 2019-07-01) and SPINE Protocol 1.3.0
+§§5.3.4.2 and 5.3.4.7.1 establish the native selection rule. The representation
+of the parent record after deleting its final slot remains unspecified here. [Native CEVC write scope][coord-native-write]
+For a tariff deletion
 require an authoritative read showing absence of the selected entry in the
 particular list. An omitted row, stale observation or acknowledgement leaves
 the effect unknown unless the evidence establishes the exact effect.
@@ -743,6 +751,7 @@ evse.coordination.curve.duration
 evse.coordination.curve.end
 evse.coordination.curve.maximum_power
 evse.coordination.curve.nominal_power
+evse.coordination.curve.slot_present
 evse.coordination.curve.slot_record
 evse.coordination.curve.slots_present
 evse.coordination.curve.start
@@ -812,6 +821,7 @@ evse.operation.change_vehicle_tariff_description
 ```
 
 [coord-topology]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#entities
+[coord-native-write]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-remote-sources-v1.md#coordinated-ev-charging-writes
 [coord-actors]: https://github.com/Project-Helianthus/helianthus-docs-eebus/pull/201/files
 [coord-ev-leaf]: https://github.com/Project-Helianthus/helianthus-eebusreg/tree/main/driver/output/ev
 [coord-spine]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/protocols/spine-resources-1.3.0.md
