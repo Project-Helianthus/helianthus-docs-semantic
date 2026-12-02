@@ -1,0 +1,17 @@
+{
+  "build": {
+    "build_command": "go test -c -trimpath -o replay-modbus-gen3-managed-60-second-expiry.test ./cmd/gateway/",
+    "executable_sha256": "a4b7e221f9b195f3e6a60028d42e53ea4cb151e3b856b0cef638718aaf8b27c7",
+    "invocation": "replay-modbus-gen3-managed-60-second-expiry.test -test.run ^TestOracleSessionModbus$ -test.count=1 (working directory ./cmd/gateway/, session input in ORACLE_SESSION)",
+    "label": "replay executable built from the pinned production source plus harness-only entry files; not the shipped gateway CLI binary",
+    "source": {
+      "commit": "37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa",
+      "repository": "helianthus-ebusgateway"
+    },
+    "toolchain": "go version go1.26.2 darwin/arm64"
+  },
+  "format": "helianthus-oracle-session-provenance/1",
+  "reference": "current",
+  "session": "modbus-gen3-managed-60-second-expiry",
+  "session_sha256": "55b84963424611be90b40324c7a8c24730eb85966bad1eef406abdbb51d1a126"
+}

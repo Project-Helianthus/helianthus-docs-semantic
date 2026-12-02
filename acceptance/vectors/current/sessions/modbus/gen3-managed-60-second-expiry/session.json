@@ -1,0 +1,176 @@
+{
+  "format": "helianthus-oracle-session/1",
+  "session": "modbus-gen3-managed-60-second-expiry",
+  "reference": "current",
+  "scenario": "gen3-managed-60-second-expiry",
+  "description": "The pinned retained Gen3 owner accepts the synthetic set and readback after receipt. MCP, GraphQL and Prometheus sample the allocation before, at and after the 60-second timeout from the set acknowledgement.",
+  "harness": {
+    "entry": "gateway",
+    "package": "cmd/gateway",
+    "sources": "gateway-sessions",
+    "test": "TestOracleSessionModbus"
+  },
+  "fixtures": [
+    {
+      "path": "cmd/gateway/tesla_hsc_retained_owner_test.go",
+      "sha256": "7efa53b7a1c9b6af241066662026f455876c810a822647127bd761e3b8fdb452"
+    },
+    {
+      "path": "cmd/gateway/tesla_hsc_retained_owner.go",
+      "sha256": "627dbf6bc66d1e72e9c74e8600f65c17b965e0f5769dd2bbac4351ca8ffb8781"
+    },
+    {
+      "path": "cmd/gateway/portal_catalog_v1_test.go",
+      "sha256": "7d1f82e5e2f329bead3f6d147b92b6aa8bcaf6a740ca879f11d7208513df36d1"
+    }
+  ],
+  "clock": {
+    "kind": "simulated",
+    "anchor_unix": 1700000000
+  },
+  "state": {
+    "cache_seed": null
+  },
+  "input": {
+    "config": {
+      "Enabled": true,
+      "EndpointID": "tesla-hsc-public-a",
+      "AssetID": "asset:tesla-wc3-a",
+      "SourceID": "source:tesla-wc3-a",
+      "SourceEpoch": "epoch:tesla-wc3-a",
+      "ClockEpoch": "clock:tesla-wc3-a",
+      "EVSEID": "evse-a",
+      "ConnectorID": "connector-a",
+      "Profile": "wc3_24_44_3",
+      "DriverGeneration": 7,
+      "Node": 16
+    },
+    "graphql_query": "query SemanticEVSECurrent($request: m2m_current_snapshot_request!) { semantic_evse_current(request: $request) { snapshot evaluation selections projection } }",
+    "steps": [
+      {
+        "kind": "set-clock",
+        "name": "clock-owner-start",
+        "clock_wall": "2023-11-14T22:13:21.000000123Z",
+        "read_clock_ns": 0
+      },
+      {
+        "kind": "ingest-persistent",
+        "name": "persistent-current",
+        "persistent": {
+          "Exchange": {
+            "EndpointID": "tesla-hsc-public-a",
+            "SourceID": "source:tesla-wc3-a",
+            "SourceEpoch": "epoch:tesla-wc3-a",
+            "DriverGeneration": 7,
+            "Node": 16,
+            "OperationVersion": "wc3_24_44_3",
+            "Operation": "wc.configure_settings",
+            "CorrelationID": 1,
+            "RequestPayload": "CDIGOgQKAggQ",
+            "RequestADU": "EGQIMgY6BAoCCBDDzA==",
+            "ResponseFrames": [
+              {
+                "Payload": "CDIGQgQKAggQ",
+                "ADU": "EGQIMgZCBAoCCBDJtA=="
+              }
+            ],
+            "ReceiptWall": "2023-11-14T22:13:21.000000123Z",
+            "ReceiptMonotonic": 1000000000,
+            "TerminalOutcome": "success"
+          },
+          "MaxOutputCurrentAmps": 16
+        }
+      },
+      {
+        "kind": "set-clock",
+        "name": "clock-at-readback",
+        "clock_wall": "2023-11-14T22:13:52.000000123Z",
+        "read_clock_ns": 31000000000
+      },
+      {
+        "kind": "ingest-provisional",
+        "name": "set-and-retained-readback",
+        "provisional": {
+          "Set": {
+            "EndpointID": "tesla-hsc-public-a",
+            "SourceID": "source:tesla-wc3-a",
+            "SourceEpoch": "epoch:tesla-wc3-a",
+            "DriverGeneration": 7,
+            "Node": 16,
+            "OperationVersion": "wc3_24_44_3",
+            "Operation": "wc.set_provisional",
+            "CorrelationID": 2,
+            "RequestPayload": "DTILygEICgYIDBA8GAA=",
+            "RequestADU": "EGQNMgvKAQgKBggMEDwYAKqX",
+            "ResponseFrames": [
+              {
+                "Payload": "BTID0gEA",
+                "ADU": "EGQFMgPSAQD8vQ=="
+              }
+            ],
+            "ReceiptWall": "2023-11-14T22:13:22.000000123Z",
+            "ReceiptMonotonic": 2000000000,
+            "TerminalOutcome": "success"
+          },
+          "Readback": {
+            "EndpointID": "tesla-hsc-public-a",
+            "SourceID": "source:tesla-wc3-a",
+            "SourceEpoch": "epoch:tesla-wc3-a",
+            "DriverGeneration": 7,
+            "Node": 16,
+            "OperationVersion": "wc3_24_44_3",
+            "Operation": "wc.get_provisional",
+            "CorrelationID": 3,
+            "RequestPayload": "BTID2gEA",
+            "RequestADU": "EGQFMgPaAQB9fw==",
+            "ResponseFrames": [
+              {
+                "Payload": "DzIN4gEKCgYIDBA8GAAQIA==",
+                "ADU": "EGQPMg3iAQoKBggMEDwYABAg3+E="
+              }
+            ],
+            "ReceiptWall": "2023-11-14T22:13:52.000000123Z",
+            "ReceiptMonotonic": 32000000000,
+            "TerminalOutcome": "success"
+          },
+          "LimitCurrentMaxAmps": 12,
+          "LimitTimeoutSeconds": 60,
+          "InhibitCharging": false
+        }
+      },
+      {
+        "kind": "prometheus-read",
+        "name": "before",
+        "current_at": "2023-11-14T22:14:21.000000123Z"
+      },
+      {
+        "kind": "public-reads",
+        "name": "before",
+        "clock_wall": "2023-11-14T22:14:21.000000123Z",
+        "read_clock_ns": 60000000000
+      },
+      {
+        "kind": "prometheus-read",
+        "name": "at",
+        "current_at": "2023-11-14T22:14:22.000000123Z"
+      },
+      {
+        "kind": "public-reads",
+        "name": "at",
+        "clock_wall": "2023-11-14T22:14:22.000000123Z",
+        "read_clock_ns": 61000000000
+      },
+      {
+        "kind": "prometheus-read",
+        "name": "after",
+        "current_at": "2023-11-14T22:14:23.000000123Z"
+      },
+      {
+        "kind": "public-reads",
+        "name": "after",
+        "clock_wall": "2023-11-14T22:14:23.000000123Z",
+        "read_clock_ns": 62000000000
+      }
+    ]
+  }
+}

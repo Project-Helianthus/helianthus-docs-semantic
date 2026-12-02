@@ -1,0 +1,1927 @@
+{
+  "acquisitions": [],
+  "build": {
+    "build_command": "go test -c -trimpath -o replay-modbus-gen3-managed-60-second-expiry.test ./cmd/gateway/",
+    "invocation": "replay-modbus-gen3-managed-60-second-expiry.test -test.run ^TestOracleSessionModbus$ -test.count=1 (working directory ./cmd/gateway/, session input in ORACLE_SESSION)",
+    "label": "replay executable built from the pinned production source plus harness-only entry files; not the shipped gateway CLI binary",
+    "source": {
+      "commit": "37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa",
+      "repository": "helianthus-ebusgateway"
+    }
+  },
+  "format": "helianthus-oracle-session-output/1",
+  "outcomes": [
+    {
+      "epoch": "epoch:tesla-wc3-a",
+      "generation": 7,
+      "opens_active_endpoint": false,
+      "raw_active_transport_arm_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "step": "owner-start"
+    },
+    {
+      "clock_wall": "2023-11-14T22:13:21.000000123Z",
+      "kind": "set-clock",
+      "read_clock_ns": 0,
+      "step": "clock-owner-start"
+    },
+    {
+      "evidence": [
+        {
+          "CorrelationID": 1,
+          "DriverGeneration": 7,
+          "EndpointID": "tesla-hsc-public-a",
+          "Node": 16,
+          "Operation": "wc.configure_settings",
+          "OperationVersion": "wc3_24_44_3",
+          "ReceiptMonotonic": 1000000000,
+          "ReceiptWall": "2023-11-14T22:13:21.000000123Z",
+          "RequestADU": "EGQIMgY6BAoCCBDDzA==",
+          "RequestPayload": "CDIGOgQKAggQ",
+          "ResponseADUs": [
+            "EGQIMgZCBAoCCBDJtA=="
+          ],
+          "ResponsePayloads": [
+            "CDIGQgQKAggQ"
+          ],
+          "SourceEpoch": "epoch:tesla-wc3-a",
+          "SourceID": "source:tesla-wc3-a",
+          "TerminalOutcome": "success"
+        }
+      ],
+      "kind": "ingest-persistent",
+      "native": {
+        "persistent_max_output_current_amps": 16
+      },
+      "step": "persistent-current"
+    },
+    {
+      "clock_wall": "2023-11-14T22:13:52.000000123Z",
+      "kind": "set-clock",
+      "read_clock_ns": 31000000000,
+      "step": "clock-at-readback"
+    },
+    {
+      "evidence": [
+        {
+          "CorrelationID": 1,
+          "DriverGeneration": 7,
+          "EndpointID": "tesla-hsc-public-a",
+          "Node": 16,
+          "Operation": "wc.configure_settings",
+          "OperationVersion": "wc3_24_44_3",
+          "ReceiptMonotonic": 1000000000,
+          "ReceiptWall": "2023-11-14T22:13:21.000000123Z",
+          "RequestADU": "EGQIMgY6BAoCCBDDzA==",
+          "RequestPayload": "CDIGOgQKAggQ",
+          "ResponseADUs": [
+            "EGQIMgZCBAoCCBDJtA=="
+          ],
+          "ResponsePayloads": [
+            "CDIGQgQKAggQ"
+          ],
+          "SourceEpoch": "epoch:tesla-wc3-a",
+          "SourceID": "source:tesla-wc3-a",
+          "TerminalOutcome": "success"
+        },
+        {
+          "CorrelationID": 2,
+          "DriverGeneration": 7,
+          "EndpointID": "tesla-hsc-public-a",
+          "Node": 16,
+          "Operation": "wc.set_provisional",
+          "OperationVersion": "wc3_24_44_3",
+          "ReceiptMonotonic": 2000000000,
+          "ReceiptWall": "2023-11-14T22:13:22.000000123Z",
+          "RequestADU": "EGQNMgvKAQgKBggMEDwYAKqX",
+          "RequestPayload": "DTILygEICgYIDBA8GAA=",
+          "ResponseADUs": [
+            "EGQFMgPSAQD8vQ=="
+          ],
+          "ResponsePayloads": [
+            "BTID0gEA"
+          ],
+          "SourceEpoch": "epoch:tesla-wc3-a",
+          "SourceID": "source:tesla-wc3-a",
+          "TerminalOutcome": "success"
+        },
+        {
+          "CorrelationID": 3,
+          "DriverGeneration": 7,
+          "EndpointID": "tesla-hsc-public-a",
+          "Node": 16,
+          "Operation": "wc.get_provisional",
+          "OperationVersion": "wc3_24_44_3",
+          "ReceiptMonotonic": 32000000000,
+          "ReceiptWall": "2023-11-14T22:13:52.000000123Z",
+          "RequestADU": "EGQFMgPaAQB9fw==",
+          "RequestPayload": "BTID2gEA",
+          "ResponseADUs": [
+            "EGQPMg3iAQoKBggMEDwYABAg3+E="
+          ],
+          "ResponsePayloads": [
+            "DzIN4gEKCgYIDBA8GAAQIA=="
+          ],
+          "SourceEpoch": "epoch:tesla-wc3-a",
+          "SourceID": "source:tesla-wc3-a",
+          "TerminalOutcome": "success"
+        }
+      ],
+      "kind": "ingest-provisional",
+      "native": {
+        "persistent_max_output_current_amps": 16,
+        "provisional_limit_current_max_amps": 12,
+        "provisional_limit_timeout_seconds": 60
+      },
+      "step": "set-and-retained-readback"
+    }
+  ],
+  "public_outputs": [
+    {
+      "available": true,
+      "body": "# HELP helianthus_semantic_projection_available Detached SemReg projection availability for this Prometheus target.\n# TYPE helianthus_semantic_projection_available gauge\n# HELP helianthus_semantic_projection_item Current requested SemReg projection outcome.\n# TYPE helianthus_semantic_projection_item gauge\n# HELP helianthus_semantic_fact_state Current SemReg fact quality, effective availability, and freshness state.\n# TYPE helianthus_semantic_fact_state gauge\n# HELP helianthus_semantic_fact_value Current fresh qualified numeric or boolean SemReg fact value.\n# TYPE helianthus_semantic_fact_value gauge\n# HELP helianthus_semantic_evidence_age Age of selected SemReg evidence when wall clocks are comparable.\n# TYPE helianthus_semantic_evidence_age gauge\n# HELP helianthus_semantic_open_conflicts Open conflicts on the detached SemReg fact envelope.\n# TYPE helianthus_semantic_open_conflicts gauge\n# HELP helianthus_semantic_projection_loss Loss kinds declared by the detached SemReg projection.\n# TYPE helianthus_semantic_projection_loss gauge\n# HELP helianthus_semantic_render_overflow Semantic metrics omitted because the fixed renderer series budget was reached or input was invalid.\n# TYPE helianthus_semantic_render_overflow gauge\nhelianthus_semantic_projection_available{domain=\"evse\"} 1\nhelianthus_semantic_projection_item{domain=\"evse\",item=\"evse.limit.allocated_current\",outcome=\"exact\"} 1\nhelianthus_semantic_fact_state{availability=\"available\",connector=\"connector_1\",dimension=\"connector\",domain=\"evse\",fact_id=\"evse.limit.allocated_current\",freshness=\"fresh\",pack=\"helianthus.pack.evse\",promotion=\"promoted\",qualification=\"qualified\",quality=\"good\"} 1\nhelianthus_semantic_open_conflicts{connector=\"connector_1\",dimension=\"connector\",domain=\"evse\",fact_id=\"evse.limit.allocated_current\",pack=\"helianthus.pack.evse\"} 0\nhelianthus_semantic_evidence_age{connector=\"connector_1\",dimension=\"connector\",domain=\"evse\",fact_id=\"evse.limit.allocated_current\",pack=\"helianthus.pack.evse\",unit=\"seconds\"} 59\nhelianthus_semantic_fact_value{connector=\"connector_1\",dimension=\"connector\",domain=\"evse\",fact_id=\"evse.limit.allocated_current\",pack=\"helianthus.pack.evse\",unit=\"unit.ampere\"} 12\nhelianthus_semantic_projection_item{domain=\"evse\",item=\"evse.limit.configured_current\",outcome=\"exact\"} 1\nhelianthus_semantic_fact_state{availability=\"degraded\",dimension=\"evse\",domain=\"evse\",fact_id=\"evse.limit.configured_current\",freshness=\"stale\",pack=\"helianthus.pack.evse\",promotion=\"promoted\",qualification=\"qualified\",quality=\"good\"} 1\nhelianthus_semantic_open_conflicts{dimension=\"evse\",domain=\"evse\",fact_id=\"evse.limit.configured_current\",pack=\"helianthus.pack.evse\"} 0\nhelianthus_semantic_evidence_age{dimension=\"evse\",domain=\"evse\",fact_id=\"evse.limit.configured_current\",pack=\"helianthus.pack.evse\",unit=\"seconds\"} 60\n",
+      "kind": "prometheus-read",
+      "step": "before"
+    },
+    {
+      "body": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"data\":{\"evaluation\":{\"contract\":\"helianthus.semantic.evaluation/v1\",\"snapshot_id\":\"sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29\",\"revisions\":{\"semantic\":\"2\",\"identity\":\"1\",\"facts\":\"2\",\"services\":\"1\",\"capabilities\":\"2\"},\"context\":{\"evaluated_at\":{\"unix_nanoseconds\":\"1700000061000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"evaluate_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"61000000000\"}},\"facts\":[{\"candidate_id\":\"candidate:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0\",\"candidate_revision\":\"1\",\"freshness\":\"fresh\",\"effective_availability\":\"available\"},{\"candidate_id\":\"candidate:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5\",\"candidate_revision\":\"2\",\"freshness\":\"stale\",\"effective_availability\":\"degraded\"}],\"evaluation_digest\":\"sha256:003ea123719dc3bab2515ac35ad640ee58619fdb213b8cb6cc594e596ff8cafa\"},\"projection\":{\"contract\":\"helianthus.semantic.projection/v1\",\"manifest\":{\"target_id\":\"target:gateway-semantic-evse\",\"target_version\":\"1.0.0\",\"kernel_version\":\"helianthus.semantic.kernel/v1\",\"pack_versions\":[{\"id\":\"helianthus.pack.evse\",\"version\":\"1.0.0\"}],\"mapping_revision\":\"1\"},\"snapshot_id\":\"sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29\",\"revisions\":{\"semantic\":\"2\",\"identity\":\"1\",\"facts\":\"2\",\"services\":\"1\",\"capabilities\":\"2\"},\"requested\":[{\"item_id\":\"evse.limit.allocated_current\",\"kind\":\"fact\"},{\"item_id\":\"evse.limit.configured_current\",\"kind\":\"fact\"}],\"dispositions\":[{\"kind\":\"fact\",\"item_id\":\"evse.limit.allocated_current\",\"outcome\":\"exact\",\"source_keys\":[{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.allocated_current\",\"dimensions\":[{\"id\":\"evse.dimension.connector\",\"value\":{\"kind\":\"text\",\"text\":\"connector-a\"}}]}],\"loss\":[]},{\"kind\":\"fact\",\"item_id\":\"evse.limit.configured_current\",\"outcome\":\"exact\",\"source_keys\":[{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.configured_current\",\"dimensions\":[{\"id\":\"evse.dimension.evse\",\"value\":{\"kind\":\"text\",\"text\":\"evse-a\"}}]}],\"loss\":[]}]},\"selections\":[],\"snapshot\":{\"contract\":\"helianthus.semantic.kernel/v1\",\"snapshot_id\":\"sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29\",\"asset_id\":\"asset:tesla-wc3-a\",\"revisions\":{\"semantic\":\"2\",\"identity\":\"1\",\"facts\":\"2\",\"services\":\"1\",\"capabilities\":\"2\"},\"evaluated_at\":{\"unix_nanoseconds\":\"1700000032000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"evaluate_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"32000000000\"},\"sources\":[{\"source_id\":\"source:tesla-wc3-a\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"protocol_id\":\"modbus_fc100\",\"profile_id\":\"tesla.wc3.24_44_3.current_limit\",\"profile_version\":\"24.44.3\",\"registry_evidence\":{\"owner\":\"helianthus.pack.evse\",\"kind\":\"registry.tesla.wc3_24_44_3\",\"digest\":\"sha256:27cae51d0725b8833c5255f6c32492c9350ab17b1dbeb476ea22afb5d6b85dcb\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"},\"started_at\":{\"unix_nanoseconds\":\"1700000001000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"state\":\"current\",\"revision\":\"1\"}],\"bindings\":[{\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"asset_id\":\"asset:tesla-wc3-a\",\"source_id\":\"source:tesla-wc3-a\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"native_resource\":{\"owner\":\"helianthus.pack.evse\",\"kind\":\"registry.tesla.wc3_24_44_3\",\"digest\":\"sha256:27cae51d0725b8833c5255f6c32492c9350ab17b1dbeb476ea22afb5d6b85dcb\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"},\"state\":\"current\",\"revision\":\"1\"}],\"identity_links\":[{\"asset_id\":\"asset:tesla-wc3-a\",\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"state\":\"qualified\",\"basis\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit\",\"digest\":\"sha256:77a7faebc3635e779690a93883000edaae0f6311da8263260d7e48c79fe425c6\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}],\"revision\":\"1\"}],\"facts\":[{\"asset_id\":\"asset:tesla-wc3-a\",\"key\":{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.allocated_current\",\"dimensions\":[{\"id\":\"evse.dimension.connector\",\"value\":{\"kind\":\"text\",\"text\":\"connector-a\"}}]},\"candidates\":[{\"candidate_id\":\"candidate:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0\",\"key\":{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.allocated_current\",\"dimensions\":[{\"id\":\"evse.dimension.connector\",\"value\":{\"kind\":\"text\",\"text\":\"connector-a\"}}]},\"value\":{\"kind\":\"quantity\",\"quantity\":{\"number\":{\"coefficient\":\"12\",\"exponent10\":0},\"unit\":\"unit.ampere\"}},\"quality\":{\"assertion\":\"observed\",\"qualification\":\"qualified\",\"promotion\":\"promoted\",\"validity\":\"good\",\"availability\":\"available\",\"freshness\":\"fresh\",\"reasons\":[]},\"times\":{\"received_at\":{\"unix_nanoseconds\":\"1700000002000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"receipt_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"2000000000\"},\"evaluated_at\":{\"unix_nanoseconds\":\"1700000032000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"evaluate_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"32000000000\"}},\"freshness_policy\":{\"policy_id\":\"policy:tesla-wc3-native-receipt\",\"version\":\"1.0.0\",\"fresh_for_ns\":\"60000000000\",\"retain_for_ns\":\"60000000001\",\"max_wall_uncertainty_ns\":\"0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"origin\":{\"origin_id\":\"origin:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0\",\"kind\":\"native_observation\",\"source_id\":\"source:tesla-wc3-a\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit\",\"digest\":\"sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}]},\"evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit\",\"digest\":\"sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}],\"revision\":\"1\"}],\"conflicts\":[],\"revision\":\"1\"},{\"asset_id\":\"asset:tesla-wc3-a\",\"key\":{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.configured_current\",\"dimensions\":[{\"id\":\"evse.dimension.evse\",\"value\":{\"kind\":\"text\",\"text\":\"evse-a\"}}]},\"candidates\":[{\"candidate_id\":\"candidate:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5\",\"key\":{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.configured_current\",\"dimensions\":[{\"id\":\"evse.dimension.evse\",\"value\":{\"kind\":\"text\",\"text\":\"evse-a\"}}]},\"value\":{\"kind\":\"quantity\",\"quantity\":{\"number\":{\"coefficient\":\"16\",\"exponent10\":0},\"unit\":\"unit.ampere\"}},\"quality\":{\"assertion\":\"observed\",\"qualification\":\"qualified\",\"promotion\":\"promoted\",\"validity\":\"good\",\"availability\":\"available\",\"freshness\":\"fresh\",\"reasons\":[]},\"times\":{\"received_at\":{\"unix_nanoseconds\":\"1700000001000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"receipt_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"1000000000\"},\"evaluated_at\":{\"unix_nanoseconds\":\"1700000032000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"evaluate_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"32000000000\"}},\"freshness_policy\":{\"policy_id\":\"policy:tesla-wc3-native-receipt\",\"version\":\"1.0.0\",\"fresh_for_ns\":\"60000000000\",\"retain_for_ns\":\"300000000000\",\"max_wall_uncertainty_ns\":\"0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"origin\":{\"origin_id\":\"origin:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5\",\"kind\":\"native_observation\",\"source_id\":\"source:tesla-wc3-a\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit\",\"digest\":\"sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}]},\"evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit\",\"digest\":\"sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}],\"revision\":\"2\"}],\"conflicts\":[],\"revision\":\"2\"}],\"services\":[{\"instance_id\":\"service:tesla-wc3:03ae485218190fab9d8ce3446238532a\",\"asset_id\":\"asset:tesla-wc3-a\",\"definition\":{\"pack\":{\"id\":\"helianthus.pack.evse\",\"version\":\"1.0.0\"},\"id\":\"evse.service.connector\",\"version\":\"1.0.0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"qualification\":\"qualified\",\"availability\":\"available\",\"revision\":\"1\"},{\"instance_id\":\"service:tesla-wc3:6edd3058a1b32972e7b33fe9e4d0822f\",\"asset_id\":\"asset:tesla-wc3-a\",\"definition\":{\"pack\":{\"id\":\"helianthus.pack.evse\",\"version\":\"1.0.0\"},\"id\":\"evse.service.evse\",\"version\":\"1.0.0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"qualification\":\"qualified\",\"availability\":\"available\",\"revision\":\"1\"}],\"capabilities\":[{\"instance_id\":\"capability:tesla-wc3:272930c2222f87a9659d70da89c63223\",\"asset_id\":\"asset:tesla-wc3-a\",\"service_instance\":\"service:tesla-wc3:6edd3058a1b32972e7b33fe9e4d0822f\",\"definition\":{\"pack\":{\"id\":\"helianthus.pack.evse\",\"version\":\"1.0.0\"},\"id\":\"evse.capability.read.evse\",\"version\":\"1.0.0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"qualification\":\"qualified\",\"availability\":\"available\",\"constraints\":[],\"activation_evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit.persistent\",\"digest\":\"sha256:3deef7dc0f52b1bfefc55c1d26e1f6e7f21c3f0b28b521222ff9e2ac99216484\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"},{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit.provisional\",\"digest\":\"sha256:0654a7351e5781219fdf517b01604d77c6a606dd527462bb00ed422f602b6c1a\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}],\"revision\":\"2\"},{\"instance_id\":\"capability:tesla-wc3:d6814720e2e57f7af65acf5b9c411c38\",\"asset_id\":\"asset:tesla-wc3-a\",\"service_instance\":\"service:tesla-wc3:03ae485218190fab9d8ce3446238532a\",\"definition\":{\"pack\":{\"id\":\"helianthus.pack.evse\",\"version\":\"1.0.0\"},\"id\":\"evse.capability.read.connector\",\"version\":\"1.0.0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"qualification\":\"qualified\",\"availability\":\"available\",\"constraints\":[],\"activation_evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit.persistent\",\"digest\":\"sha256:3deef7dc0f52b1bfefc55c1d26e1f6e7f21c3f0b28b521222ff9e2ac99216484\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"},{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit.provisional\",\"digest\":\"sha256:0654a7351e5781219fdf517b01604d77c6a606dd527462bb00ed422f602b6c1a\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}],\"revision\":\"2\"}],\"fences\":[],\"cursors\":[{\"source_id\":\"source:tesla-wc3-a\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"last_sequence\":\"2\",\"last_batch_digest\":\"sha256:c7cfe16e7c8ac2c3565853372ee061681dae8f3ca8644fdf7be23c96860809b5\",\"fenced\":false}]}},\"error\":null,\"meta\":{\"consistency\":{\"mode\":\"EVALUATED_SEMREG_PUBLICATION\"},\"contract\":{\"major\":1,\"minor\":0,\"name\":\"helianthus-modbus-mcp\"},\"data_hash\":\"157eda7adad79ab6d763997ef36777851c9fa84c41bb5c70b17366bebb93e791\",\"data_timestamp\":\"2023-11-14T22:14:21.000000123Z\",\"limits\":{\"identity_max_bytes\":128,\"raw_read_max_words\":125,\"raw_read_window_milliseconds\":1000,\"raw_reads_per_window\":4}}}",
+              "type": "text"
+            }
+          ],
+          "isError": false
+        }
+      },
+      "epoch": "epoch:tesla-wc3-a",
+      "generation": 7,
+      "read": "mcp tools/call semantic_v1_evse_current_get",
+      "status": 200,
+      "step": "before"
+    },
+    {
+      "body": {
+        "data": {
+          "semantic_evse_current": {
+            "evaluation": {
+              "context": {
+                "evaluate_monotonic": {
+                  "clock_epoch_id": "clock:tesla-wc3-a",
+                  "nanoseconds": "61000000000"
+                },
+                "evaluated_at": {
+                  "clock_id": "wall.utc",
+                  "uncertainty_ns": "0",
+                  "unix_nanoseconds": "1700000061000000123"
+                }
+              },
+              "contract": "helianthus.semantic.evaluation/v1",
+              "evaluation_digest": "sha256:003ea123719dc3bab2515ac35ad640ee58619fdb213b8cb6cc594e596ff8cafa",
+              "facts": [
+                {
+                  "candidate_id": "candidate:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0",
+                  "candidate_revision": "1",
+                  "effective_availability": "available",
+                  "freshness": "fresh"
+                },
+                {
+                  "candidate_id": "candidate:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5",
+                  "candidate_revision": "2",
+                  "effective_availability": "degraded",
+                  "freshness": "stale"
+                }
+              ],
+              "revisions": {
+                "capabilities": "2",
+                "facts": "2",
+                "identity": "1",
+                "semantic": "2",
+                "services": "1"
+              },
+              "snapshot_id": "sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29"
+            },
+            "projection": {
+              "contract": "helianthus.semantic.projection/v1",
+              "dispositions": [
+                {
+                  "item_id": "evse.limit.allocated_current",
+                  "kind": "fact",
+                  "loss": [],
+                  "outcome": "exact",
+                  "source_keys": [
+                    {
+                      "dimensions": [
+                        {
+                          "id": "evse.dimension.connector",
+                          "value": {
+                            "kind": "text",
+                            "text": "connector-a"
+                          }
+                        }
+                      ],
+                      "fact_id": "evse.limit.allocated_current",
+                      "pack_id": "helianthus.pack.evse",
+                      "pack_version": "1.0.0"
+                    }
+                  ]
+                },
+                {
+                  "item_id": "evse.limit.configured_current",
+                  "kind": "fact",
+                  "loss": [],
+                  "outcome": "exact",
+                  "source_keys": [
+                    {
+                      "dimensions": [
+                        {
+                          "id": "evse.dimension.evse",
+                          "value": {
+                            "kind": "text",
+                            "text": "evse-a"
+                          }
+                        }
+                      ],
+                      "fact_id": "evse.limit.configured_current",
+                      "pack_id": "helianthus.pack.evse",
+                      "pack_version": "1.0.0"
+                    }
+                  ]
+                }
+              ],
+              "manifest": {
+                "kernel_version": "helianthus.semantic.kernel/v1",
+                "mapping_revision": "1",
+                "pack_versions": [
+                  {
+                    "id": "helianthus.pack.evse",
+                    "version": "1.0.0"
+                  }
+                ],
+                "target_id": "target:gateway-semantic-evse",
+                "target_version": "1.0.0"
+              },
+              "requested": [
+                {
+                  "item_id": "evse.limit.allocated_current",
+                  "kind": "fact"
+                },
+                {
+                  "item_id": "evse.limit.configured_current",
+                  "kind": "fact"
+                }
+              ],
+              "revisions": {
+                "capabilities": "2",
+                "facts": "2",
+                "identity": "1",
+                "semantic": "2",
+                "services": "1"
+              },
+              "snapshot_id": "sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29"
+            },
+            "selections": [],
+            "snapshot": {
+              "asset_id": "asset:tesla-wc3-a",
+              "bindings": [
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "driver_generation": "7",
+                  "native_resource": {
+                    "access": "authorized",
+                    "contract": "helianthus.semantic.kernel/v1",
+                    "digest": "sha256:27cae51d0725b8833c5255f6c32492c9350ab17b1dbeb476ea22afb5d6b85dcb",
+                    "kind": "registry.tesla.wc3_24_44_3",
+                    "owner": "helianthus.pack.evse",
+                    "redaction": "metadata_only"
+                  },
+                  "revision": "1",
+                  "source_epoch_id": "epoch:tesla-wc3-a",
+                  "source_id": "source:tesla-wc3-a",
+                  "state": "current"
+                }
+              ],
+              "capabilities": [
+                {
+                  "activation_evidence": [
+                    {
+                      "access": "authorized",
+                      "contract": "helianthus.semantic.kernel/v1",
+                      "digest": "sha256:3deef7dc0f52b1bfefc55c1d26e1f6e7f21c3f0b28b521222ff9e2ac99216484",
+                      "kind": "native.tesla.wc3.current_limit.persistent",
+                      "owner": "helianthus.pack.evse",
+                      "redaction": "metadata_only"
+                    },
+                    {
+                      "access": "authorized",
+                      "contract": "helianthus.semantic.kernel/v1",
+                      "digest": "sha256:0654a7351e5781219fdf517b01604d77c6a606dd527462bb00ed422f602b6c1a",
+                      "kind": "native.tesla.wc3.current_limit.provisional",
+                      "owner": "helianthus.pack.evse",
+                      "redaction": "metadata_only"
+                    }
+                  ],
+                  "asset_id": "asset:tesla-wc3-a",
+                  "availability": "available",
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "constraints": [],
+                  "definition": {
+                    "id": "evse.capability.read.evse",
+                    "pack": {
+                      "id": "helianthus.pack.evse",
+                      "version": "1.0.0"
+                    },
+                    "version": "1.0.0"
+                  },
+                  "driver_generation": "7",
+                  "instance_id": "capability:tesla-wc3:272930c2222f87a9659d70da89c63223",
+                  "qualification": "qualified",
+                  "revision": "2",
+                  "service_instance": "service:tesla-wc3:6edd3058a1b32972e7b33fe9e4d0822f",
+                  "source_epoch_id": "epoch:tesla-wc3-a"
+                },
+                {
+                  "activation_evidence": [
+                    {
+                      "access": "authorized",
+                      "contract": "helianthus.semantic.kernel/v1",
+                      "digest": "sha256:3deef7dc0f52b1bfefc55c1d26e1f6e7f21c3f0b28b521222ff9e2ac99216484",
+                      "kind": "native.tesla.wc3.current_limit.persistent",
+                      "owner": "helianthus.pack.evse",
+                      "redaction": "metadata_only"
+                    },
+                    {
+                      "access": "authorized",
+                      "contract": "helianthus.semantic.kernel/v1",
+                      "digest": "sha256:0654a7351e5781219fdf517b01604d77c6a606dd527462bb00ed422f602b6c1a",
+                      "kind": "native.tesla.wc3.current_limit.provisional",
+                      "owner": "helianthus.pack.evse",
+                      "redaction": "metadata_only"
+                    }
+                  ],
+                  "asset_id": "asset:tesla-wc3-a",
+                  "availability": "available",
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "constraints": [],
+                  "definition": {
+                    "id": "evse.capability.read.connector",
+                    "pack": {
+                      "id": "helianthus.pack.evse",
+                      "version": "1.0.0"
+                    },
+                    "version": "1.0.0"
+                  },
+                  "driver_generation": "7",
+                  "instance_id": "capability:tesla-wc3:d6814720e2e57f7af65acf5b9c411c38",
+                  "qualification": "qualified",
+                  "revision": "2",
+                  "service_instance": "service:tesla-wc3:03ae485218190fab9d8ce3446238532a",
+                  "source_epoch_id": "epoch:tesla-wc3-a"
+                }
+              ],
+              "contract": "helianthus.semantic.kernel/v1",
+              "cursors": [
+                {
+                  "driver_generation": "7",
+                  "fenced": false,
+                  "last_batch_digest": "sha256:c7cfe16e7c8ac2c3565853372ee061681dae8f3ca8644fdf7be23c96860809b5",
+                  "last_sequence": "2",
+                  "source_epoch_id": "epoch:tesla-wc3-a",
+                  "source_id": "source:tesla-wc3-a"
+                }
+              ],
+              "evaluate_monotonic": {
+                "clock_epoch_id": "clock:tesla-wc3-a",
+                "nanoseconds": "32000000000"
+              },
+              "evaluated_at": {
+                "clock_id": "wall.utc",
+                "uncertainty_ns": "0",
+                "unix_nanoseconds": "1700000032000000123"
+              },
+              "facts": [
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "candidates": [
+                    {
+                      "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                      "candidate_id": "candidate:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0",
+                      "driver_generation": "7",
+                      "evidence": [
+                        {
+                          "access": "authorized",
+                          "contract": "helianthus.semantic.kernel/v1",
+                          "digest": "sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0",
+                          "kind": "native.tesla.wc3.current_limit",
+                          "owner": "helianthus.pack.evse",
+                          "redaction": "metadata_only"
+                        }
+                      ],
+                      "freshness_policy": {
+                        "fresh_for_ns": "60000000000",
+                        "max_wall_uncertainty_ns": "0",
+                        "policy_id": "policy:tesla-wc3-native-receipt",
+                        "retain_for_ns": "60000000001",
+                        "version": "1.0.0"
+                      },
+                      "key": {
+                        "dimensions": [
+                          {
+                            "id": "evse.dimension.connector",
+                            "value": {
+                              "kind": "text",
+                              "text": "connector-a"
+                            }
+                          }
+                        ],
+                        "fact_id": "evse.limit.allocated_current",
+                        "pack_id": "helianthus.pack.evse",
+                        "pack_version": "1.0.0"
+                      },
+                      "origin": {
+                        "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                        "evidence": [
+                          {
+                            "access": "authorized",
+                            "contract": "helianthus.semantic.kernel/v1",
+                            "digest": "sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0",
+                            "kind": "native.tesla.wc3.current_limit",
+                            "owner": "helianthus.pack.evse",
+                            "redaction": "metadata_only"
+                          }
+                        ],
+                        "kind": "native_observation",
+                        "origin_id": "origin:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0",
+                        "source_epoch_id": "epoch:tesla-wc3-a",
+                        "source_id": "source:tesla-wc3-a"
+                      },
+                      "quality": {
+                        "assertion": "observed",
+                        "availability": "available",
+                        "freshness": "fresh",
+                        "promotion": "promoted",
+                        "qualification": "qualified",
+                        "reasons": [],
+                        "validity": "good"
+                      },
+                      "revision": "1",
+                      "source_epoch_id": "epoch:tesla-wc3-a",
+                      "times": {
+                        "evaluate_monotonic": {
+                          "clock_epoch_id": "clock:tesla-wc3-a",
+                          "nanoseconds": "32000000000"
+                        },
+                        "evaluated_at": {
+                          "clock_id": "wall.utc",
+                          "uncertainty_ns": "0",
+                          "unix_nanoseconds": "1700000032000000123"
+                        },
+                        "receipt_monotonic": {
+                          "clock_epoch_id": "clock:tesla-wc3-a",
+                          "nanoseconds": "2000000000"
+                        },
+                        "received_at": {
+                          "clock_id": "wall.utc",
+                          "uncertainty_ns": "0",
+                          "unix_nanoseconds": "1700000002000000123"
+                        }
+                      },
+                      "value": {
+                        "kind": "quantity",
+                        "quantity": {
+                          "number": {
+                            "coefficient": "12",
+                            "exponent10": 0
+                          },
+                          "unit": "unit.ampere"
+                        }
+                      }
+                    }
+                  ],
+                  "conflicts": [],
+                  "key": {
+                    "dimensions": [
+                      {
+                        "id": "evse.dimension.connector",
+                        "value": {
+                          "kind": "text",
+                          "text": "connector-a"
+                        }
+                      }
+                    ],
+                    "fact_id": "evse.limit.allocated_current",
+                    "pack_id": "helianthus.pack.evse",
+                    "pack_version": "1.0.0"
+                  },
+                  "revision": "1"
+                },
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "candidates": [
+                    {
+                      "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                      "candidate_id": "candidate:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5",
+                      "driver_generation": "7",
+                      "evidence": [
+                        {
+                          "access": "authorized",
+                          "contract": "helianthus.semantic.kernel/v1",
+                          "digest": "sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0",
+                          "kind": "native.tesla.wc3.current_limit",
+                          "owner": "helianthus.pack.evse",
+                          "redaction": "metadata_only"
+                        }
+                      ],
+                      "freshness_policy": {
+                        "fresh_for_ns": "60000000000",
+                        "max_wall_uncertainty_ns": "0",
+                        "policy_id": "policy:tesla-wc3-native-receipt",
+                        "retain_for_ns": "300000000000",
+                        "version": "1.0.0"
+                      },
+                      "key": {
+                        "dimensions": [
+                          {
+                            "id": "evse.dimension.evse",
+                            "value": {
+                              "kind": "text",
+                              "text": "evse-a"
+                            }
+                          }
+                        ],
+                        "fact_id": "evse.limit.configured_current",
+                        "pack_id": "helianthus.pack.evse",
+                        "pack_version": "1.0.0"
+                      },
+                      "origin": {
+                        "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                        "evidence": [
+                          {
+                            "access": "authorized",
+                            "contract": "helianthus.semantic.kernel/v1",
+                            "digest": "sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0",
+                            "kind": "native.tesla.wc3.current_limit",
+                            "owner": "helianthus.pack.evse",
+                            "redaction": "metadata_only"
+                          }
+                        ],
+                        "kind": "native_observation",
+                        "origin_id": "origin:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5",
+                        "source_epoch_id": "epoch:tesla-wc3-a",
+                        "source_id": "source:tesla-wc3-a"
+                      },
+                      "quality": {
+                        "assertion": "observed",
+                        "availability": "available",
+                        "freshness": "fresh",
+                        "promotion": "promoted",
+                        "qualification": "qualified",
+                        "reasons": [],
+                        "validity": "good"
+                      },
+                      "revision": "2",
+                      "source_epoch_id": "epoch:tesla-wc3-a",
+                      "times": {
+                        "evaluate_monotonic": {
+                          "clock_epoch_id": "clock:tesla-wc3-a",
+                          "nanoseconds": "32000000000"
+                        },
+                        "evaluated_at": {
+                          "clock_id": "wall.utc",
+                          "uncertainty_ns": "0",
+                          "unix_nanoseconds": "1700000032000000123"
+                        },
+                        "receipt_monotonic": {
+                          "clock_epoch_id": "clock:tesla-wc3-a",
+                          "nanoseconds": "1000000000"
+                        },
+                        "received_at": {
+                          "clock_id": "wall.utc",
+                          "uncertainty_ns": "0",
+                          "unix_nanoseconds": "1700000001000000123"
+                        }
+                      },
+                      "value": {
+                        "kind": "quantity",
+                        "quantity": {
+                          "number": {
+                            "coefficient": "16",
+                            "exponent10": 0
+                          },
+                          "unit": "unit.ampere"
+                        }
+                      }
+                    }
+                  ],
+                  "conflicts": [],
+                  "key": {
+                    "dimensions": [
+                      {
+                        "id": "evse.dimension.evse",
+                        "value": {
+                          "kind": "text",
+                          "text": "evse-a"
+                        }
+                      }
+                    ],
+                    "fact_id": "evse.limit.configured_current",
+                    "pack_id": "helianthus.pack.evse",
+                    "pack_version": "1.0.0"
+                  },
+                  "revision": "2"
+                }
+              ],
+              "fences": [],
+              "identity_links": [
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "basis": [
+                    {
+                      "access": "authorized",
+                      "contract": "helianthus.semantic.kernel/v1",
+                      "digest": "sha256:77a7faebc3635e779690a93883000edaae0f6311da8263260d7e48c79fe425c6",
+                      "kind": "native.tesla.wc3.current_limit",
+                      "owner": "helianthus.pack.evse",
+                      "redaction": "metadata_only"
+                    }
+                  ],
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "revision": "1",
+                  "state": "qualified"
+                }
+              ],
+              "revisions": {
+                "capabilities": "2",
+                "facts": "2",
+                "identity": "1",
+                "semantic": "2",
+                "services": "1"
+              },
+              "services": [
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "availability": "available",
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "definition": {
+                    "id": "evse.service.connector",
+                    "pack": {
+                      "id": "helianthus.pack.evse",
+                      "version": "1.0.0"
+                    },
+                    "version": "1.0.0"
+                  },
+                  "driver_generation": "7",
+                  "instance_id": "service:tesla-wc3:03ae485218190fab9d8ce3446238532a",
+                  "qualification": "qualified",
+                  "revision": "1",
+                  "source_epoch_id": "epoch:tesla-wc3-a"
+                },
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "availability": "available",
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "definition": {
+                    "id": "evse.service.evse",
+                    "pack": {
+                      "id": "helianthus.pack.evse",
+                      "version": "1.0.0"
+                    },
+                    "version": "1.0.0"
+                  },
+                  "driver_generation": "7",
+                  "instance_id": "service:tesla-wc3:6edd3058a1b32972e7b33fe9e4d0822f",
+                  "qualification": "qualified",
+                  "revision": "1",
+                  "source_epoch_id": "epoch:tesla-wc3-a"
+                }
+              ],
+              "snapshot_id": "sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29",
+              "sources": [
+                {
+                  "profile_id": "tesla.wc3.24_44_3.current_limit",
+                  "profile_version": "24.44.3",
+                  "protocol_id": "modbus_fc100",
+                  "registry_evidence": {
+                    "access": "authorized",
+                    "contract": "helianthus.semantic.kernel/v1",
+                    "digest": "sha256:27cae51d0725b8833c5255f6c32492c9350ab17b1dbeb476ea22afb5d6b85dcb",
+                    "kind": "registry.tesla.wc3_24_44_3",
+                    "owner": "helianthus.pack.evse",
+                    "redaction": "metadata_only"
+                  },
+                  "revision": "1",
+                  "source_epoch_id": "epoch:tesla-wc3-a",
+                  "source_id": "source:tesla-wc3-a",
+                  "started_at": {
+                    "clock_id": "wall.utc",
+                    "uncertainty_ns": "0",
+                    "unix_nanoseconds": "1700000001000000123"
+                  },
+                  "state": "current"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "epoch": "epoch:tesla-wc3-a",
+      "generation": 7,
+      "read": "m2m graphql semantic_evse_current",
+      "status": 200,
+      "step": "before"
+    },
+    {
+      "available": true,
+      "body": "# HELP helianthus_semantic_projection_available Detached SemReg projection availability for this Prometheus target.\n# TYPE helianthus_semantic_projection_available gauge\n# HELP helianthus_semantic_projection_item Current requested SemReg projection outcome.\n# TYPE helianthus_semantic_projection_item gauge\n# HELP helianthus_semantic_fact_state Current SemReg fact quality, effective availability, and freshness state.\n# TYPE helianthus_semantic_fact_state gauge\n# HELP helianthus_semantic_fact_value Current fresh qualified numeric or boolean SemReg fact value.\n# TYPE helianthus_semantic_fact_value gauge\n# HELP helianthus_semantic_evidence_age Age of selected SemReg evidence when wall clocks are comparable.\n# TYPE helianthus_semantic_evidence_age gauge\n# HELP helianthus_semantic_open_conflicts Open conflicts on the detached SemReg fact envelope.\n# TYPE helianthus_semantic_open_conflicts gauge\n# HELP helianthus_semantic_projection_loss Loss kinds declared by the detached SemReg projection.\n# TYPE helianthus_semantic_projection_loss gauge\n# HELP helianthus_semantic_render_overflow Semantic metrics omitted because the fixed renderer series budget was reached or input was invalid.\n# TYPE helianthus_semantic_render_overflow gauge\nhelianthus_semantic_projection_available{domain=\"evse\"} 1\nhelianthus_semantic_projection_item{domain=\"evse\",item=\"evse.limit.allocated_current\",outcome=\"withheld\"} 1\nhelianthus_semantic_projection_loss{domain=\"evse\",item=\"evse.limit.allocated_current\",loss_kind=\"policy\"} 1\nhelianthus_semantic_projection_item{domain=\"evse\",item=\"evse.limit.configured_current\",outcome=\"exact\"} 1\nhelianthus_semantic_fact_state{availability=\"degraded\",dimension=\"evse\",domain=\"evse\",fact_id=\"evse.limit.configured_current\",freshness=\"stale\",pack=\"helianthus.pack.evse\",promotion=\"promoted\",qualification=\"qualified\",quality=\"good\"} 1\nhelianthus_semantic_open_conflicts{dimension=\"evse\",domain=\"evse\",fact_id=\"evse.limit.configured_current\",pack=\"helianthus.pack.evse\"} 0\nhelianthus_semantic_evidence_age{dimension=\"evse\",domain=\"evse\",fact_id=\"evse.limit.configured_current\",pack=\"helianthus.pack.evse\",unit=\"seconds\"} 61\n",
+      "kind": "prometheus-read",
+      "step": "at"
+    },
+    {
+      "body": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"data\":{\"evaluation\":{\"contract\":\"helianthus.semantic.evaluation/v1\",\"snapshot_id\":\"sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29\",\"revisions\":{\"semantic\":\"2\",\"identity\":\"1\",\"facts\":\"2\",\"services\":\"1\",\"capabilities\":\"2\"},\"context\":{\"evaluated_at\":{\"unix_nanoseconds\":\"1700000062000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"evaluate_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"62000000000\"}},\"facts\":[{\"candidate_id\":\"candidate:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0\",\"candidate_revision\":\"1\",\"freshness\":\"stale\",\"effective_availability\":\"degraded\"},{\"candidate_id\":\"candidate:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5\",\"candidate_revision\":\"2\",\"freshness\":\"stale\",\"effective_availability\":\"degraded\"}],\"evaluation_digest\":\"sha256:01b68217eaa5f5439c14b294d3ae6c8f009d30a22d69452b3c2d3bb72c0d1bfd\"},\"projection\":{\"contract\":\"helianthus.semantic.projection/v1\",\"manifest\":{\"target_id\":\"target:gateway-semantic-evse\",\"target_version\":\"1.0.0\",\"kernel_version\":\"helianthus.semantic.kernel/v1\",\"pack_versions\":[{\"id\":\"helianthus.pack.evse\",\"version\":\"1.0.0\"}],\"mapping_revision\":\"1\"},\"snapshot_id\":\"sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29\",\"revisions\":{\"semantic\":\"2\",\"identity\":\"1\",\"facts\":\"2\",\"services\":\"1\",\"capabilities\":\"2\"},\"requested\":[{\"item_id\":\"evse.limit.allocated_current\",\"kind\":\"fact\"},{\"item_id\":\"evse.limit.configured_current\",\"kind\":\"fact\"}],\"dispositions\":[{\"kind\":\"fact\",\"item_id\":\"evse.limit.allocated_current\",\"outcome\":\"withheld\",\"source_keys\":[],\"loss\":[{\"kind\":\"policy\",\"source_items\":[\"native.tesla.wc3.provisional_current_limit\"],\"description\":\"allocated current withheld: expired\",\"reversible\":false}],\"reason\":\"withheld_provisional_expired\"},{\"kind\":\"fact\",\"item_id\":\"evse.limit.configured_current\",\"outcome\":\"exact\",\"source_keys\":[{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.configured_current\",\"dimensions\":[{\"id\":\"evse.dimension.evse\",\"value\":{\"kind\":\"text\",\"text\":\"evse-a\"}}]}],\"loss\":[]}]},\"selections\":[],\"snapshot\":{\"contract\":\"helianthus.semantic.kernel/v1\",\"snapshot_id\":\"sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29\",\"asset_id\":\"asset:tesla-wc3-a\",\"revisions\":{\"semantic\":\"2\",\"identity\":\"1\",\"facts\":\"2\",\"services\":\"1\",\"capabilities\":\"2\"},\"evaluated_at\":{\"unix_nanoseconds\":\"1700000032000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"evaluate_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"32000000000\"},\"sources\":[{\"source_id\":\"source:tesla-wc3-a\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"protocol_id\":\"modbus_fc100\",\"profile_id\":\"tesla.wc3.24_44_3.current_limit\",\"profile_version\":\"24.44.3\",\"registry_evidence\":{\"owner\":\"helianthus.pack.evse\",\"kind\":\"registry.tesla.wc3_24_44_3\",\"digest\":\"sha256:27cae51d0725b8833c5255f6c32492c9350ab17b1dbeb476ea22afb5d6b85dcb\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"},\"started_at\":{\"unix_nanoseconds\":\"1700000001000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"state\":\"current\",\"revision\":\"1\"}],\"bindings\":[{\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"asset_id\":\"asset:tesla-wc3-a\",\"source_id\":\"source:tesla-wc3-a\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"native_resource\":{\"owner\":\"helianthus.pack.evse\",\"kind\":\"registry.tesla.wc3_24_44_3\",\"digest\":\"sha256:27cae51d0725b8833c5255f6c32492c9350ab17b1dbeb476ea22afb5d6b85dcb\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"},\"state\":\"current\",\"revision\":\"1\"}],\"identity_links\":[{\"asset_id\":\"asset:tesla-wc3-a\",\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"state\":\"qualified\",\"basis\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit\",\"digest\":\"sha256:77a7faebc3635e779690a93883000edaae0f6311da8263260d7e48c79fe425c6\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}],\"revision\":\"1\"}],\"facts\":[{\"asset_id\":\"asset:tesla-wc3-a\",\"key\":{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.allocated_current\",\"dimensions\":[{\"id\":\"evse.dimension.connector\",\"value\":{\"kind\":\"text\",\"text\":\"connector-a\"}}]},\"candidates\":[{\"candidate_id\":\"candidate:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0\",\"key\":{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.allocated_current\",\"dimensions\":[{\"id\":\"evse.dimension.connector\",\"value\":{\"kind\":\"text\",\"text\":\"connector-a\"}}]},\"value\":{\"kind\":\"quantity\",\"quantity\":{\"number\":{\"coefficient\":\"12\",\"exponent10\":0},\"unit\":\"unit.ampere\"}},\"quality\":{\"assertion\":\"observed\",\"qualification\":\"qualified\",\"promotion\":\"promoted\",\"validity\":\"good\",\"availability\":\"available\",\"freshness\":\"fresh\",\"reasons\":[]},\"times\":{\"received_at\":{\"unix_nanoseconds\":\"1700000002000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"receipt_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"2000000000\"},\"evaluated_at\":{\"unix_nanoseconds\":\"1700000032000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"evaluate_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"32000000000\"}},\"freshness_policy\":{\"policy_id\":\"policy:tesla-wc3-native-receipt\",\"version\":\"1.0.0\",\"fresh_for_ns\":\"60000000000\",\"retain_for_ns\":\"60000000001\",\"max_wall_uncertainty_ns\":\"0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"origin\":{\"origin_id\":\"origin:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0\",\"kind\":\"native_observation\",\"source_id\":\"source:tesla-wc3-a\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit\",\"digest\":\"sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}]},\"evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit\",\"digest\":\"sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}],\"revision\":\"1\"}],\"conflicts\":[],\"revision\":\"1\"},{\"asset_id\":\"asset:tesla-wc3-a\",\"key\":{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.configured_current\",\"dimensions\":[{\"id\":\"evse.dimension.evse\",\"value\":{\"kind\":\"text\",\"text\":\"evse-a\"}}]},\"candidates\":[{\"candidate_id\":\"candidate:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5\",\"key\":{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.configured_current\",\"dimensions\":[{\"id\":\"evse.dimension.evse\",\"value\":{\"kind\":\"text\",\"text\":\"evse-a\"}}]},\"value\":{\"kind\":\"quantity\",\"quantity\":{\"number\":{\"coefficient\":\"16\",\"exponent10\":0},\"unit\":\"unit.ampere\"}},\"quality\":{\"assertion\":\"observed\",\"qualification\":\"qualified\",\"promotion\":\"promoted\",\"validity\":\"good\",\"availability\":\"available\",\"freshness\":\"fresh\",\"reasons\":[]},\"times\":{\"received_at\":{\"unix_nanoseconds\":\"1700000001000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"receipt_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"1000000000\"},\"evaluated_at\":{\"unix_nanoseconds\":\"1700000032000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"evaluate_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"32000000000\"}},\"freshness_policy\":{\"policy_id\":\"policy:tesla-wc3-native-receipt\",\"version\":\"1.0.0\",\"fresh_for_ns\":\"60000000000\",\"retain_for_ns\":\"300000000000\",\"max_wall_uncertainty_ns\":\"0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"origin\":{\"origin_id\":\"origin:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5\",\"kind\":\"native_observation\",\"source_id\":\"source:tesla-wc3-a\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit\",\"digest\":\"sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}]},\"evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit\",\"digest\":\"sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}],\"revision\":\"2\"}],\"conflicts\":[],\"revision\":\"2\"}],\"services\":[{\"instance_id\":\"service:tesla-wc3:03ae485218190fab9d8ce3446238532a\",\"asset_id\":\"asset:tesla-wc3-a\",\"definition\":{\"pack\":{\"id\":\"helianthus.pack.evse\",\"version\":\"1.0.0\"},\"id\":\"evse.service.connector\",\"version\":\"1.0.0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"qualification\":\"qualified\",\"availability\":\"available\",\"revision\":\"1\"},{\"instance_id\":\"service:tesla-wc3:6edd3058a1b32972e7b33fe9e4d0822f\",\"asset_id\":\"asset:tesla-wc3-a\",\"definition\":{\"pack\":{\"id\":\"helianthus.pack.evse\",\"version\":\"1.0.0\"},\"id\":\"evse.service.evse\",\"version\":\"1.0.0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"qualification\":\"qualified\",\"availability\":\"available\",\"revision\":\"1\"}],\"capabilities\":[{\"instance_id\":\"capability:tesla-wc3:272930c2222f87a9659d70da89c63223\",\"asset_id\":\"asset:tesla-wc3-a\",\"service_instance\":\"service:tesla-wc3:6edd3058a1b32972e7b33fe9e4d0822f\",\"definition\":{\"pack\":{\"id\":\"helianthus.pack.evse\",\"version\":\"1.0.0\"},\"id\":\"evse.capability.read.evse\",\"version\":\"1.0.0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"qualification\":\"qualified\",\"availability\":\"available\",\"constraints\":[],\"activation_evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit.persistent\",\"digest\":\"sha256:3deef7dc0f52b1bfefc55c1d26e1f6e7f21c3f0b28b521222ff9e2ac99216484\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"},{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit.provisional\",\"digest\":\"sha256:0654a7351e5781219fdf517b01604d77c6a606dd527462bb00ed422f602b6c1a\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}],\"revision\":\"2\"},{\"instance_id\":\"capability:tesla-wc3:d6814720e2e57f7af65acf5b9c411c38\",\"asset_id\":\"asset:tesla-wc3-a\",\"service_instance\":\"service:tesla-wc3:03ae485218190fab9d8ce3446238532a\",\"definition\":{\"pack\":{\"id\":\"helianthus.pack.evse\",\"version\":\"1.0.0\"},\"id\":\"evse.capability.read.connector\",\"version\":\"1.0.0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"qualification\":\"qualified\",\"availability\":\"available\",\"constraints\":[],\"activation_evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit.persistent\",\"digest\":\"sha256:3deef7dc0f52b1bfefc55c1d26e1f6e7f21c3f0b28b521222ff9e2ac99216484\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"},{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit.provisional\",\"digest\":\"sha256:0654a7351e5781219fdf517b01604d77c6a606dd527462bb00ed422f602b6c1a\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}],\"revision\":\"2\"}],\"fences\":[],\"cursors\":[{\"source_id\":\"source:tesla-wc3-a\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"last_sequence\":\"2\",\"last_batch_digest\":\"sha256:c7cfe16e7c8ac2c3565853372ee061681dae8f3ca8644fdf7be23c96860809b5\",\"fenced\":false}]}},\"error\":null,\"meta\":{\"consistency\":{\"mode\":\"EVALUATED_SEMREG_PUBLICATION\"},\"contract\":{\"major\":1,\"minor\":0,\"name\":\"helianthus-modbus-mcp\"},\"data_hash\":\"d04aeebc6c226a5a53097838e9047596bfbb7b5544caab6bbf21efea40971107\",\"data_timestamp\":\"2023-11-14T22:14:22.000000123Z\",\"limits\":{\"identity_max_bytes\":128,\"raw_read_max_words\":125,\"raw_read_window_milliseconds\":1000,\"raw_reads_per_window\":4}}}",
+              "type": "text"
+            }
+          ],
+          "isError": false
+        }
+      },
+      "epoch": "epoch:tesla-wc3-a",
+      "generation": 7,
+      "read": "mcp tools/call semantic_v1_evse_current_get",
+      "status": 200,
+      "step": "at"
+    },
+    {
+      "body": {
+        "data": {
+          "semantic_evse_current": {
+            "evaluation": {
+              "context": {
+                "evaluate_monotonic": {
+                  "clock_epoch_id": "clock:tesla-wc3-a",
+                  "nanoseconds": "62000000000"
+                },
+                "evaluated_at": {
+                  "clock_id": "wall.utc",
+                  "uncertainty_ns": "0",
+                  "unix_nanoseconds": "1700000062000000123"
+                }
+              },
+              "contract": "helianthus.semantic.evaluation/v1",
+              "evaluation_digest": "sha256:01b68217eaa5f5439c14b294d3ae6c8f009d30a22d69452b3c2d3bb72c0d1bfd",
+              "facts": [
+                {
+                  "candidate_id": "candidate:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0",
+                  "candidate_revision": "1",
+                  "effective_availability": "degraded",
+                  "freshness": "stale"
+                },
+                {
+                  "candidate_id": "candidate:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5",
+                  "candidate_revision": "2",
+                  "effective_availability": "degraded",
+                  "freshness": "stale"
+                }
+              ],
+              "revisions": {
+                "capabilities": "2",
+                "facts": "2",
+                "identity": "1",
+                "semantic": "2",
+                "services": "1"
+              },
+              "snapshot_id": "sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29"
+            },
+            "projection": {
+              "contract": "helianthus.semantic.projection/v1",
+              "dispositions": [
+                {
+                  "item_id": "evse.limit.allocated_current",
+                  "kind": "fact",
+                  "loss": [
+                    {
+                      "description": "allocated current withheld: expired",
+                      "kind": "policy",
+                      "reversible": false,
+                      "source_items": [
+                        "native.tesla.wc3.provisional_current_limit"
+                      ]
+                    }
+                  ],
+                  "outcome": "withheld",
+                  "reason": "withheld_provisional_expired",
+                  "source_keys": []
+                },
+                {
+                  "item_id": "evse.limit.configured_current",
+                  "kind": "fact",
+                  "loss": [],
+                  "outcome": "exact",
+                  "source_keys": [
+                    {
+                      "dimensions": [
+                        {
+                          "id": "evse.dimension.evse",
+                          "value": {
+                            "kind": "text",
+                            "text": "evse-a"
+                          }
+                        }
+                      ],
+                      "fact_id": "evse.limit.configured_current",
+                      "pack_id": "helianthus.pack.evse",
+                      "pack_version": "1.0.0"
+                    }
+                  ]
+                }
+              ],
+              "manifest": {
+                "kernel_version": "helianthus.semantic.kernel/v1",
+                "mapping_revision": "1",
+                "pack_versions": [
+                  {
+                    "id": "helianthus.pack.evse",
+                    "version": "1.0.0"
+                  }
+                ],
+                "target_id": "target:gateway-semantic-evse",
+                "target_version": "1.0.0"
+              },
+              "requested": [
+                {
+                  "item_id": "evse.limit.allocated_current",
+                  "kind": "fact"
+                },
+                {
+                  "item_id": "evse.limit.configured_current",
+                  "kind": "fact"
+                }
+              ],
+              "revisions": {
+                "capabilities": "2",
+                "facts": "2",
+                "identity": "1",
+                "semantic": "2",
+                "services": "1"
+              },
+              "snapshot_id": "sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29"
+            },
+            "selections": [],
+            "snapshot": {
+              "asset_id": "asset:tesla-wc3-a",
+              "bindings": [
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "driver_generation": "7",
+                  "native_resource": {
+                    "access": "authorized",
+                    "contract": "helianthus.semantic.kernel/v1",
+                    "digest": "sha256:27cae51d0725b8833c5255f6c32492c9350ab17b1dbeb476ea22afb5d6b85dcb",
+                    "kind": "registry.tesla.wc3_24_44_3",
+                    "owner": "helianthus.pack.evse",
+                    "redaction": "metadata_only"
+                  },
+                  "revision": "1",
+                  "source_epoch_id": "epoch:tesla-wc3-a",
+                  "source_id": "source:tesla-wc3-a",
+                  "state": "current"
+                }
+              ],
+              "capabilities": [
+                {
+                  "activation_evidence": [
+                    {
+                      "access": "authorized",
+                      "contract": "helianthus.semantic.kernel/v1",
+                      "digest": "sha256:3deef7dc0f52b1bfefc55c1d26e1f6e7f21c3f0b28b521222ff9e2ac99216484",
+                      "kind": "native.tesla.wc3.current_limit.persistent",
+                      "owner": "helianthus.pack.evse",
+                      "redaction": "metadata_only"
+                    },
+                    {
+                      "access": "authorized",
+                      "contract": "helianthus.semantic.kernel/v1",
+                      "digest": "sha256:0654a7351e5781219fdf517b01604d77c6a606dd527462bb00ed422f602b6c1a",
+                      "kind": "native.tesla.wc3.current_limit.provisional",
+                      "owner": "helianthus.pack.evse",
+                      "redaction": "metadata_only"
+                    }
+                  ],
+                  "asset_id": "asset:tesla-wc3-a",
+                  "availability": "available",
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "constraints": [],
+                  "definition": {
+                    "id": "evse.capability.read.evse",
+                    "pack": {
+                      "id": "helianthus.pack.evse",
+                      "version": "1.0.0"
+                    },
+                    "version": "1.0.0"
+                  },
+                  "driver_generation": "7",
+                  "instance_id": "capability:tesla-wc3:272930c2222f87a9659d70da89c63223",
+                  "qualification": "qualified",
+                  "revision": "2",
+                  "service_instance": "service:tesla-wc3:6edd3058a1b32972e7b33fe9e4d0822f",
+                  "source_epoch_id": "epoch:tesla-wc3-a"
+                },
+                {
+                  "activation_evidence": [
+                    {
+                      "access": "authorized",
+                      "contract": "helianthus.semantic.kernel/v1",
+                      "digest": "sha256:3deef7dc0f52b1bfefc55c1d26e1f6e7f21c3f0b28b521222ff9e2ac99216484",
+                      "kind": "native.tesla.wc3.current_limit.persistent",
+                      "owner": "helianthus.pack.evse",
+                      "redaction": "metadata_only"
+                    },
+                    {
+                      "access": "authorized",
+                      "contract": "helianthus.semantic.kernel/v1",
+                      "digest": "sha256:0654a7351e5781219fdf517b01604d77c6a606dd527462bb00ed422f602b6c1a",
+                      "kind": "native.tesla.wc3.current_limit.provisional",
+                      "owner": "helianthus.pack.evse",
+                      "redaction": "metadata_only"
+                    }
+                  ],
+                  "asset_id": "asset:tesla-wc3-a",
+                  "availability": "available",
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "constraints": [],
+                  "definition": {
+                    "id": "evse.capability.read.connector",
+                    "pack": {
+                      "id": "helianthus.pack.evse",
+                      "version": "1.0.0"
+                    },
+                    "version": "1.0.0"
+                  },
+                  "driver_generation": "7",
+                  "instance_id": "capability:tesla-wc3:d6814720e2e57f7af65acf5b9c411c38",
+                  "qualification": "qualified",
+                  "revision": "2",
+                  "service_instance": "service:tesla-wc3:03ae485218190fab9d8ce3446238532a",
+                  "source_epoch_id": "epoch:tesla-wc3-a"
+                }
+              ],
+              "contract": "helianthus.semantic.kernel/v1",
+              "cursors": [
+                {
+                  "driver_generation": "7",
+                  "fenced": false,
+                  "last_batch_digest": "sha256:c7cfe16e7c8ac2c3565853372ee061681dae8f3ca8644fdf7be23c96860809b5",
+                  "last_sequence": "2",
+                  "source_epoch_id": "epoch:tesla-wc3-a",
+                  "source_id": "source:tesla-wc3-a"
+                }
+              ],
+              "evaluate_monotonic": {
+                "clock_epoch_id": "clock:tesla-wc3-a",
+                "nanoseconds": "32000000000"
+              },
+              "evaluated_at": {
+                "clock_id": "wall.utc",
+                "uncertainty_ns": "0",
+                "unix_nanoseconds": "1700000032000000123"
+              },
+              "facts": [
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "candidates": [
+                    {
+                      "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                      "candidate_id": "candidate:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0",
+                      "driver_generation": "7",
+                      "evidence": [
+                        {
+                          "access": "authorized",
+                          "contract": "helianthus.semantic.kernel/v1",
+                          "digest": "sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0",
+                          "kind": "native.tesla.wc3.current_limit",
+                          "owner": "helianthus.pack.evse",
+                          "redaction": "metadata_only"
+                        }
+                      ],
+                      "freshness_policy": {
+                        "fresh_for_ns": "60000000000",
+                        "max_wall_uncertainty_ns": "0",
+                        "policy_id": "policy:tesla-wc3-native-receipt",
+                        "retain_for_ns": "60000000001",
+                        "version": "1.0.0"
+                      },
+                      "key": {
+                        "dimensions": [
+                          {
+                            "id": "evse.dimension.connector",
+                            "value": {
+                              "kind": "text",
+                              "text": "connector-a"
+                            }
+                          }
+                        ],
+                        "fact_id": "evse.limit.allocated_current",
+                        "pack_id": "helianthus.pack.evse",
+                        "pack_version": "1.0.0"
+                      },
+                      "origin": {
+                        "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                        "evidence": [
+                          {
+                            "access": "authorized",
+                            "contract": "helianthus.semantic.kernel/v1",
+                            "digest": "sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0",
+                            "kind": "native.tesla.wc3.current_limit",
+                            "owner": "helianthus.pack.evse",
+                            "redaction": "metadata_only"
+                          }
+                        ],
+                        "kind": "native_observation",
+                        "origin_id": "origin:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0",
+                        "source_epoch_id": "epoch:tesla-wc3-a",
+                        "source_id": "source:tesla-wc3-a"
+                      },
+                      "quality": {
+                        "assertion": "observed",
+                        "availability": "available",
+                        "freshness": "fresh",
+                        "promotion": "promoted",
+                        "qualification": "qualified",
+                        "reasons": [],
+                        "validity": "good"
+                      },
+                      "revision": "1",
+                      "source_epoch_id": "epoch:tesla-wc3-a",
+                      "times": {
+                        "evaluate_monotonic": {
+                          "clock_epoch_id": "clock:tesla-wc3-a",
+                          "nanoseconds": "32000000000"
+                        },
+                        "evaluated_at": {
+                          "clock_id": "wall.utc",
+                          "uncertainty_ns": "0",
+                          "unix_nanoseconds": "1700000032000000123"
+                        },
+                        "receipt_monotonic": {
+                          "clock_epoch_id": "clock:tesla-wc3-a",
+                          "nanoseconds": "2000000000"
+                        },
+                        "received_at": {
+                          "clock_id": "wall.utc",
+                          "uncertainty_ns": "0",
+                          "unix_nanoseconds": "1700000002000000123"
+                        }
+                      },
+                      "value": {
+                        "kind": "quantity",
+                        "quantity": {
+                          "number": {
+                            "coefficient": "12",
+                            "exponent10": 0
+                          },
+                          "unit": "unit.ampere"
+                        }
+                      }
+                    }
+                  ],
+                  "conflicts": [],
+                  "key": {
+                    "dimensions": [
+                      {
+                        "id": "evse.dimension.connector",
+                        "value": {
+                          "kind": "text",
+                          "text": "connector-a"
+                        }
+                      }
+                    ],
+                    "fact_id": "evse.limit.allocated_current",
+                    "pack_id": "helianthus.pack.evse",
+                    "pack_version": "1.0.0"
+                  },
+                  "revision": "1"
+                },
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "candidates": [
+                    {
+                      "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                      "candidate_id": "candidate:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5",
+                      "driver_generation": "7",
+                      "evidence": [
+                        {
+                          "access": "authorized",
+                          "contract": "helianthus.semantic.kernel/v1",
+                          "digest": "sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0",
+                          "kind": "native.tesla.wc3.current_limit",
+                          "owner": "helianthus.pack.evse",
+                          "redaction": "metadata_only"
+                        }
+                      ],
+                      "freshness_policy": {
+                        "fresh_for_ns": "60000000000",
+                        "max_wall_uncertainty_ns": "0",
+                        "policy_id": "policy:tesla-wc3-native-receipt",
+                        "retain_for_ns": "300000000000",
+                        "version": "1.0.0"
+                      },
+                      "key": {
+                        "dimensions": [
+                          {
+                            "id": "evse.dimension.evse",
+                            "value": {
+                              "kind": "text",
+                              "text": "evse-a"
+                            }
+                          }
+                        ],
+                        "fact_id": "evse.limit.configured_current",
+                        "pack_id": "helianthus.pack.evse",
+                        "pack_version": "1.0.0"
+                      },
+                      "origin": {
+                        "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                        "evidence": [
+                          {
+                            "access": "authorized",
+                            "contract": "helianthus.semantic.kernel/v1",
+                            "digest": "sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0",
+                            "kind": "native.tesla.wc3.current_limit",
+                            "owner": "helianthus.pack.evse",
+                            "redaction": "metadata_only"
+                          }
+                        ],
+                        "kind": "native_observation",
+                        "origin_id": "origin:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5",
+                        "source_epoch_id": "epoch:tesla-wc3-a",
+                        "source_id": "source:tesla-wc3-a"
+                      },
+                      "quality": {
+                        "assertion": "observed",
+                        "availability": "available",
+                        "freshness": "fresh",
+                        "promotion": "promoted",
+                        "qualification": "qualified",
+                        "reasons": [],
+                        "validity": "good"
+                      },
+                      "revision": "2",
+                      "source_epoch_id": "epoch:tesla-wc3-a",
+                      "times": {
+                        "evaluate_monotonic": {
+                          "clock_epoch_id": "clock:tesla-wc3-a",
+                          "nanoseconds": "32000000000"
+                        },
+                        "evaluated_at": {
+                          "clock_id": "wall.utc",
+                          "uncertainty_ns": "0",
+                          "unix_nanoseconds": "1700000032000000123"
+                        },
+                        "receipt_monotonic": {
+                          "clock_epoch_id": "clock:tesla-wc3-a",
+                          "nanoseconds": "1000000000"
+                        },
+                        "received_at": {
+                          "clock_id": "wall.utc",
+                          "uncertainty_ns": "0",
+                          "unix_nanoseconds": "1700000001000000123"
+                        }
+                      },
+                      "value": {
+                        "kind": "quantity",
+                        "quantity": {
+                          "number": {
+                            "coefficient": "16",
+                            "exponent10": 0
+                          },
+                          "unit": "unit.ampere"
+                        }
+                      }
+                    }
+                  ],
+                  "conflicts": [],
+                  "key": {
+                    "dimensions": [
+                      {
+                        "id": "evse.dimension.evse",
+                        "value": {
+                          "kind": "text",
+                          "text": "evse-a"
+                        }
+                      }
+                    ],
+                    "fact_id": "evse.limit.configured_current",
+                    "pack_id": "helianthus.pack.evse",
+                    "pack_version": "1.0.0"
+                  },
+                  "revision": "2"
+                }
+              ],
+              "fences": [],
+              "identity_links": [
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "basis": [
+                    {
+                      "access": "authorized",
+                      "contract": "helianthus.semantic.kernel/v1",
+                      "digest": "sha256:77a7faebc3635e779690a93883000edaae0f6311da8263260d7e48c79fe425c6",
+                      "kind": "native.tesla.wc3.current_limit",
+                      "owner": "helianthus.pack.evse",
+                      "redaction": "metadata_only"
+                    }
+                  ],
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "revision": "1",
+                  "state": "qualified"
+                }
+              ],
+              "revisions": {
+                "capabilities": "2",
+                "facts": "2",
+                "identity": "1",
+                "semantic": "2",
+                "services": "1"
+              },
+              "services": [
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "availability": "available",
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "definition": {
+                    "id": "evse.service.connector",
+                    "pack": {
+                      "id": "helianthus.pack.evse",
+                      "version": "1.0.0"
+                    },
+                    "version": "1.0.0"
+                  },
+                  "driver_generation": "7",
+                  "instance_id": "service:tesla-wc3:03ae485218190fab9d8ce3446238532a",
+                  "qualification": "qualified",
+                  "revision": "1",
+                  "source_epoch_id": "epoch:tesla-wc3-a"
+                },
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "availability": "available",
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "definition": {
+                    "id": "evse.service.evse",
+                    "pack": {
+                      "id": "helianthus.pack.evse",
+                      "version": "1.0.0"
+                    },
+                    "version": "1.0.0"
+                  },
+                  "driver_generation": "7",
+                  "instance_id": "service:tesla-wc3:6edd3058a1b32972e7b33fe9e4d0822f",
+                  "qualification": "qualified",
+                  "revision": "1",
+                  "source_epoch_id": "epoch:tesla-wc3-a"
+                }
+              ],
+              "snapshot_id": "sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29",
+              "sources": [
+                {
+                  "profile_id": "tesla.wc3.24_44_3.current_limit",
+                  "profile_version": "24.44.3",
+                  "protocol_id": "modbus_fc100",
+                  "registry_evidence": {
+                    "access": "authorized",
+                    "contract": "helianthus.semantic.kernel/v1",
+                    "digest": "sha256:27cae51d0725b8833c5255f6c32492c9350ab17b1dbeb476ea22afb5d6b85dcb",
+                    "kind": "registry.tesla.wc3_24_44_3",
+                    "owner": "helianthus.pack.evse",
+                    "redaction": "metadata_only"
+                  },
+                  "revision": "1",
+                  "source_epoch_id": "epoch:tesla-wc3-a",
+                  "source_id": "source:tesla-wc3-a",
+                  "started_at": {
+                    "clock_id": "wall.utc",
+                    "uncertainty_ns": "0",
+                    "unix_nanoseconds": "1700000001000000123"
+                  },
+                  "state": "current"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "epoch": "epoch:tesla-wc3-a",
+      "generation": 7,
+      "read": "m2m graphql semantic_evse_current",
+      "status": 200,
+      "step": "at"
+    },
+    {
+      "available": true,
+      "body": "# HELP helianthus_semantic_projection_available Detached SemReg projection availability for this Prometheus target.\n# TYPE helianthus_semantic_projection_available gauge\n# HELP helianthus_semantic_projection_item Current requested SemReg projection outcome.\n# TYPE helianthus_semantic_projection_item gauge\n# HELP helianthus_semantic_fact_state Current SemReg fact quality, effective availability, and freshness state.\n# TYPE helianthus_semantic_fact_state gauge\n# HELP helianthus_semantic_fact_value Current fresh qualified numeric or boolean SemReg fact value.\n# TYPE helianthus_semantic_fact_value gauge\n# HELP helianthus_semantic_evidence_age Age of selected SemReg evidence when wall clocks are comparable.\n# TYPE helianthus_semantic_evidence_age gauge\n# HELP helianthus_semantic_open_conflicts Open conflicts on the detached SemReg fact envelope.\n# TYPE helianthus_semantic_open_conflicts gauge\n# HELP helianthus_semantic_projection_loss Loss kinds declared by the detached SemReg projection.\n# TYPE helianthus_semantic_projection_loss gauge\n# HELP helianthus_semantic_render_overflow Semantic metrics omitted because the fixed renderer series budget was reached or input was invalid.\n# TYPE helianthus_semantic_render_overflow gauge\nhelianthus_semantic_projection_available{domain=\"evse\"} 1\nhelianthus_semantic_projection_item{domain=\"evse\",item=\"evse.limit.allocated_current\",outcome=\"withheld\"} 1\nhelianthus_semantic_projection_loss{domain=\"evse\",item=\"evse.limit.allocated_current\",loss_kind=\"policy\"} 1\nhelianthus_semantic_projection_item{domain=\"evse\",item=\"evse.limit.configured_current\",outcome=\"exact\"} 1\nhelianthus_semantic_fact_state{availability=\"degraded\",dimension=\"evse\",domain=\"evse\",fact_id=\"evse.limit.configured_current\",freshness=\"stale\",pack=\"helianthus.pack.evse\",promotion=\"promoted\",qualification=\"qualified\",quality=\"good\"} 1\nhelianthus_semantic_open_conflicts{dimension=\"evse\",domain=\"evse\",fact_id=\"evse.limit.configured_current\",pack=\"helianthus.pack.evse\"} 0\nhelianthus_semantic_evidence_age{dimension=\"evse\",domain=\"evse\",fact_id=\"evse.limit.configured_current\",pack=\"helianthus.pack.evse\",unit=\"seconds\"} 62\n",
+      "kind": "prometheus-read",
+      "step": "after"
+    },
+    {
+      "body": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"data\":{\"evaluation\":{\"contract\":\"helianthus.semantic.evaluation/v1\",\"snapshot_id\":\"sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29\",\"revisions\":{\"semantic\":\"2\",\"identity\":\"1\",\"facts\":\"2\",\"services\":\"1\",\"capabilities\":\"2\"},\"context\":{\"evaluated_at\":{\"unix_nanoseconds\":\"1700000063000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"evaluate_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"63000000000\"}},\"facts\":[{\"candidate_id\":\"candidate:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0\",\"candidate_revision\":\"1\",\"freshness\":\"expired\",\"effective_availability\":\"unavailable\"},{\"candidate_id\":\"candidate:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5\",\"candidate_revision\":\"2\",\"freshness\":\"stale\",\"effective_availability\":\"degraded\"}],\"evaluation_digest\":\"sha256:0d75fbf432a0c77a3cb1d92f015c4b256bb275037da1923b6a358ed87ccd7670\"},\"projection\":{\"contract\":\"helianthus.semantic.projection/v1\",\"manifest\":{\"target_id\":\"target:gateway-semantic-evse\",\"target_version\":\"1.0.0\",\"kernel_version\":\"helianthus.semantic.kernel/v1\",\"pack_versions\":[{\"id\":\"helianthus.pack.evse\",\"version\":\"1.0.0\"}],\"mapping_revision\":\"1\"},\"snapshot_id\":\"sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29\",\"revisions\":{\"semantic\":\"2\",\"identity\":\"1\",\"facts\":\"2\",\"services\":\"1\",\"capabilities\":\"2\"},\"requested\":[{\"item_id\":\"evse.limit.allocated_current\",\"kind\":\"fact\"},{\"item_id\":\"evse.limit.configured_current\",\"kind\":\"fact\"}],\"dispositions\":[{\"kind\":\"fact\",\"item_id\":\"evse.limit.allocated_current\",\"outcome\":\"withheld\",\"source_keys\":[],\"loss\":[{\"kind\":\"policy\",\"source_items\":[\"native.tesla.wc3.provisional_current_limit\"],\"description\":\"allocated current withheld: expired\",\"reversible\":false}],\"reason\":\"withheld_provisional_expired\"},{\"kind\":\"fact\",\"item_id\":\"evse.limit.configured_current\",\"outcome\":\"exact\",\"source_keys\":[{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.configured_current\",\"dimensions\":[{\"id\":\"evse.dimension.evse\",\"value\":{\"kind\":\"text\",\"text\":\"evse-a\"}}]}],\"loss\":[]}]},\"selections\":[],\"snapshot\":{\"contract\":\"helianthus.semantic.kernel/v1\",\"snapshot_id\":\"sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29\",\"asset_id\":\"asset:tesla-wc3-a\",\"revisions\":{\"semantic\":\"2\",\"identity\":\"1\",\"facts\":\"2\",\"services\":\"1\",\"capabilities\":\"2\"},\"evaluated_at\":{\"unix_nanoseconds\":\"1700000032000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"evaluate_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"32000000000\"},\"sources\":[{\"source_id\":\"source:tesla-wc3-a\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"protocol_id\":\"modbus_fc100\",\"profile_id\":\"tesla.wc3.24_44_3.current_limit\",\"profile_version\":\"24.44.3\",\"registry_evidence\":{\"owner\":\"helianthus.pack.evse\",\"kind\":\"registry.tesla.wc3_24_44_3\",\"digest\":\"sha256:27cae51d0725b8833c5255f6c32492c9350ab17b1dbeb476ea22afb5d6b85dcb\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"},\"started_at\":{\"unix_nanoseconds\":\"1700000001000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"state\":\"current\",\"revision\":\"1\"}],\"bindings\":[{\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"asset_id\":\"asset:tesla-wc3-a\",\"source_id\":\"source:tesla-wc3-a\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"native_resource\":{\"owner\":\"helianthus.pack.evse\",\"kind\":\"registry.tesla.wc3_24_44_3\",\"digest\":\"sha256:27cae51d0725b8833c5255f6c32492c9350ab17b1dbeb476ea22afb5d6b85dcb\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"},\"state\":\"current\",\"revision\":\"1\"}],\"identity_links\":[{\"asset_id\":\"asset:tesla-wc3-a\",\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"state\":\"qualified\",\"basis\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit\",\"digest\":\"sha256:77a7faebc3635e779690a93883000edaae0f6311da8263260d7e48c79fe425c6\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}],\"revision\":\"1\"}],\"facts\":[{\"asset_id\":\"asset:tesla-wc3-a\",\"key\":{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.allocated_current\",\"dimensions\":[{\"id\":\"evse.dimension.connector\",\"value\":{\"kind\":\"text\",\"text\":\"connector-a\"}}]},\"candidates\":[{\"candidate_id\":\"candidate:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0\",\"key\":{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.allocated_current\",\"dimensions\":[{\"id\":\"evse.dimension.connector\",\"value\":{\"kind\":\"text\",\"text\":\"connector-a\"}}]},\"value\":{\"kind\":\"quantity\",\"quantity\":{\"number\":{\"coefficient\":\"12\",\"exponent10\":0},\"unit\":\"unit.ampere\"}},\"quality\":{\"assertion\":\"observed\",\"qualification\":\"qualified\",\"promotion\":\"promoted\",\"validity\":\"good\",\"availability\":\"available\",\"freshness\":\"fresh\",\"reasons\":[]},\"times\":{\"received_at\":{\"unix_nanoseconds\":\"1700000002000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"receipt_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"2000000000\"},\"evaluated_at\":{\"unix_nanoseconds\":\"1700000032000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"evaluate_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"32000000000\"}},\"freshness_policy\":{\"policy_id\":\"policy:tesla-wc3-native-receipt\",\"version\":\"1.0.0\",\"fresh_for_ns\":\"60000000000\",\"retain_for_ns\":\"60000000001\",\"max_wall_uncertainty_ns\":\"0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"origin\":{\"origin_id\":\"origin:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0\",\"kind\":\"native_observation\",\"source_id\":\"source:tesla-wc3-a\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit\",\"digest\":\"sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}]},\"evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit\",\"digest\":\"sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}],\"revision\":\"1\"}],\"conflicts\":[],\"revision\":\"1\"},{\"asset_id\":\"asset:tesla-wc3-a\",\"key\":{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.configured_current\",\"dimensions\":[{\"id\":\"evse.dimension.evse\",\"value\":{\"kind\":\"text\",\"text\":\"evse-a\"}}]},\"candidates\":[{\"candidate_id\":\"candidate:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5\",\"key\":{\"pack_id\":\"helianthus.pack.evse\",\"pack_version\":\"1.0.0\",\"fact_id\":\"evse.limit.configured_current\",\"dimensions\":[{\"id\":\"evse.dimension.evse\",\"value\":{\"kind\":\"text\",\"text\":\"evse-a\"}}]},\"value\":{\"kind\":\"quantity\",\"quantity\":{\"number\":{\"coefficient\":\"16\",\"exponent10\":0},\"unit\":\"unit.ampere\"}},\"quality\":{\"assertion\":\"observed\",\"qualification\":\"qualified\",\"promotion\":\"promoted\",\"validity\":\"good\",\"availability\":\"available\",\"freshness\":\"fresh\",\"reasons\":[]},\"times\":{\"received_at\":{\"unix_nanoseconds\":\"1700000001000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"receipt_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"1000000000\"},\"evaluated_at\":{\"unix_nanoseconds\":\"1700000032000000123\",\"clock_id\":\"wall.utc\",\"uncertainty_ns\":\"0\"},\"evaluate_monotonic\":{\"clock_epoch_id\":\"clock:tesla-wc3-a\",\"nanoseconds\":\"32000000000\"}},\"freshness_policy\":{\"policy_id\":\"policy:tesla-wc3-native-receipt\",\"version\":\"1.0.0\",\"fresh_for_ns\":\"60000000000\",\"retain_for_ns\":\"300000000000\",\"max_wall_uncertainty_ns\":\"0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"origin\":{\"origin_id\":\"origin:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5\",\"kind\":\"native_observation\",\"source_id\":\"source:tesla-wc3-a\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit\",\"digest\":\"sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}]},\"evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit\",\"digest\":\"sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}],\"revision\":\"2\"}],\"conflicts\":[],\"revision\":\"2\"}],\"services\":[{\"instance_id\":\"service:tesla-wc3:03ae485218190fab9d8ce3446238532a\",\"asset_id\":\"asset:tesla-wc3-a\",\"definition\":{\"pack\":{\"id\":\"helianthus.pack.evse\",\"version\":\"1.0.0\"},\"id\":\"evse.service.connector\",\"version\":\"1.0.0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"qualification\":\"qualified\",\"availability\":\"available\",\"revision\":\"1\"},{\"instance_id\":\"service:tesla-wc3:6edd3058a1b32972e7b33fe9e4d0822f\",\"asset_id\":\"asset:tesla-wc3-a\",\"definition\":{\"pack\":{\"id\":\"helianthus.pack.evse\",\"version\":\"1.0.0\"},\"id\":\"evse.service.evse\",\"version\":\"1.0.0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"qualification\":\"qualified\",\"availability\":\"available\",\"revision\":\"1\"}],\"capabilities\":[{\"instance_id\":\"capability:tesla-wc3:272930c2222f87a9659d70da89c63223\",\"asset_id\":\"asset:tesla-wc3-a\",\"service_instance\":\"service:tesla-wc3:6edd3058a1b32972e7b33fe9e4d0822f\",\"definition\":{\"pack\":{\"id\":\"helianthus.pack.evse\",\"version\":\"1.0.0\"},\"id\":\"evse.capability.read.evse\",\"version\":\"1.0.0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"qualification\":\"qualified\",\"availability\":\"available\",\"constraints\":[],\"activation_evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit.persistent\",\"digest\":\"sha256:3deef7dc0f52b1bfefc55c1d26e1f6e7f21c3f0b28b521222ff9e2ac99216484\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"},{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit.provisional\",\"digest\":\"sha256:0654a7351e5781219fdf517b01604d77c6a606dd527462bb00ed422f602b6c1a\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}],\"revision\":\"2\"},{\"instance_id\":\"capability:tesla-wc3:d6814720e2e57f7af65acf5b9c411c38\",\"asset_id\":\"asset:tesla-wc3-a\",\"service_instance\":\"service:tesla-wc3:03ae485218190fab9d8ce3446238532a\",\"definition\":{\"pack\":{\"id\":\"helianthus.pack.evse\",\"version\":\"1.0.0\"},\"id\":\"evse.capability.read.connector\",\"version\":\"1.0.0\"},\"binding_id\":\"binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"qualification\":\"qualified\",\"availability\":\"available\",\"constraints\":[],\"activation_evidence\":[{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit.persistent\",\"digest\":\"sha256:3deef7dc0f52b1bfefc55c1d26e1f6e7f21c3f0b28b521222ff9e2ac99216484\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"},{\"owner\":\"helianthus.pack.evse\",\"kind\":\"native.tesla.wc3.current_limit.provisional\",\"digest\":\"sha256:0654a7351e5781219fdf517b01604d77c6a606dd527462bb00ed422f602b6c1a\",\"contract\":\"helianthus.semantic.kernel/v1\",\"access\":\"authorized\",\"redaction\":\"metadata_only\"}],\"revision\":\"2\"}],\"fences\":[],\"cursors\":[{\"source_id\":\"source:tesla-wc3-a\",\"source_epoch_id\":\"epoch:tesla-wc3-a\",\"driver_generation\":\"7\",\"last_sequence\":\"2\",\"last_batch_digest\":\"sha256:c7cfe16e7c8ac2c3565853372ee061681dae8f3ca8644fdf7be23c96860809b5\",\"fenced\":false}]}},\"error\":null,\"meta\":{\"consistency\":{\"mode\":\"EVALUATED_SEMREG_PUBLICATION\"},\"contract\":{\"major\":1,\"minor\":0,\"name\":\"helianthus-modbus-mcp\"},\"data_hash\":\"ad82dc3f5b9e1f9c70d468c73f11186cb5bbe08f15a53fc02055494e89e21faf\",\"data_timestamp\":\"2023-11-14T22:14:23.000000123Z\",\"limits\":{\"identity_max_bytes\":128,\"raw_read_max_words\":125,\"raw_read_window_milliseconds\":1000,\"raw_reads_per_window\":4}}}",
+              "type": "text"
+            }
+          ],
+          "isError": false
+        }
+      },
+      "epoch": "epoch:tesla-wc3-a",
+      "generation": 7,
+      "read": "mcp tools/call semantic_v1_evse_current_get",
+      "status": 200,
+      "step": "after"
+    },
+    {
+      "body": {
+        "data": {
+          "semantic_evse_current": {
+            "evaluation": {
+              "context": {
+                "evaluate_monotonic": {
+                  "clock_epoch_id": "clock:tesla-wc3-a",
+                  "nanoseconds": "63000000000"
+                },
+                "evaluated_at": {
+                  "clock_id": "wall.utc",
+                  "uncertainty_ns": "0",
+                  "unix_nanoseconds": "1700000063000000123"
+                }
+              },
+              "contract": "helianthus.semantic.evaluation/v1",
+              "evaluation_digest": "sha256:0d75fbf432a0c77a3cb1d92f015c4b256bb275037da1923b6a358ed87ccd7670",
+              "facts": [
+                {
+                  "candidate_id": "candidate:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0",
+                  "candidate_revision": "1",
+                  "effective_availability": "unavailable",
+                  "freshness": "expired"
+                },
+                {
+                  "candidate_id": "candidate:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5",
+                  "candidate_revision": "2",
+                  "effective_availability": "degraded",
+                  "freshness": "stale"
+                }
+              ],
+              "revisions": {
+                "capabilities": "2",
+                "facts": "2",
+                "identity": "1",
+                "semantic": "2",
+                "services": "1"
+              },
+              "snapshot_id": "sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29"
+            },
+            "projection": {
+              "contract": "helianthus.semantic.projection/v1",
+              "dispositions": [
+                {
+                  "item_id": "evse.limit.allocated_current",
+                  "kind": "fact",
+                  "loss": [
+                    {
+                      "description": "allocated current withheld: expired",
+                      "kind": "policy",
+                      "reversible": false,
+                      "source_items": [
+                        "native.tesla.wc3.provisional_current_limit"
+                      ]
+                    }
+                  ],
+                  "outcome": "withheld",
+                  "reason": "withheld_provisional_expired",
+                  "source_keys": []
+                },
+                {
+                  "item_id": "evse.limit.configured_current",
+                  "kind": "fact",
+                  "loss": [],
+                  "outcome": "exact",
+                  "source_keys": [
+                    {
+                      "dimensions": [
+                        {
+                          "id": "evse.dimension.evse",
+                          "value": {
+                            "kind": "text",
+                            "text": "evse-a"
+                          }
+                        }
+                      ],
+                      "fact_id": "evse.limit.configured_current",
+                      "pack_id": "helianthus.pack.evse",
+                      "pack_version": "1.0.0"
+                    }
+                  ]
+                }
+              ],
+              "manifest": {
+                "kernel_version": "helianthus.semantic.kernel/v1",
+                "mapping_revision": "1",
+                "pack_versions": [
+                  {
+                    "id": "helianthus.pack.evse",
+                    "version": "1.0.0"
+                  }
+                ],
+                "target_id": "target:gateway-semantic-evse",
+                "target_version": "1.0.0"
+              },
+              "requested": [
+                {
+                  "item_id": "evse.limit.allocated_current",
+                  "kind": "fact"
+                },
+                {
+                  "item_id": "evse.limit.configured_current",
+                  "kind": "fact"
+                }
+              ],
+              "revisions": {
+                "capabilities": "2",
+                "facts": "2",
+                "identity": "1",
+                "semantic": "2",
+                "services": "1"
+              },
+              "snapshot_id": "sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29"
+            },
+            "selections": [],
+            "snapshot": {
+              "asset_id": "asset:tesla-wc3-a",
+              "bindings": [
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "driver_generation": "7",
+                  "native_resource": {
+                    "access": "authorized",
+                    "contract": "helianthus.semantic.kernel/v1",
+                    "digest": "sha256:27cae51d0725b8833c5255f6c32492c9350ab17b1dbeb476ea22afb5d6b85dcb",
+                    "kind": "registry.tesla.wc3_24_44_3",
+                    "owner": "helianthus.pack.evse",
+                    "redaction": "metadata_only"
+                  },
+                  "revision": "1",
+                  "source_epoch_id": "epoch:tesla-wc3-a",
+                  "source_id": "source:tesla-wc3-a",
+                  "state": "current"
+                }
+              ],
+              "capabilities": [
+                {
+                  "activation_evidence": [
+                    {
+                      "access": "authorized",
+                      "contract": "helianthus.semantic.kernel/v1",
+                      "digest": "sha256:3deef7dc0f52b1bfefc55c1d26e1f6e7f21c3f0b28b521222ff9e2ac99216484",
+                      "kind": "native.tesla.wc3.current_limit.persistent",
+                      "owner": "helianthus.pack.evse",
+                      "redaction": "metadata_only"
+                    },
+                    {
+                      "access": "authorized",
+                      "contract": "helianthus.semantic.kernel/v1",
+                      "digest": "sha256:0654a7351e5781219fdf517b01604d77c6a606dd527462bb00ed422f602b6c1a",
+                      "kind": "native.tesla.wc3.current_limit.provisional",
+                      "owner": "helianthus.pack.evse",
+                      "redaction": "metadata_only"
+                    }
+                  ],
+                  "asset_id": "asset:tesla-wc3-a",
+                  "availability": "available",
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "constraints": [],
+                  "definition": {
+                    "id": "evse.capability.read.evse",
+                    "pack": {
+                      "id": "helianthus.pack.evse",
+                      "version": "1.0.0"
+                    },
+                    "version": "1.0.0"
+                  },
+                  "driver_generation": "7",
+                  "instance_id": "capability:tesla-wc3:272930c2222f87a9659d70da89c63223",
+                  "qualification": "qualified",
+                  "revision": "2",
+                  "service_instance": "service:tesla-wc3:6edd3058a1b32972e7b33fe9e4d0822f",
+                  "source_epoch_id": "epoch:tesla-wc3-a"
+                },
+                {
+                  "activation_evidence": [
+                    {
+                      "access": "authorized",
+                      "contract": "helianthus.semantic.kernel/v1",
+                      "digest": "sha256:3deef7dc0f52b1bfefc55c1d26e1f6e7f21c3f0b28b521222ff9e2ac99216484",
+                      "kind": "native.tesla.wc3.current_limit.persistent",
+                      "owner": "helianthus.pack.evse",
+                      "redaction": "metadata_only"
+                    },
+                    {
+                      "access": "authorized",
+                      "contract": "helianthus.semantic.kernel/v1",
+                      "digest": "sha256:0654a7351e5781219fdf517b01604d77c6a606dd527462bb00ed422f602b6c1a",
+                      "kind": "native.tesla.wc3.current_limit.provisional",
+                      "owner": "helianthus.pack.evse",
+                      "redaction": "metadata_only"
+                    }
+                  ],
+                  "asset_id": "asset:tesla-wc3-a",
+                  "availability": "available",
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "constraints": [],
+                  "definition": {
+                    "id": "evse.capability.read.connector",
+                    "pack": {
+                      "id": "helianthus.pack.evse",
+                      "version": "1.0.0"
+                    },
+                    "version": "1.0.0"
+                  },
+                  "driver_generation": "7",
+                  "instance_id": "capability:tesla-wc3:d6814720e2e57f7af65acf5b9c411c38",
+                  "qualification": "qualified",
+                  "revision": "2",
+                  "service_instance": "service:tesla-wc3:03ae485218190fab9d8ce3446238532a",
+                  "source_epoch_id": "epoch:tesla-wc3-a"
+                }
+              ],
+              "contract": "helianthus.semantic.kernel/v1",
+              "cursors": [
+                {
+                  "driver_generation": "7",
+                  "fenced": false,
+                  "last_batch_digest": "sha256:c7cfe16e7c8ac2c3565853372ee061681dae8f3ca8644fdf7be23c96860809b5",
+                  "last_sequence": "2",
+                  "source_epoch_id": "epoch:tesla-wc3-a",
+                  "source_id": "source:tesla-wc3-a"
+                }
+              ],
+              "evaluate_monotonic": {
+                "clock_epoch_id": "clock:tesla-wc3-a",
+                "nanoseconds": "32000000000"
+              },
+              "evaluated_at": {
+                "clock_id": "wall.utc",
+                "uncertainty_ns": "0",
+                "unix_nanoseconds": "1700000032000000123"
+              },
+              "facts": [
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "candidates": [
+                    {
+                      "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                      "candidate_id": "candidate:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0",
+                      "driver_generation": "7",
+                      "evidence": [
+                        {
+                          "access": "authorized",
+                          "contract": "helianthus.semantic.kernel/v1",
+                          "digest": "sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0",
+                          "kind": "native.tesla.wc3.current_limit",
+                          "owner": "helianthus.pack.evse",
+                          "redaction": "metadata_only"
+                        }
+                      ],
+                      "freshness_policy": {
+                        "fresh_for_ns": "60000000000",
+                        "max_wall_uncertainty_ns": "0",
+                        "policy_id": "policy:tesla-wc3-native-receipt",
+                        "retain_for_ns": "60000000001",
+                        "version": "1.0.0"
+                      },
+                      "key": {
+                        "dimensions": [
+                          {
+                            "id": "evse.dimension.connector",
+                            "value": {
+                              "kind": "text",
+                              "text": "connector-a"
+                            }
+                          }
+                        ],
+                        "fact_id": "evse.limit.allocated_current",
+                        "pack_id": "helianthus.pack.evse",
+                        "pack_version": "1.0.0"
+                      },
+                      "origin": {
+                        "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                        "evidence": [
+                          {
+                            "access": "authorized",
+                            "contract": "helianthus.semantic.kernel/v1",
+                            "digest": "sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0",
+                            "kind": "native.tesla.wc3.current_limit",
+                            "owner": "helianthus.pack.evse",
+                            "redaction": "metadata_only"
+                          }
+                        ],
+                        "kind": "native_observation",
+                        "origin_id": "origin:tesla-wc3:6dbe2f0f1761d1dc150a8f489110b8e0",
+                        "source_epoch_id": "epoch:tesla-wc3-a",
+                        "source_id": "source:tesla-wc3-a"
+                      },
+                      "quality": {
+                        "assertion": "observed",
+                        "availability": "available",
+                        "freshness": "fresh",
+                        "promotion": "promoted",
+                        "qualification": "qualified",
+                        "reasons": [],
+                        "validity": "good"
+                      },
+                      "revision": "1",
+                      "source_epoch_id": "epoch:tesla-wc3-a",
+                      "times": {
+                        "evaluate_monotonic": {
+                          "clock_epoch_id": "clock:tesla-wc3-a",
+                          "nanoseconds": "32000000000"
+                        },
+                        "evaluated_at": {
+                          "clock_id": "wall.utc",
+                          "uncertainty_ns": "0",
+                          "unix_nanoseconds": "1700000032000000123"
+                        },
+                        "receipt_monotonic": {
+                          "clock_epoch_id": "clock:tesla-wc3-a",
+                          "nanoseconds": "2000000000"
+                        },
+                        "received_at": {
+                          "clock_id": "wall.utc",
+                          "uncertainty_ns": "0",
+                          "unix_nanoseconds": "1700000002000000123"
+                        }
+                      },
+                      "value": {
+                        "kind": "quantity",
+                        "quantity": {
+                          "number": {
+                            "coefficient": "12",
+                            "exponent10": 0
+                          },
+                          "unit": "unit.ampere"
+                        }
+                      }
+                    }
+                  ],
+                  "conflicts": [],
+                  "key": {
+                    "dimensions": [
+                      {
+                        "id": "evse.dimension.connector",
+                        "value": {
+                          "kind": "text",
+                          "text": "connector-a"
+                        }
+                      }
+                    ],
+                    "fact_id": "evse.limit.allocated_current",
+                    "pack_id": "helianthus.pack.evse",
+                    "pack_version": "1.0.0"
+                  },
+                  "revision": "1"
+                },
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "candidates": [
+                    {
+                      "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                      "candidate_id": "candidate:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5",
+                      "driver_generation": "7",
+                      "evidence": [
+                        {
+                          "access": "authorized",
+                          "contract": "helianthus.semantic.kernel/v1",
+                          "digest": "sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0",
+                          "kind": "native.tesla.wc3.current_limit",
+                          "owner": "helianthus.pack.evse",
+                          "redaction": "metadata_only"
+                        }
+                      ],
+                      "freshness_policy": {
+                        "fresh_for_ns": "60000000000",
+                        "max_wall_uncertainty_ns": "0",
+                        "policy_id": "policy:tesla-wc3-native-receipt",
+                        "retain_for_ns": "300000000000",
+                        "version": "1.0.0"
+                      },
+                      "key": {
+                        "dimensions": [
+                          {
+                            "id": "evse.dimension.evse",
+                            "value": {
+                              "kind": "text",
+                              "text": "evse-a"
+                            }
+                          }
+                        ],
+                        "fact_id": "evse.limit.configured_current",
+                        "pack_id": "helianthus.pack.evse",
+                        "pack_version": "1.0.0"
+                      },
+                      "origin": {
+                        "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                        "evidence": [
+                          {
+                            "access": "authorized",
+                            "contract": "helianthus.semantic.kernel/v1",
+                            "digest": "sha256:e81986f4503cea2e03f01d4f96b8221a55fb9f6e4d7c245d3b1accd4041362d0",
+                            "kind": "native.tesla.wc3.current_limit",
+                            "owner": "helianthus.pack.evse",
+                            "redaction": "metadata_only"
+                          }
+                        ],
+                        "kind": "native_observation",
+                        "origin_id": "origin:tesla-wc3:6e6695dc1247cc2e52346a39daec08d5",
+                        "source_epoch_id": "epoch:tesla-wc3-a",
+                        "source_id": "source:tesla-wc3-a"
+                      },
+                      "quality": {
+                        "assertion": "observed",
+                        "availability": "available",
+                        "freshness": "fresh",
+                        "promotion": "promoted",
+                        "qualification": "qualified",
+                        "reasons": [],
+                        "validity": "good"
+                      },
+                      "revision": "2",
+                      "source_epoch_id": "epoch:tesla-wc3-a",
+                      "times": {
+                        "evaluate_monotonic": {
+                          "clock_epoch_id": "clock:tesla-wc3-a",
+                          "nanoseconds": "32000000000"
+                        },
+                        "evaluated_at": {
+                          "clock_id": "wall.utc",
+                          "uncertainty_ns": "0",
+                          "unix_nanoseconds": "1700000032000000123"
+                        },
+                        "receipt_monotonic": {
+                          "clock_epoch_id": "clock:tesla-wc3-a",
+                          "nanoseconds": "1000000000"
+                        },
+                        "received_at": {
+                          "clock_id": "wall.utc",
+                          "uncertainty_ns": "0",
+                          "unix_nanoseconds": "1700000001000000123"
+                        }
+                      },
+                      "value": {
+                        "kind": "quantity",
+                        "quantity": {
+                          "number": {
+                            "coefficient": "16",
+                            "exponent10": 0
+                          },
+                          "unit": "unit.ampere"
+                        }
+                      }
+                    }
+                  ],
+                  "conflicts": [],
+                  "key": {
+                    "dimensions": [
+                      {
+                        "id": "evse.dimension.evse",
+                        "value": {
+                          "kind": "text",
+                          "text": "evse-a"
+                        }
+                      }
+                    ],
+                    "fact_id": "evse.limit.configured_current",
+                    "pack_id": "helianthus.pack.evse",
+                    "pack_version": "1.0.0"
+                  },
+                  "revision": "2"
+                }
+              ],
+              "fences": [],
+              "identity_links": [
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "basis": [
+                    {
+                      "access": "authorized",
+                      "contract": "helianthus.semantic.kernel/v1",
+                      "digest": "sha256:77a7faebc3635e779690a93883000edaae0f6311da8263260d7e48c79fe425c6",
+                      "kind": "native.tesla.wc3.current_limit",
+                      "owner": "helianthus.pack.evse",
+                      "redaction": "metadata_only"
+                    }
+                  ],
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "revision": "1",
+                  "state": "qualified"
+                }
+              ],
+              "revisions": {
+                "capabilities": "2",
+                "facts": "2",
+                "identity": "1",
+                "semantic": "2",
+                "services": "1"
+              },
+              "services": [
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "availability": "available",
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "definition": {
+                    "id": "evse.service.connector",
+                    "pack": {
+                      "id": "helianthus.pack.evse",
+                      "version": "1.0.0"
+                    },
+                    "version": "1.0.0"
+                  },
+                  "driver_generation": "7",
+                  "instance_id": "service:tesla-wc3:03ae485218190fab9d8ce3446238532a",
+                  "qualification": "qualified",
+                  "revision": "1",
+                  "source_epoch_id": "epoch:tesla-wc3-a"
+                },
+                {
+                  "asset_id": "asset:tesla-wc3-a",
+                  "availability": "available",
+                  "binding_id": "binding:tesla-wc3:04acb6030d7537c1cb7885976be38c95",
+                  "definition": {
+                    "id": "evse.service.evse",
+                    "pack": {
+                      "id": "helianthus.pack.evse",
+                      "version": "1.0.0"
+                    },
+                    "version": "1.0.0"
+                  },
+                  "driver_generation": "7",
+                  "instance_id": "service:tesla-wc3:6edd3058a1b32972e7b33fe9e4d0822f",
+                  "qualification": "qualified",
+                  "revision": "1",
+                  "source_epoch_id": "epoch:tesla-wc3-a"
+                }
+              ],
+              "snapshot_id": "sha256:288e4eae5772784ea83b421aa2abbe5674cf708400ab3d070329fc1f17343a29",
+              "sources": [
+                {
+                  "profile_id": "tesla.wc3.24_44_3.current_limit",
+                  "profile_version": "24.44.3",
+                  "protocol_id": "modbus_fc100",
+                  "registry_evidence": {
+                    "access": "authorized",
+                    "contract": "helianthus.semantic.kernel/v1",
+                    "digest": "sha256:27cae51d0725b8833c5255f6c32492c9350ab17b1dbeb476ea22afb5d6b85dcb",
+                    "kind": "registry.tesla.wc3_24_44_3",
+                    "owner": "helianthus.pack.evse",
+                    "redaction": "metadata_only"
+                  },
+                  "revision": "1",
+                  "source_epoch_id": "epoch:tesla-wc3-a",
+                  "source_id": "source:tesla-wc3-a",
+                  "started_at": {
+                    "clock_id": "wall.utc",
+                    "uncertainty_ns": "0",
+                    "unix_nanoseconds": "1700000001000000123"
+                  },
+                  "state": "current"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "epoch": "epoch:tesla-wc3-a",
+      "generation": 7,
+      "read": "m2m graphql semantic_evse_current",
+      "status": 200,
+      "step": "after"
+    }
+  ],
+  "publications": [],
+  "reference": "current",
+  "sends": [],
+  "session": "modbus-gen3-managed-60-second-expiry",
+  "session_sha256": "55b84963424611be90b40324c7a8c24730eb85966bad1eef406abdbb51d1a126",
+  "withdrawals": []
+}
