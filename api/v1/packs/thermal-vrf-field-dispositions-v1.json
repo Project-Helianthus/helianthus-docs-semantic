@@ -1,0 +1,202 @@
+{
+  "contract": "helianthus.candidate.thermal-vrf-field-dispositions/v1",
+  "pack": {
+    "id": "helianthus.pack.thermal",
+    "version": "1.0.0"
+  },
+  "source_revisions": {
+    "dictionary": "45329c2e97503574b1926188f0685ab32e0f61c4",
+    "binding": "afe6e0b680762b178796c0029b3431dc3e9c87b9"
+  },
+  "rows": [
+    {
+      "points": [
+        "1f:00.bit0"
+      ],
+      "disposition": "existing_shape",
+      "fields": [
+        "thermal.status.terminal_unit_power"
+      ],
+      "reason": "standalone_native_binding_required"
+    },
+    {
+      "points": [
+        "6f:00.bit0"
+      ],
+      "disposition": "native_evidence",
+      "fields": [],
+      "reason": "setting_separate_from_observed_power"
+    },
+    {
+      "points": [
+        "21:00"
+      ],
+      "disposition": "existing_binding",
+      "fields": [
+        "thermal.mode.terminal_unit"
+      ],
+      "reason": "same_unit_power_and_supported_symbols"
+    },
+    {
+      "points": [
+        "71:00"
+      ],
+      "disposition": "native_evidence",
+      "fields": [],
+      "reason": "requested_mode_has_distinct_symbols"
+    },
+    {
+      "points": [
+        "21:01",
+        "71:01"
+      ],
+      "disposition": "native_evidence",
+      "fields": [],
+      "reason": "fan_subject_and_distinct_codebooks_required"
+    },
+    {
+      "points": [
+        "21:02",
+        "21:03",
+        "71:02",
+        "71:03"
+      ],
+      "disposition": "native_evidence",
+      "fields": [],
+      "reason": "axis_and_distinct_position_codebooks_required"
+    },
+    {
+      "points": [
+        "1e:00.bit0"
+      ],
+      "disposition": "existing_binding",
+      "fields": [
+        "thermal.status.terminal_unit_fault"
+      ],
+      "reason": "terminal_unit_subject"
+    },
+    {
+      "points": [
+        "1f:00.bit4"
+      ],
+      "disposition": "existing_binding",
+      "fields": [
+        "thermal.status.terminal_unit_operation"
+      ],
+      "reason": "terminal_unit_subject"
+    },
+    {
+      "points": [
+        "20:09"
+      ],
+      "disposition": "existing_binding",
+      "fields": [
+        "thermal.measurement.humidity"
+      ],
+      "reason": "configured_zone_source"
+    },
+    {
+      "points": [
+        "20:50"
+      ],
+      "disposition": "existing_binding",
+      "fields": [
+        "thermal.measurement.outdoor_air_temperature"
+      ],
+      "reason": "system_subject"
+    },
+    {
+      "points": [
+        "21:51"
+      ],
+      "disposition": "existing_binding",
+      "fields": [
+        "thermal.mode.system"
+      ],
+      "reason": "supported_system_symbols"
+    },
+    {
+      "points": [
+        "28:89"
+      ],
+      "disposition": "native_evidence",
+      "fields": [],
+      "reason": "mechanical_shaft_rate_unestablished"
+    },
+    {
+      "points": [
+        "14:04"
+      ],
+      "disposition": "native_evidence",
+      "fields": [],
+      "reason": "electrical_measurement_point_direction_and_module_required"
+    },
+    {
+      "points": [
+        "14:0c",
+        "14:10"
+      ],
+      "disposition": "native_evidence",
+      "fields": [],
+      "reason": "counter_subject_period_and_reset_required"
+    },
+    {
+      "points": [
+        "31:85",
+        "31:87"
+      ],
+      "disposition": "native_evidence",
+      "fields": [],
+      "reason": "capacity_reference_quantity_unestablished"
+    },
+    {
+      "points": [
+        "31:91",
+        "31:93"
+      ],
+      "disposition": "existing_binding",
+      "fields": [
+        "thermal.measurement.refrigerant_high_side_pressure",
+        "thermal.measurement.refrigerant_low_side_pressure"
+      ],
+      "reason": "qualified_refrigerant_circuit"
+    },
+    {
+      "points": [
+        "20:51",
+        "20:52"
+      ],
+      "disposition": "existing_binding",
+      "fields": [
+        "thermal.measurement.refrigerant_condensing_temperature",
+        "thermal.measurement.refrigerant_evaporating_temperature"
+      ],
+      "reason": "qualified_refrigerant_circuit"
+    },
+    {
+      "points": [
+        "20:53",
+        "20:54"
+      ],
+      "disposition": "native_evidence",
+      "fields": [],
+      "reason": "pressure_conversion_and_reference_required"
+    },
+    {
+      "points": [
+        "32:50",
+        "32:51",
+        "32:52",
+        "32:53",
+        "32:54",
+        "32:55",
+        "32:56",
+        "32:57",
+        "32:58"
+      ],
+      "disposition": "native_evidence",
+      "fields": [],
+      "reason": "historical_fault_slot_not_live_state"
+    }
+  ]
+}
