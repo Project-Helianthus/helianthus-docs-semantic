@@ -1146,7 +1146,8 @@ type FieldRecord []TypedField
 `TypedField` is used only where an accepted capability pack declares the field,
 its value kind, unit, range, and required presence. Collections contain at most
 64 fields, sorted by ID, with no duplicates. A `FieldRecord` contains at
-least one field. Its members use scalar values. An omitted field stays absent.
+least one field. A member can carry another record list. A value allows up
+to three list levels. An omitted field stays absent.
 
 ### Type: PredicateOp
 

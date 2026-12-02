@@ -618,6 +618,7 @@ dimension carries its exact `key.*` quantity.
 | `curve.records` | Series |
 | `tariff.description_record` | Tariff, tier, boundary and incentive |
 | `tariff.values_record` | Tariff, time table, time slot, tier, boundary and incentive |
+| `tariff.interval_records` | Tariff |
 
 For a patch, the catalog's effect fact is the corresponding record fact.
 Its `Value` has kind `text` and carries one canonical JSON object. The keys
@@ -653,6 +654,31 @@ endpoints. A complete current, qualified same-owner aggregate that differs on
 a requested field contradicts the request. Missing requested fields or slots
 leave it inconclusive. The pack groups the intent without claiming physical
 rollback or safety across multiple owners. [Native CEVC write scope][coord-native-write]
+
+An unnumbered tariff list replacement uses the tariff selector,
+`tariff.values_present=true`, and `tariff.interval_records`. The complete
+ordered list is one owner intent. Each interval record may carry relative
+endpoints and contains `tariff.tier_records`. Each tier carries
+`tariff.boundary_records` and `tariff.incentive_records`. Interval IDs stay
+absent. A sole tier, boundary or incentive can omit its ID; an omitted
+single-member ID has the effective value one. Multiple members at any of
+those levels need distinct explicit identifiers.
+
+A single unrestricted interval can omit both endpoints. Otherwise, each
+interval needs its start and the last needs its end. An omitted earlier end
+uses the next interval's start. An earlier explicit end may leave a gap.
+Reject overlapping intervals. Adjacent tier bounds with the same boundary
+identity can resolve an omitted bound from the neighboring supplied bound.
+The outer bound can be open. Refuse an ambiguous interior bound or conflicting
+boundary kinds. Keep omitted inputs absent in the typed operation.
+
+The qualified setting owner must supply a current unnumbered aggregate at
+that tariff. `tariff.slot_ids_supported=true` disallows this form. Supplied
+limits for slots, tiers per tariff, boundaries per tier and incentives per
+tier constrain the complete request. Preserve the existing numbered interval
+path. Match an `equal` effect against a qualified, current, complete ordered
+aggregate from the same owner. Compare resolved endpoints and member IDs
+without replacing omitted fields in the request or in evidence. [Native CEVC write scope][coord-native-write]
 
 A deletion uses `equal` and expected `false` on a boolean presence fact.
 Whole-series deletion uses `curve.slots_present` keyed by vehicle and series.
@@ -808,6 +834,15 @@ evse.coordination.tariff.absolute_cost_per_energy
 evse.coordination.tariff.boundary_kind
 evse.coordination.tariff.carbon_intensity
 evse.coordination.tariff.currency
+evse.coordination.tariff.boundary_records
+evse.coordination.tariff.incentive_records
+evse.coordination.tariff.interval_records
+evse.coordination.tariff.max_boundaries_per_tier
+evse.coordination.tariff.max_incentives_per_tier
+evse.coordination.tariff.max_tiers_per_tariff
+evse.coordination.tariff.slot_count_max
+evse.coordination.tariff.slot_ids_supported
+evse.coordination.tariff.tier_records
 evse.coordination.tariff.description_present
 evse.coordination.tariff.description_record
 evse.coordination.tariff.incentive_kind
