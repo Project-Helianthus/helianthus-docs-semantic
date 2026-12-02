@@ -512,18 +512,20 @@ includes `TestManagedResourceIdentityPublishesAndReopens` and
   calls the frozen graph reducer on that result and returns its exact typed
   value, or the absence reason, and the observed aggregate beside it; the
   reducer decides when an omission makes the sum unavailable. The lens result and
-  the sum absence are verified separately on the same captured cut.
+  the sum absence are verified separately on the same retained cut.
 - The `Cursor` is an incarnation plus an ordered commit position, separate from
   the cut id. `Resume` replays every intervening commit in order, so A to B to A
   returns both transitions and not only the endpoint state. The scoped wait is
   atomic under the caller's context, so a commit between handoff and wait is not
-  lost. Unavailable history returns an explicit resync; expiry of a retained cut
-  is a separate error. A session can pass the full `CutRef` of a retained
-  resumed commit to `RetrieveLens` or `SumMembers`. Both read that commit’s
-  members, omissions and evaluation context under the filter used for the
-  resume. Resuming leaves the session’s digest-only capture pin in place.
-  A resumed reference expires with `revision_conflict` when its history is
-  no longer retained. [SR43; SR56]
+  lost. Unavailable history returns an explicit resync. A session can pass the
+  full `CutRef` of a commit it received through `Resume` to `RetrieveLens` or
+  `SumMembers`. Both read that commit’s members, omissions and evaluation
+  context under the original filter. Another session needs its own reference
+  to the cut. Resuming leaves the session’s digest-only capture pin in place.
+  A read of an expired resumed reference returns `revision_conflict`.
+  A newer commit starts the previous commit’s retention period. The last
+  commit remains readable until it is superseded and that period elapses.
+  [SR43; SR56]
 - The returned scoped `SemanticCut` exposes detached `Snapshots []v1.Snapshot`
   and `SettingRoutes []SettingRoute` from the same commit, filtered to the
   session's scope, carrying the frozen snapshot capabilities, bindings and
