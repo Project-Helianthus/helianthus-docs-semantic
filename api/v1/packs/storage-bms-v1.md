@@ -61,6 +61,16 @@ Publication requires exact source epoch, current driver generation, exact semant
 
 The limit operation shapes are `storage.operation.set_charge_limit` and `storage.operation.set_discharge_limit`. Neither carries a status predicate: the seventeen storage operations declare only the four generic preconditions (current generation, qualified active capability, exact route, admitted authority). A caller-supplied Precondition on either limit operation is validated by the generic kernel rule.
 
+For `storage.operation.set_charge_limit` and
+`storage.operation.set_discharge_limit`, a qualified capability may publish
+explicit empty instance `constraints: []`. The current-generation setting
+owner validates the writable range, and the request still supplies a typed
+watt argument. A value outside an applicable bound declared on the chosen route
+is `rejected` before dispatch. The device's observed setting is a fact about
+its current value. The owner checks the device's active limits when applying a
+new request. A scalar instance constraint still requires exact equality. The
+[acceptance vectors](storage-bms-acceptance-vectors.json) cover both forms.
+
 `storage.status.interlock` is an optional interface symbol with only `storage.status.interlock.active` and `storage.status.interlock.clear`. `clear` means qualified-current semantic evidence permits this interface operation family only; it grants no authority and creates no native route. Missing, active, stale, unknown, unqualified, unpromoted, degraded, unavailable, withdrawn, or conflicting evidence fails closed. `storage.capability.read.interface` has qualified-current binding semantics for both interface limit fields and this interlock fact, and `storage.portal.read.interface` exposes exactly those three fields through that capability. An exact qualified native route, capability, generation, and authority are required before dispatch. ACK, readback, and terminal outcome remain separate; `applied` needs exact current-generation readback. No generic contactor, enable/disable, balancing, firmware, reset, or raw native write is published.
 
 Control of Battery also admits `storage.operation.set_ac_power`, `storage.operation.set_dc_power` and `storage.operation.set_pcc_power`. Each keeps its power argument and the ordered parameters `storage.setpoint.active` and `storage.setpoint.duration`. Sections 2.6.1.1 and 2.6.2.1 and scenarios COB-005/1, COB-005/2, COB-006/1 and COB-006/2 state that an eeBUS scenario may omit validity duration, a supplied duration starts counting at receipt, including while the setpoint is inactive, and a duration that reaches zero deactivates the setpoint. The omitted duration and the explicit zero are distinct records. Neither is a command execution deadline. `storage.capacity.remaining` and `storage.capacity.full_charge` stay `unit.ampere_hour` with `storage.capacity.charge` and `storage.capacity.discharge`. No joule value is derived from an ampere-hour capacity without a stated voltage. A verification level recorded beside an element blocks nothing. No element is marked sensitive or hidden.
