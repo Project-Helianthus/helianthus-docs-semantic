@@ -1,0 +1,9 @@
+{
+  "case": "bb04-legacy-fde0-allocation",
+  "key": "evse.limit.allocated_current",
+  "subject": "resource:synthetic-connector",
+  "value": "18.25",
+  "dimension": "evse.dimension.connector",
+  "unit": "unit.ampere",
+  "contract": "../../../../api/v1/packs/evse-acceptance-vectors.json"
+}
