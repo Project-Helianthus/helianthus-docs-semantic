@@ -1655,6 +1655,12 @@ Notes:
 - `lens.electrical` names the energy-plane relation definitions whose core type
   is `contains`, `measures`, or `supplies` with medium `electrical`, including
   `storage.relation.interface_supply`.
+  The catalog validates each member by owner, identifier and version, including
+  core-owned definitions. Published relation instances use pack-owned
+  `DefinitionRef` keys. The lens follows the matching concrete instances under
+  those keys. Including a valid core definition in the lens does not make the
+  lens unavailable or create a relation instance. An unknown reference or a
+  reference to a non-member still fails the read.
 - `lens.hydraulic` is seeded. `lens.control_hierarchy` follows
   `relation.thermal_control` and `relation.energy_control` because those
   definitions are members of the control plane and the lens names no relation
