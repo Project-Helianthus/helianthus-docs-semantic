@@ -1,6 +1,6 @@
 # Tesla Gen3 WC3 24.44.3 EVSE current-limit mapping gate v1
 
-This accepted source-specific, read-only gate maps qualified Tesla Wall Connector
+This source-specific gate maps qualified Tesla Wall Connector
 Gen3 `wc3_24_44_3` current-limit evidence into
 `helianthus.pack.evse@1.0.0`. The executable contract is
 [tesla-gen3-wc3-24443-evse-current-limit-v1.json](tesla-gen3-wc3-24443-evse-current-limit-v1.json).
@@ -10,7 +10,7 @@ qualification claim.
 ## Publishable inputs and evidence boundary
 
 The native current-limit contract is pinned to
-[docs-modbus `6611e20`](https://github.com/Project-Helianthus/helianthus-docs-modbus/commit/6611e20ac8b2c3e8b953934757346f8a847b30bf),
+[docs-modbus `d14d815`](https://github.com/Project-Helianthus/helianthus-docs-modbus/commit/d14d815d1bcca7d0e0cdc250cf3b2f20931712c2),
 the read-only native-projection revision is
 [`1127c333`](https://github.com/Project-Helianthus/helianthus-docs-modbus/commit/1127c333de1f1d02305952a58f8745ee05c42e12),
 the typed registry is
@@ -27,8 +27,10 @@ provisional readback `t27` to `t28` is the source of both limits.
 `ConfiguredCurrentAmps` maps exactly, in integer amperes, to
 `evse.limit.configured_current`. `LimitCurrentMaxAmps` maps exactly to
 `evse.limit.allocated_current` only when `LimitTimeoutSeconds` is finite
-`1..86399` and `InhibitCharging` is false. The zero-timeout form withholds
-allocated current; timeout and inhibit themselves have no EVSE fact. The
+`1..86399` and `InhibitCharging` is false. A qualified finite-timeout readback with
+`InhibitCharging=true` publishes 0 A on the connector. The zero-timeout form
+withholds allocated current. This mapping publishes neither a timeout fact nor
+an inhibit fact. The
 ingested persistent `t7` to `t8` exchange is not the source of either limit
 and is never substituted for the readback.
 
@@ -97,11 +99,33 @@ owner states otherwise. No plane membership appears in the gate.
 ## Loss and operations
 
 Power, energy, phase, session, readiness, SOC, thermal, fault, interlock,
-meter, and all unsupported native facts remain withheld or native-only. There
-is no sender, route, authority, acknowledgement/readback authority, retry, or
-live control. Every operation is unavailable, including
-`evse.operation.set_allocated_current`; `outbound_allowed=false` is not an
-operation admission. Every operation is unavailable.
+meter, and all unsupported native facts remain withheld or native-only. The
+injected projection remains read-only and carries `outbound_allowed=false`.
+It cannot declare a route or issue a command.
+
+## Managed allocated-current operation
+
+A qualified managed instance can register `evse.operation.set_allocated_current`
+on its connector through the active setting owner. Use an empty capability
+constraint list because the owner determines the range from qualified
+same-generation device evidence. The allocated-current fact describes the
+device's returned value and does not limit subsequent requests to that value.
+SemReg #222 tracks the validator change.
+
+The [native operation contract](https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/d14d815d1bcca7d0e0cdc250cf3b2f20931712c2/protocols/tesla/gen3-current-limit-operation-v1.md)
+defines the quantitative rule. The owner admits 0 A as pause and selects whole
+ampere setpoints from 6 A through the configured current in the latest qualified
+t28 of the current lifecycle generation. It refuses fractional values and
+requests from 1 through 5 A before a native exchange. When the current
+generation has no usable configured-current readback, the owner obtains t28
+before it may transmit a mutation. If that reply gives no valid bound, the
+request remains refused. Repeat the check immediately before a send under the
+existing native admission and generation fence. The generic typed release case
+keeps its existing argument and outcome rules.
+
+The executable managed vectors classify synthetic admission only. A matching
+same-generation readback establishes an applied set after native dispatch. The
+vectors provide no sender, live permission, or physical qualification.
 
 ## Later consumer cutover
 

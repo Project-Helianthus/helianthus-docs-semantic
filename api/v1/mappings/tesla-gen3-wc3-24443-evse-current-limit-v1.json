@@ -6,7 +6,7 @@
   "pins": {
     "docs_semantic_base": "f830ace6c2b9dd1af0e87ce808fa545662578418",
     "semreg": "f3f761bc67e10d6a65eba6c13cb4dc51002d6955",
-    "docs_modbus_current_limit": "6611e20ac8b2c3e8b953934757346f8a847b30bf",
+    "docs_modbus_current_limit": "d14d815d1bcca7d0e0cdc250cf3b2f20931712c2",
     "docs_modbus_native_projection": "1127c333de1f1d02305952a58f8745ee05c42e12",
     "modbusreg": "57f7eb84f7d4e1173621711bf64624726c71bc75",
     "gateway_main": "32244901c4c8337266cd348bdad90fb9e8eb0a61"
@@ -64,14 +64,14 @@
   },
   "field_rules": [
     {"source": "provisional.readback.ConfiguredCurrentAmps", "target": "evse.limit.configured_current", "subject_kind": "resource.evse", "dimension": "evse", "measurement_point": "limit_defined_at_evse_output", "unit": "unit.ampere", "disposition": "exact"},
-    {"source": "provisional.readback.LimitCurrentMaxAmps", "target": "evse.limit.allocated_current", "subject_kind": "resource.connector", "dimension": "connector", "measurement_point": "limit_defined_at_connector_output", "unit": "unit.ampere", "disposition": "exact_when_finite_timeout_and_not_inhibited"}
+    {"source": "provisional.readback.LimitCurrentMaxAmps", "target": "evse.limit.allocated_current", "subject_kind": "resource.connector", "dimension": "connector", "measurement_point": "limit_defined_at_connector_output", "unit": "unit.ampere", "disposition": "finite_timeout_current_or_zero_for_inhibit"}
   ],
   "withheld": [
     {"source": "provisional.LimitTimeoutSeconds", "reason": "no_evse_timeout_fact"},
     {"source": "provisional.InhibitCharging", "reason": "no_evse_inhibit_fact_and_no_state_inference"},
     {"source": "zero_timeout", "reason": "interoperability_unresolved"}
   ],
-  "unsupported": ["power", "energy", "phase", "session", "readiness", "connector_topology", "state_of_charge", "thermal", "fault", "interlock", "meter", "set_allocated_current", "sender", "route", "authority", "acknowledgement_authority", "readback_authority", "retry", "live_control"],
+  "unsupported": ["power", "energy", "phase", "session", "readiness", "connector_topology", "state_of_charge", "thermal", "fault", "interlock", "meter", "sender", "route", "authority", "acknowledgement_authority", "readback_authority", "retry", "live_control"],
   "projection": {
     "source_path": "modbus.v1.tesla.gen3.evse.current_limit.get",
     "error_precedence": ["profile_or_version_invalid", "identity_invalid", "source_path_invalid", "evidence_binding_invalid", "lifecycle_invalid", "unsupported_fact_or_operation"],
@@ -83,6 +83,29 @@
     "forbidden": ["fallback", "comparator", "compatibility_adapter", "shadow_authority", "dual_publication", "caller_supplied_provenance", "write_route"],
     "until_implemented": "no_consumer_binding"
   },
+  "managed_operation": {
+    "operation": "evse.operation.set_allocated_current",
+    "capability": "evse.capability.set_allocated_current",
+    "constraints": [],
+    "argument": "evse.limit.allocated_current",
+    "unit": "unit.ampere",
+    "owner": "qualified_current_generation_connector",
+    "configured_current_evidence": "latest_t28_in_current_lifecycle_generation",
+    "prerequisite": "read_t27_t28_before_mutation_if_no_current_readback",
+    "pause_request_amps": 0,
+    "minimum_nonzero_request_amps": 6
+  },
+  "managed_scenarios": [
+    {"id": "TESLA-WC-SET", "amps": 12, "generation": 2, "readback": {"amps": 32, "generation": 2}, "qualified": true, "expect": "admit_set"},
+    {"id": "TESLA-WC-PAUSE", "amps": 0, "generation": 2, "readback": {"amps": 32, "generation": 2}, "qualified": true, "expect": "admit_pause"},
+    {"id": "TESLA-WC-PREREQUISITE", "amps": 12, "generation": 2, "readback": null, "qualified": true, "expect": "read_configured_current"},
+    {"id": "TESLA-WC-STALE-READBACK", "amps": 12, "generation": 2, "readback": {"amps": 32, "generation": 1}, "qualified": true, "expect": "read_configured_current"},
+    {"id": "TESLA-WC-OVER-BOUND", "amps": 33, "generation": 2, "readback": {"amps": 32, "generation": 2}, "qualified": true, "expect": "refuse"},
+    {"id": "TESLA-WC-PAUSE-OVER-BOUND", "amps": 0, "generation": 2, "readback": {"amps": 5, "generation": 2}, "qualified": true, "expect": "refuse"},
+    {"id": "TESLA-WC-BELOW-MINIMUM", "amps": 5, "generation": 2, "readback": null, "qualified": true, "expect": "refuse"},
+    {"id": "TESLA-WC-FRACTION", "amps": 6.5, "generation": 2, "readback": null, "qualified": true, "expect": "refuse"},
+    {"id": "TESLA-WC-UNQUALIFIED", "amps": 12, "generation": 2, "readback": {"amps": 32, "generation": 2}, "qualified": false, "expect": "refuse"}
+  ],
   "scenarios": [
     {
       "id": "TESLA-EVSE-POS-001", "polarity": "positive",
@@ -97,7 +120,7 @@
     },
     {"id": "TESLA-EVSE-POS-002", "polarity": "positive", "mutations": [{"path": "provisional.LimitTimeoutSeconds", "value": 0}], "expect": {"facts": [{"id": "evse.limit.configured_current", "dimension": "evse", "value": {"coefficient": "16", "exponent10": 0}, "unit": "unit.ampere"}], "withheld": [{"id": "evse.limit.allocated_current", "reason": "zero_timeout_unresolved"}], "operations": []}},
     {"id": "TESLA-EVSE-POS-003", "polarity": "positive", "mutations": [{"path": "provisional", "value": null}, {"path": "evidence.provisional", "value": null}], "expect": {"facts": [], "withheld": [{"id": "evse.limit.configured_current", "reason": "provisional_record_absent"}, {"id": "evse.limit.allocated_current", "reason": "provisional_record_absent"}], "operations": []}},
-    {"id": "TESLA-EVSE-POS-004", "polarity": "positive", "mutations": [{"path": "provisional.InhibitCharging", "value": true}], "expect": {"facts": [{"id": "evse.limit.configured_current", "dimension": "evse", "value": {"coefficient": "16", "exponent10": 0}, "unit": "unit.ampere"}], "withheld": [{"id": "evse.limit.allocated_current", "reason": "inhibit_state_not_semantically_representable"}], "operations": []}},
+    {"id": "TESLA-EVSE-POS-004", "polarity": "positive", "mutations": [{"path": "provisional.InhibitCharging", "value": true}], "expect": {"facts": [{"id": "evse.limit.configured_current", "dimension": "evse", "value": {"coefficient": "16", "exponent10": 0}, "unit": "unit.ampere"}, {"id": "evse.limit.allocated_current", "dimension": "connector", "value": {"coefficient": "0", "exponent10": 0}, "unit": "unit.ampere"}], "withheld": [], "operations": []}},
     {"id": "TESLA-EVSE-POS-005", "polarity": "positive", "mutations": [{"path": "evidence.provisional.provisional_ack", "value": "bad"}], "expect": {"facts": [], "withheld": [{"id": "evse.limit.configured_current", "reason": "provisional_evidence_invalid"}, {"id": "evse.limit.allocated_current", "reason": "provisional_evidence_invalid"}], "operations": []}},
     {"id": "TESLA-EVSE-POS-006", "polarity": "positive", "mutations": [{"path": "evidence.provisional.correlation_id", "value": "evidence.wc3.other"}], "expect": {"facts": [], "withheld": [{"id": "evse.limit.configured_current", "reason": "provisional_evidence_invalid"}, {"id": "evse.limit.allocated_current", "reason": "provisional_evidence_invalid"}], "operations": []}},
     {"id": "TESLA-EVSE-NEG-001", "polarity": "negative", "mutations": [{"path": "profile", "value": "wc3_24_44_4"}], "expect_error": "profile_or_version_invalid"},
