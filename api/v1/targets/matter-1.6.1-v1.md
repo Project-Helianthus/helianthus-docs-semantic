@@ -140,9 +140,8 @@ infrastructure meter already had its measured fact, its ratio fact and its
 measurement-type dimension. The measured fact and the ratio fact of each
 subject have the same Matter columns as the PV inverter ones. Every added fact
 has one `unknown` row, reason `matter.unmapped.v1`, and no target member, and a
-dimension has no row. These facts hold a value only when a device publishes it.
-A value stated in a certification is a separate reference whose origin the
-endpoint states in its Fixed Label cluster, and it is never held in these facts.
+dimension has no row. The current projection uses values published by a device.
+The proposed certification path below has its own source and publication rules.
 
 Electrical Power Measurement is not complete: `PowerMode` has no catalog
 element and no source in the cited tables, and `AccuracyRanges` as a list has
@@ -196,10 +195,19 @@ Unsourced, with the reason in the descriptor:
   `ActivePower` is null for the pilot. The same holds for the other partial
   power sources.
 
-A device publishes a value from its own data, and a resource whose driver
-publishes no value gets no electrical endpoint; the missing row is named here.
-Values taken from a device's certification are a separate source that this
-target does not add.
+A device publishes a value from its own data. A resource with a missing
+mandatory value stays withheld.
+
+The proposed [certification reference contract](../certification-references-v1.md#which-accuracy-values-a-record-can-feed)
+can carry explicit PV inverter values for `MinMeasuredValue`,
+`MaxMeasuredValue`, `RangeMin` and `RangeMax` through the corresponding facts
+listed above. It can also carry `Measured` when the certificate states it.
+A certificate that states only an accuracy class supplies a reference without
+a numeric operand. The record form has no members for either `FeatureMap`,
+`PowerMode` or `NumberOfMeasurementTypes`. A certificate supplies no fixed
+value in this target, and driver publication from these records remains
+pending. The proposed Matter output identifies each certification-derived
+measurement type through a Fixed Label with value `certification`.
 
 Only `evse.ac.current` is `transformed`, with reason
 `matter.phase_association_by_relation.v1`, to device/cluster/attribute
