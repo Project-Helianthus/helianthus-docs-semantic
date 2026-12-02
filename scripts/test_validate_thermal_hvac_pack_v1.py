@@ -1223,7 +1223,7 @@ CASES = {
     "missing_follow_on": (lambda d: d["catalog"]["domain_catalog"].pop(), "five-domain catalog"),
     "missing_effect": (lambda d: definitions(d).update(effect_rules=[]), "effect rule"),
     "invalid_bounds": (set_bounds, "unordered numeric bounds"),
-    "eebus_normative": (lambda d: d["catalog"]["candidate_mappings"][2].update(state="qualified"), "eeBUS mapping"),
+    "eebus_conformance": (lambda d: d["catalog"]["candidate_mappings"][2].update(qualification="conformant"), "eeBUS mapping"),
     "non_kernel_kind": (lambda d: definitions(d)["fields"][0].update(kind="decimal"), "non-kernel ValueKind"),
     "missing_owner": (lambda d: definitions(d)["services"][0].pop("ref"), "DefinitionRef owner/version"),
     "arbitrary_extension": (lambda d: append_field(d, "thermal.vendor.extension"), "field catalog"),

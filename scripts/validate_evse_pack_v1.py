@@ -28,7 +28,7 @@ PINS = {"semantic_docs": "f81f04b026ccfc0bb4107c5a361e7bee146a166a",
         "semreg": "cc9b324225e945598128eeabe977e7fa0af6dc93",
         "tesla_docs_modbus": "d16ff91ff808803fa31c67a6a10eb2a4faa70937",
         "tesla_modbusreg": "75e4e3988a7682068c02d8ac24f737b7f24a029f",
-        "eebus_ledger": "81cd647c834e88c88a3c82ef9fbc5a0194f6b0f1",
+        "eebus_ledger": "28199bfebed14935fef4cbcf3c4f425fb15213ea",
         "eebus_m625_donor": "cedf238e34f879815ba773e9cd76b2b31c2822a3",
         "matter_draft": "29b4768a513cf566011ab8cd60df1bc495204953"}
 LIFECYCLE = {"source_epoch", "driver_generation", "semantic_revision",
@@ -472,9 +472,9 @@ EVENTS = {
 }
 
 MAPPINGS = {
-    "evse.mapping.tesla.legacy_fbe0_fde0": {"id":"evse.mapping.tesla.legacy_fbe0_fde0","native_owner":"helianthus-docs-modbus","source_refs":["tesla_docs_modbus","tesla_modbusreg"],"state":"candidate","qualification":"offline_family_compatible_only","provenance":["legacy_fbe0","legacy_fde0"],"allocated_current":"native_candidate","actual_current":"native_candidate_separate","relative_or_unknown_state":"native_only_no_absolute_allocation","sender":"none","control_route":"none","live_authority":False,"loss":"unknown"},
-    "evse.mapping.eebus": {"id":"evse.mapping.eebus","native_owner":"helianthus-docs-eebus","source_refs":["eebus_ledger","eebus_m625_donor"],"state":"unknown_pending_normative_source","qualification":"unresolved","loss":"unknown"},
-    "evse.mapping.matter": {"id":"evse.mapping.matter","native_owner":"matter_draft","source_refs":["matter_draft"],"state":"candidate_design_input_only","qualification":"not_conformance","loss":"unknown"},
+    "evse.mapping.tesla.legacy_fbe0_fde0": {"id":"evse.mapping.tesla.legacy_fbe0_fde0","native_owner":"helianthus-docs-modbus","source_refs":["tesla_docs_modbus","tesla_modbusreg"],"state":"candidate","qualification":"absolute_allocation_unknown_for_relative_or_unknown_state","provenance":["legacy_fbe0","legacy_fde0"],"allocated_current":"native_candidate","actual_current":"native_candidate_separate","relative_or_unknown_state":"native_only_no_absolute_allocation","sender":"none","control_route":"none","live_authority":False,"loss":"unknown"},
+    "evse.mapping.eebus": {"id":"evse.mapping.eebus","native_owner":"helianthus-docs-eebus","source_refs":["eebus_ledger","eebus_m625_donor"],"state":"qualified","qualification":"declared_by_specification","loss":"unknown"},
+    "evse.mapping.matter": {"id":"evse.mapping.matter","native_owner":"matter_draft","source_refs":["matter_draft"],"state":"candidate_design_input_only","qualification":"runtime_mapping_not_selected","loss":"unknown"},
 }
 
 

@@ -932,7 +932,7 @@ def main():
     case(document, "tesla_live_authority", "native mapping boundary", lambda c: c["candidate_mappings"][0].update(live_authority=True))
     case(document, "tesla_sender", "native mapping boundary", lambda c: c["candidate_mappings"][0].update(sender="native"))
     case(document, "tesla_control_route", "native mapping boundary", lambda c: c["candidate_mappings"][0].update(control_route="fbe0"))
-    case(document, "eebus_conformance", "native mapping boundary", lambda c: c["candidate_mappings"][1].update(state="qualified"))
+    case(document, "eebus_conformance", "native mapping boundary", lambda c: c["candidate_mappings"][1].update(qualification="conformant"))
     case(document, "matter_conformance", "native mapping boundary", lambda c: c["candidate_mappings"][2].update(qualification="conformant"))
     case(document, "relation_cardinality", "relation association", lambda c: c["definitions"]["relations"][3].update(cardinality="one_to_one"))
     case(document, "relation_cardinality_missing", "relation association", lambda c: c["definitions"]["relations"][0].pop("cardinality"))

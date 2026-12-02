@@ -162,7 +162,7 @@ semreg `cc9b324225e945598128eeabe977e7fa0af6dc93`, eBUS documentation
 `5d66c66ef15e6bb2d473a341dae17dc9f9e25e05`, Modbus documentation/registry
 `7ba9c333539c4381c06584cab0dc86c7e9280767` /
 `7853d903970a4fdded35abaef01fe30f7e93be6a`, eeBUS ledger/M6.25 donor
-`81cd647c834e88c88a3c82ef9fbc5a0194f6b0f1` /
+`28199bfebed14935fef4cbcf3c4f425fb15213ea` /
 `cedf238e34f879815ba773e9cd76b2b31c2822a3`, and Matter draft
 `29b4768a513cf566011ab8cd60df1bc495204953`.
 
@@ -170,9 +170,12 @@ No donor proves a universal electrical-infrastructure mapping. eBUS remains
 identity/provenance-only unknown evidence. Modbus evidence catalogs
 profile-specific candidates, but this infrastructure row remains unknown until
 an exact relevant profile is selected; neither gains projection, promotion,
-control route, or live authority. eeBUS is
-`unknown_pending_normative_source`; Matter is a design input, not conformance. No mapping
-in this pack is normative or operation authority.
+control route, or live authority. The eeBUS mapping is
+`qualified` with `declared_by_specification` from [the declared native revisions](https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/28199bfebed14935fef4cbcf3c4f425fb15213ea/protocols/eebus-normative-source-ledger.md).
+The [eeBUS inbound mapping gate](../mappings/eebus-inbound-v1.md) states the grid
+and monitored-unit read mappings and their configuration-only relation gaps.
+Matter remains a design input for rows without a selected runtime mapping.
+A read declaration confers no operation authority.
 
 ## Compatibility and validation
 

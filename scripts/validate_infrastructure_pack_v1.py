@@ -30,7 +30,7 @@ PINS = {
     "ebus_docs": "5d66c66ef15e6bb2d473a341dae17dc9f9e25e05",
     "modbus_docs": "7ba9c333539c4381c06584cab0dc86c7e9280767",
     "modbusreg": "7853d903970a4fdded35abaef01fe30f7e93be6a",
-    "eebus_ledger": "81cd647c834e88c88a3c82ef9fbc5a0194f6b0f1",
+    "eebus_ledger": "28199bfebed14935fef4cbcf3c4f425fb15213ea",
     "eebus_m625_donor": "cedf238e34f879815ba773e9cd76b2b31c2822a3",
     "matter_draft": "29b4768a513cf566011ab8cd60df1bc495204953",
 }
@@ -217,8 +217,8 @@ PORTAL = {
 MAPPINGS = {
     "infrastructure.mapping.ebus": {"id":"infrastructure.mapping.ebus","native_owner":"helianthus-docs-ebus","source_refs":["ebus_docs"],"state":"unknown_profile_specific","qualification":"identity_provenance_only","control_route":"none","live_authority":False,"loss":"unknown"},
     "infrastructure.mapping.modbus": {"id":"infrastructure.mapping.modbus","native_owner":"helianthus-docs-modbus","source_refs":["modbus_docs","modbusreg"],"state":"unknown_profile_specific","qualification":"no_profile_selected_no_projection","control_route":"none","live_authority":False,"loss":"unknown"},
-    "infrastructure.mapping.eebus": {"id":"infrastructure.mapping.eebus","native_owner":"helianthus-docs-eebus","source_refs":["eebus_ledger","eebus_m625_donor"],"state":"unknown_pending_normative_source","qualification":"unresolved","control_route":"none","live_authority":False,"loss":"unknown"},
-    "infrastructure.mapping.matter": {"id":"infrastructure.mapping.matter","native_owner":"matter_draft","source_refs":["matter_draft"],"state":"candidate_design_input_only","qualification":"not_conformance","control_route":"none","live_authority":False,"loss":"unknown"},
+    "infrastructure.mapping.eebus": {"id":"infrastructure.mapping.eebus","native_owner":"helianthus-docs-eebus","source_refs":["eebus_ledger","eebus_m625_donor"],"state":"qualified","qualification":"declared_by_specification","control_route":"none","live_authority":False,"loss":"unknown"},
+    "infrastructure.mapping.matter": {"id":"infrastructure.mapping.matter","native_owner":"matter_draft","source_refs":["matter_draft"],"state":"candidate_design_input_only","qualification":"runtime_mapping_not_selected","control_route":"none","live_authority":False,"loss":"unknown"},
 }
 
 

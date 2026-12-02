@@ -48,8 +48,8 @@ PINS = {
     "growatt_docs_modbus": "7ba9c333539c4381c06584cab0dc86c7e9280767",
     "growatt_modbusreg": "7853d903970a4fdded35abaef01fe30f7e93be6a",
     "fronius_docs_modbus": "f0292b6dee164b78c2ec06849e214839f55abd18",
-    "fronius_modbusreg": "1e2cea375f415847fb70cb8a181cdd1285543eca",
-    "eebus_ledger": "81cd647c834e88c88a3c82ef9fbc5a0194f6b0f1",
+    "fronius_modbusreg": "8ff4076ceacc61592798f10cd8a4a81cc13f1592",
+    "eebus_ledger": "28199bfebed14935fef4cbcf3c4f425fb15213ea",
     "eebus_m625_donor": "cedf238e34f879815ba773e9cd76b2b31c2822a3",
     "matter_draft": "29b4768a513cf566011ab8cd60df1bc495204953",
 }
@@ -301,9 +301,9 @@ PORTAL_READS = {
 PORTAL_OPS = {"pv.portal.operation.set_active_power_limit": "pv.operation.set_active_power_limit",
               "pv.portal.operation.set_export_limit": "pv.operation.set_export_limit"}
 MAPPINGS = {
-    "pv.mapping.growatt.protocol_ii": {"id": "pv.mapping.growatt.protocol_ii", "native_owner": "helianthus-docs-modbus", "source_refs": ["growatt_docs_modbus", "growatt_modbusreg"], "state": "candidate", "qualification": "blocked_docs_modbus_143_modbusreg_196", "applicability": "tl3_x_offsets_59_124_unresolved", "loss": "unknown"},
-    "pv.mapping.fronius.readiness": {"id": "pv.mapping.fronius.readiness", "native_owner": "helianthus-docs-modbus", "source_refs": ["fronius_docs_modbus", "fronius_modbusreg"], "state": "candidate", "qualification": "offline_candidate_live_qualified_false", "live_qualified": False, "write_authority": False, "loss": "unknown"},
-    "pv.mapping.eebus": {"id": "pv.mapping.eebus", "native_owner": "helianthus-docs-eebus", "source_refs": ["eebus_ledger", "eebus_m625_donor"], "state": "unknown_pending_normative_source", "qualification": "unresolved", "loss": "unknown"},
+    "pv.mapping.growatt.protocol_ii": {"id": "pv.mapping.growatt.protocol_ii", "native_owner": "helianthus-docs-modbus", "source_refs": ["growatt_docs_modbus", "growatt_modbusreg"], "state": "candidate", "qualification": "exact_device_build_protocol_tuple_unresolved", "applicability": "tl3_x_offsets_59_124_unresolved", "loss": "unknown"},
+    "pv.mapping.fronius.readiness": {"id": "pv.mapping.fronius.readiness", "native_owner": "helianthus-docs-modbus", "source_refs": ["fronius_docs_modbus", "fronius_modbusreg"], "state": "candidate", "qualification": "flavor_specific_semantic_mapping_absent", "live_qualified": False, "write_authority": False, "loss": "unknown"},
+    "pv.mapping.eebus": {"id": "pv.mapping.eebus", "native_owner": "helianthus-docs-eebus", "source_refs": ["eebus_ledger", "eebus_m625_donor"], "state": "qualified", "qualification": "declared_by_specification", "loss": "unknown"},
 }
 
 
