@@ -121,6 +121,9 @@ expectation.
 - The embedding application can set `StartupBudget` on `OpenHost` to extend
   the deadline for new START and RESTART work. A driver may need additional time
   to finish its first native acquisition at the protocol's own cadence.
+  Go applications using `semreg/host.Open` pass the same value in
+  `host.Config.StartupBudget`. This is a typed embedding option outside
+  the host JSON configuration.
   Values from zero through 30 seconds keep the default 30-second budget.
   A negative value is invalid. RESTART shares one deadline between cleanup and
   replacement. Each STOP or cleanup attempt keeps its existing bound. When

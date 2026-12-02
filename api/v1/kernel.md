@@ -835,7 +835,9 @@ Out-of-range values reject kernel and managed host construction with
 `bounds_exceeded`. They are never clamped.
 The Go API carries this value as `PublicationOptions.RetainedObservationCapacity`
 in `NewPublicationKernelWithOptions`. The managed host accepts the same field
-in `runtime.HostOptions` and applies it to each asset's kernel. Each kernel holds
+in `runtime.HostOptions` and applies it to each asset's kernel. Go applications
+using `semreg/host.Open` pass it in `host.Config.RetainedObservationCapacity`,
+a typed embedding option outside the host JSON configuration. Each kernel holds
 its reservation for its lifetime and passes it to detached forks. A driver or
 publication batch has no authority to alter it.
 
