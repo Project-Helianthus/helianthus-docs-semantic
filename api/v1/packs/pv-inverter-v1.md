@@ -221,16 +221,22 @@ semantic implementation `cc9b324225e945598128eeabe977e7fa0af6dc93`, Growatt
 documentation `7ba9c333539c4381c06584cab0dc86c7e9280767`, Growatt registry
 `7853d903970a4fdded35abaef01fe30f7e93be6a`, Fronius documentation
 `f0292b6dee164b78c2ec06849e214839f55abd18`, Fronius registry
-`1e2cea375f415847fb70cb8a181cdd1285543eca`, eeBUS ledger
+`8ff4076ceacc61592798f10cd8a4a81cc13f1592`, eeBUS ledger
 `28199bfebed14935fef4cbcf3c4f425fb15213ea`, eeBUS raw donor
 `cedf238e34f879815ba773e9cd76b2b31c2822a3`, and Matter draft
 `29b4768a513cf566011ab8cd60df1bc495204953`.
 
 The Growatt TL3-X row is candidate because the reviewed source does not bind
 an exact device type, model-build pair and protocol value to the FC04 schema,
-and the remaining field evidence is unresolved. The exact Fronius flavor is
-candidate for this mapping because its readiness fixture has no bound
-runtime admission for that flavor. The eeBUS mapping is `qualified` with
+and the remaining field evidence is unresolved.
+
+The exact Fronius flavor record remains candidate for a flavor-specific
+semantic mapping. The generic SunSpec producer publishes the same facts
+for an admitted chain regardless of the recorded Fronius flavor. The flavor
+match supplies provenance.
+[Released provider test](https://github.com/Project-Helianthus/helianthus-modbusreg/blob/8ff4076ceacc61592798f10cd8a4a81cc13f1592/driver/pv/identity_test.go)
+
+The eeBUS mapping is `qualified` with
 `declared_by_specification` from [the declared native revisions](https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/28199bfebed14935fef4cbcf3c4f425fb15213ea/protocols/eebus-normative-source-ledger.md).
 The [eeBUS inbound mapping gate](../mappings/eebus-inbound-v1.md) keeps
 inverter phase readings distinct from PV-system aggregates and records the

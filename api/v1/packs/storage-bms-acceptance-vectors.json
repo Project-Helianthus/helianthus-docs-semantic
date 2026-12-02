@@ -20,7 +20,7 @@
         "loss": "unknown",
         "native_owner": "helianthus-docs-modbus",
         "physical_qualified": false,
-        "qualification": "managed_storage_producer_unbound",
+        "qualification": "managed_factory_instance_registration_unbound",
         "source_refs": [
           "rs485_docs",
           "modbusreg"
@@ -831,7 +831,7 @@
       },
       {
         "id": "modbusreg",
-        "revision": "f1e593995576fdfbbc64fd879b47abff8bd2cc0e"
+        "revision": "8ff4076ceacc61592798f10cd8a4a81cc13f1592"
       },
       {
         "id": "eebus_ledger",

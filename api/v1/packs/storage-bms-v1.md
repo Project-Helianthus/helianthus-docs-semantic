@@ -77,7 +77,7 @@ Control of Battery also admits `storage.operation.set_ac_power`, `storage.operat
 
 Projection loss covers native enum/bitfield, precision/range, cell/module topology, signed direction, aggregation/reference, counter reset/wrap, unavailable fields, conflicts, extensions, and unsupported operations. Portal consumes promoted read facts and current admitted operations; it cannot define truth, routes, authority, or lifecycle.
 
-Inputs are semantic docs `346cda9b675a03a7d1a8c886a3467eab84ce8fb2`, semreg projection `cc9b324225e945598128eeabe977e7fa0af6dc93`, CAN docs/registry `665a5f22f78c349b5e3063bda158af250a3f44b6` / `f7faed93c81332c0878fc1c12feca1c86d1475a8`, RS-485 docs/registry `c9d37b7f7cd5ebc6c4125565648a7deb094aaa7a` / `f1e593995576fdfbbc64fd879b47abff8bd2cc0e`, eeBUS ledger `28199bfebed14935fef4cbcf3c4f425fb15213ea`, and Matter draft `29b4768a513cf566011ab8cd60df1bc495204953`.
+Inputs are semantic docs `346cda9b675a03a7d1a8c886a3467eab84ce8fb2`, semreg projection `cc9b324225e945598128eeabe977e7fa0af6dc93`, CAN docs/registry `665a5f22f78c349b5e3063bda158af250a3f44b6` / `f7faed93c81332c0878fc1c12feca1c86d1475a8`, RS-485 docs/registry `c9d37b7f7cd5ebc6c4125565648a7deb094aaa7a` / `8ff4076ceacc61592798f10cd8a4a81cc13f1592`, eeBUS ledger `28199bfebed14935fef4cbcf3c4f425fb15213ea`, and Matter draft `29b4768a513cf566011ab8cd60df1bc495204953`.
 
 The selected Growatt CAN V1.04 read mapping is `qualified` with
 `declared_by_specification`. It has no recorded physical verification
@@ -87,9 +87,12 @@ the source-defined storage candidates through SemReg.
 and [managed publication](https://github.com/Project-Helianthus/helianthus-canbusreg/pull/228)
 state that boundary.
 
-Growatt 1xSxxP RS-485 has a native decoder. Its selected managed storage
-producer remains unbound, so the mapping record is candidate.
-[Managed storage producer issue](https://github.com/Project-Helianthus/helianthus-modbusreg/issues/452)
+Growatt 1xSxxP RS-485 has a typed acquisition and SemReg publication
+entry point. The candidate record still lacks ordinary managed factory
+registration for that selected instance. The earlier gateway composition
+is separate from that handoff.
+[Released storage publisher](https://github.com/Project-Helianthus/helianthus-modbusreg/blob/8ff4076ceacc61592798f10cd8a4a81cc13f1592/driver/storage/growatt_native.go)
+[Managed factory issue](https://github.com/Project-Helianthus/helianthus-modbusreg/issues/539)
 
 The eeBUS mapping is `qualified` with `declared_by_specification` from [the declared native revisions](https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/28199bfebed14935fef4cbcf3c4f425fb15213ea/protocols/eebus-normative-source-ledger.md).
 The [eeBUS inbound mapping gate](../mappings/eebus-inbound-v1.md) declares the
