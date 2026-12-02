@@ -128,7 +128,11 @@ expectation.
   earlier of the existing startup deadline and one operation budget from
   cancellation. Retry, wake, repeated desired-state requests and recovery do
   not extend a persisted deadline. Attempt count, source fencing and shutdown
-  rules remain in force.
+  rules remain in force. The
+  [host startup test](https://github.com/Project-Helianthus/helianthus-semreg/blob/001e2cc926f5d870a1d310d0ba088c3dcfd1c992/semreg/runtime/host_startup_budget_test.go)
+  covers normalization and new START and RESTART deadlines. The
+  [lifecycle startup test](https://github.com/Project-Helianthus/helianthus-semreg/blob/001e2cc926f5d870a1d310d0ba088c3dcfd1c992/semreg/runtime/life/startup_budget_test.go)
+  verifies the cleanup clamp when typed and untyped drivers cancel startup.
 - One installation clock feeds the ordinary lifecycle and the managed publisher
   through the runtime configuration, with the wall sample and the recovery
   continuity kept as distinct operands. The runtime's installation calendar
