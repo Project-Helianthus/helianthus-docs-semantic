@@ -5,5 +5,5 @@
   "value": "73",
   "dimension": "storage.dimension.pack",
   "unit": "unit.one",
-  "source": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
 }
