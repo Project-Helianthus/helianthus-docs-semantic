@@ -839,13 +839,11 @@ in `runtime.HostOptions` and applies it to each asset's kernel. Each kernel hold
 its reservation for its lifetime and passes it to detached forks. A driver or
 publication batch has no authority to alter it.
 
-The managed host replays its durable publication journal through admission with
-the configured reservation. Use a reservation sufficient for every committed
-journal prefix when opening existing host state. If the reservation is reduced
-below a journal prefix's debt, replay fails closed for the affected owner with
-`bounds_exceeded` and preserves the journal. Reopening with the previous
-reservation permits replay under the previous policy. The kernel's separate trusted-log restore below
-can import structurally valid debt above the selected reservation.
+The managed host replays trusted accepted journal entries under the same
+structural and ownership checks as direct kernel restore. A reduced reservation
+preserves the accepted journal and reconstructed facts. New publication uses
+the current reservation and reports recovery blocked while accepted debt
+exceeds it. The host never admits new debt as part of replay.
 
 Publication admission is per asset. After applying the proposed batch in detached
 state and canonical expiry pruning, let H be the remaining retained-instance
