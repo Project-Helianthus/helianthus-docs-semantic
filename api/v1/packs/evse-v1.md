@@ -636,6 +636,7 @@ candidate has a different FactKey and cannot confirm a patch.
 
 A deletion uses `equal` and expected `false` on a boolean presence fact.
 Whole-series deletion uses `curve.slots_present` keyed by vehicle and series.
+Confirm whole-series deletion from a current observation of empty slot data.
 Single-slot deletion uses `curve.slot_present` keyed by vehicle, series and
 slot. Admit that deletion only against a currently observed slot of the
 qualified setting owner. Confirm from a current, qualified observation of
