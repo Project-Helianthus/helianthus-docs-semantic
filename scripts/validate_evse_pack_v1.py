@@ -506,6 +506,7 @@ COORDINATION_FIELDS = {
     'plan.nominal_power': ('quantity', 'unit.watt', ('series', 'series_slot'), (), None),
     'plan.minimum_power': ('quantity', 'unit.watt', ('series', 'series_slot'), (), None),
     'plan.slot_order': ('quantity', 'unit.one', ('series', 'series_slot'), (), ('0', 0, None, None)),
+    'curve.removed_slots': ('records', None, ('series',), (), None),
     'curve.records': ('records', None, ('series',), (), None),
     'curve.slot_count_max': ('quantity', 'unit.one', ('series',), (), None),
     'curve.slot_present': ('boolean', None, ('series', 'series_slot'), (), None),
@@ -622,7 +623,8 @@ for name, (argument, _, key, patch_keys, patch_fields) in COORDINATION_OPERATION
     CAPS[capability] = (VEHICLE_SERVICE, ())
     parameters = coordination_parameters(key, patch_keys, patch_fields)
     if key == "series":
-        parameters = tuple(sorted((*parameters, coordination_field("curve.records"))))
+        parameters = tuple(sorted((*parameters, coordination_field("curve.records"),
+                                   coordination_field("curve.removed_slots"))))
     if name == "change_vehicle_incentives":
         parameters = tuple(sorted((*parameters, coordination_field(tariff_records.INTERVALS))))
     NEW_OPERATIONS[operation] = (capability, fact, effect, parameters)
@@ -1006,6 +1008,9 @@ def coordination_value(name, value):
 
 
 def validate_coordination_records(name, value):
+    if name == "curve.removed_slots":
+        curve_removals(value)
+        return
     if name == "curve.records":
         curve_records(value)
     else:
@@ -1034,7 +1039,11 @@ def curve_records(value):
             validate_curve_period(values)
             result[None] = values
             continue
-        values = coordination_arguments(row, {"key.series_slot", "curve.duration", "curve.maximum_power", "curve.nominal_power"})
+        values = coordination_arguments(row, {"key.series_slot", "curve.duration", "curve.maximum_power",
+                                              "curve.nominal_power", "curve.slot_present"})
+        if "curve.slot_present" in values and (set(values) != {"curve.slot_present", "key.series_slot"}
+                                              or values["curve.slot_present"]["boolean"]):
+            raise ValueError("invalid observed curve slot absence")
         if "key.series_slot" not in values:
             raise ValueError("curve record has no slot selector")
         coefficient, exponent = decimal(values["key.series_slot"]["quantity"]["number"])
@@ -1053,7 +1062,7 @@ def validate_curve_period(values):
 
 
 def validate_curve_group(values, route):
-    if set(values) != {"curve.slots_present", "key.series", "curve.records"}:
+    if values.keys() - {"curve.removed_slots"} != {"curve.slots_present", "key.series", "curve.records"}:
         raise ValueError("invalid grouped curve arguments")
     records = curve_records(values["curve.records"])
     slots = {key: fields for key, fields in records.items() if key is not None}
@@ -1062,13 +1071,39 @@ def validate_curve_group(values, route):
     baseline = route.get("curve_records")
     if baseline is None:
         raise ValueError("setting owner has no observed grouped curve")
-    current = curve_records(baseline)
+    current = {key for key, fields in curve_records(baseline).items()
+               if key is not None and "curve.slot_present" not in fields}
+    removals = curve_removals(values["curve.removed_slots"]) if "curve.removed_slots" in values else {}
+    if removals.keys() - current:
+        raise ValueError("curve removal target is not observed")
     if "slot_count_max" in route:
         limit = route["slot_count_max"]
         coordination_value("curve.slot_count_max", limit)
         coefficient, exponent = decimal(limit["quantity"]["number"])
-        if len((slots.keys() | current.keys()) - {None}) > coefficient * 10 ** exponent:
+        if len(slots.keys() | (current - removals.keys())) > coefficient * 10 ** exponent:
             raise ValueError("advertised curve slot count exceeded")
+
+
+def curve_removals(value):
+    rows = curve_records(value)
+    if not rows or any(key is None or set(fields) != {"key.series_slot"} for key, fields in rows.items()):
+        raise ValueError("invalid curve removal selectors")
+    return rows
+
+
+def compound_curve_effect(values):
+    patch = values["curve.records"]
+    removed = curve_removals(values["curve.removed_slots"])
+    records = curve_records(patch)
+    for slot in removed.keys() - records.keys():
+        records[slot] = {
+            "curve.slot_present": {"kind": "boolean", "boolean": False},
+            "key.series_slot": removed[slot]["key.series_slot"],
+        }
+    return {"kind": "records", "records": [
+        [{"id": coordination_field(field), "value": value} for field, value in sorted(records[key].items())]
+        for key in sorted(records, key=lambda slot: -1 if slot is None else slot)
+    ]}
 
 
 def compare_curve_groups(expected, observed):
@@ -1077,6 +1112,11 @@ def compare_curve_groups(expected, observed):
     except (KeyError, TypeError, ValueError):
         return "inconclusive"
     required = curve_records(expected)
+    shared = required.keys() & actual.keys()
+    if any("curve.slot_present" in required[key] and "curve.slot_present" not in actual[key] for key in shared):
+        return "inconclusive"
+    if any("curve.slot_present" not in required[key] and "curve.slot_present" in actual[key] for key in shared):
+        return "contradicts"
     if required.keys() - actual.keys() or any(fields.keys() - actual[key].keys() for key, fields in required.items()):
         return "inconclusive"
     return "confirms" if all(actual[key][field] == value for key, fields in required.items()
@@ -1203,6 +1243,8 @@ def validate_bound_patch(name, values, route, key, patch_keys, patch_fields):
     if "curve.records" in values:
         validate_curve_group(values, route)
         return
+    if "curve.removed_slots" in values:
+        raise ValueError("curve removal requires grouped patch")
     if tariff_records.INTERVALS in values:
         validate_tariff_group(values, route)
         return
@@ -1221,7 +1263,7 @@ def coordination_result(operation, route, target, arguments, readback=None, expe
         raise ValueError("coordination route mismatch")
     allowed = (argument, "key." + key) + tuple("key." + part for part in patch_keys) + patch_fields
     if key == "series":
-        allowed += ("curve.records",)
+        allowed += ("curve.records", "curve.removed_slots")
     if name == "change_vehicle_incentives":
         allowed += (tariff_records.INTERVALS,)
     values = coordination_arguments(arguments, allowed)
@@ -1295,7 +1337,8 @@ def coordination_expected_effect(name, target, values):
         "fact": {"pack_id": PACK["id"], "pack_version": PACK["version"],
                  "fact_id": coordination_field(fact), "dimensions": dimensions},
         "operator": "contains" if patch and group != tariff_records.INTERVALS else "equal",
-        "expected": (values[group] if group is not None else
+        "expected": (compound_curve_effect(values) if "curve.removed_slots" in values else
+                     values[group] if group is not None else
                      coordination_record_value({field: values[field] for field in patch_fields if field in values})
                      if patch else values[argument]),
     }
