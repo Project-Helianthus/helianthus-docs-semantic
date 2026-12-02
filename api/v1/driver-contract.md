@@ -118,6 +118,21 @@ expectation.
   `JitterRatio` of 0 becomes 0.2, a negative one becomes 0, and one above 0.5
   becomes 0.5. When `Persistent.Enabled`, its delays are normalized with the same
   initial and maximum rules; when it is not enabled they are left as given.
+- The embedding application can set `StartupBudget` on `OpenHost` to extend
+  the deadline for new START and RESTART work. A driver may need additional time
+  to finish its first native acquisition at the protocol's own cadence.
+  Values from zero through 30 seconds keep the default 30-second budget.
+  A negative value is invalid. RESTART shares one deadline between cleanup and
+  replacement. Each STOP or cleanup attempt keeps its existing bound. When
+  STOP or RESTART cancels an in-progress START, its cleanup deadline is the
+  earlier of the existing startup deadline and one operation budget from
+  cancellation. Retry, wake, repeated desired-state requests and recovery do
+  not extend a persisted deadline. Attempt count, source fencing and shutdown
+  rules remain in force. The
+  [host startup test](https://github.com/Project-Helianthus/helianthus-semreg/blob/001e2cc926f5d870a1d310d0ba088c3dcfd1c992/semreg/runtime/host_startup_budget_test.go)
+  covers normalization and the deadline for new RESTART work. The
+  [lifecycle startup test](https://github.com/Project-Helianthus/helianthus-semreg/blob/001e2cc926f5d870a1d310d0ba088c3dcfd1c992/semreg/runtime/life/startup_budget_test.go)
+  verifies the cleanup clamp when typed and untyped drivers cancel startup.
 - One installation clock feeds the ordinary lifecycle and the managed publisher
   through the runtime configuration, with the wall sample and the recovery
   continuity kept as distinct operands. The runtime's installation calendar
