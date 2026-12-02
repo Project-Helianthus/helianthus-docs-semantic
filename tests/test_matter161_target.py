@@ -679,6 +679,7 @@ class Matter161TargetTests(unittest.TestCase):
             'evse.coordination.curve.maximum_power',
             'evse.coordination.curve.nominal_power',
             'evse.coordination.curve.records',
+            'evse.coordination.curve.removed_slots',
             'evse.coordination.curve.slot_count_max',
             'evse.coordination.curve.slot_present',
             'evse.coordination.tariff.boundary_records',

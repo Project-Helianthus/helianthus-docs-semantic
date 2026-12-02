@@ -12556,6 +12556,14 @@
             "id": "helianthus.pack.evse",
             "version": "1.0.0"
           },
+          "id": "evse.coordination.curve.removed_slots",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
           "id": "evse.coordination.curve.slot_count_max",
           "version": "1.0.0"
         },
@@ -16869,6 +16877,25 @@
               "version": "1.0.0"
             },
             "id": "evse.coordination.curve.records",
+            "version": "1.0.0"
+          },
+          "canonical_unit": null,
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.coordination.curve.removed_slots",
             "version": "1.0.0"
           },
           "canonical_unit": null,
@@ -24127,6 +24154,14 @@
                 "version": "1.0.0"
               },
               "id": "evse.coordination.curve.records",
+              "version": "1.0.0"
+            },
+            {
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              },
+              "id": "evse.coordination.curve.removed_slots",
               "version": "1.0.0"
             },
             {

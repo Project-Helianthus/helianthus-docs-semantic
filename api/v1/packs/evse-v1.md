@@ -657,6 +657,26 @@ a requested field contradicts the request. Missing requested fields or slots
 leave it inconclusive. The pack groups the intent without claiming physical
 rollback or safety across multiple owners. [Native CEVC write scope][coord-native-write]
 
+A compound curve update adds `curve.removed_slots` to a grouped patch.
+Its nonempty records contain only `key.series_slot` selectors ordered by
+unique numeric slot ID. All removal targets must be positively observed in
+the current aggregate of the same qualified series owner. The owner validates
+the whole request and applies every removal before the partial updates in
+that same call. Count the resulting set after removals and updates against
+the owner’s advertised limit. A partial update may recreate a removed slot.
+
+The `curve.records` effect requires a typed row with `curve.slot_present=false`
+and `key.series_slot` for every removed slot the request leaves absent. Each
+absence row occupies that slot’s normal numeric position in the aggregate.
+The owner reports these rows only with qualified observation of absence.
+Omission leaves the result inconclusive, and coexisting positive data for a
+removed slot in the same owner’s readback cut prevents confirmation. A slot
+removed and recreated in one request is confirmed by its final updated
+values. Siblings outside the request remain outside the effect. This contract
+covers the ordering and selected settings of one owner. Empty-parent
+persistence and crash recovery remain unspecified.
+[Native CEVC write scope][coord-native-write]
+
 An unnumbered tariff list replacement uses the tariff selector,
 `tariff.values_present=true`, and `tariff.interval_records`. The complete
 ordered list is one owner intent. Each interval record may carry relative
@@ -800,6 +820,7 @@ evse.coordination.curve.end
 evse.coordination.curve.maximum_power
 evse.coordination.curve.nominal_power
 evse.coordination.curve.records
+evse.coordination.curve.removed_slots
 evse.coordination.curve.slot_count_max
 evse.coordination.curve.slot_present
 evse.coordination.curve.slot_record
