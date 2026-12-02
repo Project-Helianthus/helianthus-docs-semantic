@@ -10787,6 +10787,36 @@
       "recorder": "hand-authored",
       "case": "bb04-sunspec-802-cycle-count",
       "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-allocation.caller-template.json",
+      "sha256": "12e6bb2da1d157dd02b28bb418e30cb940d243b0090757dc6c1a2dd1f14b337a",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-allocation",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-allocation.new-binding.json",
+      "sha256": "3f68db7f9736c44f8099f891bf49c416e7b0ea49ff2772cf58372500fb9e4c6d",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-allocation",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-allocation.specification.json",
+      "sha256": "5b0af7183dc56aac917727632ce9406eca795f8f6054a6aaa1ba3f61c8b1a021",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-allocation",
+      "kind": "specification"
     }
   ]
 }

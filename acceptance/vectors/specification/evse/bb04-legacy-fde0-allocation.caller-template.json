@@ -1,0 +1,8 @@
+{
+  "case": "bb04-legacy-fde0-allocation",
+  "origin": "origin.synthetic",
+  "quality": "good",
+  "source": "source.synthetic",
+  "timing": "clock:synthetic:200",
+  "provenance": "evidence.native"
+}
