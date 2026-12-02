@@ -489,7 +489,8 @@ includes `TestManagedResourceIdentityPublishesAndReopens` and
   and `Native()` registry. A driver imports neither the SemReg host nor a
   concrete runtime. [item 17; SR75]
 - `SemanticInput` captures a cut and resumes from a cursor, and exposes the
-  typed graph operations on an already captured cut. `graph` is the public
+  typed graph operations on a captured cut or a retained commit delivered by
+  `Resume`. `graph` is the public
   `semreg/v1/graph` leaf that owns the graph query and result types.
 
   ```go
@@ -501,7 +502,7 @@ includes `TestManagedResourceIdentityPublishesAndReopens` and
   }
   ```
 
-  The session supplies the captured cut id, the scoped members and omissions,
+  The session supplies the cut id, the scoped members and omissions,
   and the retained catalog and evaluation context. The caller supplies the lens,
   traversal and paging selection and the sum's member definition and scope. The
   caller cannot switch revisions, supply replacement snapshots or widen the
@@ -517,7 +518,12 @@ includes `TestManagedResourceIdentityPublishesAndReopens` and
   returns both transitions and not only the endpoint state. The scoped wait is
   atomic under the caller's context, so a commit between handoff and wait is not
   lost. Unavailable history returns an explicit resync; expiry of a retained cut
-  is a separate error. [SR43; SR56]
+  is a separate error. A session can pass the full `CutRef` of a retained
+  resumed commit to `RetrieveLens` or `SumMembers`. Both read that commit’s
+  members, omissions and evaluation context under the filter used for the
+  resume. Resuming leaves the session’s digest-only capture pin in place.
+  A resumed reference expires with `revision_conflict` when its history is
+  no longer retained. [SR43; SR56]
 - The returned scoped `SemanticCut` exposes detached `Snapshots []v1.Snapshot`
   and `SettingRoutes []SettingRoute` from the same commit, filtered to the
   session's scope, carrying the frozen snapshot capabilities, bindings and
