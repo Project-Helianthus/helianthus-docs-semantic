@@ -41,8 +41,8 @@ receipt timestamp, source epoch, driver generation, qualification, semantic
 revision, lifecycle generation, and field-scoped immutable evidence are
 required. Persistent request/terminal evidence stays required and publishes
 no limit. Both limits require the provisional readback. Its absence, or an
-invalid or mismatched provisional evidence set, withholds both. Inhibition
-or a zero timeout withholds only allocated current.
+invalid or mismatched provisional evidence set, withholds both. A zero timeout
+withholds only allocated current. A finite-timeout inhibited readback publishes 0 A.
 Evidence from observations, epochs, generations, or revisions cannot be
 combined within either fact path. Permitted last-known-good retention remains
 the native owner's lifecycle decision.
@@ -124,7 +124,7 @@ existing native admission and generation fence. The generic typed release case
 keeps its existing argument and outcome rules.
 
 The executable managed vectors classify synthetic admission only. A matching
-same-generation readback establishes an applied set after native dispatch. The
+same-generation readback serves as confirming evidence for an applied set. The
 vectors provide no sender, live permission, or physical qualification.
 
 ## Later consumer cutover

@@ -76,6 +76,11 @@ def main():
             raise AssertionError(name + " did not follow the readback")
         print(name + ": READBACK")
     print("baseline: PASS; 21 focused mutations rejected or followed the readback")
+    managed_setting_mutations(contract)
+    graph_cases()
+
+
+def managed_setting_mutations(contract):
     for path, value in (("constraints", ["evse.limit.allocated_current"]), ("minimum_nonzero_request_amps", 5)):
         changed = copy.deepcopy(contract)
         changed["managed_operation"][path] = value
@@ -89,7 +94,6 @@ def main():
         case = {"amps": 12, "generation": 2, "readback": readback, "qualified": True}
         assert mapping.managed_admission(case, contract["managed_operation"]) == "refuse"
     print("managed setting: exact contract and malformed readback mutations rejected")
-    graph_cases()
 
 
 SESSION = {"kind": "resource.charging_session", "anchor_class": "episode", "anchor_basis": "native_slot", "anchor_source": "native_position", "identification_scheme": "none_listed", "parent_kind": "resource.connector", "evidence": ["synthetic:session"]}

@@ -318,14 +318,18 @@ def managed_admission(case, operation):
     return "admit_pause" if amps == pause else "admit_set"
 
 
-def document(contract):
-    validate_contract(contract)
+def validate_managed_scenarios(contract):
     managed = contract.get("managed_scenarios", [])
     if set(case["id"] for case in managed) != MANAGED_CASES or len(managed) != len(MANAGED_CASES):
         fail("managed_scenario_coverage")
     for case in managed:
         if managed_admission(case, contract["managed_operation"]) != case["expect"]:
             fail("managed_scenario_output")
+
+
+def document(contract):
+    validate_contract(contract)
+    validate_managed_scenarios(contract)
     scenarios = contract.get("scenarios", [])
     if not scenarios or scenarios[0].get("polarity") != "positive": fail("scenario_coverage")
     baseline = scenarios[0]["input"]
@@ -344,7 +348,7 @@ def document(contract):
 def main():
     contract = load(); document(contract)
     text = DOC.read_text(encoding="utf-8")
-    for token in ("FC100", "outbound_allowed=false", "field-scoped immutable evidence", "injected projection remains read-only", "mTLS GraphQL", "operator label", "unknown, not absent", "EN-1", "section 15"):
+    for token in ("FC100", "outbound_allowed=false", "field-scoped immutable evidence", "injected projection remains read-only", "A finite-timeout inhibited readback publishes 0 A.", "mTLS GraphQL", "operator label", "unknown, not absent", "EN-1", "section 15"):
         if token not in text: fail("document_boundary")
     positive = sum(s["polarity"] == "positive" for s in contract["scenarios"])
     print(f"Tesla Gen3 WC3 24.44.3 EVSE current-limit mapping: PASS; {positive} executable outputs and {len(contract['scenarios']) - positive} rejected scenarios, {len(contract['managed_scenarios'])} managed admission outcomes")
