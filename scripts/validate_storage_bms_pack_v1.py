@@ -241,9 +241,31 @@ def check_duration_vectors(data, table):
             raise ValueError('duration distinct')
 
 
+def check_setting_owner_vectors(data, table):
+    """Pin owner-validated and fixed instance settings for both watt limits."""
+    operations = {item['id']: item for item in table['operations']}
+    expected = []
+    for direction in ('charge', 'discharge'):
+        operation = f'storage.operation.set_{direction}_limit'
+        argument = operations[operation]['input']
+        def watts(coefficient):
+            return {'id': argument, 'unit': 'unit.watt',
+                    'number': {'coefficient': coefficient, 'exponent10': 3}}
+        for case, fixed, request, outcome in (
+            ('native_range', [], '4', 'admitted_for_dispatch'),
+            ('route_maximum', [], '7', 'rejected'),
+            ('fixed_value', [watts('3')], '4', 'rejected'),
+        ):
+            expected.append({'case': case, 'operation': operation,
+                             'constraints': fixed, 'argument': watts(request),
+                             'route_maximum': watts('6'), 'expected': outcome})
+    exact(data.get('setting_owner_vectors'), expected, 'storage setting owner vectors')
+
+
 def document(data,table=None):
  if data.get('contract')!='helianthus.semantic.pack.storage.acceptance/v1' or data.get('pack_contract')!='helianthus.pack.storage/v1': raise ValueError('contract')
  table=tables() if table is None else table; check_duration_vectors(data,table)
+ check_setting_owner_vectors(data,table)
  validate(data['catalog'],table)
  for vector in data['vectors']:
   catalog=copy.deepcopy(data['catalog'])
