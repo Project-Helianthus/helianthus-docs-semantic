@@ -77,8 +77,13 @@ Control of Battery also admits `storage.operation.set_ac_power`, `storage.operat
 
 Projection loss covers native enum/bitfield, precision/range, cell/module topology, signed direction, aggregation/reference, counter reset/wrap, unavailable fields, conflicts, extensions, and unsupported operations. Portal consumes promoted read facts and current admitted operations; it cannot define truth, routes, authority, or lifecycle.
 
-Inputs are semantic docs `346cda9b675a03a7d1a8c886a3467eab84ce8fb2`, semreg projection `cc9b324225e945598128eeabe977e7fa0af6dc93`, CAN docs/registry `665a5f22f78c349b5e3063bda158af250a3f44b6` / `8c827ea26ffbad8b50aba2c6ae89028622ba4343`, RS-485 docs/registry `c9d37b7f7cd5ebc6c4125565648a7deb094aaa7a` / `f1e593995576fdfbbc64fd879b47abff8bd2cc0e`, eeBUS ledger `81cd647c834e88c88a3c82ef9fbc5a0194f6b0f1`, and Matter draft `29b4768a513cf566011ab8cd60df1bc495204953`.
+Inputs are semantic docs `346cda9b675a03a7d1a8c886a3467eab84ce8fb2`, semreg projection `cc9b324225e945598128eeabe977e7fa0af6dc93`, CAN docs/registry `665a5f22f78c349b5e3063bda158af250a3f44b6` / `8c827ea26ffbad8b50aba2c6ae89028622ba4343`, RS-485 docs/registry `c9d37b7f7cd5ebc6c4125565648a7deb094aaa7a` / `f1e593995576fdfbbc64fd879b47abff8bd2cc0e`, eeBUS ledger `28199bfebed14935fef4cbcf3c4f425fb15213ea`, and Matter draft `29b4768a513cf566011ab8cd60df1bc495204953`.
 
-Growatt CAN V1.04 is a selected-interface synthetic offline candidate with `physical_qualified=false`, no control route, and V1.05/high-voltage/other families unsupported. Growatt 1xSxxP RS-485 is an observation/fixture candidate with no command tuple, discovery, runtime admission, or real I/O. eeBUS remains `unknown_pending_normative_source`; Matter is not conformance. No mapping is normative or operable.
+Growatt CAN V1.04 is a selected-interface synthetic offline candidate with `physical_qualified=false`, no control route, and V1.05/high-voltage/other families unsupported. Growatt 1xSxxP RS-485 is an observation/fixture candidate with no command tuple, discovery, runtime admission, or real I/O. The eeBUS mapping is `qualified` with `declared_by_specification` from [the declared native revisions](https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/28199bfebed14935fef4cbcf3c4f425fb15213ea/protocols/eebus-normative-source-ledger.md).
+The [eeBUS inbound mapping gate](../mappings/eebus-inbound-v1.md) declares the
+BatterySystem observations on the storage system. It records the uninstantiated
+AC sign-reference and does not infer a battery-pack terminal direction from
+system measurements. Matter remains a design input for rows without a selected
+runtime mapping. Control requires a separate scoped operation.
 
 The five-domain catalog has thermal/HVAC and storage/BMS accepted, PV/inverter in exact-HEAD review, and EVSE/infrastructure follow-ons. This is typed 0.7 documentation only: no IR/codegen, runtime, driver, gateway, consumer, deployment, or live behavior, and no live authority. Run `python3 scripts/validate_storage_bms_pack_v1.py`, `python3 scripts/test_validate_storage_bms_pack_v1.py`, and `./scripts/check_docs.sh`.

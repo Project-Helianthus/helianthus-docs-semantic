@@ -31,11 +31,11 @@
         "id": "storage.mapping.eebus",
         "loss": "unknown",
         "native_owner": "helianthus-docs-eebus",
-        "qualification": "unresolved",
+        "qualification": "declared_by_specification",
         "source_refs": [
           "eebus_ledger"
         ],
-        "state": "unknown_pending_normative_source"
+        "state": "qualified"
       }
     ],
     "counter_policy": {
@@ -835,7 +835,7 @@
       },
       {
         "id": "eebus_ledger",
-        "revision": "81cd647c834e88c88a3c82ef9fbc5a0194f6b0f1"
+        "revision": "28199bfebed14935fef4cbcf3c4f425fb15213ea"
       },
       {
         "id": "matter_draft",

@@ -222,16 +222,20 @@ documentation `7ba9c333539c4381c06584cab0dc86c7e9280767`, Growatt registry
 `7853d903970a4fdded35abaef01fe30f7e93be6a`, Fronius documentation
 `f0292b6dee164b78c2ec06849e214839f55abd18`, Fronius registry
 `1e2cea375f415847fb70cb8a181cdd1285543eca`, eeBUS ledger
-`81cd647c834e88c88a3c82ef9fbc5a0194f6b0f1`, eeBUS raw donor
+`28199bfebed14935fef4cbcf3c4f425fb15213ea`, eeBUS raw donor
 `cedf238e34f879815ba773e9cd76b2b31c2822a3`, and Matter draft
 `29b4768a513cf566011ab8cd60df1bc495204953`.
 
-Growatt and Fronius rows are candidates only. The Fronius sources are offline
-readiness candidates with `live_qualified=false` and no write authority.
-Growatt TL3-X applicability and offsets 59--124 remain blocked by docs-modbus
-#143 and modbusreg #196. Affected eeBUS mapping is `unknown_pending_normative_source`;
-the Matter draft is not conformance. No mapping in this pack is normative or an
-operation authority.
+The Growatt TL3-X row is candidate because the reviewed source does not bind
+an exact device type, model-build pair and protocol value to the FC04 schema,
+and the remaining field evidence is unresolved. The exact Fronius flavor is
+candidate for this mapping because its readiness fixture has no bound
+runtime admission for that flavor. The eeBUS mapping is `qualified` with
+`declared_by_specification` from [the declared native revisions](https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/28199bfebed14935fef4cbcf3c4f425fb15213ea/protocols/eebus-normative-source-ledger.md).
+The [eeBUS inbound mapping gate](../mappings/eebus-inbound-v1.md) keeps
+inverter phase readings distinct from PV-system aggregates and records the
+uninstantiated sign-reference relation. This declaration grants no write
+authority. The Matter draft does not establish a bound runtime mapping.
 
 ## Compatibility and validation
 

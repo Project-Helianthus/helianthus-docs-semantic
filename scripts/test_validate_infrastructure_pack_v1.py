@@ -309,7 +309,7 @@ def main():
     case(document, "ebus_live", "native mapping boundary", lambda c: c["candidate_mappings"][0].update(live_authority=True))
     case(document, "modbus_promoted", "native mapping boundary", lambda c: c["candidate_mappings"][1].update(state="qualified"))
     case(document, "modbus_generic_candidate", "native mapping boundary", lambda c: c["candidate_mappings"][1].update(state="candidate"))
-    case(document, "eebus_conformance", "native mapping boundary", lambda c: c["candidate_mappings"][2].update(state="qualified"))
+    case(document, "eebus_conformance", "native mapping boundary", lambda c: c["candidate_mappings"][2].update(qualification="conformant"))
     case(document, "matter_conformance", "native mapping boundary", lambda c: c["candidate_mappings"][3].update(qualification="conformant"))
     case(document, "counter_weakened", "counter policy", lambda c: c["counter_policy"].update(decrease="infer_reset"))
     case(document, "lifecycle_weakened", "lifecycle axes", lambda c: c["lifecycle_axes"].remove("generation_fencing"))
