@@ -462,7 +462,7 @@ sessions are recorded in canonical order because the production poller issues th
 
 ### Modbus sessions (`sessions/modbus/`)
 
-Seven further sessions run the pinned Modbus paths whole. Each directory holds `session.json` (role `input`) and
+Nine further sessions run the pinned Modbus paths whole. Each directory holds `session.json` (role `input`) and
 `output.json` (role `expected-output`), indexed with `case` `modbus/<name>` and `source_entry` `gateway` (the gateway pin of
 `references.json`). The harness is `recorders/go/gateway-sessions/zz_oracle_session_modbus_test.go`, with
 `zz_oracle_session_modbus_rs485_test.go` for the RS-485 case (build tag `oracle_rtu_overlay`).
@@ -474,6 +474,7 @@ Seven further sessions run the pinned Modbus paths whole. Each directory holds `
 | `rs485-storage-first-incarnation` | `startGrowattBMSRS485Runtime` through `OpenRTUProductionEndpoint`, three publications and the scheduled MCP call | four FC03 windows of unit 7 per acquisition, scripted request and response frames |
 | `gen3-managed-first-incarnation` | the retained Gen3 owner: completed exchanges accepted after receipt, the semantic reads, the MCP tool call, the machine GraphQL read | the exchanges and clocks of `TestTeslaCharacterizationOwnerFirstIncarnationLegacyIdentityAndPublicBytes` |
 | `gen3-managed-generation-replacement` | the same owner, its generation fence, the successor registered on the retained kernel, and the repeated public reads against the successor | the exchanges of `TestTeslaHSCRetainedOwnerSuccessorFirstPublicationIsAcceptedOnTheRetainedKernel` |
+| `gen3-managed-60-second-expiry`, `gen3-managed-70-second-expiry` | the retained Gen3 owner, registered MCP and machine GraphQL reads, and the Prometheus EVSE rendering | synthetic completed set and readback exchanges and a clock sampled before, at and after expiry from the set acknowledgement |
 | `dongle-tcp`, `logger-tcp` | the production Huawei provider over a real loopback connection, its PV publication on the hub, and the GraphQL and MCP snapshot reads | the per-endpoint `sdongle_replay.json` and `smartlogger_replay.json` register inputs; `logger-tcp` adds a lost child identity, an incomplete listing and a restoration |
 
 How the classes are filled. SunSpec: `sends` are the FC03 requests the frozen virtual server recorded, `acquisitions` the words
@@ -486,7 +487,15 @@ Huawei: `sends` are the request PDUs the provider wrote, `acquisitions` the resp
 response is a timeout), `outcomes` the provider cycles with their per-child evidence, withheld reasons and exchange attempts,
 `publications` the published assets, `withdrawals` the assets that left, `public_outputs` the snapshot reads.
 
-Gen3 cross-link. Each Gen3 `session.json` carries `raw_active_transport_arm`: the separate raw active-transport sequence the
+The expiry sessions record the set acknowledgement and readback receipt
+separately. The pinned owner consumes completed exchanges and records no
+request-send time. It only admits a provisional readback as part of a paired
+set and readback, so the standalone t28 has no cut from this donor. The
+registry's [independent kernel replay](https://github.com/Project-Helianthus/helianthus-modbusreg/pull/556)
+covers that standalone case using its own receipt as the anchor.
+
+Gen3 cross-link. The first-incarnation and generation-replacement sessions each
+carry `raw_active_transport_arm`: the separate raw active-transport sequence the
 consumer drives at its own active Open path. It is stimulus only. The pinned owner transmits nothing, so none of its frames is a
 donor transmission, and a coincident configured-current value from that arm grants no equivalence of wire, receipts, identity or
 time. The output records the digest of the block, so a changed arm changes the output. Unknown in that block, and listed there as

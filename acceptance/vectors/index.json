@@ -782,6 +782,46 @@
       "source_entry": "gateway"
     },
     {
+      "path": "current/sessions/modbus/gen3-managed-60-second-expiry/output.json",
+      "sha256": "9fe7d47f6370e49f1fa34b2c838ab61a74fd01d80d0071820deb07a2f03881e9",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "replay_session.py --reference current",
+      "case": "modbus/gen3-managed-60-second-expiry",
+      "source_entry": "gateway"
+    },
+    {
+      "path": "current/sessions/modbus/gen3-managed-60-second-expiry/session.json",
+      "sha256": "55b84963424611be90b40324c7a8c24730eb85966bad1eef406abdbb51d1a126",
+      "origin": "synthetic",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "modbus/gen3-managed-60-second-expiry",
+      "source_entry": "gateway"
+    },
+    {
+      "path": "current/sessions/modbus/gen3-managed-70-second-expiry/output.json",
+      "sha256": "24b9118187ad2fee532d6320b4cc25d4594a983c7cdf5247c7adf5c8db827dc2",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "replay_session.py --reference current",
+      "case": "modbus/gen3-managed-70-second-expiry",
+      "source_entry": "gateway"
+    },
+    {
+      "path": "current/sessions/modbus/gen3-managed-70-second-expiry/session.json",
+      "sha256": "0122ca26c2869eaad5c1cdaad54f19ecd02a819fa4b459a2f964461132ca407a",
+      "origin": "synthetic",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "modbus/gen3-managed-70-second-expiry",
+      "source_entry": "gateway"
+    },
+    {
       "path": "current/sessions/modbus/gen3-managed-first-incarnation/output.json",
       "sha256": "59c74bc4159cc8bcac40f0eac6f786d85d1c357e87c4801c7059dd5343e52850",
       "origin": "recorded-current",

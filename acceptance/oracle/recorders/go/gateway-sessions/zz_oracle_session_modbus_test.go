@@ -595,6 +595,12 @@ func oracleGen3Session(t *testing.T, input oracleGen3Input) *oracleClasses {
 				record["current_at"] = map[string]any{"available": ok, "view": oracleJSON(at)}
 			}
 			classes.Publications = append(classes.Publications, record)
+		case "prometheus-read":
+			at := oracleGen3Wall(t, step.CurrentAt)
+			domains := semanticPrometheusDomains(nil, nil, owner, false, false, true, "", at)
+			record["available"] = len(domains) == 1 && domains[0].Available
+			record["body"] = ebusgateway.RenderSemanticPrometheus(domains, at)
+			classes.PublicOutputs = append(classes.PublicOutputs, record)
 		case "mcp-call":
 			server, err := mcp.NewServer(emptyMCPRegistry{}, nil)
 			if err != nil {
@@ -1022,7 +1028,8 @@ func oracleSessionModbusRun(t *testing.T, session oracleSession) *oracleClasses 
 			t.Fatal(err)
 		}
 		return oracleSunSpecSession(t, session.Scenario, input)
-	case "gen3-managed-first-incarnation", "gen3-managed-generation-replacement":
+	case "gen3-managed-first-incarnation", "gen3-managed-generation-replacement",
+		"gen3-managed-60-second-expiry", "gen3-managed-70-second-expiry":
 		var input oracleGen3Input
 		if err := json.Unmarshal(session.Input, &input); err != nil {
 			t.Fatal(err)
