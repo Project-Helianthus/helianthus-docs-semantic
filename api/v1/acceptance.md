@@ -503,6 +503,11 @@ sequential-lifecycle vector rejects validation.
 Identifiers under `helianthus.synthetic.` in the kernel vectors are synthetic kernel
 test facts; no capability pack defines them.
 
+The retained-observation fixture exercises the default 40-observation
+reservation. The provisioned-capacity kernel tests exercise a larger caller
+reservation, its admission and fence boundaries, a detached fork, and restore
+under a smaller reservation.
+
 Issue #46 adds bounded-admission rows for H+C boundary/excess, two unexpired
 sets of twenty and third-set refusal, repeated refresh, inferred exclusion,
 mixed-source paths, expiry versus unknown clocks, conservative legacy import,

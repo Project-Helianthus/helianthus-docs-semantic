@@ -802,10 +802,11 @@ The retained-instance identity is the ordered tuple
 from `Candidate`. Every axis is required for retained observed candidates. The
 tuple, not `CandidateID` alone, permits a stable logical CandidateID to be
 reused by a later current revision or binding without collision or loss. It is
-unique and the canonical ascending order for every retained collection. At most
-40 retained instances exist per asset on new publication admission; an excess
-rejects atomically with `bounds_exceeded`. Conservative legacy import is the
-explicit exception defined below. Multiple successive revisions are retained separately only
+unique and the canonical ascending order for every retained collection. A
+snapshot can represent up to 4096 retained instances per asset, matching the
+existing structural scale for fact envelopes. Admission also checks the
+caller's reservation as defined below. An excess rejects atomically with
+`bounds_exceeded`. Multiple successive revisions are retained separately only
 while each original deadline is unexpired.
 
 The original deadline is calculated only from `Candidate.Times` and
@@ -815,19 +816,39 @@ new clock epoch, replacement candidate, or later publication.
 
 ### Bounded retained admission and migration
 
-Status: accepted protocol-neutral correction for issue #46. Compatibility effect:
-the retained bound increases from 32 to 40 and publication now reserves future
-retention and fence capacity; wire types and operation authority are unchanged.
-Its evidence basis
-is synthetic contract acceptance, not runtime enforcement, native-profile maximum
-proof, or physical qualification. Proven here means a validated contract vector;
-implementation conformance remains Unknown. A family with twenty observed
-candidates is an example, not a qualified profile maximum or a promoted mapping.
+The reservation described in
+[issue #46](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/46)
+uses a default of 40 retained and current observed instances combined.
+[Issue #312](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/312)
+allows the embedding host to provision a larger reservation for managed
+profiles, preserving the default and keeping wire types and operation authority
+unchanged. A factory replay for
+[Modbus Registry #539](https://github.com/Project-Helianthus/helianthus-modbusreg/issues/539)
+measured 59 observed fact upserts from one endpoint, so two unexpired
+generations of that configured profile need a reservation of 118. This is
+synthetic evidence for the tested configuration. The profile's maximum and
+physical behavior require separate evidence.
+
+The caller supplies a reservation L when constructing the publication kernel.
+Zero selects 40. An explicit value from 1 through 4096 selects that capacity.
+The Go API carries this value as `PublicationOptions.RetainedObservationCapacity`
+in `NewPublicationKernelWithOptions`. The managed host accepts the same field
+in `runtime.HostOptions` and applies it to each asset's kernel. Each kernel holds
+its reservation for its lifetime and passes it to detached forks. A driver or
+publication batch has no authority to alter it.
+
+The managed host replays its durable publication journal through admission with
+the configured reservation. Use a reservation sufficient for every committed
+journal prefix when opening existing host state. If the reservation is reduced
+below a journal prefix's debt, replay fails closed for the affected owner with
+`bounds_exceeded` and preserves the journal. Reopening with the previous
+reservation permits replay under the previous policy. The kernel's separate trusted-log restore below
+can import structurally valid debt above the selected reservation.
 
 Publication admission is per asset. After applying the proposed batch in detached
 state and canonical expiry pruning, let H be the remaining retained-instance
 count and C the count of all fence-eligible current observed instances in that
-proposed state. Require `H+C<=40`. Canonical pruning removes only history whose
+proposed state. Require `H+C<=L`. Canonical pruning removes only history whose
 original deadline is provably expired under the trusted publication evaluation
 context and existing clock rules. Unknown expiry, including restore across
 incomparable clocks, is not permission to delete debt. Read-only evaluation
@@ -859,7 +880,7 @@ An identical accepted replay returns its prior result before new admission check
 a refused attempt does not consume its sequence or establish a replay result.
 It preserves partial last-known-good state and unrelated facts.
 
-Two unexpired sets of twenty fit: after the first generation is fenced, H=20
+Under the default reservation, two unexpired sets of twenty fit: after the first generation is fenced, H=20
 and the next generation reserves C=20. Fencing the second leaves H=40, C=0;
 a third full set is refused until truthful expiry or supported recovery frees
 capacity. Publication is not whole-source atomicity across assets. Managed
@@ -870,7 +891,7 @@ protocol-specific startup API and changes neither eBUS MCP compatibility nor
 GraphQL projection parity.
 
 Restore/migration imports structurally valid legacy state without deleting its
-existing H+C debt above the new admission bound. Import
+existing H+C debt above the selected admission bound. Import
 is not publication admission of new debt. Such an asset exposes recovery blocked;
 new debt is refused, and ordinary admission remains blocked while overcommitted.
 Recovery requires truthful canonical expiry or an explicitly supported, reviewed
@@ -888,9 +909,12 @@ rejects atomically with `bounds_exceeded`, leaving the destination empty.
 The same structural rule applies when that live tuple has no observations.
 
 A snapshot with more than the former 32 retained instances cannot be rolled back
-into an implementation enforcing that bound. Preserve the new snapshot and
+into an implementation enforcing that bound. The same applies above 40 to
+implementations whose structural limit was 40. Preserve the new snapshot and
 refuse the downgrade until a reviewed compatible migration or truthful canonical
-expiry produces representable state; never discard history to force rollback.
+expiry produces representable state. For a smaller reservation in a compatible
+implementation, restore preserves the accepted data and exposes recovery
+blocked while the debt exceeds the new reservation.
 SemReg canonical enforcement and fixture synchronization follow this contract;
 gateway restore/startup integration follows reviewed SemReg. Maximum native-profile
 proof remains Unknown pending gateway evidence. HW10 remains draft and HW11
@@ -1438,7 +1462,7 @@ binding must resolve through its fence or retired source descriptor. Collections
 are sorted by their primary ID/key and contain no duplicate. A `CandidateID` is
 unique across all fact envelopes in one snapshot. Limits are 32 sources, 128
 bindings, 128 identity links, 4096 fact
-envelopes, 40 retained observations, 1024 services, 2048 capabilities, and 128
+envelopes, 4096 retained observations, 1024 services, 2048 capabilities, and 128
 retained fences per asset. The 128 identity links are those without `resource`;
 [graph.md](graph.md) section 11.5 adds 4096 resources, 8192 relation instances,
 1024 absence statements and 1024 identity links that carry `resource` per asset.
