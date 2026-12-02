@@ -825,12 +825,14 @@ profiles, preserving the default and keeping wire types and operation authority
 unchanged. A factory replay for
 [Modbus Registry #539](https://github.com/Project-Helianthus/helianthus-modbusreg/issues/539)
 measured 59 observed fact upserts from one endpoint, so two unexpired
-generations of that configured profile need a reservation of 118. This is
+generations of that configured profile fit a reservation of 118. This is
 synthetic evidence for the tested configuration. The profile's maximum and
 physical behavior require separate evidence.
 
 The caller supplies a reservation L when constructing the publication kernel.
 Zero selects 40. An explicit value from 1 through 4096 selects that capacity.
+Out-of-range values reject kernel and managed host construction with
+`bounds_exceeded`. They are never clamped.
 The Go API carries this value as `PublicationOptions.RetainedObservationCapacity`
 in `NewPublicationKernelWithOptions`. The managed host accepts the same field
 in `runtime.HostOptions` and applies it to each asset's kernel. Each kernel holds

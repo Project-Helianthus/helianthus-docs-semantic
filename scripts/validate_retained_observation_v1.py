@@ -142,6 +142,7 @@ CAPACITY_CASES['RO-CAP-fence_boundary']["input"]['path_groups'] = [
 CLAUSES = (
     "Require `H+C<=L`.",
     "Zero selects 40. An explicit value from 1 through 4096 selects that capacity.",
+    "Out-of-range values reject kernel and managed host construction with\n`bounds_exceeded`.",
     "C includes every current observed instance even if presently evaluated expired:",
     "existing retained fences plus\nall distinct unfenced `(source_id,source_epoch_id,driver_generation)` tuples",
     "Import\nis not publication admission of new debt.",
