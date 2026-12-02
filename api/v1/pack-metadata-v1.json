@@ -12548,6 +12548,22 @@
             "id": "helianthus.pack.evse",
             "version": "1.0.0"
           },
+          "id": "evse.coordination.curve.records",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.coordination.curve.slot_count_max",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
           "id": "evse.coordination.curve.slot_present",
           "version": "1.0.0"
         },
@@ -12812,6 +12828,14 @@
             "id": "helianthus.pack.evse",
             "version": "1.0.0"
           },
+          "id": "evse.coordination.tariff.boundary_records",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
           "id": "evse.coordination.tariff.carbon_intensity",
           "version": "1.0.0"
         },
@@ -12852,6 +12876,22 @@
             "id": "helianthus.pack.evse",
             "version": "1.0.0"
           },
+          "id": "evse.coordination.tariff.incentive_records",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.coordination.tariff.interval_records",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
           "id": "evse.coordination.tariff.lower_count",
           "version": "1.0.0"
         },
@@ -12876,6 +12916,30 @@
             "id": "helianthus.pack.evse",
             "version": "1.0.0"
           },
+          "id": "evse.coordination.tariff.max_boundaries_per_tier",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.coordination.tariff.max_incentives_per_tier",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.coordination.tariff.max_tiers_per_tariff",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
           "id": "evse.coordination.tariff.relative_cost",
           "version": "1.0.0"
         },
@@ -12892,7 +12956,23 @@
             "id": "helianthus.pack.evse",
             "version": "1.0.0"
           },
+          "id": "evse.coordination.tariff.slot_count_max",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
           "id": "evse.coordination.tariff.slot_end",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.coordination.tariff.slot_ids_supported",
           "version": "1.0.0"
         },
         {
@@ -12909,6 +12989,14 @@
             "version": "1.0.0"
           },
           "id": "evse.coordination.tariff.tier_kind",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.coordination.tariff.tier_records",
           "version": "1.0.0"
         },
         {
@@ -16780,6 +16868,51 @@
               "id": "helianthus.pack.evse",
               "version": "1.0.0"
             },
+            "id": "evse.coordination.curve.records",
+            "version": "1.0.0"
+          },
+          "canonical_unit": null,
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.coordination.curve.slot_count_max",
+            "version": "1.0.0"
+          },
+          "canonical_unit": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "unit.one",
+            "version": "1.0.0"
+          },
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
             "id": "evse.coordination.curve.slot_present",
             "version": "1.0.0"
           },
@@ -17582,6 +17715,25 @@
               "id": "helianthus.pack.evse",
               "version": "1.0.0"
             },
+            "id": "evse.coordination.tariff.boundary_records",
+            "version": "1.0.0"
+          },
+          "canonical_unit": null,
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
             "id": "evse.coordination.tariff.carbon_intensity",
             "version": "1.0.0"
           },
@@ -17684,6 +17836,44 @@
               "id": "helianthus.pack.evse",
               "version": "1.0.0"
             },
+            "id": "evse.coordination.tariff.incentive_records",
+            "version": "1.0.0"
+          },
+          "canonical_unit": null,
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.coordination.tariff.interval_records",
+            "version": "1.0.0"
+          },
+          "canonical_unit": null,
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
             "id": "evse.coordination.tariff.lower_count",
             "version": "1.0.0"
           },
@@ -17762,6 +17952,84 @@
               "id": "helianthus.pack.evse",
               "version": "1.0.0"
             },
+            "id": "evse.coordination.tariff.max_boundaries_per_tier",
+            "version": "1.0.0"
+          },
+          "canonical_unit": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "unit.one",
+            "version": "1.0.0"
+          },
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.coordination.tariff.max_incentives_per_tier",
+            "version": "1.0.0"
+          },
+          "canonical_unit": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "unit.one",
+            "version": "1.0.0"
+          },
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.coordination.tariff.max_tiers_per_tariff",
+            "version": "1.0.0"
+          },
+          "canonical_unit": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "unit.one",
+            "version": "1.0.0"
+          },
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
             "id": "evse.coordination.tariff.relative_cost",
             "version": "1.0.0"
           },
@@ -17814,6 +18082,32 @@
               "id": "helianthus.pack.evse",
               "version": "1.0.0"
             },
+            "id": "evse.coordination.tariff.slot_count_max",
+            "version": "1.0.0"
+          },
+          "canonical_unit": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "unit.one",
+            "version": "1.0.0"
+          },
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
             "id": "evse.coordination.tariff.slot_end",
             "version": "1.0.0"
           },
@@ -17825,6 +18119,25 @@
             "id": "unit.second",
             "version": "1.0.0"
           },
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.coordination.tariff.slot_ids_supported",
+            "version": "1.0.0"
+          },
+          "canonical_unit": null,
           "dimension": {
             "pack": {
               "id": "helianthus.pack.evse",
@@ -17867,6 +18180,25 @@
               "version": "1.0.0"
             },
             "id": "evse.coordination.tariff.tier_kind",
+            "version": "1.0.0"
+          },
+          "canonical_unit": null,
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.dimension.vehicle",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.coordination.tariff.tier_records",
             "version": "1.0.0"
           },
           "canonical_unit": null,
@@ -23638,6 +23970,14 @@
                 "id": "helianthus.pack.evse",
                 "version": "1.0.0"
               },
+              "id": "evse.coordination.tariff.interval_records",
+              "version": "1.0.0"
+            },
+            {
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              },
               "id": "evse.coordination.tariff.lower_count",
               "version": "1.0.0"
             },
@@ -23779,6 +24119,14 @@
                 "version": "1.0.0"
               },
               "id": "evse.coordination.curve.maximum_power",
+              "version": "1.0.0"
+            },
+            {
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              },
+              "id": "evse.coordination.curve.records",
               "version": "1.0.0"
             },
             {
