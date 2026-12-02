@@ -140,7 +140,9 @@ CAPACITY_CASES['RO-CAP-fence_boundary']["input"]['path_groups'] = [
 ]
 
 CLAUSES = (
-    "Require `H+C<=40`.",
+    "Require `H+C<=L`.",
+    "Zero selects 40. An explicit value from 1 through 4096 selects that capacity.",
+    "Out-of-range values reject kernel and managed host construction with\n`bounds_exceeded`.",
     "C includes every current observed instance even if presently evaluated expired:",
     "existing retained fences plus\nall distinct unfenced `(source_id,source_epoch_id,driver_generation)` tuples",
     "Import\nis not publication admission of new debt.",
@@ -154,7 +156,7 @@ CLAUSES = (
     "an expired record is absent even when no later publication\noccurred.",
     "MUST NOT expose an unevaluated\n`Snapshot` as current state.",
     "`(candidate_id,candidate_revision,JCS(key),binding_id,source_epoch_id,driver_generation)`",
-    "40 retained instances exist per asset on new publication admission; an excess\nrejects atomically with `bounds_exceeded`.",
+    "snapshot can represent up to 4096 retained instances per asset",
     "it removes the current candidate and every matching retained\ninstance.",
     "Retained-path validation is separate from current-fact validation.",
     "For `removal=source_retirement`, the binding and matching source descriptor MUST\nbe `retired` for the copied source ID and source epoch ID.",
