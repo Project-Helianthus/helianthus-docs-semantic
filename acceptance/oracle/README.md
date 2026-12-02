@@ -454,7 +454,7 @@ of the replay executable depend on the host that ran the replay: they are writte
 of the output that `check.py` compares, so the same six output classes compare equal on any host. The replay executable is
 not the shipped gateway CLI binary. No live hardware is used.
 
-Published sessions: `modbus/*` (seven, below), `vaillant/poller-full-site` and `vaillant/poller-cache-hydrated-partial-reads` (the production poller on
+Published sessions: `modbus/*` (nine, below), `vaillant/poller-full-site` and `vaillant/poller-cache-hydrated-partial-reads` (the production poller on
 the pinned virtual site and simulated clock), `eebus/inbound-observation-and-withdrawal` (remote observations, a profile
 drift and a runtime state change) and `eebus/outbound-peer-request` (one peer request relayed through the pinned output
 binding, which serves no eeBUS feature; the donor outcome is recorded as it is). The frames of one step of the Vaillant
@@ -488,7 +488,9 @@ response is a timeout), `outcomes` the provider cycles with their per-child evid
 `publications` the published assets, `withdrawals` the assets that left, `public_outputs` the snapshot reads.
 
 The expiry sessions record the set acknowledgement and readback receipt
-separately. The pinned owner consumes completed exchanges and records no
+separately. The donor withholds the allocation at the boundary, when its
+retained candidate is stale. At the next sampled instant the candidate is
+expired. The pinned owner consumes completed exchanges and records no
 request-send time. It only admits a provisional readback as part of a paired
 set and readback, so the standalone t28 has no cut from this donor. The
 registry's [independent kernel replay](https://github.com/Project-Helianthus/helianthus-modbusreg/pull/556)

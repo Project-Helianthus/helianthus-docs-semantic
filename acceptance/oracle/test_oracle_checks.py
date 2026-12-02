@@ -1230,7 +1230,8 @@ def test_the_index_digest_follows_every_entry_member(tmp_path, monkeypatch):
 
 
 MODBUS_SESSIONS = ("sunspec-first-incarnation", "sunspec-generation-replacement", "rs485-storage-first-incarnation", "gen3-managed-first-incarnation",
-                   "gen3-managed-generation-replacement", "dongle-tcp", "logger-tcp")
+                   "gen3-managed-generation-replacement", "gen3-managed-60-second-expiry", "gen3-managed-70-second-expiry",
+                   "dongle-tcp", "logger-tcp")
 
 
 @pytest.mark.parametrize("name", MODBUS_SESSIONS)
