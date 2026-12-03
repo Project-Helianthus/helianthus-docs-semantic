@@ -1,3 +1,7 @@
+---
+status: "Candidate VRF field dispositions for the accepted thermal pack."
+---
+
 # Gree VRF thermal field dispositions
 
 This candidate review compares selected native Gree VRF register points with the
