@@ -138,7 +138,7 @@ def validate_aggregate_energy(mapping, elements, fields):
     }
     for row in qualified["rows"]:
         key = row["entity"], row["field"]
-        operands = row["use_case"], row["scenario"], row["fact"], row["conversion"], row["accepted_domain"]
+        operands = row["use_case"], row["scenario"], row["fact"], row["conversion"], row["native_accepted_domain"]
         require(expected.pop(key, None) == operands, f"invalid aggregate energy operands: {key}")
         kind = mapping["entity_resources"][row["entity"]]["kind"]
         require(row["resource_kind"] == kind and row["target"] == "self", f"invalid aggregate energy subject: {key}")

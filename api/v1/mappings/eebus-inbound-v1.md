@@ -1,17 +1,18 @@
 ---
-status: "accepted source-specific read-only mapping gate for normalized eeBUS electrical observations"
+status: "accepted source-specific read-only mappings for normalized and direction-qualified eeBUS electrical observations"
 ---
 
 # Remote eeBUS electrical mapping gate
 
-This gate records the SemReg facts produced from normalized remote eeBUS
-observations. Its [machine-readable rows](eebus-inbound-v1.json) follow the
+The [machine-readable normalized rows](eebus-inbound-v1.json) record the
+SemReg facts produced from normalized remote eeBUS observations. They follow the
 released [eeBUS inbound electrical field table](https://github.com/Project-Helianthus/helianthus-eebusreg/blob/eddcff9c6a2406bfb6ae4773d0dcbfb002195378/driver/inbound/electrical_rows.go)
 and its [subject selection and conversions](https://github.com/Project-Helianthus/helianthus-eebusreg/blob/eddcff9c6a2406bfb6ae4773d0dcbfb002195378/driver/inbound/electrical_read.go).
 The field names identify normalized native readings, such as `powerPerPhase`.
-They are distinct from raw SPINE paths. This gate establishes the read mapping.
-Device qualification, pairing, writes, and output use cases have separate
-contracts. No pack or contract revision changes.
+They are distinct from raw SPINE paths. The qualified system energy section uses
+those same field names and requires the native observation and direction
+witness before conversion. Device qualification, pairing, writes, and
+output use cases have separate contracts. No pack or contract revision changes.
 
 ## Resources and subjects
 
@@ -75,17 +76,21 @@ value in the native view.
 Use exact decimal scaling and retain the original value and unit in native
 evidence. A −2 Wh yield becomes 7200 J and a −3 Wh discharge becomes 10800 J.
 Zero stays zero. The opposite sign for a directional counter does not qualify.
-The normalized rows above continue to describe the existing normalized input
-contract. The qualified path applies to raw signed native values with the
-direction witness described here.
+The normalized rows continue to describe the existing normalized input
+contract, including the `yieldTotal` mapping to `pv.vapd.ac_yield_total`.
+For a qualified managed VAPD observation the target is `pv.energy.generated`
+with the native input retained as evidence. That observation does not
+publish a second SemReg fact via the normalized yield row.
 
 The native AC direction is scoped to the observed system connection.
-`pv.system.active_power` has the catalog sign reference
-`pv.relation.inverter_array`, and `storage.system.ac_power` has
-`storage.relation.interface_supply`. The native direction does not establish
-either catalog relation. The qualified energy rows therefore leave the
-power sign-reference rules above in place. Peak power and state of charge
-continue to use their existing independent subject and conversion rules.
+The existing normalized `pv.vapd.ac_power_total`,
+`pv.vapd.ac_yield_total` and `storage.system.ac_power` rows keep their
+uninstantiated sign-reference status. A future mapping to
+`pv.system.active_power` would need its catalog reference
+`pv.relation.inverter_array`. Qualifying `storage.system.ac_power` needs
+`storage.relation.interface_supply`. The native direction does not
+establish either catalog relation. Peak power and state of charge continue
+to use their existing independent subject and conversion rules.
 
 ## Relations and identity
 

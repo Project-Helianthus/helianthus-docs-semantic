@@ -21,7 +21,7 @@
         "target": "self",
         "native_unit": "Wh",
         "canonical_unit": "unit.joule",
-        "accepted_domain": "non_positive"
+        "native_accepted_domain": "non_positive"
       },
       {
         "entity": "BatterySystem",
@@ -35,7 +35,7 @@
         "target": "self",
         "native_unit": "Wh",
         "canonical_unit": "unit.joule",
-        "accepted_domain": "non_negative"
+        "native_accepted_domain": "non_negative"
       },
       {
         "entity": "BatterySystem",
@@ -49,7 +49,7 @@
         "target": "self",
         "native_unit": "Wh",
         "canonical_unit": "unit.joule",
-        "accepted_domain": "non_positive"
+        "native_accepted_domain": "non_positive"
       }
     ]
   },
