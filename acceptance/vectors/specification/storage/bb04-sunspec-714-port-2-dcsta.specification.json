@@ -1,0 +1,54 @@
+{
+  "case": "bb04-sunspec-714-port-2-dcsta",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/sunspec/read-only-core-v2.md#dc-ports",
+  "inputs": {
+    "raw": "0005",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {
+    "function_code": 3,
+    "table": "holding-registers",
+    "model_id": 714,
+    "occurrence": 2,
+    "word_offset": 67,
+    "word_count": 1
+  },
+  "fields": {
+    "native.raw_words": [
+      "0005"
+    ],
+    "native.value": "5",
+    "native.unit": "none",
+    "semantic.absence": "native-only"
+  },
+  "contract_version": "V2",
+  "signature": {
+    "family": "modbus",
+    "direction": "read",
+    "inverse": "none",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "model_id",
+      "occurrence",
+      "word_offset",
+      "word_count"
+    ]
+  },
+  "context": {
+    "model_words": "02ca00440000000000020000000000000000000000000000000000000000fffffffe00000000ffff0000000000000000000000000000000000000000fff1145101690000000000000002000000000000000300c90004000000010000000000000000000000000000000000000000fff21452016a0000000000000004000000000000000500ca000500000002",
+    "declared_length": 68,
+    "word_offsets_include_header": true,
+    "point": "DCSta",
+    "encoding": "Enum16",
+    "unit": "none",
+    "native_subject": {
+      "role": "storage-port",
+      "resource": "resource:synthetic-port-2"
+    },
+    "repeat_index": 2,
+    "chain_words": "53756e530001004253796e746865746963206d616b6572000000000000000000000000000000000053746f726167652066616d696c7900000000000000000000000000000000000000000000000000000000000000000000312e300000000000000000000000000073616e6974697a656400000000000000000000000000000000000000000000000000000002ca00440000000000020000000000000000000000000000000000000000fffffffe00000000ffff0000000000000000000000000000000000000000fff1145101690000000000000002000000000000000300c90004000000010000000000000000000000000000000000000000fff21452016a0000000000000004000000000000000500ca000500000002ffff0000"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "case": "bb04-huawei-system-running",
+  "key": "storage.status.operating",
+  "subject": "resource:synthetic-system-pack",
+  "value": "storage.status.operating.active",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.symbol",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

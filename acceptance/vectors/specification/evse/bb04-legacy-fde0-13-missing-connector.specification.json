@@ -1,0 +1,40 @@
+{
+  "case": "bb04-legacy-fde0-13-missing-connector",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/tesla/legacy-wall-connector-rs485.md#bounded-payload-layout",
+  "inputs": {
+    "raw": "c0fde0000200010907210384aabbccdda9c0",
+    "qualifiers": "missing-connector",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {
+    "frame_identifier": "FDE0",
+    "frame_direction": "response",
+    "payload_length": 13,
+    "slice_offset": 5,
+    "slice_length": 2
+  },
+  "fields": {
+    "native.send_count": 0,
+    "native.allocated_current_centiamperes": "1825",
+    "semantic.candidate": null,
+    "semantic.withdrawal_intent": false
+  },
+  "contract_version": "legacy-heartbeat",
+  "signature": {
+    "family": "tesla-legacy",
+    "direction": "read",
+    "inverse": "none",
+    "selector_fields": [
+      "frame_identifier",
+      "frame_direction",
+      "payload_length",
+      "slice_offset",
+      "slice_length"
+    ]
+  },
+  "context": {
+    "source": "source.synthetic",
+    "subject": null
+  }
+}

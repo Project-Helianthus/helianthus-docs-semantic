@@ -1,0 +1,32 @@
+{
+  "case": "bb04-bess-prior-chain-a-m802-o6-socrsvmax",
+  "fields": {
+    "native.acknowledgement": "acknowledged",
+    "native.function_code": 16,
+    "native.readback": "match",
+    "native.readback_words": [
+      875
+    ],
+    "native.send_count": 1,
+    "native.word_address": 40131,
+    "native.word_count": 1,
+    "native.written_words": [
+      875
+    ]
+  },
+  "source_key": {
+    "argument": {
+      "coefficient": 875,
+      "exponent": -1
+    },
+    "method": "chain-a.m802.o6.SocRsvMax",
+    "unit": 1
+  },
+  "status": 0,
+  "source": {
+    "change": "https://github.com/Project-Helianthus/helianthus-modbusreg/pull/589",
+    "revision_basis": "first-parent",
+    "path": "driver/limits/sunspec_byhand_bess_test.go",
+    "test": "TestSunSpecBESSHandWritesExactFrames"
+  }
+}

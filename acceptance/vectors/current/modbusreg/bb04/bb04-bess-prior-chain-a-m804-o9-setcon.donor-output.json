@@ -1,0 +1,31 @@
+{
+  "case": "bb04-bess-prior-chain-a-m804-o9-setcon",
+  "fields": {
+    "native.acknowledgement": "acknowledged",
+    "native.function_code": 16,
+    "native.readback": "match",
+    "native.readback_words": [
+      2
+    ],
+    "native.send_count": 1,
+    "native.word_address": 40375,
+    "native.word_count": 1,
+    "native.written_words": [
+      2
+    ]
+  },
+  "source_key": {
+    "argument": {
+      "word": 2
+    },
+    "method": "chain-a.m804.o9.SetCon",
+    "unit": 1
+  },
+  "status": 0,
+  "source": {
+    "change": "https://github.com/Project-Helianthus/helianthus-modbusreg/pull/589",
+    "revision_basis": "first-parent",
+    "path": "driver/limits/sunspec_byhand_bess_test.go",
+    "test": "TestSunSpecBESSHandWritesExactFrames"
+  }
+}

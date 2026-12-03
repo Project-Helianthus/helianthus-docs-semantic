@@ -1,0 +1,25 @@
+{
+  "case": "bb04-managed-evse-prior-mismatch",
+  "fields": {
+    "owner.renewal_armed": false,
+    "owner.request_log": [
+      "t27",
+      "t25(16,900,false)",
+      "t27",
+      "t25(16,900,false)",
+      "t27"
+    ]
+  },
+  "source_key": {
+    "first_tick_seconds": 300,
+    "synthetic_readback_A": 12,
+    "test": "TestARenewalThatIsNotConfirmedEndsTheRenewalWithoutRetry"
+  },
+  "status": 0,
+  "source": {
+    "change": "https://github.com/Project-Helianthus/helianthus-modbusreg/pull/589",
+    "revision_basis": "first-parent",
+    "path": "driver/evse/write/renew_test.go",
+    "test": "TestALimitInForceIsSentAgainEveryThreeHundredSeconds and renewal forms"
+  }
+}

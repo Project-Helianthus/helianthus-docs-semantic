@@ -1,0 +1,51 @@
+{
+  "case": "bb04-sunspec-713-soh",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/sunspec/read-only-core-v2.md#storage-capacity",
+  "inputs": {
+    "raw": "005d",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {
+    "function_code": 3,
+    "table": "holding-registers",
+    "model_id": 713,
+    "occurrence": 2,
+    "word_offset": 5,
+    "word_count": 1
+  },
+  "fields": {
+    "native.raw_words": [
+      "005d"
+    ],
+    "native.value": "93",
+    "native.unit": "Pct"
+  },
+  "contract_version": "V2",
+  "signature": {
+    "family": "modbus",
+    "direction": "read",
+    "inverse": "none",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "model_id",
+      "occurrence",
+      "word_offset",
+      "word_count"
+    ]
+  },
+  "context": {
+    "model_words": "02c90007007b0057004b005d000200000000",
+    "declared_length": 7,
+    "word_offsets_include_header": true,
+    "point": "SoH",
+    "encoding": "Uint16",
+    "unit": "Pct",
+    "native_subject": {},
+    "scale_factor_word_offset": 8,
+    "scale_factor": 0,
+    "chain_words": "53756e530001004253796e746865746963206d616b6572000000000000000000000000000000000053746f726167652066616d696c7900000000000000000000000000000000000000000000000000000000000000000000312e300000000000000000000000000073616e6974697a656400000000000000000000000000000000000000000000000000000002c90007007b0057004b005d000200000000ffff0000"
+  }
+}

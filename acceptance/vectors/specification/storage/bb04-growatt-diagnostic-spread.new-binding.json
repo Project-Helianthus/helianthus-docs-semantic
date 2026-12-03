@@ -1,0 +1,10 @@
+{
+  "case": "bb04-growatt-diagnostic-spread",
+  "key": "storage.cell.voltage_spread",
+  "subject": "resource:synthetic-pack",
+  "value": "0.361",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.volt",
+  "contract": "../../../catalog-inputs/energy/pe08-fields.tsv",
+  "publication": "candidate-only"
+}

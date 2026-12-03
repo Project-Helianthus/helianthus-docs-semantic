@@ -1,0 +1,42 @@
+{
+  "case": "bb04-growatt-absent",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/growatt/bms-rs485-1xsxxp-v202.md#collision-and-failure-behavior",
+  "inputs": {
+    "raw": "",
+    "qualifiers": "no-acquisition",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {
+    "function_code": 3,
+    "table": "holding-registers",
+    "pdu_offset": 34,
+    "word_count": 1
+  },
+  "fields": {
+    "native.value": null,
+    "semantic.absence": "insufficient-evidence"
+  },
+  "contract_version": "2.02",
+  "signature": {
+    "family": "modbus",
+    "direction": "read",
+    "inverse": "none",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "pdu_offset",
+      "word_count"
+    ]
+  },
+  "context": {
+    "revision": {
+      "family": "1xSxxP ESS",
+      "file_revision": "Rev2.01",
+      "header_version": "V2.0",
+      "cumulative_revision": "2.02"
+    },
+    "base_slices": [],
+    "unit": 1
+  }
+}

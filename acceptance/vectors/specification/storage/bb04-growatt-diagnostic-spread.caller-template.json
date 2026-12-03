@@ -1,0 +1,18 @@
+{
+  "case": "bb04-growatt-diagnostic-spread",
+  "origin": "origin.synthetic.derived",
+  "quality": "inferred",
+  "source": "source.synthetic",
+  "timing": "clock:synthetic:200",
+  "provenance": "evidence.native.extrema",
+  "source_paths": [
+    {
+      "pdu_offset": 115,
+      "cell_index": 3
+    },
+    {
+      "pdu_offset": 142,
+      "cell_index": 30
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "case": "bb04-growatt-ternary-warning",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/growatt/bms-rs485-1xsxxp-v202.md#native-warning-protection-and-error-conditions",
+  "inputs": {
+    "raw": "4001",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {
+    "function_code": 3,
+    "table": "holding-registers",
+    "pdu_offset": 34,
+    "word_count": 1
+  },
+  "fields": {
+    "native.word": 16385,
+    "native.bit": 0
+  },
+  "contract_version": "2.02",
+  "signature": {
+    "family": "modbus",
+    "direction": "read",
+    "inverse": "none",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "pdu_offset",
+      "word_count"
+    ]
+  },
+  "context": {
+    "revision": {
+      "family": "1xSxxP ESS",
+      "file_revision": "Rev2.01",
+      "header_version": "V2.0",
+      "cumulative_revision": "2.02"
+    },
+    "unit": 1,
+    "base_slices": [
+      {
+        "pdu_offset": 1,
+        "word_count": 7,
+        "words": "0102030400000000000000000000"
+      },
+      {
+        "pdu_offset": 13,
+        "word_count": 29,
+        "words": "02040301000000000000008000048101004b1450ff9c001900000c80138800000000006e03000000000040010000801f00000000000000000020"
+      },
+      {
+        "pdu_offset": 256,
+        "word_count": 12,
+        "words": "0064007b0ce4000002000005000600000000800100000000"
+      },
+      {
+        "pdu_offset": 269,
+        "word_count": 2,
+        "words": "00000000"
+      }
+    ],
+    "alarm": "unknown",
+    "raw_error_word": "8101",
+    "raw_extended_error_word": "801f",
+    "subject": "resource:synthetic-pack"
+  }
+}

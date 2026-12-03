@@ -1,0 +1,50 @@
+{
+  "case": "bb04-bess-m803-o7-string2-strsetcon-refused",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/sunspec/bess-controls-v1.md#model-803",
+  "inputs": {
+    "raw": "",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "refused"
+  },
+  "selectors": {
+    "function_code": 16,
+    "table": "holding-registers",
+    "model_id": 803,
+    "occurrence": 7,
+    "word_offset": 89,
+    "word_count": 1,
+    "repeat_index": 2
+  },
+  "fields": {
+    "native.send_count": 0,
+    "native.refusal": "undeclared-value",
+    "native.readback": null
+  },
+  "contract_version": "v1",
+  "signature": {
+    "family": "modbus",
+    "direction": "write",
+    "inverse": "same-point-readback",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "model_id",
+      "occurrence",
+      "word_offset",
+      "word_count",
+      "repeat_index"
+    ]
+  },
+  "context": {
+    "declared_length": 90,
+    "point": "StrSetCon",
+    "selected_owner": "owner:synthetic-chain-a",
+    "source_generation": "synthetic:1",
+    "readback_owner": "owner:synthetic-chain-a",
+    "command_argument": "3",
+    "argument_unit": "native-word",
+    "scale_factor_word_offset": null,
+    "scale_factor": null
+  }
+}

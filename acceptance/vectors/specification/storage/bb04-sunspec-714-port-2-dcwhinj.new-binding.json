@@ -1,0 +1,9 @@
+{
+  "case": "bb04-sunspec-714-port-2-dcwhinj",
+  "key": "storage.energy.discharged",
+  "subject": "resource:synthetic-port-2",
+  "value": "14400",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.joule",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

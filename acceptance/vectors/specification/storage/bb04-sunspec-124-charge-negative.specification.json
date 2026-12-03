@@ -1,0 +1,49 @@
+{
+  "case": "bb04-sunspec-124-charge-negative",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/sunspec/controls-v1.md#model-124-compound-setting",
+  "inputs": {
+    "raw": "",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "refused"
+  },
+  "selectors": {
+    "function_code": 16,
+    "table": "holding-registers",
+    "model_id": 124,
+    "occurrence": 2,
+    "rate_word_offset": 13,
+    "mode_word_offset": 5,
+    "duration_word_offset": 15,
+    "word_count": 1
+  },
+  "fields": {
+    "native.send_count": 0,
+    "native.readback": null,
+    "native.refusal": "negative"
+  },
+  "contract_version": "v1",
+  "signature": {
+    "family": "modbus",
+    "direction": "write",
+    "inverse": "same-setting-readback",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "model_id",
+      "occurrence",
+      "rate_word_offset",
+      "mode_word_offset",
+      "duration_word_offset",
+      "word_count"
+    ]
+  },
+  "context": {
+    "model_id": 124,
+    "operation": "storage.operation.set_charge_limit",
+    "qualified_rating_W": 8000,
+    "requested_W": -1,
+    "selected_owner": "owner:synthetic-storage",
+    "duration_encodable": true
+  }
+}

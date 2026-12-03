@@ -1,0 +1,40 @@
+{
+  "case": "bb04-legacy-prior-13-bad-checksum",
+  "fields": {
+    "fde0.offset_4.candidate": null,
+    "fde0.offset_4.error": "tesla legacy Wall Connector checksum is invalid",
+    "fde0.offset_4.native": null,
+    "fde0.offset_4.raw": "c0fde00002000109075303ebaabbccdd43c0",
+    "fde0.offset_4.reason": "",
+    "fde0.offset_5.candidate": null,
+    "fde0.offset_5.error": "tesla legacy Wall Connector checksum is invalid",
+    "fde0.offset_5.native": null,
+    "fde0.offset_5.raw": "c0fde00002000109075303ebaabbccdd43c0",
+    "fde0.offset_5.reason": "",
+    "fde0.offset_7.candidate": null,
+    "fde0.offset_7.error": "tesla legacy Wall Connector checksum is invalid",
+    "fde0.offset_7.native": null,
+    "fde0.offset_7.raw": "c0fde00002000109075303ebaabbccdd43c0",
+    "fde0.offset_7.reason": ""
+  },
+  "source_key": {
+    "frames": [
+      {
+        "frame_identifier": "fde0",
+        "raw": "c0fde00002000109075303ebaabbccdd43c0",
+        "receipt_monotonic_ns": "100",
+        "received_at_ns": "101"
+      }
+    ],
+    "payload_length": 13,
+    "qualification": "family_compatible",
+    "subject": "resource:synthetic-connector"
+  },
+  "status": 0,
+  "source": {
+    "change": "https://github.com/Project-Helianthus/helianthus-modbusreg/pull/525",
+    "revision_basis": "merge",
+    "path": "driver/examples/modbus/legacy_rows.go",
+    "test": "TestZN01RecordLegacyPrior"
+  }
+}

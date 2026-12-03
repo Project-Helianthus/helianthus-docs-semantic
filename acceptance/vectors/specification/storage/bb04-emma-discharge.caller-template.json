@@ -1,0 +1,30 @@
+{
+  "case": "bb04-emma-discharge",
+  "origin": "origin.synthetic.derived",
+  "quality": "inferred",
+  "source": "source.synthetic",
+  "timing": "clock:synthetic:200",
+  "provenance": "evidence.battery-counters",
+  "source_paths": [
+    {
+      "source": "source.synthetic",
+      "receipt": "synthetic:energy-prior",
+      "pdu_offset": 30308
+    },
+    {
+      "source": "source.synthetic",
+      "receipt": "synthetic:energy-prior",
+      "pdu_offset": 30314
+    },
+    {
+      "source": "source.synthetic",
+      "receipt": "synthetic:energy-current",
+      "pdu_offset": 30308
+    },
+    {
+      "source": "source.synthetic",
+      "receipt": "synthetic:energy-current",
+      "pdu_offset": 30314
+    }
+  ]
+}

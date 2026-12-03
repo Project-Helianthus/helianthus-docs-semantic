@@ -1,0 +1,9 @@
+{
+  "case": "bb04-legacy-fde0-11-charging",
+  "key": "evse.status.charging",
+  "subject": "resource:synthetic-connector",
+  "value": "evse.status.charging.charging",
+  "dimension": "evse.dimension.connector",
+  "unit": "unit.symbol",
+  "contract": "../../../../api/v1/packs/evse-acceptance-vectors.json"
+}

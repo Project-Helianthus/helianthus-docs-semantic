@@ -1,0 +1,36 @@
+{
+  "case": "bb04-legacy-fde0-11-relative-06-allocation",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/tesla/legacy-wall-connector-rs485.md#bounded-payload-layout",
+  "inputs": {
+    "raw": "c0fde0000200010607210384aabbfdc0",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {
+    "frame_identifier": "FDE0",
+    "frame_direction": "response",
+    "payload_length": 11,
+    "slice_offset": 5,
+    "slice_length": 2
+  },
+  "fields": {
+    "native.send_count": 0,
+    "native.state": 6,
+    "native.allocated_current_centiamperes": "1825",
+    "semantic.absence": "no-absolute-allocation"
+  },
+  "contract_version": "legacy-heartbeat",
+  "signature": {
+    "family": "tesla-legacy",
+    "direction": "read",
+    "inverse": "none",
+    "selector_fields": [
+      "frame_identifier",
+      "frame_direction",
+      "payload_length",
+      "slice_offset",
+      "slice_length"
+    ]
+  }
+}

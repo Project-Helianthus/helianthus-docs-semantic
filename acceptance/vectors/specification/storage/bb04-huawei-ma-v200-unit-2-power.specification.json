@@ -1,0 +1,54 @@
+{
+  "case": "bb04-huawei-ma-v200-unit-2-power",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/huawei/monitoring-readonly-v1.md#battery-groups",
+  "inputs": {
+    "raw": "fffffa24",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {
+    "function_code": 3,
+    "table": "holding-registers",
+    "pdu_offset": 37743,
+    "word_count": 2
+  },
+  "fields": {
+    "native.value": "-1500",
+    "native.unit": "W",
+    "native.contract_direction": "unknown"
+  },
+  "contract_version": "v1",
+  "signature": {
+    "family": "modbus",
+    "direction": "read",
+    "inverse": "none",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "pdu_offset",
+      "word_count"
+    ]
+  },
+  "context": {
+    "card": "MA-V200",
+    "routed_child_unit": 3,
+    "route": "configured-dongle-child",
+    "parent": "resource:synthetic-inverter-child",
+    "storage_unit_position": 2,
+    "pack_position": 0,
+    "role": "pack",
+    "evidence_grade": "Hypothesis",
+    "group_start_and_count": [
+      37743,
+      2
+    ],
+    "receipt": {
+      "cycle": 4,
+      "generation": 7,
+      "synthetic_received_at_ns": 150
+    },
+    "retained": false,
+    "exception": null
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "case": "bb04-sunspec-802-soh",
+  "key": "storage.state.soh",
+  "subject": "resource:synthetic-pack",
+  "value": "0.965",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.ratio",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

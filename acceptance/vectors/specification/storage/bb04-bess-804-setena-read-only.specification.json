@@ -1,0 +1,43 @@
+{
+  "case": "bb04-bess-804-setena-read-only",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/sunspec/bess-controls-v1.md#model-804",
+  "inputs": {
+    "raw": "",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "refused"
+  },
+  "selectors": {
+    "function_code": 3,
+    "table": "holding-registers",
+    "model_id": 804,
+    "occurrence": 9,
+    "word_offset": 36,
+    "word_count": 1
+  },
+  "fields": {
+    "native.send_count": 0,
+    "native.outcome": "read-only",
+    "native.command_value": null
+  },
+  "contract_version": "v1",
+  "signature": {
+    "family": "modbus",
+    "direction": "read",
+    "inverse": "none",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "model_id",
+      "occurrence",
+      "word_offset",
+      "word_count"
+    ]
+  },
+  "context": {
+    "selected_owner": "owner:synthetic-chain-a",
+    "point": "SetEna",
+    "argument_checked": 1,
+    "command_symbols": "unknown"
+  }
+}

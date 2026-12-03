@@ -1,0 +1,9 @@
+{
+  "case": "bb04-sunspec-714-port-2-dcv",
+  "key": "storage.pack.voltage",
+  "subject": "resource:synthetic-port-2",
+  "value": "52.02",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.volt",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

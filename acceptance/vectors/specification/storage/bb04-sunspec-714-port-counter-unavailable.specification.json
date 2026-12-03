@@ -1,0 +1,59 @@
+{
+  "case": "bb04-sunspec-714-port-counter-unavailable",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/sunspec/read-only-core-v2.md#dc-ports",
+  "inputs": {
+    "raw": "ffffffffffffffff",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {
+    "function_code": 3,
+    "table": "holding-registers",
+    "model_id": 714,
+    "occurrence": 2,
+    "word_offset": 33,
+    "word_count": 4
+  },
+  "fields": {
+    "native.raw_words": [
+      "ffff",
+      "ffff",
+      "ffff",
+      "ffff"
+    ],
+    "native.value": null,
+    "native.unit": "Wh",
+    "semantic.absence": "not-implemented"
+  },
+  "contract_version": "V2",
+  "signature": {
+    "family": "modbus",
+    "direction": "read",
+    "inverse": "none",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "model_id",
+      "occurrence",
+      "word_offset",
+      "word_count"
+    ]
+  },
+  "context": {
+    "model_words": "02ca002b0000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffffffffffff00000000000000000000000000000000",
+    "declared_length": 43,
+    "word_offsets_include_header": true,
+    "point": "DCWhInj",
+    "encoding": "Uint64",
+    "unit": "Wh",
+    "native_subject": {
+      "role": "storage-port",
+      "resource": "resource:synthetic-port"
+    },
+    "scale_factor_word_offset": 18,
+    "scale_factor": 0,
+    "repeat_index": 1,
+    "chain_words": "53756e530001004253796e746865746963206d616b6572000000000000000000000000000000000053746f726167652066616d696c7900000000000000000000000000000000000000000000000000000000000000000000312e300000000000000000000000000073616e6974697a656400000000000000000000000000000000000000000000000000000002ca002b0000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffffffffffff00000000000000000000000000000000ffff0000"
+  }
+}

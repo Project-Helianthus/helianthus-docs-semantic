@@ -1,0 +1,53 @@
+{
+  "case": "bb04-huawei-pack-voltage",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/huawei/monitoring-readonly-v1.md#battery-groups",
+  "inputs": {
+    "raw": "0c35",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {
+    "function_code": 3,
+    "table": "holding-registers",
+    "pdu_offset": 38235,
+    "word_count": 1
+  },
+  "fields": {
+    "native.value": "312.5",
+    "native.unit": "V"
+  },
+  "contract_version": "v1",
+  "signature": {
+    "family": "modbus",
+    "direction": "read",
+    "inverse": "none",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "pdu_offset",
+      "word_count"
+    ]
+  },
+  "context": {
+    "card": "LB-C00",
+    "routed_child_unit": 3,
+    "route": "configured-dongle-child",
+    "parent": "resource:synthetic-inverter-child",
+    "storage_unit_position": 1,
+    "pack_position": 1,
+    "role": "pack",
+    "evidence_grade": "Hypothesis",
+    "group_start_and_count": [
+      38235,
+      1
+    ],
+    "receipt": {
+      "cycle": 4,
+      "generation": 7,
+      "synthetic_received_at_ns": 150
+    },
+    "retained": false,
+    "exception": null
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "case": "bb04-sunspec-714-port-1-dcv",
+  "origin": "origin.synthetic",
+  "quality": "good",
+  "source": "source.synthetic",
+  "timing": "clock:synthetic:200",
+  "provenance": "evidence.native"
+}

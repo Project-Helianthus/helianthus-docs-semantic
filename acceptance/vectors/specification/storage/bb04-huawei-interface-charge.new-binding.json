@@ -1,0 +1,9 @@
+{
+  "case": "bb04-huawei-interface-charge",
+  "key": "storage.limit.charge_power",
+  "subject": "resource:synthetic-interface",
+  "value": "3000",
+  "dimension": "storage.dimension.interface",
+  "unit": "unit.watt",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

@@ -1,0 +1,9 @@
+{
+  "case": "bb04-sunspec-802-a",
+  "key": "storage.pack.current",
+  "subject": "resource:synthetic-pack",
+  "value": "-12.5",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.ampere",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}
