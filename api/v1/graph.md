@@ -552,11 +552,36 @@ native owner does. The question each native owner answers is in section 15.
 Similarity of values or names, ordinal position and address arithmetic are
 never a basis.
 
+### Relation definition identity
+
+A relation's definition is the catalog's exact `ElementRef`, using
+`elementRef` in the [element catalog schema](element-catalog-v1.schema.json).
+Publication, cut assembly, exact lookup, withdrawals and graph reads all use
+this identity. On the graph wire its members are `owner`, `id` and
+`version`. The two supported relation owners are:
+
+- Core. `owner` carries `kind: "core"` and
+  `contract: "helianthus.semantic.kernel/v1"`. For
+  `relation.storage_coupling`, `version` is `1.0.0`.
+- Pack. `owner` carries `kind: "pack"` and the exact `pack` (its `id`
+  and `version`). A pack `DefinitionRef` converts by carrying its pack,
+  definition ID and definition version into those fields. This conversion is
+  lossless for pack definitions and preserves their existing ownership,
+  qualification and lifecycle rules. Pack definitions outside the graph
+  continue to use `DefinitionRef`.
+
+All fields of the selected owner arm, the definition ID and the definition
+version take part in equality. A core type, an ID alone, an owner inferred
+from an endpoint, and an extension with a native owner cannot identify a
+published relation. Previously persisted pack-only relation references are
+decoded through the same lossless conversion. Loading a historical snapshot
+preserves its stored bytes and identifier.
+
 ### Type: RelationInstance
 
 ```go
 type RelationInstance struct {
-    Definition DefinitionRef `json:"definition"`
+    Definition ElementRef    `json:"definition"`
     From       ResourceID    `json:"from"`
     To         ResourceID    `json:"to"`
     State      LinkState     `json:"state"`
@@ -567,24 +592,24 @@ type RelationInstance struct {
 }
 
 type RelationKey struct {
-    Definition DefinitionRef `json:"definition"`
+    Definition ElementRef  `json:"definition"`
     From       ResourceID    `json:"from"`
     To         ResourceID    `json:"to"`
 }
 ```
 
-The key is `(definition, from, to)`; one key has at most one instance. A
-publisher upserts `candidate`, `qualified` or `rejected`. `rejected` records
+The key is `(definition, from, to)` in the definition's declared direction.
+One key has at most one instance. A publisher upserts `candidate`, `qualified`
+or `rejected`. `rejected` records
 evidence that this pair is not related. `conflict` is derived by the kernel
-(REL-6); a publisher-supplied `conflict` is `invalid_value`. Withdrawal removes
-the instance from the current snapshot; prior snapshots keep its history.
-`Basis` holds 1 through 32 unique references.
+(REL-6). A publisher-supplied `conflict` is `invalid_value`. `Basis` holds
+1 through 32 unique references.
 
 ### Type: RelationAbsence
 
 ```go
 type RelationAbsence struct {
-    Definition DefinitionRef `json:"definition"`
+    Definition ElementRef    `json:"definition"`
     Resource   ResourceID    `json:"resource"`
     Side       AbsenceSide   `json:"side"`
     State      LinkState     `json:"state"`
@@ -602,9 +627,11 @@ absence statement exists, the relation is unknown, never "none".
 
 ### 7.3 Rules
 
-- **REL-1** Every published instance and absence statement names a relation
-  definition whose catalog disposition is `member`. Check:
-  `membership_missing`.
+- **REL-1** Resolve the exact `ElementRef` of each upsert in the registered
+  catalog. The entry must be of kind `relation` with disposition `member`.
+  An unregistered reference or an entry of another kind or disposition
+  rejects the whole batch with `membership_missing`. Check: G-POS-REL-7,
+  G-NEG-REL-8.
 - **REL-2** The instance's `from` (the definition's starting end) is a current
   resource homed in the publishing asset and of an admitted kind. For an
   absence statement the same holds for `resource`. Check: absent is
@@ -779,10 +806,9 @@ Kernel state types:
 - `presentation`, disposition `unsupported`, as target vocabulary: `ItemKind`,
   `LossKind`, `ProjectionOutcome`.
 
-An entry is keyed by its exact `DefinitionRef` (pack-owned; a pack qualifier
-dimension takes its pack's version) or by its core `DefinitionID` with the
-kernel contract version (core-owned). Native extension entries are keyed in a
-`native.` namespace (section 10.6).
+An entry is keyed by its exact `ElementRef` (section 7.2). For a pack
+qualifier dimension, the definition version is the pack version. Native
+extension entries are keyed in a `native.` namespace (section 10.6).
 
 ### 10.3 Catalog dispositions
 
@@ -943,6 +969,16 @@ side)` keys). `Snapshot` gains the optional members `resources`, `relations`
 and `relation_absences`. `RevisionVector` gains the optional component
 `structure`, which counts changes to these three collections.
 
+An ordinary owner batch publishes a core or pack relation in the home asset
+of its `from`, using the same basis, origin, revision and admission checks.
+An explicit withdrawal names the exact stored `RelationKey`, or the exact
+`(definition, resource, side)` for an absence statement. The existing
+publisher and binding-generation ownership rules apply. A well-formed key
+that names no record in the current snapshot rejects the batch with
+`dangling_reference`. An accepted withdrawal removes only that record from
+the current snapshot. Prior snapshots retain the record. Check: G-POS-REL-7
+and G-POS-REL-8.
+
 Each optional collection is omitted when empty; a present empty collection is
 `invalid_value`. `structure` is omitted until the asset's first accepted
 structural change and is present and monotonic afterwards. A snapshot that
@@ -992,6 +1028,14 @@ Every relation instance gets one `RelationCoherence`:
 - **COH-2** Findings and coherence states are part of the cut's canonical
   output; assembly is deterministic, so identical inputs give identical bytes.
   Check: vectors compare canonical output.
+
+`Cut.Relation(key)` returns the stored instance and its coherence from a kept
+member when the full key matches. It reports a miss when no key matches. The
+caller establishes an edge only when the returned instance is `qualified`
+and `coherent`. A reverse pair, another definition, another owner or version,
+or another endpoint cannot satisfy the key. Neither a shared home asset nor
+co-occurrence in a cut, an anchor or another relation establishes the edge.
+Check: the energy-cut witnesses in section 19.
 
 CUT-1 to CUT-5 (section 25) decide which cut a retrieval serves, LRS-4
 (section 28) decides how a lens result carries it, and TRV-5 (section 27)
@@ -1286,6 +1330,14 @@ Negative vectors and cut outcomes, as testable statements:
 | Stale relation | G-NEG-REL-3 | `apply` a relation instance whose same-asset `to` is withdrawn | reject `stale_relation` |
 | Stale relation | G-POS-CUT-3 | `assemble_cut` where the `to` resource is retired in its home | accept; coherence `stale`; in no plane |
 | Dangling endpoint | G-NEG-REL-5 | `apply` a relation instance whose `from` is not a current resource of the asset | reject `dangling_reference` |
+| Core publication | G-POS-REL-7 | `apply` qualified `relation.storage_coupling` from an inverter to a storage interface with an admitted configuration basis | accept and store the exact core key |
+| Core withdrawal | G-POS-REL-8 | `apply` a withdrawal of that exact key in the publishing asset | accept and remove that instance |
+| Core endpoint | G-NEG-REL-6 | `apply` that definition from the storage interface to the inverter | reject `identity_drift` |
+| Core endpoint | G-NEG-REL-7 | `apply` that definition from one inverter to another | reject `identity_drift` |
+| Unknown core definition | G-NEG-REL-8 | `apply` the original pair when the definition has disposition `unknown` | reject `membership_missing` |
+| Energy cut | G-POS-RET-6 | `retrieve_lens` from the inverter after qualified publication | reach the storage interface at depth 1 with the exact key, `coherent` and `in_plane: true` |
+| Energy cut | G-POS-RET-7 | `retrieve_lens` with both resources in the same asset and no coupling | accept with no edge or traversal to the interface |
+| Energy cut | G-POS-RET-8 | `retrieve_lens` with a candidate coupling for the same key | accept with `in_plane: false` and no traversal to the interface |
 | Dangling endpoint | G-NEG-RES-2 | `apply` a fact whose resource dimension names no current resource | reject `dangling_reference` |
 | Dangling endpoint | G-POS-CUT-6 | `assemble_cut` (complete) where `to` is in no member | accept; coherence `dangling` |
 | Contradiction | G-POS-CUT-7 | `assemble_cut` where member B's absence statement denies a qualified instance held by member A | accept; instance `conflict`; finding `contradicted_absence` |
@@ -1320,6 +1372,26 @@ resources of one home asset; an unchanged resource across a new source epoch
 (G-POS-ID-1); and an operation admitted through a controlled resource's own
 capability while a `controls` instance exists, with the same result as without
 it.
+
+For the core publication witness, read the committed snapshot through the
+ordinary energy cut. The exact lookup for the core key succeeds on the
+qualified cut, misses on the missing-edge cut and returns a candidate on the
+candidate cut. Change the owner kind, core contract, definition ID,
+definition version, starting resource or ending resource independently in
+the qualified cut's lookup key. Each lookup misses. A reversed pair also
+misses. After withdrawal, the new cut misses and the earlier cut still
+returns the qualified edge.
+For G-NEG-REL-8, omit the unknown member from explicit lens filters in the
+synthetic catalog so registration succeeds and the batch exercises REL-1.
+Also apply the original batch with an unregistered reference by changing only
+the definition version. Expect `membership_missing` and preserve the last
+accepted snapshot in both cases.
+
+The dedicated [SemReg implementation](https://github.com/Project-Helianthus/helianthus-semreg)
+must exercise these witnesses through publication, withdrawal, cut lookup and
+both the plane-derived and explicit lens filters. Retain the pack relation
+vectors and compare their results. The eeBUS owner selection is tracked in
+[eeBUSReg #423](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/423).
 
 ## 20. Relation to the IOKit registry (informative)
 
@@ -1513,8 +1585,9 @@ size.
 - **TRV-3 Definitions.** With a lens, the followed definitions are the lens's
   relation definitions, or every relation definition of the lens planes when
   the lens names none. Without a lens, the followed definitions are those the
-  request names, each a member of at least one requested plane; a definition
-  outside the requested planes is `membership_missing`.
+  request names, each a member of at least one requested plane. Resolve and
+  match every definition by exact `ElementRef`, including core owners. A
+  definition outside the requested planes is `membership_missing`.
 - **TRV-4 Order.** Breadth-first from the entry resources in `ResourceID`
   order; at each resource, instances in relation-key order. A resource reached
   twice appears once, at its smallest depth. Check: G-POS-RET-4 (a diamond).
@@ -1654,13 +1727,12 @@ Notes:
   validator checks it again. No root was left out.
 - `lens.electrical` names the energy-plane relation definitions whose core type
   is `contains`, `measures`, or `supplies` with medium `electrical`, including
-  `storage.relation.interface_supply`.
-  The catalog validates each member by owner, identifier and version, including
-  core-owned definitions. Published relation instances use pack-owned
-  `DefinitionRef` keys. The lens follows the matching concrete instances under
-  those keys. Including a valid core definition in the lens does not make the
-  lens unavailable or create a relation instance. An unknown reference or a
-  reference to a non-member still fails the read.
+  `relation.storage_coupling` and `storage.relation.interface_supply`.
+  The catalog validates each reference by owner, identifier and version.
+  Both `lens.electrical` and `lens.energy_flow` follow concrete, qualified
+  and coherent instances of `relation.storage_coupling` by its exact core
+  reference. Listing a definition in a lens makes it eligible for matching.
+  An unknown reference or a reference to a non-member fails the read.
 - `lens.hydraulic` is seeded. `lens.control_hierarchy` follows
   `relation.thermal_control` and `relation.energy_control` because those
   definitions are members of the control plane and the lens names no relation
