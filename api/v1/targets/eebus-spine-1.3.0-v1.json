@@ -91948,6 +91948,42 @@
           "id": "helianthus.pack.thermal",
           "version": "1.0.0"
         },
+        "id": "thermal.room.capability_set_heating_setpoint",
+        "version": "1.0.0"
+      },
+      "kind": "capability",
+      "disposition": "unknown",
+      "reason": "eebus.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "thermal.room.capability_set_heating_setpoint"
+          ],
+          "description": "no SPINE feature, function, entity, scenario or datagram is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "capability",
+          "item_id": "thermal.room.capability_set_heating_setpoint",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
         "id": "thermal.room.capability_set_occupied_cooling",
         "version": "1.0.0"
       },
@@ -92120,6 +92156,85 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
+        "id": "thermal.room.key_heating_setpoint",
+        "version": "1.0.0"
+      },
+      "kind": "fact",
+      "disposition": "cited",
+      "reason": "eebus.cited.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "thermal.room.key_heating_setpoint"
+          ],
+          "description": "the citation records the fact-table cells and does not emit a SPINE datagram or allocate an entity",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "fact",
+          "item_id": "thermal.room.key_heating_setpoint",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": [
+          {
+            "pack_id": "helianthus.pack.thermal",
+            "pack_version": "1.0.0",
+            "fact_id": "thermal.room.key_heating_setpoint",
+            "dimensions": {
+              "mode": "exact_runtime_fact_key",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.thermal",
+                  "version": "1.0.0"
+                },
+                "id": "thermal.dimension.room",
+                "version": "1.0.0"
+              }
+            }
+          }
+        ]
+      },
+      "target": {
+        "use_cases": [
+          {
+            "name": "Configuration of Room Heating Temperature",
+            "revision": "1.0.0",
+            "scenarios": [
+              "CRHT-sc1"
+            ]
+          }
+        ],
+        "scenarios": [
+          "CRHT-sc1"
+        ],
+        "spine": [
+          {
+            "feature": "Setpoint",
+            "functions": [
+              "setpointListData.setpointId"
+            ]
+          }
+        ],
+        "entity_types": [
+          "HVAC Room"
+        ],
+        "equivalence": "Hypothesis"
       }
     },
     {
@@ -93240,6 +93355,68 @@
           "id": "helianthus.pack.thermal",
           "version": "1.0.0"
         },
+        "id": "thermal.room.operation_set_heating_setpoint",
+        "version": "1.0.0"
+      },
+      "kind": "operation",
+      "disposition": "cited",
+      "reason": "eebus.cited.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "thermal.room.operation_set_heating_setpoint"
+          ],
+          "description": "the citation records the fact-table cells and does not emit a SPINE datagram or allocate an entity",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "operation",
+          "item_id": "thermal.room.operation_set_heating_setpoint",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      },
+      "target": {
+        "use_cases": [
+          {
+            "name": "Configuration of Room Heating Temperature",
+            "revision": "1.0.0",
+            "scenarios": [
+              "CRHT-sc1"
+            ]
+          }
+        ],
+        "scenarios": [
+          "CRHT-sc1"
+        ],
+        "spine": [
+          {
+            "feature": "Setpoint",
+            "functions": [
+              "setpointListData.value"
+            ]
+          }
+        ],
+        "entity_types": [
+          "HVAC Room"
+        ],
+        "equivalence": "Hypothesis"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
         "id": "thermal.room.operation_set_occupied_cooling",
         "version": "1.0.0"
       },
@@ -93545,6 +93722,480 @@
             "feature": "HVAC",
             "functions": [
               "hvacSystemFunctionListData.currentOperationModeId"
+            ]
+          }
+        ],
+        "entity_types": [
+          "HVAC Room"
+        ],
+        "equivalence": "Hypothesis"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
+        "id": "thermal.room.setpoint_heating_maximum",
+        "version": "1.0.0"
+      },
+      "kind": "fact",
+      "disposition": "cited",
+      "reason": "eebus.cited.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "thermal.room.setpoint_heating_maximum"
+          ],
+          "description": "the citation records the fact-table cells and does not emit a SPINE datagram or allocate an entity",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "fact",
+          "item_id": "thermal.room.setpoint_heating_maximum",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": [
+          {
+            "pack_id": "helianthus.pack.thermal",
+            "pack_version": "1.0.0",
+            "fact_id": "thermal.room.setpoint_heating_maximum",
+            "dimensions": {
+              "mode": "exact_runtime_fact_key",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.thermal",
+                  "version": "1.0.0"
+                },
+                "id": "thermal.dimension.room",
+                "version": "1.0.0"
+              }
+            }
+          }
+        ]
+      },
+      "target": {
+        "use_cases": [
+          {
+            "name": "Configuration of Room Heating Temperature",
+            "revision": "1.0.0",
+            "scenarios": [
+              "CRHT-sc1"
+            ]
+          }
+        ],
+        "scenarios": [
+          "CRHT-sc1"
+        ],
+        "spine": [
+          {
+            "feature": "Setpoint",
+            "functions": [
+              "setpointConstraintsListData.setpointRangeMax"
+            ]
+          }
+        ],
+        "entity_types": [
+          "HVAC Room"
+        ],
+        "equivalence": "Hypothesis"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
+        "id": "thermal.room.setpoint_heating_minimum",
+        "version": "1.0.0"
+      },
+      "kind": "fact",
+      "disposition": "cited",
+      "reason": "eebus.cited.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "thermal.room.setpoint_heating_minimum"
+          ],
+          "description": "the citation records the fact-table cells and does not emit a SPINE datagram or allocate an entity",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "fact",
+          "item_id": "thermal.room.setpoint_heating_minimum",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": [
+          {
+            "pack_id": "helianthus.pack.thermal",
+            "pack_version": "1.0.0",
+            "fact_id": "thermal.room.setpoint_heating_minimum",
+            "dimensions": {
+              "mode": "exact_runtime_fact_key",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.thermal",
+                  "version": "1.0.0"
+                },
+                "id": "thermal.dimension.room",
+                "version": "1.0.0"
+              }
+            }
+          }
+        ]
+      },
+      "target": {
+        "use_cases": [
+          {
+            "name": "Configuration of Room Heating Temperature",
+            "revision": "1.0.0",
+            "scenarios": [
+              "CRHT-sc1"
+            ]
+          }
+        ],
+        "scenarios": [
+          "CRHT-sc1"
+        ],
+        "spine": [
+          {
+            "feature": "Setpoint",
+            "functions": [
+              "setpointConstraintsListData.setpointRangeMin"
+            ]
+          }
+        ],
+        "entity_types": [
+          "HVAC Room"
+        ],
+        "equivalence": "Hypothesis"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
+        "id": "thermal.room.setpoint_heating_modes",
+        "version": "1.0.0"
+      },
+      "kind": "fact",
+      "disposition": "cited",
+      "reason": "eebus.cited.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "thermal.room.setpoint_heating_modes"
+          ],
+          "description": "the citation records the fact-table cells and does not emit a SPINE datagram or allocate an entity",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "fact",
+          "item_id": "thermal.room.setpoint_heating_modes",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": [
+          {
+            "pack_id": "helianthus.pack.thermal",
+            "pack_version": "1.0.0",
+            "fact_id": "thermal.room.setpoint_heating_modes",
+            "dimensions": {
+              "mode": "exact_runtime_fact_key",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.thermal",
+                  "version": "1.0.0"
+                },
+                "id": "thermal.dimension.room",
+                "version": "1.0.0"
+              }
+            }
+          }
+        ]
+      },
+      "target": {
+        "use_cases": [
+          {
+            "name": "Configuration of Room Heating Temperature",
+            "revision": "1.0.0",
+            "scenarios": [
+              "CRHT-sc1"
+            ]
+          }
+        ],
+        "scenarios": [
+          "CRHT-sc1"
+        ],
+        "spine": [
+          {
+            "feature": "HVAC",
+            "functions": [
+              "hvacSystemFunctionSetpointRelationListData.operationModeId"
+            ]
+          }
+        ],
+        "entity_types": [
+          "HVAC Room"
+        ],
+        "equivalence": "Hypothesis"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
+        "id": "thermal.room.setpoint_heating_relation_complete",
+        "version": "1.0.0"
+      },
+      "kind": "fact",
+      "disposition": "cited",
+      "reason": "eebus.cited.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "thermal.room.setpoint_heating_relation_complete"
+          ],
+          "description": "the citation records the fact-table cells and does not emit a SPINE datagram or allocate an entity",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "fact",
+          "item_id": "thermal.room.setpoint_heating_relation_complete",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": [
+          {
+            "pack_id": "helianthus.pack.thermal",
+            "pack_version": "1.0.0",
+            "fact_id": "thermal.room.setpoint_heating_relation_complete",
+            "dimensions": {
+              "mode": "exact_runtime_fact_key",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.thermal",
+                  "version": "1.0.0"
+                },
+                "id": "thermal.dimension.room",
+                "version": "1.0.0"
+              }
+            }
+          }
+        ]
+      },
+      "target": {
+        "use_cases": [
+          {
+            "name": "Configuration of Room Heating Temperature",
+            "revision": "1.0.0",
+            "scenarios": [
+              "CRHT-sc1"
+            ]
+          }
+        ],
+        "scenarios": [
+          "CRHT-sc1"
+        ],
+        "spine": [
+          {
+            "feature": "HVAC",
+            "functions": [
+              "hvacSystemFunctionSetpointRelationListData.setpointId"
+            ]
+          }
+        ],
+        "entity_types": [
+          "HVAC Room"
+        ],
+        "equivalence": "Hypothesis"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
+        "id": "thermal.room.setpoint_heating_step",
+        "version": "1.0.0"
+      },
+      "kind": "fact",
+      "disposition": "cited",
+      "reason": "eebus.cited.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "thermal.room.setpoint_heating_step"
+          ],
+          "description": "the citation records the fact-table cells and does not emit a SPINE datagram or allocate an entity",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "fact",
+          "item_id": "thermal.room.setpoint_heating_step",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": [
+          {
+            "pack_id": "helianthus.pack.thermal",
+            "pack_version": "1.0.0",
+            "fact_id": "thermal.room.setpoint_heating_step",
+            "dimensions": {
+              "mode": "exact_runtime_fact_key",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.thermal",
+                  "version": "1.0.0"
+                },
+                "id": "thermal.dimension.room",
+                "version": "1.0.0"
+              }
+            }
+          }
+        ]
+      },
+      "target": {
+        "use_cases": [
+          {
+            "name": "Configuration of Room Heating Temperature",
+            "revision": "1.0.0",
+            "scenarios": [
+              "CRHT-sc1"
+            ]
+          }
+        ],
+        "scenarios": [
+          "CRHT-sc1"
+        ],
+        "spine": [
+          {
+            "feature": "Setpoint",
+            "functions": [
+              "setpointConstraintsListData.setpointStepSize"
+            ]
+          }
+        ],
+        "entity_types": [
+          "HVAC Room"
+        ],
+        "equivalence": "Hypothesis"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
+        "id": "thermal.room.setpoint_heating_value",
+        "version": "1.0.0"
+      },
+      "kind": "fact",
+      "disposition": "cited",
+      "reason": "eebus.cited.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "thermal.room.setpoint_heating_value"
+          ],
+          "description": "the citation records the fact-table cells and does not emit a SPINE datagram or allocate an entity",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "fact",
+          "item_id": "thermal.room.setpoint_heating_value",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": [
+          {
+            "pack_id": "helianthus.pack.thermal",
+            "pack_version": "1.0.0",
+            "fact_id": "thermal.room.setpoint_heating_value",
+            "dimensions": {
+              "mode": "exact_runtime_fact_key",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.thermal",
+                  "version": "1.0.0"
+                },
+                "id": "thermal.dimension.room",
+                "version": "1.0.0"
+              }
+            }
+          }
+        ]
+      },
+      "target": {
+        "use_cases": [
+          {
+            "name": "Configuration of Room Heating Temperature",
+            "revision": "1.0.0",
+            "scenarios": [
+              "CRHT-sc1"
+            ]
+          }
+        ],
+        "scenarios": [
+          "CRHT-sc1"
+        ],
+        "spine": [
+          {
+            "feature": "Setpoint",
+            "functions": [
+              "setpointListData.value"
             ]
           }
         ],

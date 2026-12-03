@@ -370,6 +370,31 @@ Figure 5 option 2. `thermal.relation.circuit_room` is Figure 5 option 1.
 Each containment row is `contains`, one to many, basis class configuration,
 and the physical plane only.
 
+### Room heating setpoint identity
+
+Configuration of Room Heating Temperature V1.0.0 §2.3.1 and Tables 7–10 address a selected heating setpoint on the exact HVAC room. The selected ID and its associated modes are separate from its temperature value. Keep the existing room-level scalar setpoint for sources that publish a single room setting. It does not establish a per-mode setpoint relationship.
+
+Use the room as the fact subject and `thermal.dimension.heating_setpoint` as a qualifier for one observed setting in that room. The identifier is a nonnegative integral `unit.one` quantity. Its meaning is local to the room, the heating function and the source binding. The same number in another room or generation grants no authority. The eeBUS adapter resolves it from the exact setpoint descriptions and relations, and rejects list position or matching temperature as identity. This follows the qualified-key model already used for [addressed EV coordination records](evse-v1.md#setting-cases-and-observed-effect). Matter Thermostat's scalar occupied and unoccupied heating setpoints remain room-level quantities when a source exposes no corresponding identity.
+
+| Room field | Shape | Qualifier |
+|---|---|---|
+| `thermal.room.setpoint_heating_value` | absolute quantity in kelvin | heating setpoint |
+| `thermal.room.setpoint_heating_minimum` | absolute quantity in kelvin | heating setpoint |
+| `thermal.room.setpoint_heating_maximum` | absolute quantity in kelvin | heating setpoint |
+| `thermal.room.setpoint_heating_step` | increment in kelvin, when supplied | heating setpoint |
+| `thermal.room.setpoint_heating_modes` | symbols from `auto`, `on`, `off`, `eco` | heating setpoint |
+| `thermal.room.setpoint_heating_relation_complete` | boolean, observed relation coverage | room subject only |
+| `thermal.room.key_heating_setpoint` | integral identity in `unit.one` used for exact route selection | room subject only |
+
+Each setpoint has its own value and constraints, and readback on one ID does
+not confirm a write to another. For example, room A may associate IDs 1 and 2
+with `auto`, share ID 2 with `on` and `eco`, and have no `off` setpoint. Room B
+may use its own ID 2. A write to room A's ID 2 changes that one shared value.
+It does not change A's ID 1 or B's ID 2. An `auto` association does not identify
+which setpoint the device currently selects. A record may be associated with several modes if the source declares the association. A complete CRHT relation has one to four setpoint records. For each offered mode, `auto` relates to one to four records, `on` and `eco` relate to exactly one each, and `off` may relate to zero or one. Unknown records, partial relations and cross-room references do not establish completeness. The adapter supplies the completeness observation only from the exact native relationship for the admitted binding. The supported mode list remains independently observed.
+
+The control operation `thermal.room.operation_set_heating_setpoint` takes the temperature and exact heating setpoint selector on `thermal.service.room` through `thermal.room.capability_set_heating_setpoint`. The selector must agree with the admitted setting route's qualifier, and the request must satisfy the exact selected record's available limits. This updates one selected value. A shared record still has one value, with its source-declared mode associations preserved. The effect `thermal.room.effect_set_heating_setpoint` checks the same room and setpoint key in confirming current-generation readback. A write acknowledgement does not supply an observation. Missing identity, duplicate ownership, incomplete mandatory relation, or stale evidence leaves the setting unqualified for a CRHT peer.
+
 Room writes are control operations on `thermal.service.room`. Each argument
 is a fact of `thermal.dimension.room`:
 
