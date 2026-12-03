@@ -427,6 +427,14 @@ def test_energy_counter_policy_publishes_lifetime_and_day_and_no_derivation():
         project(document)
 
 
+def test_legacy_dc_input_counter_retains_native_evidence():
+    out = project(case())
+    native = next(row for row in out["native_dispositions"] if row["native_id"] == "dc_input_energy_counter")
+    assert native["outcome"] == "native_only"
+    assert native["reason"] == "pv.reason.dc_input_energy_outside_legacy_projection"
+    assert all(fact["key"]["fact_id"] != "pv.dc.aggregate_energy" for fact in out["facts"])
+
+
 def test_grade_is_inherited_and_never_raised():
     m3 = case("m3")
     for position, fact in enumerate(m3["facts"]):
