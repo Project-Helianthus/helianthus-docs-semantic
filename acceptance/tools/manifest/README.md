@@ -258,7 +258,14 @@ MANIFEST_META origin=<origin> quality=<quality> source=<source> timing=<timing> 
 MANIFEST_FIELD field=<field> expected=<expected> observed=<observed>
 ```
 
-Tokens do not contain spaces except inside the local move's JSON source key and JSON field payloads. Omit `MANIFEST_META` for a new binding invocation without a caller template.
+Token values contain no spaces except inside the local move's JSON source key. A new binding with a `specification` reference can also emit a JSON object after `MANIFEST_FIELD`, using the same envelope as local moves. Use JSON arrays and objects for structured values and JSON strings for text with spaces. Scalar field lines can use the token format in the same witness.
+
+```
+MANIFEST_FIELD {"field":"native.words","expected":["first","second"],"observed":["first","second"]}
+MANIFEST_FIELD {"field":"native.note","expected":"sample reading","observed":"sample reading"}
+```
+
+For new bindings, `MANIFEST_PINNED_FIELDS` supplies array and object pins as compact JSON inside its string values. Decode a structured pin as JSON when emitting `expected` and emit the actual result separately as `observed`. `compare` checks both values against the independent pin, including array order and string whitespace. Omit `MANIFEST_META` for a new binding invocation without a caller template.
 `compare` prints `outcome assertion=<assertion> test=<test> invocation-status=<status> case=<case> row=<row> result=pass` or `result=fail`, then the field lines it captured.
 A native field is the pinned donor value against the observed value.
 `binding.key`, `binding.subject` and `binding.value` are the independent new-binding expectation (the value is the exact decimal, such as `298.15`).

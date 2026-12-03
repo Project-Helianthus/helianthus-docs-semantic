@@ -7,6 +7,7 @@ import json
 import os
 import re
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -216,23 +217,36 @@ def _difference_errors(manifest: dict[str, Any]) -> list[str]:
     return errors
 
 
-def _field_pins(reference: dict[str, Any], *, exact: bool = False) -> dict[str, str]:
+def _is_new_binding(expectation: dict[str, Any]) -> bool:
+    return expectation.get("kind") == "binding" and any(
+        reference.get("role") == "specification" for reference in expectation.get("references") or []
+    )
+
+
+def _render_binding_field(value: Any) -> str:
+    if isinstance(value, (list, dict)):
+        return patternlib.canonical(value)
+    return str(value)
+
+
+def _field_pins(
+    reference: dict[str, Any], *, render: Callable[[Any], str] = str,
+) -> dict[str, str]:
     """Field values one reference pins. Output roles share one field namespace."""
     projection = reference.get("projection") or {}
     role = reference.get("role")
     pins: dict[str, str] = {}
     if role == "donor-native":
         for key, value in (projection.get("fields") or {}).items():
-            pins[f"native.{key}"] = str(value)
+            pins[f"native.{key}"] = render(value)
     elif role == "new-binding":
-        pins["binding.key"] = str(projection["key"])
-        pins["binding.subject"] = str(projection["subject"])
-        pins["binding.value"] = str(projection["value"])
+        pins["binding.key"] = render(projection["key"])
+        pins["binding.subject"] = render(projection["subject"])
+        pins["binding.value"] = render(projection["value"])
     elif role == "caller-template":
         for key in TEMPLATE_KEYS:
             pins[f"template.{key}"] = str(projection[key])
     elif role in {"donor-output", "specification"}:
-        render = patternlib.canonical if exact else str
         for key, value in (projection.get("fields") or {}).items():
             pins[str(key)] = render(value)
     return pins
@@ -247,8 +261,9 @@ def _pin_conflict_errors(expectation: dict[str, Any]) -> list[str]:
     seen: dict[str, str] = {}
     errors: list[str] = []
     case = str(expectation.get("case", ""))
+    render = _render_binding_field if _is_new_binding(expectation) else str
     for reference in expectation.get("references") or []:
-        for field, value in _field_pins(reference).items():
+        for field, value in _field_pins(reference, render=render).items():
             previous = seen.get(field)
             if previous is None:
                 seen[field] = value
@@ -1505,11 +1520,13 @@ def _status_vector_matches(manifest: dict[str, Any], case: str, old_status: int,
     return _approved(manifest, "*", "execution_status", True, old, new)
 
 
-def _pins(manifest: dict[str, Any], expectation: dict[str, Any]) -> dict[str, dict[str, Any]]:
+def _pins(
+    manifest: dict[str, Any], expectation: dict[str, Any], *, render: Callable[[Any], str],
+) -> dict[str, dict[str, Any]]:
     pins: dict[str, dict[str, Any]] = {}
     kind = expectation["kind"]
     for reference in expectation.get("references") or []:
-        for name, value in _field_pins(reference, exact=kind == "local-move").items():
+        for name, value in _field_pins(reference, render=render).items():
             proposed = {"present": True, "value": value}
             current = pins.get(name)
             # Keep the first pin when a later reference disagrees. Generation,
@@ -1534,21 +1551,22 @@ def _pins(manifest: dict[str, Any], expectation: dict[str, Any]) -> dict[str, di
 
 
 def _parse_marked(
-    output: str, prefix: str, *, exact: bool = False, json_raw: bool = False,
+    output: str, prefix: str, *, exact: bool = False, structured: bool = False, json_raw: bool = False,
 ) -> list[dict[str, str]]:
     found = []
     for line in output.splitlines():
         if prefix not in line:
             continue
         payload = line[line.index(prefix) + len(prefix):].strip()
-        if exact:
+        if exact or (structured and payload.startswith("{")):
             try:
                 body = json.loads(payload)
             except json.JSONDecodeError:
                 continue
             if isinstance(body, dict) and isinstance(body.get("field"), str):
+                render = patternlib.canonical if exact else _render_binding_field
                 found.append({
-                    key: value if key == "field" else patternlib.canonical(value)
+                    key: value if key == "field" else render(value)
                     for key, value in body.items()
                 })
             continue
@@ -1584,12 +1602,10 @@ def _run_case(
     test = entry["test"]
     identity = f"case={case} row={row} assertion={assertion} test={test}"
     local_move = expectation["kind"] == "local-move"
-    binding_roles = (
-        {reference["role"] for reference in expectation["references"]}
-        if expectation["kind"] == "binding" else set()
+    new_binding = _is_new_binding(expectation)
+    template_free_binding = new_binding and not any(
+        reference["role"] == "caller-template" for reference in expectation["references"]
     )
-    new_binding = "specification" in binding_roles
-    template_free_binding = new_binding and "caller-template" not in binding_roles
     target = _package_target(entry["path"])
     if local_move or new_binding:
         path = destination / entry["path"]
@@ -1597,7 +1613,10 @@ def _run_case(
             rf"\bfunc\s+{re.escape(test)}\s*\(", closure.blank_source(path.read_text(encoding="utf-8"))
         ):
             return [f"not-executed {identity}"]
-    pins = _pins(manifest, expectation)
+    render = _render_binding_field if new_binding else str
+    if local_move:
+        render = patternlib.canonical
+    pins = _pins(manifest, expectation, render=render)
     environment = os.environ.copy()
     environment.update({
         "GOWORK": "off",
@@ -1693,7 +1712,7 @@ def _run_case(
                         f"expected={template[key]} observed={meta.get(key, '')}"
                     )
                     failed = True
-    fields = _parse_marked(output, "MANIFEST_FIELD ", exact=local_move)
+    fields = _parse_marked(output, "MANIFEST_FIELD ", exact=local_move, structured=new_binding)
     by_name = {item.get("field", ""): item for item in fields}
     if local_move and len(by_name) != len(fields):
         messages.append(f"duplicate-field {identity}")
