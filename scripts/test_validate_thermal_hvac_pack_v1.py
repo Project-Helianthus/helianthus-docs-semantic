@@ -199,6 +199,7 @@ FIELD_TABLE = {
     "thermal.dhw.estimated_heat_required": ("thermal.dimension.dhw", 'unit.joule', (Fraction(0), None)),
     "thermal.dhw.charge_ratio": ("thermal.dimension.dhw", 'unit.ratio', (None, Fraction(1))),
     "thermal.dhw.boost_state": ("thermal.dimension.dhw", None, None),
+    "thermal.dhw.one_time_overrun": ("thermal.dimension.dhw", None, None),
     "thermal.dhw.boost_duration": ("thermal.dimension.dhw", 'unit.second', (Fraction(1), None)),
     "thermal.dhw.boost_one_shot": ("thermal.dimension.dhw", None, None),
     "thermal.dhw.boost_emergency": ("thermal.dimension.dhw", None, None),

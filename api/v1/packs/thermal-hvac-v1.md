@@ -113,6 +113,31 @@ availability, and operation records. They are never semantic symbols.
 Schedules and vendor extensions remain native evidence and projection loss
 until separately typed.
 
+## One-time DHW overrun scope
+
+`thermal.dhw.one_time_overrun` is an optional symbol on `thermal.dimension.dhw`.
+The observed overrun belongs to the DHW circuit whose system function it
+affects. Its current state distinguishes `active`, `running` and `inactive`.
+Publish an observation when the source identifies that circuit or supplies a
+unique binding to it. Treat a missing or ambiguous circuit binding as unknown,
+including where the source identifies only the enclosing thermal system.
+
+For example, circuits A and B may share one thermal system. A qualified report
+that A is running says nothing about whether B is inactive, running or
+unobserved. When a later report explicitly covers both circuits, admit each
+reported state independently.
+
+The symbol `finished` records a directly observed completion for the same
+circuit. Preserve the observation identity and timing across publication so
+that a retained or replayed observation cannot become a fresh completion.
+Disappearance of a running fact or a later inactive reading leaves the reason
+for the transition unknown. The native adapter uses the steady-state reading
+for replies and applies its protocol's rules to a live completion observation.
+
+Source: Monitoring of DHW System Function V1.0.0, scenario 2, Table 7 and
+DHW Circuit Tables 12–14. The existing system-level overrun observation
+and the circuit boost command use their existing contracts.
+
 The air, circuit, hot-water, outdoor, flow, setpoint, humidity, demand,
 operation, fault, action and mode fields carry the 0.7 values. The
 return-temperature, water-pressure, store, terminal-unit, maintenance,
