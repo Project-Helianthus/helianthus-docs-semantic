@@ -34669,7 +34669,7 @@
       "admission": {
         "arm": "two_vendors",
         "evidence": [
-          "api/v1/packs/evse-v1.md#station-lifetime-energy",
+          "api/v1/packs/evse-v1.md",
           "https://www.sigenergy.com/uploads/us_download/1755488219226583.pdf#page=20"
         ],
         "research_report": "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/352"
@@ -34715,7 +34715,7 @@
       "admission": {
         "arm": "two_vendors",
         "evidence": [
-          "api/v1/packs/evse-v1.md#station-lifetime-energy",
+          "api/v1/packs/evse-v1.md",
           "https://www.sigenergy.com/uploads/us_download/1755488219226583.pdf#page=20"
         ],
         "research_report": "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/352"
