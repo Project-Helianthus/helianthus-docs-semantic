@@ -25,7 +25,7 @@
       ],
       "disposition": "native_evidence",
       "fields": [],
-      "reason": "setting_separate_from_observed_power"
+      "reason": "existing_mode_way_back_distinct_observed_power"
     },
     {
       "points": [
@@ -35,7 +35,11 @@
       "fields": [
         "thermal.mode.terminal_unit"
       ],
-      "reason": "same_unit_power_and_supported_symbols"
+      "reason": "same_unit_power_and_supported_symbols",
+      "native_setting_targets": [
+        "71:00",
+        "6f:00.bit0"
+      ]
     },
     {
       "points": [
@@ -43,7 +47,7 @@
       ],
       "disposition": "native_evidence",
       "fields": [],
-      "reason": "requested_mode_has_distinct_symbols"
+      "reason": "existing_mode_way_back_distinct_requested_codebook"
     },
     {
       "points": [

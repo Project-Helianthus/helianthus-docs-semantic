@@ -7,7 +7,7 @@ machine-significant catalog is [thermal-hvac-acceptance-vectors.json](thermal-hv
 Every listed item expands to an exact versioned `DefinitionRef` under this PackRef.
 
 The [Gree VRF field review](thermal-vrf-field-dispositions-v1.md) records
-existing bindings and the operands that still need native evidence.
+selected bindings and the operands that still need native evidence.
 
 ## Field catalog
 

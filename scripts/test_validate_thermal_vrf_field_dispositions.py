@@ -36,5 +36,18 @@ class FieldDispositionTest(unittest.TestCase):
             validate_review(self.review, self.thermal)
 
 
+    def test_existing_binding_cannot_use_unrelated_field(self):
+        mode = next(row for row in self.review["rows"] if row["points"] == ["21:00"])
+        mode["fields"] = ["thermal.mode.system"]
+        with self.assertRaisesRegex(ValueError, "pinned native binding"):
+            validate_review(self.review, self.thermal)
+
+    def test_mode_binding_keeps_native_setting_association(self):
+        mode = next(row for row in self.review["rows"] if row["points"] == ["21:00"])
+        del mode["native_setting_targets"]
+        with self.assertRaisesRegex(ValueError, "setting association"):
+            validate_review(self.review, self.thermal)
+
+
 if __name__ == "__main__":
     unittest.main()

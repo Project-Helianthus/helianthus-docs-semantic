@@ -19,6 +19,21 @@ REVIEWED_POINTS = {
 }
 MAPPED_DISPOSITIONS = {"existing_binding", "existing_shape"}
 
+# Reviewed point-to-field subset of the native owner's pinned ReadRows.
+BINDINGS = {
+    "21:00": "thermal.mode.terminal_unit",
+    "1e:00.bit0": "thermal.status.terminal_unit_fault",
+    "1f:00.bit4": "thermal.status.terminal_unit_operation",
+    "20:09": "thermal.measurement.humidity",
+    "20:50": "thermal.measurement.outdoor_air_temperature",
+    "21:51": "thermal.mode.system",
+    "31:91": "thermal.measurement.refrigerant_high_side_pressure",
+    "31:93": "thermal.measurement.refrigerant_low_side_pressure",
+    "20:51": "thermal.measurement.refrigerant_condensing_temperature",
+    "20:52": "thermal.measurement.refrigerant_evaporating_temperature",
+}
+
+
 
 def validate_review(review, thermal):
     """Check coverage and keep native-only evidence out of canonical fields."""
@@ -33,6 +48,7 @@ def validate_review(review, thermal):
             raise ValueError("overlapping or empty native point group")
         assigned.update(points)
         validate_disposition(row, accepted_fields)
+        validate_native_binding(row)
     if assigned != REVIEWED_POINTS:
         raise ValueError("native point coverage differs from the review scope")
 
@@ -51,6 +67,20 @@ def validate_disposition(row, accepted_fields):
             raise ValueError("existing thermal field required")
     else:
         raise ValueError("unknown field disposition")
+
+
+def validate_native_binding(row):
+    """Match the reviewed native bindings and retain their settings side."""
+    points = row["points"]
+    expected = [BINDINGS[point] for point in points if point in BINDINGS]
+    if row["disposition"] == "existing_binding":
+        if len(expected) != len(points) or row["fields"] != expected:
+            raise ValueError("review disagrees with the pinned native binding")
+    elif expected:
+        raise ValueError("missing existing native binding in the review")
+    settings = ["71:00", "6f:00.bit0"] if points == ["21:00"] else []
+    if row.get("native_setting_targets", []) != settings:
+        raise ValueError("native setting association differs from the pinned binding")
 
 
 def main():
