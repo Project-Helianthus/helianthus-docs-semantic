@@ -30,6 +30,29 @@ class EEBusInboundMappingTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing sign-reference gap"):
             self.validate()
 
+    def test_aggregate_energy_requires_consume(self):
+        self.mapping["qualified_aggregate_energy"]["positive_energy_direction"] = "produce"
+        with self.assertRaisesRegex(ValueError, "aggregate energy requires consume"):
+            self.validate()
+
+    def test_aggregate_discharge_requires_signed_native_magnitude(self):
+        row = next(row for row in self.mapping["qualified_aggregate_energy"]["rows"] if row["field"] == "energyDischarged")
+        row["conversion"] = "watt_hour"
+        with self.assertRaisesRegex(ValueError, "invalid aggregate energy operands"):
+            self.validate()
+
+    def test_unqualified_discharge_cannot_use_signed_magnitude(self):
+        row = next(row for row in self.mapping["rows"] if row.get("fact") == "storage.system.energy_discharged")
+        row["conversion"] = "negative_watt_hour_magnitude"
+        with self.assertRaisesRegex(ValueError, "signed magnitude needs qualified aggregate evidence"):
+            self.validate()
+
+    def test_qualified_yield_is_system_scoped(self):
+        row = next(row for row in self.mapping["qualified_aggregate_energy"]["rows"] if row["field"] == "yieldTotal")
+        row.update(resource_kind="resource.inverter", dimension="pv.dimension.inverter")
+        with self.assertRaisesRegex(ValueError, "invalid aggregate energy subject"):
+            self.validate()
+
     def test_configuration_only_grid_meter_relation_cannot_be_inferred(self):
         link = next(link for link in self.mapping["relations"] if link["element"] == "infrastructure.relation.grid_connection_meter")
         link["state"] = "gate_rule"

@@ -56,6 +56,37 @@ cannot stand in for a PV-system aggregate. A pack reading cannot stand in for
 a storage-system aggregate. These are resource constraints enforced against
 the catalog by `scripts/validate_eebus_inbound_mapping.py`.
 
+## Qualified system energy from aggregate use cases
+
+The `qualified_aggregate_energy` rows define the mapping for a native
+aggregate observation whose exact AC connection has an effective
+`positiveEnergyDirection=consume`. The [native eeBUS contract][aggregate-direction]
+describes the observation, connection joins and SPINE default. The energy
+mapping needs the current VAPD or VABD actor and scenario and the matching
+native direction witness. Missing or conflicting evidence leaves the signed
+value in the native view.
+
+| Native observation | Canonical fact | Conversion and subject |
+| --- | --- | --- |
+| VAPD 3, total yield | `pv.energy.generated` | Negate nonpositive Wh and multiply by 3600 on `resource.pv_system`. |
+| VABD 2, charged energy | `storage.system.energy_charged` | Multiply nonnegative Wh by 3600 on `resource.storage_system`. |
+| VABD 3, discharged energy | `storage.system.energy_discharged` | Negate nonpositive Wh and multiply by 3600 on `resource.storage_system`. |
+
+Use exact decimal scaling and retain the original value and unit in native
+evidence. A −2 Wh yield becomes 7200 J and a −3 Wh discharge becomes 10800 J.
+Zero stays zero. The opposite sign for a directional counter does not qualify.
+The normalized rows above continue to describe the existing normalized input
+contract. The qualified path applies to raw signed native values with the
+direction witness described here.
+
+The native AC direction is scoped to the observed system connection.
+`pv.system.active_power` has the catalog sign reference
+`pv.relation.inverter_array`, and `storage.system.ac_power` has
+`storage.relation.interface_supply`. The native direction does not establish
+either catalog relation. The qualified energy rows therefore leave the
+power sign-reference rules above in place. Peak power and state of charge
+continue to use their existing independent subject and conversion rules.
+
 ## Relations and identity
 
 The driver publishes connector-to-phase, connector-to-live-session and
@@ -76,3 +107,5 @@ EUI-48 and EUI-64 with uppercase hexadecimal form and no separators. Claims
 retain their native evidence and leave matching to the host. See the
 [identity claim handoff](https://github.com/Project-Helianthus/helianthus-eebusreg/blob/eddcff9c6a2406bfb6ae4773d0dcbfb002195378/driver/inbound/graph.go)
 and [token scheme rules](https://github.com/Project-Helianthus/helianthus-eebusreg/blob/eddcff9c6a2406bfb6ae4773d0dcbfb002195378/driver/inbound/identity.go).
+
+[aggregate-direction]: https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/95b1203f32a2b16094519b117187908b1b347b37/api/_candidate/eebus-remote-sources-v1.md#direction-of-aggregate-pv-and-battery-observations

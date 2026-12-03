@@ -12,6 +12,7 @@ KIND_BY_CONVERSION = {
     "number": "quantity",
     "percent": "quantity",
     "watt_hour": "quantity",
+    "negative_watt_hour_magnitude": "quantity",
     "symbol": "symbol",
     "text": "text",
     "boolean": "boolean",
@@ -26,6 +27,7 @@ UNIT_PAIRS = {
     },
     "percent": {("%", "unit.ratio")},
     "watt_hour": {("Wh", "unit.joule")},
+    "negative_watt_hour_magnitude": {("Wh", "unit.joule")},
 }
 
 
@@ -93,6 +95,8 @@ def validate_rows(mapping, elements, fields):
         if row["conversion"] == "member":
             require("fact" not in row and row.get("native_member"), f"{label}: invalid native member")
             continue
+        require(row["conversion"] != "negative_watt_hour_magnitude",
+                f"{label}: signed magnitude needs qualified aggregate evidence")
         validate_fact(row, label, kind, elements, fields)
 
 
@@ -121,6 +125,27 @@ def validate_fact(row, label, kind, elements, fields):
         require(row.get("sign_reference") == "uninstantiated", f"{label}: missing sign-reference gap")
 
 
+def validate_aggregate_energy(mapping, elements, fields):
+    qualified = mapping["qualified_aggregate_energy"]
+    require(qualified["positive_energy_direction"] == "consume", "aggregate energy requires consume")
+    expected = {
+        ("PVSystem", "yieldTotal"): ("visualizationOfAggregatedPhotovoltaicData", 3, "pv.energy.generated",
+                                     "negative_watt_hour_magnitude", "non_positive"),
+        ("BatterySystem", "energyCharged"): ("visualizationOfAggregatedBatteryData", 2, "storage.system.energy_charged",
+                                             "watt_hour", "non_negative"),
+        ("BatterySystem", "energyDischarged"): ("visualizationOfAggregatedBatteryData", 3, "storage.system.energy_discharged",
+                                                "negative_watt_hour_magnitude", "non_positive"),
+    }
+    for row in qualified["rows"]:
+        key = row["entity"], row["field"]
+        operands = row["use_case"], row["scenario"], row["fact"], row["conversion"], row["accepted_domain"]
+        require(expected.pop(key, None) == operands, f"invalid aggregate energy operands: {key}")
+        kind = mapping["entity_resources"][row["entity"]]["kind"]
+        require(row["resource_kind"] == kind and row["target"] == "self", f"invalid aggregate energy subject: {key}")
+        validate_fact(row, " ".join(key), kind, elements, fields)
+    require(not expected, "missing aggregate energy rows")
+
+
 def validate(mapping, catalog, metadata):
     require(mapping["contract"] == "helianthus.semantic.mapping.eebus.inbound/v1", "unknown mapping contract")
     require(re.fullmatch(r"[a-f0-9]{40}", mapping["source"]["revision"]), "source revision must be pinned")
@@ -128,6 +153,7 @@ def validate(mapping, catalog, metadata):
     fields = {field["ref"]["id"]: field for pack in metadata["packs"] for field in pack["fields"]}
     validate_resources(mapping, elements, catalog)
     validate_rows(mapping, elements, fields)
+    validate_aggregate_energy(mapping, elements, fields)
 
 
 def main():
