@@ -29728,7 +29728,7 @@
         "evidence": [
           "api/v1/packs/evse-v1.md",
           "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295",
-          "https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#ev-actor-diagnosis"
+          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/301"
         ]
       },
       "attributes": {
@@ -29786,8 +29786,7 @@
         "arm": "eebus",
         "evidence": [
           "api/v1/packs/evse-v1.md",
-          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/301",
-          "https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#ev-actor-diagnosis"
+          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/301"
         ]
       },
       "attributes": {
@@ -29846,7 +29845,7 @@
         "evidence": [
           "api/v1/packs/evse-v1.md",
           "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295",
-          "https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#ev-actor-diagnosis"
+          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/301"
         ]
       },
       "attributes": {
@@ -29905,7 +29904,7 @@
         "evidence": [
           "api/v1/packs/evse-v1.md",
           "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295",
-          "https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#ev-actor-diagnosis"
+          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/301"
         ]
       },
       "attributes": {
@@ -29964,7 +29963,7 @@
         "evidence": [
           "api/v1/packs/evse-v1.md",
           "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295",
-          "https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#ev-actor-diagnosis"
+          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/301"
         ]
       },
       "attributes": {
@@ -33277,7 +33276,7 @@
         "evidence": [
           "api/v1/packs/evse-v1.md",
           "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/295",
-          "https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-binding-contract-v1.md#ev-actor-diagnosis"
+          "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/301"
         ]
       },
       "attributes": {
