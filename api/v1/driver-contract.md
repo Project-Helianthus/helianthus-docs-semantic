@@ -425,6 +425,42 @@ includes `TestManagedResourceIdentityPublishesAndReopens` and
   never written to the latest reader and never broadcast. With no owner route, an
   ambiguous one or a withdrawn one, nothing is sent. [item 56; rule 17]
 
+### 5.1 Observations from a second managed publisher
+
+A managed driver may receive native evidence about an existing resource that
+another managed instance publishes. The resource has one home asset. The
+semantic graph's [several-source model](graph.md#64-one-unit-seen-through-two-paths)
+puts both source paths in that asset, each with its own binding and qualified
+identity link. Capturing the resource through semantic input confers read
+access. A second publisher needs an explicit observation grant from trusted
+installation configuration for the resource's home asset.
+
+A grant identifies the owner and observing managed instances, the exact resource
+and the exact versioned, dimensioned fact keys the observer may provide. The
+host resolves the owner, current resource and its home asset before accepting an
+observation. It stamps the observer's own source, epoch and generation and
+retains qualified native evidence for the observation path. The identity link
+names the existing resource. Any other subject, qualifier, producer or key is
+outside the grant. The observer cannot create or alter resources, capabilities,
+services, operation routes or another source through this port.
+
+A held grant does not keep a withdrawn resource current. A changed owner or
+observer generation invalidates pending writes from the predecessor. An observer
+stop fences its own observations without withdrawing the home resource or
+another observer's source. An owner stop makes the asset unavailable until the
+current owner has published it. Recovery restores a committed observation only
+under its original observer ownership and the same grant, subject to current
+resource and source availability. Stopped retained evidence follows the lifetime
+in section 5.
+
+Using the home asset preserves the kernel's existing resource, binding and
+candidate checks. Giving the observer a second copy of the resource would create
+a second subject, even when the cut can identify the pair. Routing the observer's
+raw messages through the owner's driver would couple the owner to the observing
+protocol and obscure which producer supplied the evidence. Sharing an asset
+without scope would give the observer more publication rights than its evidence
+requires.
+
 ## 6. Joins
 
 - The types freeze as `MatchClaim` (member, scheme, issuer, digest key, proof)
