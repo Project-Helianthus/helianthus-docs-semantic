@@ -1767,7 +1767,18 @@ class Matter161TargetTests(unittest.TestCase):
             | storage_rows | evse_rows | energy_rows | qu08_energy
             | qu09_thermal | qu10_thermal | qu11_thermal | qu12_equipment
             | supported_room_modes
-            | {"thermal.dhw.one_time_overrun"}
+            | {
+                "thermal.dhw.one_time_overrun",
+                "thermal.room.capability_set_heating_setpoint",
+                "thermal.room.key_heating_setpoint",
+                "thermal.room.operation_set_heating_setpoint",
+                "thermal.room.setpoint_heating_maximum",
+                "thermal.room.setpoint_heating_minimum",
+                "thermal.room.setpoint_heating_modes",
+                "thermal.room.setpoint_heating_relation_complete",
+                "thermal.room.setpoint_heating_step",
+                "thermal.room.setpoint_heating_value",
+            }
         )
         self.assertEqual({row['ref']['id'] for row in extra}, expected_extra)
         for row in extra:
