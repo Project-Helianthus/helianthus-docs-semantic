@@ -234,6 +234,8 @@ PE06_FIELD_IDS = frozenset({
     'evse.demand.optimal_energy',
     'evse.energy.lifetime',
     'evse.energy.lifetime_exported',
+    'evse.energy.station_lifetime_charged',
+    'evse.energy.station_lifetime_discharged',
     'evse.energy.session',
     'evse.energy.session_discharged',
     'evse.limit.actual_current',

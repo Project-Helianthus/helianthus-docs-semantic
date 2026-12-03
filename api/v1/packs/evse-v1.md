@@ -57,6 +57,45 @@ kernel quality, availability, and conflict records. They are never substituted
 into EVSE symbols. The `relative_or_unknown` Tesla state remains native-only and
 does not yield an absolute allocation.
 
+### Station lifetime energy
+
+`evse.energy.station_lifetime_charged` and
+`evse.energy.station_lifetime_discharged` are optional, non-negative quantities
+in joules, keyed by `evse.dimension.asset` on the reporting station. The
+direction describes energy transferred to or from the vehicle, respectively.
+The EVSE read view may expose the observations associated with the station
+asset. Multiple EVSEs on the same station do not create multiple station
+totals. The meter-scoped `evse.energy.lifetime` and
+`evse.energy.lifetime_exported` remain independent readings. A station total
+does not establish the meter, connector, metrology point, or session that
+contributed to it.
+
+Sigenergy documents separate cumulative charged and discharged values for
+EVDC under its plant interface, distinct from grid import/export and ESS
+energy. In a plant whose reported EVDC totals belong to one uniquely
+identified charger, this corroborates the station aggregate concept. A
+plant total without that attribution supplies no station fact. This
+comparison adds no Sigenergy driver mapping and supplies no common reset
+rule. [Sigenergy Modbus Protocol V2.7 §5.1, rows 114–115](https://www.sigenergy.com/uploads/us_download/1755488219226583.pdf#page=20)
+
+For the documented Gen 3 Wall Connector RS-485 firmware 26.34.0 and 26.42.0,
+a qualified current lifetime result can supply either direction when the native
+energy member is present and the accumulation type is explicitly 1, the code
+reported for these statistics. A period-bearing form whose meaning is unresolved
+stays native evidence. The two values are independent. Convert the observed Wh
+exactly by multiplying by 3,600. A value that the canonical decimal cannot
+represent exactly remains native evidence. Omission does not produce a zero. An explicitly
+reported zero remains a value. Reset and continuity behavior is unresolved.
+[TEDAPI specification §6.4.2](https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/aff1012ca768716cfe1370a9be6e42942d2d2503/protocols/tesla/tedapi-specification.md#642-63--64-wcapigetlifetimestatsrequest--wcapigetlifetimestatsresponse)
+
+Keep each observation's source, original receipt, and evidence when a later
+acquisition omits that direction or fails. Normal host freshness and retention
+apply to the retained observation. A retired source withdraws its candidates
+under the existing lifecycle rules. A new qualified result carries its own
+receipt and source. A decrease is an observed total and supplies no usage delta,
+reset, rollover, or continuity across source generations. These facts define no
+automatic Matter or eeBUS mapping.
+
 The accepted catalog IDs are:
 
 ```text

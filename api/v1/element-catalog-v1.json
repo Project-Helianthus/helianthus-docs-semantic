@@ -34658,6 +34658,98 @@
             "version": "1.0.0"
           }
         },
+        "id": "evse.energy.station_lifetime_charged",
+        "version": "1.0.0"
+      },
+      "element_kind": "fact",
+      "disposition": "member",
+      "planes": [
+        "energy"
+      ],
+      "admission": {
+        "arm": "two_vendors",
+        "evidence": [
+          "api/v1/packs/evse-v1.md#station-lifetime-energy",
+          "https://www.sigenergy.com/uploads/us_download/1755488219226583.pdf#page=20"
+        ],
+        "research_report": "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/352"
+      },
+      "attributes": {
+        "value_kind": "quantity",
+        "subject": {
+          "status": "resolved",
+          "dimension": {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.asset",
+            "version": "1.0.0"
+          },
+          "kind": "resource.charging_station"
+        },
+        "aggregation": "member",
+        "direction": "non_negative"
+      }
+    },
+    {
+      "ref": {
+        "owner": {
+          "kind": "pack",
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          }
+        },
+        "id": "evse.energy.station_lifetime_discharged",
+        "version": "1.0.0"
+      },
+      "element_kind": "fact",
+      "disposition": "member",
+      "planes": [
+        "energy"
+      ],
+      "admission": {
+        "arm": "two_vendors",
+        "evidence": [
+          "api/v1/packs/evse-v1.md#station-lifetime-energy",
+          "https://www.sigenergy.com/uploads/us_download/1755488219226583.pdf#page=20"
+        ],
+        "research_report": "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/352"
+      },
+      "attributes": {
+        "value_kind": "quantity",
+        "subject": {
+          "status": "resolved",
+          "dimension": {
+            "owner": {
+              "kind": "pack",
+              "pack": {
+                "id": "helianthus.pack.evse",
+                "version": "1.0.0"
+              }
+            },
+            "id": "evse.dimension.asset",
+            "version": "1.0.0"
+          },
+          "kind": "resource.charging_station"
+        },
+        "aggregation": "member",
+        "direction": "non_negative"
+      }
+    },
+    {
+      "ref": {
+        "owner": {
+          "kind": "pack",
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          }
+        },
         "id": "evse.evcc.actor",
         "version": "1.0.0"
       },
