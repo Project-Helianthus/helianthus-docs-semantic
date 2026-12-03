@@ -584,9 +584,13 @@ for action, command, readback in (("start", "active", "running"), ("stop", "inac
     DHW_OVERRUN_EFFECTS[effect] = (operation, DHW_OVERRUN, f"{DHW_OVERRUN}.{readback}")
 
 
-def check_operation_contract(item, caps):
+def check_overrun_command(item):
     if item.get("argument_symbol") != DHW_OVERRUN_COMMANDS.get(item["id"]):
         raise ValueError("one-time DHW overrun command differs")
+
+
+def check_operation_contract(item, caps):
+    check_overrun_command(item)
     addressed = ADDRESSED_SETPOINT_OPERATIONS.get(item["id"])
     if addressed is not None:
         value, selector, capability_id, effect, service = addressed
