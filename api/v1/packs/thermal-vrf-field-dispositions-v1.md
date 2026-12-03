@@ -24,6 +24,9 @@ that the unbound row diagnostics still describe as missing.
 
 ## Indoor unit
 
+The point identifiers below use the dictionary's flattened bit coordinates.
+For example, bit 4 in container `1f:00` has the point coordinate `1f:04`.
+
 | Native point | Disposition |
 | --- | --- |
 | `1f:00` bit 0 | Existing terminal-unit power shape `thermal.status.terminal_unit_power`. The current mode binding consumes the bit as evidence on the same indoor unit. A standalone power publication still needs its own native binding. |
@@ -33,7 +36,7 @@ that the unbound row diagnostics still describe as missing.
 | `21:01`, `71:01` | The pack has fan speed step and fan speed step setting on a fan subject. The effective and setting codebooks differ, with stop, automatic and multiple extra speeds. Retain the native codes pending an exact fan subject and a per-codebook step correspondence. |
 | `21:02`, `21:03`, `71:02`, `71:03` | The pack's louver position has one terminal-unit symbol and no axis. Keep the two axes and the distinct effective/setting codebooks as native evidence. The reported conflicts remain unresolved. |
 | `1e:00` bit 0 | Existing terminal-unit fault binding `thermal.status.terminal_unit_fault`. The separate system fault binding uses `1e:51` and its non-halt fault dependency. |
-| `1f:00` bit 4 | Existing terminal-unit operation binding `thermal.status.terminal_unit_operation`. This indicates active or idle operation, without claiming a measured capacity. |
+| `1f:04` | Existing terminal-unit operation binding `thermal.status.terminal_unit_operation`. This indicates active or idle operation, without claiming a measured capacity. |
 | `20:09` | Existing zone humidity binding `thermal.measurement.humidity`. The accepted zone descriptor already carries it as a ratio. The row selects between this coordinate and the separate `20:18` source by configuration. |
 
 ## Outdoor unit and system

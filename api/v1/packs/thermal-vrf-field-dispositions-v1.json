@@ -11,7 +11,7 @@
   "rows": [
     {
       "points": [
-        "1f:00.bit0"
+        "1f:00"
       ],
       "disposition": "existing_shape",
       "fields": [
@@ -21,7 +21,7 @@
     },
     {
       "points": [
-        "6f:00.bit0"
+        "6f:00"
       ],
       "disposition": "native_evidence",
       "fields": [],
@@ -38,7 +38,7 @@
       "reason": "same_unit_power_and_supported_symbols",
       "native_setting_targets": [
         "71:00",
-        "6f:00.bit0"
+        "6f:00"
       ]
     },
     {
@@ -71,7 +71,7 @@
     },
     {
       "points": [
-        "1e:00.bit0"
+        "1e:00"
       ],
       "disposition": "existing_binding",
       "fields": [
@@ -81,7 +81,7 @@
     },
     {
       "points": [
-        "1f:00.bit4"
+        "1f:04"
       ],
       "disposition": "existing_binding",
       "fields": [

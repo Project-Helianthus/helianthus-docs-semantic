@@ -11,8 +11,8 @@ REVIEW = PACKS / "thermal-vrf-field-dispositions-v1.json"
 THERMAL = PACKS / "thermal-hvac-acceptance-vectors.json"
 
 REVIEWED_POINTS = {
-    "1f:00.bit0", "6f:00.bit0", "21:00", "71:00", "21:01", "71:01",
-    "21:02", "21:03", "71:02", "71:03", "1e:00.bit0", "1f:00.bit4",
+    "1f:00", "6f:00", "21:00", "71:00", "21:01", "71:01",
+    "21:02", "21:03", "71:02", "71:03", "1e:00", "1f:04",
     "20:09", "20:50", "21:51", "28:89", "14:04", "14:0c", "14:10",
     "31:85", "31:87", "31:91", "31:93", "20:51", "20:52", "20:53", "20:54",
     "32:50", "32:51", "32:52", "32:53", "32:54", "32:55", "32:56", "32:57", "32:58",
@@ -22,8 +22,8 @@ MAPPED_DISPOSITIONS = {"existing_binding", "existing_shape"}
 # Reviewed point-to-field subset of the native owner's pinned ReadRows.
 BINDINGS = {
     "21:00": "thermal.mode.terminal_unit",
-    "1e:00.bit0": "thermal.status.terminal_unit_fault",
-    "1f:00.bit4": "thermal.status.terminal_unit_operation",
+    "1e:00": "thermal.status.terminal_unit_fault",
+    "1f:04": "thermal.status.terminal_unit_operation",
     "20:09": "thermal.measurement.humidity",
     "20:50": "thermal.measurement.outdoor_air_temperature",
     "21:51": "thermal.mode.system",
@@ -78,7 +78,7 @@ def validate_native_binding(row):
             raise ValueError("review disagrees with the pinned native binding")
     elif expected:
         raise ValueError("missing existing native binding in the review")
-    settings = ["71:00", "6f:00.bit0"] if points == ["21:00"] else []
+    settings = ["71:00", "6f:00"] if points == ["21:00"] else []
     if row.get("native_setting_targets", []) != settings:
         raise ValueError("native setting association differs from the pinned binding")
 
