@@ -1,0 +1,9 @@
+{
+  "case": "bb04-growatt-ternary-warning",
+  "key": "storage.status.warning",
+  "subject": "resource:synthetic-pack",
+  "value": "storage.status.warning.present",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.symbol",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

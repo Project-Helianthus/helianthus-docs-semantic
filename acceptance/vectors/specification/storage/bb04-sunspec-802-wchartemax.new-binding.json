@@ -1,0 +1,9 @@
+{
+  "case": "bb04-sunspec-802-wchartemax",
+  "key": "storage.nameplate.dc_charge_power_maximum",
+  "subject": "resource:synthetic-pack",
+  "value": "3100",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.watt",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

@@ -1,0 +1,9 @@
+{
+  "case": "bb04-sunspec-804-modcelltmpmax-with-805",
+  "key": "storage.temperature.cell",
+  "subject": "resource:synthetic-804-cell-3",
+  "value": "314.15",
+  "dimension": "storage.dimension.cell",
+  "unit": "unit.kelvin",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

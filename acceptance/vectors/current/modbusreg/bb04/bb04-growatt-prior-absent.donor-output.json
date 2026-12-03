@@ -1,0 +1,52 @@
+{
+  "case": "bb04-growatt-prior-absent",
+  "fields": {
+    "native.base_slices": null,
+    "native.diagnostic": null,
+    "native.error": "storage: the RS-485 reader is invalid",
+    "native.reads": [],
+    "native.receipt": {
+      "ObservationID": "",
+      "Wall": "0001-01-01T00:00:00Z",
+      "Mono": 0,
+      "ClockEpoch": "",
+      "Evidence": null
+    },
+    "native.status_words": {
+      "Conditions": null,
+      "Flags": null,
+      "BatteryID": 0,
+      "BatteryIDOK": false,
+      "ExtensionWords": null,
+      "RawBits": null,
+      "RawWords": null
+    }
+  },
+  "source_key": {
+    "base_slices": [],
+    "diagnostic_slices": null,
+    "receipt": {
+      "ObservationID": "observation-1",
+      "Wall": "2027-01-15T10:00:00.000000001+02:00",
+      "Mono": 1000000,
+      "ClockEpoch": "system-monotonic-v1",
+      "Evidence": [
+        "observation-1"
+      ]
+    },
+    "revision": {
+      "Family": "1xSxxP ESS",
+      "FileRevision": "Rev2.01",
+      "HeaderVersion": "V2.0",
+      "CumulativeRevision": "2.02"
+    },
+    "unit": 0
+  },
+  "status": 0,
+  "source": {
+    "change": "https://github.com/Project-Helianthus/helianthus-modbusreg/pull/589",
+    "revision_basis": "first-parent",
+    "path": "driver/storage/growatt_native.go",
+    "test": "TestZN01RecordGrowattPrior"
+  }
+}

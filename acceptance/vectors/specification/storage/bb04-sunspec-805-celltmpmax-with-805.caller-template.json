@@ -1,0 +1,8 @@
+{
+  "case": "bb04-sunspec-805-celltmpmax-with-805",
+  "origin": "origin.synthetic",
+  "quality": "good",
+  "source": "source.synthetic",
+  "timing": "clock:synthetic:200",
+  "provenance": "evidence.native"
+}

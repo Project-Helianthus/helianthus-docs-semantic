@@ -1,0 +1,9 @@
+{
+  "case": "bb04-huawei-unit-one-idle",
+  "key": "storage.status.operating",
+  "subject": "resource:synthetic-unit-1",
+  "value": "storage.status.operating.idle",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.symbol",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

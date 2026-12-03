@@ -1,0 +1,16 @@
+{
+  "case": "bb04-growatt-no-selected-unit",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/growatt/bms-rs485-1xsxxp-v202.md#transport-and-addressing",
+  "inputs": {
+    "raw": "",
+    "qualifiers": "unqualified",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {},
+  "fields": {
+    "native.send_count": 0,
+    "semantic.absence": "missing-configured-unit"
+  },
+  "contract_version": "2.02"
+}

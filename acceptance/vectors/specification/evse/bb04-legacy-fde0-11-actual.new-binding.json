@@ -1,0 +1,9 @@
+{
+  "case": "bb04-legacy-fde0-11-actual",
+  "key": "evse.limit.actual_current",
+  "subject": "resource:synthetic-connector",
+  "value": "9",
+  "dimension": "evse.dimension.connector",
+  "unit": "unit.ampere",
+  "contract": "../../../../api/v1/packs/evse-acceptance-vectors.json"
+}

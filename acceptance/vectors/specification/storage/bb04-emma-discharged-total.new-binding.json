@@ -1,0 +1,9 @@
+{
+  "case": "bb04-emma-discharged-total",
+  "key": "storage.energy.discharged",
+  "subject": "resource:synthetic-site-battery",
+  "value": "9900000",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.joule",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

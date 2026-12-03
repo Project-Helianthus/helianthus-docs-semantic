@@ -1,0 +1,9 @@
+{
+  "case": "bb04-emma-discharge",
+  "key": "storage.pack.power",
+  "subject": "resource:synthetic-site-battery",
+  "value": "-1250",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.watt",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

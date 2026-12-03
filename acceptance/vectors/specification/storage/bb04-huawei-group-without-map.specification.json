@@ -1,0 +1,31 @@
+{
+  "case": "bb04-huawei-group-without-map",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/huawei/luna2000-optional-group-v1.md",
+  "inputs": {
+    "raw": "",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {},
+  "fields": {
+    "native.value": null,
+    "native.unit": "none",
+    "semantic.absence": "no-admissible-profile"
+  },
+  "contract_version": "v1",
+  "context": {
+    "card": "undefined-card",
+    "routed_child_unit": 3,
+    "route": "configured-dongle-child",
+    "parent": "resource:synthetic-inverter-child",
+    "storage_unit_position": 0,
+    "pack_position": 0,
+    "role": "pack",
+    "evidence_grade": "Hypothesis",
+    "group_start_and_count": null,
+    "receipt": null,
+    "retained": false,
+    "exception": null
+  }
+}

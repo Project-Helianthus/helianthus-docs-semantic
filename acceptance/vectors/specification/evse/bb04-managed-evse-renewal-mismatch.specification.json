@@ -1,0 +1,38 @@
+{
+  "case": "bb04-managed-evse-renewal-mismatch",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/tesla/gen3-current-limit-operation-v1.md#idempotency-and-retry-boundary",
+  "inputs": {
+    "raw": "",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {},
+  "fields": {
+    "native.renewal_send_count": 1,
+    "native.returned_current_A": 12,
+    "native.renewal_armed_after_tick": false,
+    "native.retry_after_mismatch": false
+  },
+  "contract_version": "v1",
+  "context": {
+    "selected_owner": "owner:synthetic-evse",
+    "subject": "resource:synthetic-connector",
+    "initial_established": true,
+    "tick_seconds": 300,
+    "synthetic_request": {
+      "allocated_current_A": 16,
+      "station_timeout_seconds": 900,
+      "inhibit": false
+    },
+    "readback": {
+      "field": "provisional",
+      "compare": [
+        "current",
+        "timeout",
+        "inhibit"
+      ],
+      "inhibit": false
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "case": "bb04-huawei-unit-one-standby",
+  "key": "storage.status.operating",
+  "subject": "resource:synthetic-unit-1",
+  "value": "storage.status.operating.standby",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.symbol",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

@@ -1,0 +1,9 @@
+{
+  "case": "bb04-growatt-diagnostic-minimum",
+  "key": "storage.cell.voltage_minimum",
+  "subject": "resource:synthetic-cell-3",
+  "value": "3.111",
+  "dimension": "storage.dimension.cell",
+  "unit": "unit.volt",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

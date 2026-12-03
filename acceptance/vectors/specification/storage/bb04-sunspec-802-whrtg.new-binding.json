@@ -1,0 +1,9 @@
+{
+  "case": "bb04-sunspec-802-whrtg",
+  "key": "storage.energy.nominal_capacity",
+  "subject": "resource:synthetic-pack",
+  "value": "15120000",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.joule",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

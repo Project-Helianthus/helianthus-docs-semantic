@@ -1,0 +1,9 @@
+{
+  "case": "bb04-sunspec-802-w",
+  "key": "storage.pack.power",
+  "subject": "resource:synthetic-pack",
+  "value": "-625",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.watt",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

@@ -1,0 +1,81 @@
+{
+  "case": "bb04-emma-ambiguous-battery",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/huawei/monitoring-readonly-v1.md#emma-unit-0-site-groups",
+  "inputs": {
+    "raw": "000004e2",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {
+    "function_code": 3,
+    "table": "holding-registers",
+    "pdu_offset": 30360,
+    "word_count": 2
+  },
+  "fields": {
+    "native.signed_power": "1.25",
+    "native.unit": "kW",
+    "native.direction": "unknown",
+    "inferred.battery_direction": null,
+    "inferred.grid_direction": "import",
+    "semantic.absence": "both_counters_advanced"
+  },
+  "contract_version": "v1",
+  "signature": {
+    "family": "modbus",
+    "direction": "read",
+    "inverse": "none",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "pdu_offset",
+      "word_count"
+    ]
+  },
+  "context": {
+    "unit": 0,
+    "route": "site-self",
+    "evidence_grade": "Hypothesis",
+    "power_source": {
+      "offset": 30354,
+      "quantity": 12,
+      "receipt": "synthetic:power-current"
+    },
+    "battery_counters": {
+      "offsets": [
+        30308,
+        30314
+      ],
+      "width": 4,
+      "unit": "kWh",
+      "scale": -2,
+      "previous": [
+        30,
+        37
+      ],
+      "current": [
+        31,
+        38
+      ],
+      "receipts": [
+        "synthetic:energy-prior",
+        "synthetic:energy-current"
+      ]
+    },
+    "grid_counters": {
+      "offsets": [
+        30338,
+        30332
+      ],
+      "previous": [
+        10,
+        20
+      ],
+      "current": [
+        11,
+        20
+      ]
+    }
+  }
+}

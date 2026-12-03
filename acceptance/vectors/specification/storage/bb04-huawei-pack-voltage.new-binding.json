@@ -1,0 +1,9 @@
+{
+  "case": "bb04-huawei-pack-voltage",
+  "key": "storage.pack.voltage",
+  "subject": "resource:synthetic-unit-one-pack-one",
+  "value": "312.5",
+  "dimension": "storage.dimension.pack",
+  "unit": "unit.volt",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

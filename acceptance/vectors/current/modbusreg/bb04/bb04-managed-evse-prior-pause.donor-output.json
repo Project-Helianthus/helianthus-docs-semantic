@@ -1,0 +1,26 @@
+{
+  "case": "bb04-managed-evse-prior-pause",
+  "fields": {
+    "owner.renewal_armed": true,
+    "owner.request_log": [
+      "t27",
+      "t25(6,900,true)",
+      "t27",
+      "t25(6,900,true)",
+      "t27"
+    ],
+    "owner.retained_current_A": 0
+  },
+  "source_key": {
+    "first_tick_seconds": 300,
+    "synthetic_readback_A": 6,
+    "test": "TestAPauseIsRenewedWithItsOwnTriple"
+  },
+  "status": 0,
+  "source": {
+    "change": "https://github.com/Project-Helianthus/helianthus-modbusreg/pull/589",
+    "revision_basis": "first-parent",
+    "path": "driver/evse/write/renew_test.go",
+    "test": "TestALimitInForceIsSentAgainEveryThreeHundredSeconds and renewal forms"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "case": "bb04-bess-prior-chain-b-m802-o6-setinvstate",
+  "fields": {
+    "native.acknowledgement": "acknowledged",
+    "native.function_code": 16,
+    "native.readback": "match",
+    "native.readback_words": [
+      3
+    ],
+    "native.send_count": 1,
+    "native.word_address": 41173,
+    "native.word_count": 1,
+    "native.written_words": [
+      3
+    ]
+  },
+  "source_key": {
+    "argument": {
+      "word": 3
+    },
+    "method": "chain-b.m802.o6.SetInvState",
+    "unit": 2
+  },
+  "status": 0,
+  "source": {
+    "change": "https://github.com/Project-Helianthus/helianthus-modbusreg/pull/589",
+    "revision_basis": "first-parent",
+    "path": "driver/limits/sunspec_byhand_bess_test.go",
+    "test": "TestSunSpecBESSHandWritesExactFrames"
+  }
+}

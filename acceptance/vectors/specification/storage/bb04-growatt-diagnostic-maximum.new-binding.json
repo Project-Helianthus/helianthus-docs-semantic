@@ -1,0 +1,9 @@
+{
+  "case": "bb04-growatt-diagnostic-maximum",
+  "key": "storage.cell.voltage_maximum",
+  "subject": "resource:synthetic-cell-30",
+  "value": "3.472",
+  "dimension": "storage.dimension.cell",
+  "unit": "unit.volt",
+  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
+}

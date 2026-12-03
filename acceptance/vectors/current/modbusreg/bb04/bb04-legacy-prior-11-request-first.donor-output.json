@@ -1,0 +1,101 @@
+{
+  "case": "bb04-legacy-prior-11-request-first",
+  "fields": {
+    "fbe0.offset_4.candidate": null,
+    "fbe0.offset_4.error": null,
+    "fbe0.offset_4.native": {
+      "row": "fbe0.state",
+      "unit": "",
+      "value_bits": 9
+    },
+    "fbe0.offset_4.raw": "c0fbe0000100020907d0aabbccddd1c0",
+    "fbe0.offset_4.reason": "no_binding",
+    "fbe0.offset_5.candidate": null,
+    "fbe0.offset_5.error": null,
+    "fbe0.offset_5.native": {
+      "row": "fbe0.allocation",
+      "unit": "cA",
+      "value_bits": 2000
+    },
+    "fbe0.offset_5.raw": "c0fbe0000100020907d0aabbccddd1c0",
+    "fbe0.offset_5.reason": "no_binding",
+    "fbe0.offset_7.candidate": null,
+    "fbe0.offset_7.error": null,
+    "fbe0.offset_7.native": null,
+    "fbe0.offset_7.raw": "c0fbe0000100020907d0aabbccddd1c0",
+    "fbe0.offset_7.reason": "no_match",
+    "fde0.offset_4.candidate": {
+      "key": "evse.status.charging",
+      "receipt_monotonic_ns": "100",
+      "received_at_ns": "102",
+      "subject": "resource:synthetic-connector",
+      "value": "evse.status.charging.charging"
+    },
+    "fde0.offset_4.error": null,
+    "fde0.offset_4.native": {
+      "row": "fde0.state",
+      "unit": "",
+      "value_bits": 9
+    },
+    "fde0.offset_4.raw": "c0fde00002000109075303ebaabb99c0",
+    "fde0.offset_4.reason": "",
+    "fde0.offset_5.candidate": {
+      "key": "evse.limit.allocated_current",
+      "receipt_monotonic_ns": "100",
+      "received_at_ns": "102",
+      "subject": "resource:synthetic-connector",
+      "unit": "unit.ampere",
+      "value": "18.75"
+    },
+    "fde0.offset_5.error": null,
+    "fde0.offset_5.native": {
+      "row": "fde0.allocation",
+      "unit": "cA",
+      "value_bits": 1875
+    },
+    "fde0.offset_5.raw": "c0fde00002000109075303ebaabb99c0",
+    "fde0.offset_5.reason": "",
+    "fde0.offset_7.candidate": {
+      "key": "evse.limit.actual_current",
+      "receipt_monotonic_ns": "100",
+      "received_at_ns": "102",
+      "subject": "resource:synthetic-connector",
+      "unit": "unit.ampere",
+      "value": "10.03"
+    },
+    "fde0.offset_7.error": null,
+    "fde0.offset_7.native": {
+      "row": "fde0.actual_current",
+      "unit": "cA",
+      "value_bits": 1003
+    },
+    "fde0.offset_7.raw": "c0fde00002000109075303ebaabb99c0",
+    "fde0.offset_7.reason": ""
+  },
+  "source_key": {
+    "frames": [
+      {
+        "frame_identifier": "fbe0",
+        "raw": "c0fbe0000100020907d0aabbccddd1c0",
+        "receipt_monotonic_ns": "100",
+        "received_at_ns": "101"
+      },
+      {
+        "frame_identifier": "fde0",
+        "raw": "c0fde00002000109075303ebaabb99c0",
+        "receipt_monotonic_ns": "100",
+        "received_at_ns": "102"
+      }
+    ],
+    "payload_length": 11,
+    "qualification": "family_compatible",
+    "subject": "resource:synthetic-connector"
+  },
+  "status": 0,
+  "source": {
+    "change": "https://github.com/Project-Helianthus/helianthus-modbusreg/pull/525",
+    "revision_basis": "merge",
+    "path": "driver/examples/modbus/legacy_rows.go",
+    "test": "TestZN01RecordLegacyPrior"
+  }
+}

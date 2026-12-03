@@ -1,0 +1,50 @@
+{
+  "case": "bb04-bess-m804-o9-setcon-completion-zero",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/sunspec/bess-controls-v1.md#model-804",
+  "inputs": {
+    "raw": "0001",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {
+    "function_code": 16,
+    "table": "holding-registers",
+    "model_id": 804,
+    "occurrence": 9,
+    "word_offset": 37,
+    "word_count": 1
+  },
+  "fields": {
+    "native.command_word": 1,
+    "native.send_count": 1,
+    "native.outcome": "acknowledged",
+    "native.readback": "unknown",
+    "native.readback_word": 0
+  },
+  "contract_version": "v1",
+  "signature": {
+    "family": "modbus",
+    "direction": "write",
+    "inverse": "same-point-readback",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "model_id",
+      "occurrence",
+      "word_offset",
+      "word_count"
+    ]
+  },
+  "context": {
+    "declared_length": 62,
+    "point": "SetCon",
+    "selected_owner": "owner:synthetic-chain-a",
+    "source_generation": "synthetic:1",
+    "readback_owner": "owner:synthetic-chain-a",
+    "command_argument": "1",
+    "argument_unit": "native-word",
+    "scale_factor_word_offset": null,
+    "scale_factor": null
+  }
+}

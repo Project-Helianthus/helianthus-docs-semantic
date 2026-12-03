@@ -1,0 +1,51 @@
+{
+  "case": "bb04-sunspec-802-wchartemax",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/sunspec/read-only-core-v2.md#battery-base",
+  "inputs": {
+    "raw": "0c1c",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {
+    "function_code": 3,
+    "table": "holding-registers",
+    "model_id": 802,
+    "occurrence": 2,
+    "word_offset": 4,
+    "word_count": 1
+  },
+  "fields": {
+    "native.raw_words": [
+      "0c1c"
+    ],
+    "native.value": "3100",
+    "native.unit": "W"
+  },
+  "contract_version": "V2",
+  "signature": {
+    "family": "modbus",
+    "direction": "read",
+    "inverse": "none",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "model_id",
+      "occurrence",
+      "word_offset",
+      "word_count"
+    ]
+  },
+  "context": {
+    "model_words": "0322003e04d210680c1c12c00000000000000000000002d5000003c50000000000000000000000000000000000000000000000000000000000000000000000000000000014b6000000000d5c000200030c62000100040000ff8300d60126fd8f0000000000000000ffff000000000000ffff0000fffffffefffdffffffff0000",
+    "declared_length": 62,
+    "word_offsets_include_header": true,
+    "point": "WChaRteMax",
+    "encoding": "Uint16",
+    "unit": "W",
+    "native_subject": {},
+    "scale_factor_word_offset": 54,
+    "scale_factor": 0,
+    "chain_words": "53756e530001004253796e746865746963206d616b6572000000000000000000000000000000000053746f726167652066616d696c7900000000000000000000000000000000000000000000000000000000000000000000312e300000000000000000000000000073616e6974697a65640000000000000000000000000000000000000000000000000000000322003e04d210680c1c12c00000000000000000000002d5000003c50000000000000000000000000000000000000000000000000000000000000000000000000000000014b6000000000d5c000200030c62000100040000ff8300d60126fd8f0000000000000000ffff000000000000ffff0000fffffffefffdffffffff0000ffff0000"
+  }
+}

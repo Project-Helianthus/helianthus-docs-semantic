@@ -1,0 +1,55 @@
+{
+  "case": "bb04-huawei-pack-power-native",
+  "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/huawei/monitoring-readonly-v1.md#battery-groups",
+  "inputs": {
+    "raw": "ffff7fff",
+    "qualifiers": "qualified",
+    "clock": "clock.synthetic",
+    "state": "observed"
+  },
+  "selectors": {
+    "function_code": 3,
+    "table": "holding-registers",
+    "pdu_offset": 38233,
+    "word_count": 2
+  },
+  "fields": {
+    "native.value": null,
+    "native.unit": "kW",
+    "native.contract_direction": "unknown",
+    "semantic.absence": "charge-direction-unspecified"
+  },
+  "contract_version": "v1",
+  "signature": {
+    "family": "modbus",
+    "direction": "read",
+    "inverse": "none",
+    "selector_fields": [
+      "function_code",
+      "table",
+      "pdu_offset",
+      "word_count"
+    ]
+  },
+  "context": {
+    "card": "LB-C00",
+    "routed_child_unit": 3,
+    "route": "configured-dongle-child",
+    "parent": "resource:synthetic-inverter-child",
+    "storage_unit_position": 1,
+    "pack_position": 1,
+    "role": "pack",
+    "evidence_grade": "Hypothesis",
+    "group_start_and_count": [
+      38233,
+      3
+    ],
+    "receipt": {
+      "cycle": 4,
+      "generation": 7,
+      "synthetic_received_at_ns": 150
+    },
+    "retained": false,
+    "exception": null
+  }
+}
