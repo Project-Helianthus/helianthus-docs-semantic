@@ -219,6 +219,131 @@
       "dimension": "pack"
     }
   ],
+  "qualified_observations": {
+    "profile": "v1_04",
+    "dimension": "storage.dimension.pack",
+    "retain_native": true,
+    "native_evidence": {
+      "contract": "https://github.com/Project-Helianthus/helianthus-docs-canbus/blob/main/protocols/growatt/low-voltage-bms-can-v104.md",
+      "revision": "V1.04 Rev_04",
+      "revision_source": "https://www.amosplanet.org/wp-content/uploads/2022/04/Growatt-BMS-CAN-Bus-protocol-low-voltage-V1.04-1.pdf",
+      "frame_pages": {
+        "0x311": 4,
+        "0x312": 5,
+        "0x313": 6
+      }
+    },
+    "pack_power": {
+      "target": "storage.pack.power",
+      "frame": "0x313",
+      "inputs": [
+        "pack_voltage",
+        "pack_current"
+      ],
+      "input_scope": "same_frame",
+      "missing_input": "withhold_new_result",
+      "operation": "multiply",
+      "unit": "unit.watt",
+      "sign": "charge_positive",
+      "origin": "derived",
+      "evidence": "both_inputs_and_frame"
+    },
+    "operating": {
+      "target": "storage.status.operating",
+      "frame": "0x311",
+      "source": "status_word",
+      "mask": "0x0003",
+      "mapping_basis": "declared",
+      "symbols": {
+        "0": null,
+        "1": "storage.status.operating.standby",
+        "2": "storage.status.operating.active",
+        "3": "storage.status.operating.active"
+      },
+      "loss": [
+        {
+          "kind": "symbol",
+          "reversible": false,
+          "description": "Active collapses charging and discharging. Recover the exact state from the status word of the original admitted frame."
+        }
+      ]
+    },
+    "conditions": {
+      "frame": "0x312",
+      "named_bits_order": "7_to_0",
+      "set_when": "any_named_bit_set",
+      "clear_when": "all_named_bits_clear_in_admitted_frame",
+      "clear_scope": "frame_observation_time_only",
+      "protection": {
+        "target": "storage.status.protection",
+        "set": "storage.status.protection.active",
+        "clear": "storage.status.protection.clear",
+        "named_bits_by_byte": {
+          "0": [
+            "discharge over-current",
+            "charge over-current",
+            "short-circuit discharge",
+            "cell over-voltage",
+            "cell under-voltage",
+            "module over-voltage",
+            "module under-voltage",
+            "soft-start failure"
+          ],
+          "1": [
+            "discharge over-temperature",
+            "charge over-temperature",
+            "discharge under-temperature",
+            "charge under-temperature",
+            "system error",
+            "delta-voltage failure",
+            null,
+            null
+          ]
+        },
+        "loss": [
+          {
+            "kind": "symbol",
+            "reversible": false,
+            "description": "Active collapses all nonzero patterns of named protection bits. Recover the exact pattern from bytes 0 and 1 of the original admitted frame."
+          }
+        ]
+      },
+      "warning": {
+        "target": "storage.status.warning",
+        "set": "storage.status.warning.present",
+        "clear": "storage.status.warning.clear",
+        "named_bits_by_byte": {
+          "2": [
+            "discharge over-current",
+            "charge over-current",
+            null,
+            "cell over-voltage",
+            "cell under-voltage",
+            "module over-voltage",
+            "module under-voltage",
+            null
+          ],
+          "3": [
+            "discharge over-temperature",
+            "charge over-temperature",
+            "discharge under-temperature",
+            "charge under-temperature",
+            null,
+            "delta-voltage failure",
+            "warning before shutdown",
+            "internal communication failure"
+          ]
+        },
+        "loss": [
+          {
+            "kind": "symbol",
+            "reversible": false,
+            "description": "Present collapses all nonzero patterns of named warning bits. Recover the exact pattern from bytes 2 and 3 of the original admitted frame."
+          }
+        ]
+      }
+    }
+  },
   "profiles": [
     {
       "id": "v1_04",
