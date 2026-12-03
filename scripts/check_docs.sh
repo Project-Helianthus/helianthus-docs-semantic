@@ -28,6 +28,8 @@ required_files=(
   api/v1/certification-references-vectors-v1.json
   api/v1/packs/thermal-hvac-v1.md
   api/v1/packs/thermal-hvac-acceptance-vectors.json
+  api/v1/packs/thermal-vrf-field-dispositions-v1.md
+  api/v1/packs/thermal-vrf-field-dispositions-v1.json
   api/v1/packs/storage-bms-v1.md
   api/v1/packs/storage-bms-acceptance-vectors.json
   api/v1/packs/storage-bms-contract-tables.json
@@ -81,6 +83,8 @@ python3 scripts/check_snapshot_vector_ids.py
 python3 scripts/test_check_snapshot_vector_ids.py
 python3 scripts/validate_thermal_hvac_pack_v1.py
 python3 scripts/test_validate_thermal_hvac_pack_v1.py
+python3 scripts/validate_thermal_vrf_field_dispositions.py
+python3 scripts/test_validate_thermal_vrf_field_dispositions.py
 python3 scripts/validate_storage_bms_pack_v1.py
 python3 scripts/test_validate_storage_bms_pack_v1.py
 python3 scripts/validate_growatt_bms_rs485_v202_storage_mapping.py

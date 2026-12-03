@@ -6,6 +6,9 @@ software-0.7 typed input over `helianthus.semantic.kernel/v1`. The complete
 machine-significant catalog is [thermal-hvac-acceptance-vectors.json](thermal-hvac-acceptance-vectors.json).
 Every listed item expands to an exact versioned `DefinitionRef` under this PackRef.
 
+The [Gree VRF field review](thermal-vrf-field-dispositions-v1.md) records
+selected bindings and the operands that still need native evidence.
+
 ## Field catalog
 
 Kernel ValueKind is used exclusively: quantities use canonical DefinitionID
