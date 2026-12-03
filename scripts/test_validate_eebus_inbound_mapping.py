@@ -47,6 +47,17 @@ class EEBusInboundMappingTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "signed magnitude needs qualified aggregate evidence"):
             self.validate()
 
+    def test_managed_aggregate_energy_cannot_fall_back_to_normalized_row(self):
+        for entity, field in (("PVSystem", "yieldTotal"),
+                              ("BatterySystem", "energyCharged"),
+                              ("BatterySystem", "energyDischarged")):
+            with self.subTest(field=field):
+                self.mapping = read_json(MAPPING)
+                row = next(row for row in self.mapping["rows"] if (row["entity"], row["field"]) == (entity, field))
+                row.pop("input")
+                with self.assertRaisesRegex(ValueError, "cannot fall back to a normalized row"):
+                    self.validate()
+
     def test_qualified_yield_is_system_scoped(self):
         row = next(row for row in self.mapping["qualified_aggregate_energy"]["rows"] if row["field"] == "yieldTotal")
         row.update(resource_kind="resource.inverter", dimension="pv.dimension.inverter")

@@ -127,6 +127,7 @@ def validate_fact(row, label, kind, elements, fields):
 
 def validate_aggregate_energy(mapping, elements, fields):
     qualified = mapping["qualified_aggregate_energy"]
+    require(qualified["input"] == "managed_native_observation", "qualified aggregate energy input differs")
     require(qualified["positive_energy_direction"] == "consume", "aggregate energy requires consume")
     expected = {
         ("PVSystem", "yieldTotal"): ("visualizationOfAggregatedPhotovoltaicData", 3, "pv.energy.generated",
@@ -136,6 +137,10 @@ def validate_aggregate_energy(mapping, elements, fields):
         ("BatterySystem", "energyDischarged"): ("visualizationOfAggregatedBatteryData", 3, "storage.system.energy_discharged",
                                                 "negative_watt_hour_magnitude", "non_positive"),
     }
+    for row in mapping["rows"]:
+        if (row["entity"], row["field"]) in expected:
+            require(row.get("input") == "normalized_observation",
+                    "managed native aggregate energy cannot fall back to a normalized row")
     for row in qualified["rows"]:
         key = row["entity"], row["field"]
         operands = row["use_case"], row["scenario"], row["fact"], row["conversion"], row["native_accepted_domain"]

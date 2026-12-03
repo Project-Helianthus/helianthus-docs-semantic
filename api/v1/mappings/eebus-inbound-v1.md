@@ -78,9 +78,12 @@ evidence. A −2 Wh yield becomes 7200 J and a −3 Wh discharge becomes 10800 J
 Zero stays zero. The opposite sign for a directional counter does not qualify.
 The normalized rows continue to describe the existing normalized input
 contract, including the `yieldTotal` mapping to `pv.vapd.ac_yield_total`.
-For a qualified managed VAPD observation the target is `pv.energy.generated`
-with the native input retained as evidence. That observation does not
-publish a second SemReg fact via the normalized yield row.
+For managed native VAPD `yieldTotal` and VABD `energyCharged` and
+`energyDischarged`, use the qualified rows exclusively. A managed native
+observation with missing direction, conflicting evidence or the wrong sign
+stays native without falling back to the normalized row. A qualified
+observation produces its single canonical fact, with the original input
+retained as native evidence.
 
 The native AC direction is scoped to the observed system connection.
 The existing normalized `pv.vapd.ac_power_total`,

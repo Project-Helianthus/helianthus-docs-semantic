@@ -7,6 +7,7 @@
     "directory": "driver/inbound"
   },
   "qualified_aggregate_energy": {
+    "input": "managed_native_observation",
     "positive_energy_direction": "consume",
     "rows": [
       {
@@ -688,6 +689,7 @@
     {
       "entity": "PVSystem",
       "field": "yieldTotal",
+      "input": "normalized_observation",
       "target": "self",
       "resource_kind": "resource.pv_system",
       "conversion": "watt_hour",
@@ -712,6 +714,7 @@
     {
       "entity": "BatterySystem",
       "field": "energyCharged",
+      "input": "normalized_observation",
       "target": "self",
       "resource_kind": "resource.storage_system",
       "conversion": "watt_hour",
@@ -724,6 +727,7 @@
     {
       "entity": "BatterySystem",
       "field": "energyDischarged",
+      "input": "normalized_observation",
       "target": "self",
       "resource_kind": "resource.storage_system",
       "conversion": "watt_hour",
