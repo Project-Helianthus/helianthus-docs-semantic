@@ -590,7 +590,7 @@ class CommittedCatalog(unittest.TestCase):
         self.assertEqual(len(kinds), 1966)
         self.assertEqual(kinds.count("relation"), 40)
         self.assertEqual(kinds.count("presentation"), 55)
-        self.assertEqual(kinds.count("dimension"), 98)
+        self.assertEqual(kinds.count("dimension"), 99)
         self.assertEqual(len(INPUTS.kernel_types), 28)
 
     def test_room_planes_and_containment(self):
