@@ -2198,6 +2198,27 @@ def check_supported_mode_constraints(document):
     print("scalar mode capability constraints: 3 REJECTED")
 
 
+def check_dhw_overrun_control(document):
+    mutations = (
+        ("operations", "thermal.dhw.operation_start_one_time_overrun", "argument_symbol",
+         "thermal.dhw.one_time_overrun.running", "one-time DHW overrun command differs"),
+        ("operations", "thermal.dhw.operation_stop_one_time_overrun", "argument_symbol",
+         "thermal.dhw.one_time_overrun.finished", "one-time DHW overrun command differs"),
+        ("operations", "thermal.dhw.operation_stop_one_time_overrun", "capability",
+         "thermal.dhw.capability_start_one_time_overrun", "operation capability differs"),
+        ("effect_rules", "thermal.dhw.effect_stop_one_time_overrun", "expected_symbol",
+         "thermal.dhw.one_time_overrun.finished", "one-time DHW overrun readback differs"),
+        ("effect_rules", "thermal.dhw.effect_start_one_time_overrun", "fact",
+         "thermal.overrun.one_time_dhw", "one-time DHW overrun readback differs"),
+    )
+    for table, identifier, field, value, message in mutations:
+        candidate = copy.deepcopy(document)
+        row = next(item for item in definitions(candidate)[table] if item["id"] == identifier)
+        row[field] = value
+        reject(candidate, message)
+    print("one-time DHW overrun admission and effect mutants: 5 REJECTED")
+
+
 def main() -> None:
     document = validator.load_document(validator.VECTORS)
     validator.validate_document(document)
@@ -2205,6 +2226,7 @@ def main() -> None:
     check_overrun_identity(document)
     check_addressed_setpoint_rejections(document)
     check_supported_mode_constraints(document)
+    check_dhw_overrun_control(document)
     check_occupancy_setpoints(document)
     check_pump_and_valve(document)
     check_field_table(document)

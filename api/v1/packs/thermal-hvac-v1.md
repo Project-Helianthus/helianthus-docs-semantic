@@ -532,6 +532,42 @@ route must match the selector and the available limits of that record.
 circuit, binding, record and generation. The acknowledgement leaves the
 observed value unchanged until new source evidence arrives.
 
+### DHW circuit one-time loading
+
+One-time loading controls the exact circuit whose observed
+`thermal.dhw.one_time_overrun` is published. Start and stop are separate
+capabilities of `thermal.service.dhw`. The current owner independently
+qualifies each action on that circuit and its native overrun record. Merely
+observing an overrun or qualifying start does not qualify stop.
+
+| Operation | Exact argument on `thermal.dhw.one_time_overrun` | Readback |
+| --- | --- | --- |
+| `thermal.dhw.operation_start_one_time_overrun` | `active` | Fresh `running` on the same circuit and current owner |
+| `thermal.dhw.operation_stop_one_time_overrun` | `inactive` | Fresh `inactive` on the same circuit and current owner |
+
+Start requires `thermal.dhw.capability_start_one_time_overrun` and uses
+`thermal.dhw.effect_start_one_time_overrun`. Stop requires
+`thermal.dhw.capability_stop_one_time_overrun` and uses
+`thermal.dhw.effect_stop_one_time_overrun`.
+
+The argument carries no synthetic duration. `running` and `finished` are
+observations and cannot be submitted as commands. The native acknowledgment
+only confirms receipt. An unchanged prior observation, a different circuit,
+a different owner generation or a replayed notification cannot confirm the
+effect. `finished` records natural completion and never confirms stop.
+An `inactive` readback confirms the requested state, with no inference about
+the cause of that state. Explicit native evidence of natural completion for
+the same attempt remains a natural completion.
+
+The [native CDSF reference](https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-publication-v1.md#configure-dhw-system-function)
+owns the addressed `oneTimeDhw` record and optional stop scenario. CDSF
+V1.0.0 Tables 13–14 define the record identity and distinguish a natural
+completion notification from steady-state `inactive`. The system-scoped
+`thermal.operation.set_overrun_one_time_dhw` routes to a different subject.
+The generic `thermal.operation.set_dhw_boost` carries a binary boost state
+with optional parameters. Neither qualifies a circuit one-time loading
+operation by itself.
+
 ## Lifecycle and qualification
 
 Source epoch, driver generation, semantic revision, qualification, activation,
@@ -1002,7 +1038,7 @@ version stays 1.0.0.
 
 `thermal.dimension.period` is a symbol qualifier with `day`, `month` and `year` on the energy plane. `lifetime` is not a symbol. `thermal.dimension.period_offset` is `unit.one` on the energy plane. `thermal.dimension.substance` and `thermal.dimension.statistic` are symbol qualifiers on the energy and control planes. `thermal.dimension.purpose` and `thermal.dimension.louver_axis` stay out. `thermal.measurement.louver_position` has no axis qualifier. `thermal.energy.electrical_consumed` and `thermal.energy.solar_yield` are qualified by `thermal.dimension.period` and `thermal.dimension.period_offset`.
 
-`thermal.measurement.electrical_power` is `unit.watt` on the energy plane with direction `not_applicable`. The quantity is signed in the fact table, and this pack admits no electrical supplies relation for it. Empty bounds stay empty. `thermal.event.maintenance_due` is entered and derived from `thermal.status.maintenance` when the status is `due`. The overrun operations take the existing overrun status. The symbols stay `active`, `finished`, `inactive` and `running`. An argument of `active` starts the overrun and `inactive` stops it. Readback `running` confirms active and `finished` confirms inactive. There is no default-deny rule. `thermal.relation.fan_member` and `thermal.relation.filter_member` are members. Two-vendor-only rows stay out: `thermal.energy.fuel_consumed`, `thermal.energy.heat_delivered`, `thermal.energy.environmental_yield`, `thermal.measurement.modulation`, `thermal.setpoint.modulation`, `thermal.status.flame`, `thermal.status.backup_heater`, `thermal.measurement.burner_starts`, `thermal.measurement.burner_operating_time`, `thermal.measurement.compressor_starts`, `thermal.measurement.compressor_operating_time`, `thermal.nameplate.heat_output`, `thermal.configuration.partial_load_power`, `thermal.configuration.heating_curve_slope`, `thermal.configuration.heating_curve_offset`, `thermal.configuration.circuit_kind`, `thermal.status.screed_drying`, `thermal.program.screed_drying_day`, `thermal.setpoint.screed_drying_temperature`, `thermal.configuration.bivalence_heating_temperature`, `thermal.configuration.bivalence_dhw_temperature`, `thermal.maintenance.next_due`, `thermal.absence.start`, `thermal.absence.end`, `thermal.absence.setpoint`, `thermal.measurement.fan_speed`, `thermal.measurement.heat_recovery_efficiency`, `thermal.status.bypass`, `thermal.operation.set_screed_drying`, `thermal.operation.set_absence`, `thermal.operation.set_heating_curve`, `thermal.operation.set_bivalence_temperatures`, `thermal.dimension.purpose`, `thermal.dimension.louver_axis`.
+`thermal.measurement.electrical_power` is `unit.watt` on the energy plane with direction `not_applicable`. The quantity is signed in the fact table, and this pack admits no electrical supplies relation for it. Empty bounds stay empty. `thermal.event.maintenance_due` is entered and derived from `thermal.status.maintenance` when the status is `due`. The system-scoped overrun operations take the existing overrun status. The symbols stay `active`, `finished`, `inactive` and `running`. An argument of `active` starts the overrun and `inactive` stops it. Readback `running` confirms active and `finished` confirms inactive. There is no default-deny rule. `thermal.relation.fan_member` and `thermal.relation.filter_member` are members. Two-vendor-only rows stay out: `thermal.energy.fuel_consumed`, `thermal.energy.heat_delivered`, `thermal.energy.environmental_yield`, `thermal.measurement.modulation`, `thermal.setpoint.modulation`, `thermal.status.flame`, `thermal.status.backup_heater`, `thermal.measurement.burner_starts`, `thermal.measurement.burner_operating_time`, `thermal.measurement.compressor_starts`, `thermal.measurement.compressor_operating_time`, `thermal.nameplate.heat_output`, `thermal.configuration.partial_load_power`, `thermal.configuration.heating_curve_slope`, `thermal.configuration.heating_curve_offset`, `thermal.configuration.circuit_kind`, `thermal.status.screed_drying`, `thermal.program.screed_drying_day`, `thermal.setpoint.screed_drying_temperature`, `thermal.configuration.bivalence_heating_temperature`, `thermal.configuration.bivalence_dhw_temperature`, `thermal.maintenance.next_due`, `thermal.absence.start`, `thermal.absence.end`, `thermal.absence.setpoint`, `thermal.measurement.fan_speed`, `thermal.measurement.heat_recovery_efficiency`, `thermal.status.bypass`, `thermal.operation.set_screed_drying`, `thermal.operation.set_absence`, `thermal.operation.set_heating_curve`, `thermal.operation.set_bivalence_temperatures`, `thermal.dimension.purpose`, `thermal.dimension.louver_axis`.
 
 - `resource.fan`
 - `resource.air_filter`

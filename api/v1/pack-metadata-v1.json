@@ -38190,6 +38190,22 @@
             "id": "helianthus.pack.thermal",
             "version": "1.0.0"
           },
+          "id": "thermal.dhw.capability_start_one_time_overrun",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.dhw.capability_stop_one_time_overrun",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
           "id": "thermal.dhw.charge_ratio",
           "version": "1.0.0"
         },
@@ -38199,6 +38215,22 @@
             "version": "1.0.0"
           },
           "id": "thermal.dhw.effect_set_temperature_setpoint",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.dhw.effect_start_one_time_overrun",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.dhw.effect_stop_one_time_overrun",
           "version": "1.0.0"
         },
         {
@@ -38247,6 +38279,22 @@
             "version": "1.0.0"
           },
           "id": "thermal.dhw.operation_set_temperature_setpoint",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.dhw.operation_start_one_time_overrun",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.dhw.operation_stop_one_time_overrun",
           "version": "1.0.0"
         },
         {
@@ -50423,6 +50471,42 @@
               "id": "helianthus.pack.thermal",
               "version": "1.0.0"
             },
+            "id": "thermal.dhw.capability_start_one_time_overrun",
+            "version": "1.0.0"
+          },
+          "service": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.service.dhw",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.dhw.capability_stop_one_time_overrun",
+            "version": "1.0.0"
+          },
+          "service": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.service.dhw",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
             "id": "thermal.room.capability_set_cooling_setpoint",
             "version": "1.0.0"
           },
@@ -50596,6 +50680,90 @@
               "version": "1.0.0"
             }
           ]
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.dhw.operation_start_one_time_overrun",
+            "version": "1.0.0"
+          },
+          "capability": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.dhw.capability_start_one_time_overrun",
+            "version": "1.0.0"
+          },
+          "service": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.service.dhw",
+            "version": "1.0.0"
+          },
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.dhw.one_time_overrun",
+            "version": "1.0.0"
+          },
+          "effect": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.dhw.effect_start_one_time_overrun",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.dhw.operation_stop_one_time_overrun",
+            "version": "1.0.0"
+          },
+          "capability": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.dhw.capability_stop_one_time_overrun",
+            "version": "1.0.0"
+          },
+          "service": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.service.dhw",
+            "version": "1.0.0"
+          },
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.dhw.one_time_overrun",
+            "version": "1.0.0"
+          },
+          "effect": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.dhw.effect_stop_one_time_overrun",
+            "version": "1.0.0"
+          }
         },
         {
           "ref": {

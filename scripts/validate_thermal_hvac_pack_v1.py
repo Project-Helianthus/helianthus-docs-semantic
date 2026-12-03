@@ -569,7 +569,28 @@ SUPPORTED_MODE_CONSTRAINTS = {
 }
 
 
+DHW_OVERRUN = "thermal.dhw.one_time_overrun"
+DHW_OVERRUN_COMMANDS = {}
+DHW_OVERRUN_EFFECTS = {}
+for action, command, readback in (("start", "active", "running"), ("stop", "inactive", "inactive")):
+    operation = f"thermal.dhw.operation_{action}_one_time_overrun"
+    capability = f"thermal.dhw.capability_{action}_one_time_overrun"
+    effect = f"thermal.dhw.effect_{action}_one_time_overrun"
+    CAPS.add(capability)
+    OPS.add(operation)
+    EFFECTS.add(effect)
+    OPERATION_CONTRACT[operation] = (capability, DHW_OVERRUN, effect, (), "thermal.service.dhw")
+    DHW_OVERRUN_COMMANDS[operation] = f"{DHW_OVERRUN}.{command}"
+    DHW_OVERRUN_EFFECTS[effect] = (operation, DHW_OVERRUN, f"{DHW_OVERRUN}.{readback}")
+
+
+def check_overrun_command(item):
+    if item.get("argument_symbol") != DHW_OVERRUN_COMMANDS.get(item["id"]):
+        raise ValueError("one-time DHW overrun command differs")
+
+
 def check_operation_contract(item, caps):
+    check_overrun_command(item)
     addressed = ADDRESSED_SETPOINT_OPERATIONS.get(item["id"])
     if addressed is not None:
         value, selector, capability_id, effect, service = addressed
@@ -779,6 +800,9 @@ def validate_defs(catalog):
     for item in effects:
         if item.get("operation") not in OPS or item.get("fact") not in FIELDS or item.get("operator") != "equal":
             raise ValueError("effect dangling reference")
+        overrun = DHW_OVERRUN_EFFECTS.get(item["id"])
+        if overrun is not None and (item["operation"], item["fact"], item.get("expected_symbol")) != overrun:
+            raise ValueError("one-time DHW overrun readback differs")
         addressed = ADDRESSED_SETPOINT_EFFECTS.get(item["id"])
         if addressed is not None and (item["operation"], item["fact"]) != addressed:
             raise ValueError("addressed setpoint effect must confirm the addressed value")
