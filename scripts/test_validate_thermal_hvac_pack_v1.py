@@ -1167,7 +1167,8 @@ def room_zone_argument_mutants(document: dict) -> int:
         item["arguments"] = [zone_fact]
         item["argument_constraints"] = [zone_fact]
         for capability in definitions(swapped)["capabilities"]:
-            if capability["id"] == capability_id:
+            if (capability["id"] == capability_id
+                    and capability_id not in validator.SUPPORTED_MODE_CONSTRAINTS):
                 capability["constraints"] = [zone_fact]
         reject(swapped, "room operation argument is not the room fact")
         count += 1
@@ -2186,12 +2187,24 @@ def check_addressed_setpoint_rejections(document):
     print("addressed setpoint schema mutants: 12 REJECTED")
 
 
+def check_supported_mode_constraints(document):
+    for capability, allowed in validator.SUPPORTED_MODE_CONSTRAINTS.items():
+        candidate = copy.deepcopy(document)
+        owner = next(item for item in definitions(candidate)["capabilities"] if item["id"] == capability)
+        owner["constraints"] = [allowed.removesuffix("_supported")]
+        problem = ("operation capability differs" if capability == "thermal.capability.set_dhw_mode"
+                   else "operation/capability constraint mismatch")
+        reject(candidate, problem)
+    print("scalar mode capability constraints: 3 REJECTED")
+
+
 def main() -> None:
     document = validator.load_document(validator.VECTORS)
     validator.validate_document(document)
     print("baseline: PASS")
     check_overrun_identity(document)
     check_addressed_setpoint_rejections(document)
+    check_supported_mode_constraints(document)
     check_occupancy_setpoints(document)
     check_pump_and_valve(document)
     check_field_table(document)

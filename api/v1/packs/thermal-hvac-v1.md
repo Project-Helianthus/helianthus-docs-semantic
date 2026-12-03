@@ -465,6 +465,30 @@ is a fact of `thermal.dimension.room`:
 
 A room control does not take a zone argument.
 
+### HVAC mode capability choices
+
+The mode capability declares the observed supported choices for its exact
+room function or DHW circuit. Heating and cooling rooms use
+`thermal.room.mode_zone_supported` and
+`thermal.room.mode_zone_cooling_supported` respectively. The DHW circuit
+uses `thermal.mode.dhw_supported` on `thermal.capability.set_dhw_mode`.
+The qualified current owner must observe the choice set in the scope of
+the setting. Only a member of that set is an admissible request.
+
+For eeBUS DHW, resolve the exact circuit's system function ID in
+`hvacSystemFunctionOperationModeRelationListData` and resolve its related
+IDs through `hvacOperationModeDescriptionListData`. Configuration of DHW
+System Function V1.0.0, scenario 1, tables 10–12, specifies those joins and
+the `auto`, `on`, `off` and `eco` tokens. Missing or ambiguous relation or
+mode descriptions cannot qualify a DHW mode write. A current mode by itself
+remains readable. This is native owner evidence for the capability and
+does not define a standalone SPINE projection of the supported-set fact.
+
+Each operation still takes one scalar mode on its resource and expects
+readback of that mode for that same resource, binding and current owner
+generation. The observed current mode is an independent fact. An accepted
+request leaves it unchanged until readback establishes the new value.
+
 ### DHW temperature setpoint identity
 
 An addressed temperature record belongs to one exact domestic-hot-water
