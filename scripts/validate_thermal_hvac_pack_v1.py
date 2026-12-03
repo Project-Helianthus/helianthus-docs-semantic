@@ -562,6 +562,13 @@ def check_field_qualifiers(field):
         raise ValueError("field qualifiers differ")
 
 
+SUPPORTED_MODE_CONSTRAINTS = {
+    "thermal.room.capability_set_zone_mode": "thermal.room.mode_zone_supported",
+    "thermal.room.capability_set_zone_cooling_mode": "thermal.room.mode_zone_cooling_supported",
+    "thermal.capability.set_dhw_mode": "thermal.mode.dhw_supported",
+}
+
+
 def check_operation_contract(item, caps):
     addressed = ADDRESSED_SETPOINT_OPERATIONS.get(item["id"])
     if addressed is not None:
@@ -584,7 +591,7 @@ def check_operation_contract(item, caps):
         raise ValueError("operation capability differs")
     capability = next(cap for cap in caps if cap["id"] == item["capability"])
     same_service = capability.get("service") == service
-    if not same_service or capability.get("constraints") != [argument]:
+    if not same_service or capability.get("constraints") != [SUPPORTED_MODE_CONSTRAINTS.get(capability_id, argument)]:
         raise ValueError("operation capability differs")
     same_argument = item.get("arguments") == [argument]
     if not same_argument or item.get("argument_constraints") != [argument]:
@@ -714,8 +721,10 @@ def validate_operations(ops, caps, effects, fields):
                 or item.get("effect_rule") not in effects):
             raise ValueError("operation dangling reference")
         capability = next(cap for cap in caps if cap["id"] == item["capability"])
-        if capability.get("constraints") != item.get("arguments") or item.get("argument_constraints") != item.get(
-                "arguments"):
+        supported_modes = SUPPORTED_MODE_CONSTRAINTS.get(capability["id"])
+        capability_constraints = [supported_modes] if supported_modes else item.get("arguments")
+        if (capability.get("constraints") != capability_constraints
+                or item.get("argument_constraints") != item.get("arguments")):
             raise ValueError("operation/capability constraint mismatch")
         if (item.get("preconditions") != PRECONDITIONS or item.get("readback") != "current_generation_exact_effect"
                 or item.get("retry") != "forbidden_after_indeterminate"):

@@ -465,6 +465,21 @@ is a fact of `thermal.dimension.room`:
 
 A room control does not take a zone argument.
 
+### HVAC mode capability choices
+
+The mode capability declares the observed supported choices for its exact
+room function or DHW circuit. Heating and cooling rooms use
+`thermal.room.mode_zone_supported` and
+`thermal.room.mode_zone_cooling_supported` respectively. The DHW circuit
+uses `thermal.mode.dhw_supported` on `thermal.capability.set_dhw_mode`.
+The qualified current owner must observe the choice set in the scope of
+the setting. Only a member of that set is an admissible request.
+
+Each operation still takes one scalar mode on its resource and expects
+readback of that mode for that same resource, binding and current owner
+generation. The observed current mode is an independent fact. An accepted
+request leaves it unchanged until readback establishes the new value.
+
 ### DHW temperature setpoint identity
 
 An addressed temperature record belongs to one exact domestic-hot-water
