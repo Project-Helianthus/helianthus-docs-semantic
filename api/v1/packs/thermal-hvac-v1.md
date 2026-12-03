@@ -406,10 +406,13 @@ The control operation `thermal.room.operation_set_heating_setpoint` takes the te
 An addressed cooling setpoint belongs to one exact room, cooling function and
 observed source binding. The room remains the subject and
 `thermal.dimension.cooling_setpoint` qualifies one record. Its identifier is
-a nonnegative integral `unit.one` quantity. The numeric value can recur in
-another room or in a heating record, with independent identity and authority.
-The occupied-cooling scalar remains available for sources that publish a
-single value without a per-mode relationship.
+a nonnegative integral `unit.one` quantity. Equal numbers in different rooms
+or source bindings carry independent identity. When the same observed native
+Setpoint record in a room and binding is linked from both heating and cooling,
+both associations share that native record. Each semantic effect still needs
+the observation of its own function and addressed setting. The occupied-cooling
+scalar remains available for sources that publish a single value without a
+per-mode relationship.
 
 | Room field | Shape | Qualifier |
 |---|---|---|
