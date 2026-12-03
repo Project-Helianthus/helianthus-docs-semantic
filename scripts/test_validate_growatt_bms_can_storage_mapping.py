@@ -284,14 +284,95 @@ def test_waiting_current_limit_stays_off_the_pack_fact():
         print(f"{source} pack row: REJECTED")
 
 
+def test_qualified_observations():
+    """Refuse drift in frame selection, signed derivation and frame-scoped symbols."""
+    mutations = (
+        (("profile",), "pcs_standard"),
+        (("dimension",), "storage.dimension.interface"),
+        (("retain_native",), False),
+        (("retain_native",), 1),
+        (("pack_power", "target"), "storage.pack.current"),
+        (("pack_power", "frame"), "0x311"),
+        (("pack_power", "inputs", 0), "output_port_voltage"),
+        (("pack_power", "inputs", 1), "discharge_current_limit"),
+        (("pack_power", "input_scope"), "latest_available"),
+        (("pack_power", "missing_input"), "substitute_zero"),
+        (("pack_power", "operation"), "add"),
+        (("pack_power", "unit"), "unit.ampere"),
+        (("pack_power", "sign"), "discharge_positive"),
+        (("pack_power", "origin"), "native_observation"),
+        (("pack_power", "evidence"), "one_input"),
+        (("operating", "target"), "storage.status.protection"),
+        (("operating", "frame"), "0x312"),
+        (("operating", "source"), "system_state"),
+        (("operating", "mask"), "0x000F"),
+        (("operating", "mapping_basis"), "inferred"),
+        (("operating", "symbols", "0"), "storage.status.operating.standby"),
+        (("operating", "symbols", "1"), "storage.status.operating.active"),
+        (("operating", "symbols", "2"), None),
+        (("operating", "symbols", "3"), None),
+        (("conditions", "frame"), "0x313"),
+        (("conditions", "named_bits_order"), "0_to_7"),
+        (("conditions", "set_when"), "any_bit_set"),
+        (("conditions", "clear_when"), "admitted_or_missing_frame"),
+        (("conditions", "clear_scope"), "until_next_frame"),
+        (("conditions", "protection", "target"), "storage.status.alarm"),
+        (("conditions", "protection", "set"), "storage.status.protection.clear"),
+        (("conditions", "protection", "clear"), "storage.status.protection.active"),
+        (("conditions", "protection", "named_bits_by_byte", "0", 0), None),
+        (("conditions", "protection", "named_bits_by_byte", "1", 7), "other protection"),
+        (("conditions", "warning", "target"), "storage.status.alarm"),
+        (("conditions", "warning", "set"), "storage.status.warning.clear"),
+        (("conditions", "warning", "clear"), "storage.status.warning.present"),
+        (("conditions", "warning", "named_bits_by_byte", "2", 2), "other warning"),
+        (("conditions", "warning", "named_bits_by_byte", "3", 7), None),
+    )
+
+    def replace(document, path, value):
+        parent = document["qualified_observations"]
+        for key in path[:-1]:
+            parent = parent[key]
+        parent[path[-1]] = value
+
+    for path, value in mutations:
+        reject(lambda document: replace(document, path, value), "qualified_observations")
+    print(f"qualified observations: all {len(mutations)} record mutations rejected")
+
+
+def test_qualified_observation_catalog_target():
+    """The signed product must still target a pack quantity in the live catalog."""
+    document = gate.load()
+    for path, value in (
+        (("value_kind",), "symbol"),
+        (("subject", "kind"), "resource.storage_interface"),
+        (("subject", "dimension", "id"), "storage.dimension.interface"),
+    ):
+        catalog = gate.catalog_document()
+        fact = next(item for item in catalog["elements"] if item["ref"]["id"] == "storage.pack.power")
+        parent = fact["attributes"]
+        for key in path[:-1]:
+            parent = parent[key]
+        parent[path[-1]] = value
+        try:
+            gate.validate_contract(document, catalog)
+        except ValueError as exc:
+            if str(exc) != "qualified_observation_target":
+                raise
+        else:
+            raise AssertionError(f"catalog target drift accepted at {path}")
+    print("qualified observation catalog target drift: REJECTED")
+
+
 def test_page_rows_follow_record():
-    """A page row whose disposition, element or conversion drifts from the record is refused."""
+    """Refuse page rows that drift from the record's fields or named bits."""
     original = gate.DOC.read_text(encoding="utf-8")
     drifts = (
         ("| `percent_over_100` | `not_admitted` | Hypothesis |", "| `percent_over_100` | `mapped` | Hypothesis |"),
         ("| `pack_voltage` | `0x313` | `storage.pack.voltage` |", "| `pack_voltage` | `0x313` | `storage.pack.current` |"),
         ("| `minimum_cell_voltage` | `0x1806` | `storage.cell.voltage_minimum` | `cell` | slot=module_source | `millivolt_to_volt` |",
          "| `minimum_cell_voltage` | `0x1806` | `storage.cell.voltage_minimum` | `cell` | slot=module_source | `identity` |"),
+        ("| Warning | 2 | discharge over-current, charge over-current, reserved,",
+         "| Warning | 2 | discharge over-current, reserved, charge over-current,"),
     )
     with tempfile.TemporaryDirectory() as scratch:
         for before, after in drifts:
@@ -321,6 +402,8 @@ def main():
     test_conversions_and_package_e()
     test_module_source_is_not_pack()
     test_waiting_current_limit_stays_off_the_pack_fact()
+    test_qualified_observations()
+    test_qualified_observation_catalog_target()
     test_page_rows_follow_record()
     print("can storage mapping mutations: PASS")
 

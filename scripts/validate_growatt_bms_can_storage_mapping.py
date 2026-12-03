@@ -260,11 +260,81 @@ ROWS = (
 TOP = {
     "contract", "mapping_id", "pack", "status", "native_contract", "identity", "graph",
     "unstated_relations", "lifecycle", "unsupported", "package_e_elements", "profiles", "field_rules",
+    "qualified_observations",
 }
 FIELD_ORDER = (
     "source", "frame", "native_unit", "element", "dimension", "qualifiers", "conversion",
     "disposition", "grade", "subject_kind", "measurement_point", "loss", "emitted", "package_e", "reason",
 )
+QUALIFIED_OBSERVATIONS = {
+    "profile": "v1_04",
+    "dimension": "storage.dimension.pack",
+    "retain_native": True,
+    "pack_power": {
+        "target": "storage.pack.power",
+        "frame": "0x313",
+        "inputs": ["pack_voltage", "pack_current"],
+        "input_scope": "same_frame",
+        "missing_input": "withhold_new_result",
+        "operation": "multiply",
+        "unit": "unit.watt",
+        "sign": "charge_positive",
+        "origin": "derived",
+        "evidence": "both_inputs_and_frame",
+    },
+    "operating": {
+        "target": "storage.status.operating",
+        "frame": "0x311",
+        "source": "status_word",
+        "mask": "0x0003",
+        "mapping_basis": "declared",
+        "symbols": {
+            "0": None,
+            "1": "storage.status.operating.standby",
+            "2": "storage.status.operating.active",
+            "3": "storage.status.operating.active",
+        },
+    },
+    "conditions": {
+        "frame": "0x312",
+        "named_bits_order": "7_to_0",
+        "set_when": "any_named_bit_set",
+        "clear_when": "all_named_bits_clear_in_admitted_frame",
+        "clear_scope": "frame_observation_time_only",
+        "protection": {
+            "target": "storage.status.protection",
+            "set": "storage.status.protection.active",
+            "clear": "storage.status.protection.clear",
+            "named_bits_by_byte": {
+                "0": [
+                    "discharge over-current", "charge over-current", "short-circuit discharge",
+                    "cell over-voltage", "cell under-voltage", "module over-voltage",
+                    "module under-voltage", "soft-start failure",
+                ],
+                "1": [
+                    "discharge over-temperature", "charge over-temperature", "discharge under-temperature",
+                    "charge under-temperature", "system error", "delta-voltage failure", None, None,
+                ],
+            },
+        },
+        "warning": {
+            "target": "storage.status.warning",
+            "set": "storage.status.warning.present",
+            "clear": "storage.status.warning.clear",
+            "named_bits_by_byte": {
+                "2": [
+                    "discharge over-current", "charge over-current", None, "cell over-voltage",
+                    "cell under-voltage", "module over-voltage", "module under-voltage", None,
+                ],
+                "3": [
+                    "discharge over-temperature", "charge over-temperature", "discharge under-temperature",
+                    "charge under-temperature", None, "delta-voltage failure", "warning before shutdown",
+                    "internal communication failure",
+                ],
+            },
+        },
+    },
+}
 
 
 def fail(code):
@@ -485,6 +555,7 @@ def document():
         "lifecycle": LIFECYCLE,
         "unsupported": UNSUPPORTED,
         "package_e_elements": [dict(item) for item in PACKAGE_E],
+        "qualified_observations": QUALIFIED_OBSERVATIONS,
         "profiles": build_profiles(index),
         "field_rules": build_field_rules(index),
     }
@@ -602,6 +673,33 @@ def check_module_source(got):
                 fail("module_source_emitted_as_pack")
 
 
+def check_qualified_observations(got, index):
+    qualified = got["qualified_observations"]
+    if qualified != QUALIFIED_OBSERVATIONS or qualified["retain_native"] is not True:
+        fail("qualified_observations")
+    targets = (
+        (qualified["pack_power"], "quantity"),
+        (qualified["operating"], "symbol"),
+        (qualified["conditions"]["protection"], "symbol"),
+        (qualified["conditions"]["warning"], "symbol"),
+    )
+    for rule, value_kind in targets:
+        fact = index.facts.get(rule["target"], {})
+        subject = fact.get("subject", {})
+        if (fact.get("value_kind") != value_kind or subject.get("kind") != "resource.battery_pack"
+                or subject.get("dimension", {}).get("id") != qualified["dimension"]):
+            fail("qualified_observation_target")
+
+
+def named_bit_rows(conditions):
+    rows = []
+    for name in ("protection", "warning"):
+        for offset, bits in sorted(conditions[name]["named_bits_by_byte"].items()):
+            names = ", ".join(bit or "reserved" for bit in bits)
+            rows.append(f"| {name.capitalize()} | {offset} | {names} |")
+    return rows
+
+
 def page_row(field):
     """The page table row for one published field."""
     named = field["element"] if field["element"] is not None else field["reason"]
@@ -617,7 +715,7 @@ def page_row(field):
 
 
 def check_page(got):
-    """The page names the four conversions, and each profile table repeats the record row for row."""
+    """The page repeats the field and named bit tables from the record."""
     text = DOC.read_text(encoding="utf-8")
     required = ["3 600 000", "273.15", "ampere-hour", "Proven", "Hypothesis", "Unknown", *SELECTORS, *SELECTORS.values()]
     required.extend(item["element"] for item in PACKAGE_E)
@@ -635,6 +733,10 @@ def check_page(got):
         table = [line for line in body.splitlines() if line.startswith("| `")]
         if table != [page_row(field) for field in profile["fields"]]:
             fail("page")
+    bit_table = [line for line in sections["v1_04"].splitlines()
+                 if line.startswith(("| Protection |", "| Warning |"))]
+    if bit_table != named_bit_rows(got["qualified_observations"]["conditions"]):
+        fail("page_named_bits")
 
 
 def validate_contract(got, catalog=None):
@@ -653,6 +755,7 @@ def validate_contract(got, catalog=None):
     index = graph_rules.Index(catalog)
     check_profiles(got, index)
     check_blocks(got, catalog, index)
+    check_qualified_observations(got, index)
 
 
 def validate_file(path):

@@ -142,6 +142,57 @@ Selector `growatt.bms.low_voltage.can.v1_04`. The caller selects this profile. I
 | `minimum_cell_voltage` | `0x319` | `storage.cell.voltage_minimum` | `cell` | none | `millivolt_to_volt` | `mapped` | Proven |
 | `chemistry` | `0x319` | `storage.attribute.chemistry` | `pack` | none | `none` | `waiting` | Proven |
 
+### Qualified pack observations
+
+These observations apply to admitted `v1_04` frames on the existing pack
+dimension. The mapping is qualified for this profile. Physical qualification
+is separate. Retain the source frame, decoded native fields and observation
+time, including status and reserved bits.
+
+`storage.pack.power` is the voltage in volts multiplied by the signed current
+in amperes from the same `0x313` frame. The result is in watts, positive for
+charging and negative for discharging. Mark its origin `derived` and retain
+references to both input observations and their common frame. If either operand
+is unavailable, withhold a new result. A retained input from a different frame
+cannot supply the missing operand. Any permitted last-known-good power keeps
+its original evidence and observation time.
+
+The declared crosswalk for `storage.status.operating` uses bits 0–1 of the
+`0x311` status word. Charging (`2`) and discharging (`3`) both map to
+`storage.status.operating.active`. Standby (`1`) maps to
+`storage.status.operating.standby`. Soft-starting (`0`) stays native only. The
+declaration qualifies the crosswalk. Each projected value still needs evidence
+from its own admitted frame.
+
+For `0x312`, the named bits below are listed from bit 7 to bit 0. Byte
+offsets are zero-based, and “reserved” entries stay native only.
+
+| Condition | Byte offset | Bit names, 7 through 0 |
+| --- | --- | --- |
+| Protection | 0 | discharge over-current, charge over-current, short-circuit discharge, cell over-voltage, cell under-voltage, module over-voltage, module under-voltage, soft-start failure |
+| Protection | 1 | discharge over-temperature, charge over-temperature, discharge under-temperature, charge under-temperature, system error, delta-voltage failure, reserved, reserved |
+| Warning | 2 | discharge over-current, charge over-current, reserved, cell over-voltage, cell under-voltage, module over-voltage, module under-voltage, reserved |
+| Warning | 3 | discharge over-temperature, charge over-temperature, discharge under-temperature, charge under-temperature, reserved, delta-voltage failure, warning before shutdown, internal communication failure |
+
+If any named protection bit is set, publish `storage.status.protection.active`.
+If any named warning bit is set, publish `storage.status.warning.present`.
+When all named bits in a group are clear in an admitted frame, its symbol is
+`storage.status.protection.clear` or `storage.status.warning.clear` for that
+frame's observation time only. A missing or rejected frame supplies no clear
+value. Retained clear evidence describes only its original frame and makes no
+current battery-health claim. There is no `storage.status.alarm` mapping.
+
+### Device-reported limits
+
+The `0x311` charge-voltage limit (V) and charge and discharge current limits
+(A) describe what the battery permits at its interface. The available Huawei
+storage contracts describe measured bus voltage/current and storage-system
+power ceilings in watts. None establishes a comparable battery-reported
+interface ceiling in volts or amperes. All three native fields therefore stay
+available without a catalog binding. The existing pack current-limit facts
+have a different subject dimension. Operator-set charge and discharge power
+targets are separate from the battery-reported limits.
+
 ## pcs_standard
 
 Selector `growatt.bms.low_voltage.can.pcs.standard`. The caller selects this profile. It does not select any other profile.
