@@ -339,6 +339,40 @@ def test_qualified_observations():
     print(f"qualified observations: all {len(mutations)} record mutations rejected")
 
 
+def test_qualified_native_evidence():
+    """The qualified frames cite the named native edition and its evidence pages."""
+    evidence = gate.load()["qualified_observations"].get("native_evidence")
+    assert evidence is not None, "qualified observations lack native evidence"
+    assert evidence["revision"] == "V1.04 Rev_04"
+    assert evidence["frame_pages"] == {"0x311": 4, "0x312": 5, "0x313": 6}
+    reject(lambda document: document["qualified_observations"].pop("native_evidence"), "qualified_observations")
+    for key, value in (
+        ("contract", ""),
+        ("revision", "V1.08"),
+        ("revision_source", ""),
+        ("frame_pages", {"0x311": 4, "0x313": 6}),
+    ):
+        reject(lambda document: document["qualified_observations"]["native_evidence"].update({key: value}),
+               "qualified_observations")
+
+
+def test_qualified_symbol_losses():
+    """Each status crosswalk declares loss and cannot claim symbol-only recovery."""
+    for path in (("operating",), ("conditions", "protection"), ("conditions", "warning")):
+        def crosswalk(document):
+            rule = document["qualified_observations"]
+            for key in path:
+                rule = rule[key]
+            return rule
+
+        losses = crosswalk(gate.load()).get("loss")
+        assert losses and losses[0]["kind"] == "symbol", f"{path} lacks symbol loss"
+        assert losses[0]["reversible"] is False
+        reject(lambda document: crosswalk(document).pop("loss"), "qualified_observations")
+        for key, value in (("kind", "unit"), ("reversible", True), ("reversible", 0), ("description", "")):
+            reject(lambda document: crosswalk(document)["loss"][0].update({key: value}), "qualified_observations")
+
+
 def test_qualified_observation_catalog_target():
     """The signed product must still target a pack quantity in the live catalog."""
     document = gate.load()
@@ -364,9 +398,12 @@ def test_qualified_observation_catalog_target():
 
 
 def test_page_rows_follow_record():
-    """Refuse page rows that drift from the record's fields or named bits."""
+    """Refuse drift in the page's native citations, fields or named bits."""
     original = gate.DOC.read_text(encoding="utf-8")
+    evidence = gate.load()["qualified_observations"]["native_evidence"]
     drifts = (
+        (evidence["contract"], "https://example.invalid/native-contract"),
+        (evidence["revision_source"], "https://example.invalid/revision-source"),
         ("| `percent_over_100` | `not_admitted` | Hypothesis |", "| `percent_over_100` | `mapped` | Hypothesis |"),
         ("| `pack_voltage` | `0x313` | `storage.pack.voltage` |", "| `pack_voltage` | `0x313` | `storage.pack.current` |"),
         ("| `minimum_cell_voltage` | `0x1806` | `storage.cell.voltage_minimum` | `cell` | slot=module_source | `millivolt_to_volt` |",
@@ -403,6 +440,8 @@ def main():
     test_module_source_is_not_pack()
     test_waiting_current_limit_stays_off_the_pack_fact()
     test_qualified_observations()
+    test_qualified_native_evidence()
+    test_qualified_symbol_losses()
     test_qualified_observation_catalog_target()
     test_page_rows_follow_record()
     print("can storage mapping mutations: PASS")

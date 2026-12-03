@@ -270,6 +270,12 @@ QUALIFIED_OBSERVATIONS = {
     "profile": "v1_04",
     "dimension": "storage.dimension.pack",
     "retain_native": True,
+    "native_evidence": {
+        "contract": "https://github.com/Project-Helianthus/helianthus-docs-canbus/blob/main/protocols/growatt/low-voltage-bms-can-v104.md",
+        "revision": "V1.04 Rev_04",
+        "revision_source": "https://www.amosplanet.org/wp-content/uploads/2022/04/Growatt-BMS-CAN-Bus-protocol-low-voltage-V1.04-1.pdf",
+        "frame_pages": {"0x311": 4, "0x312": 5, "0x313": 6},
+    },
     "pack_power": {
         "target": "storage.pack.power",
         "frame": "0x313",
@@ -294,6 +300,12 @@ QUALIFIED_OBSERVATIONS = {
             "2": "storage.status.operating.active",
             "3": "storage.status.operating.active",
         },
+        "loss": [{
+            "kind": "symbol",
+            "reversible": False,
+            "description": "Active collapses charging and discharging. "
+                           "Recover the exact state from the status word of the original admitted frame.",
+        }],
     },
     "conditions": {
         "frame": "0x312",
@@ -316,6 +328,12 @@ QUALIFIED_OBSERVATIONS = {
                     "charge under-temperature", "system error", "delta-voltage failure", None, None,
                 ],
             },
+            "loss": [{
+                "kind": "symbol",
+                "reversible": False,
+                "description": "Active collapses all nonzero patterns of named protection bits. "
+                               "Recover the exact pattern from bytes 0 and 1 of the original admitted frame.",
+            }],
         },
         "warning": {
             "target": "storage.status.warning",
@@ -332,6 +350,12 @@ QUALIFIED_OBSERVATIONS = {
                     "internal communication failure",
                 ],
             },
+            "loss": [{
+                "kind": "symbol",
+                "reversible": False,
+                "description": "Present collapses all nonzero patterns of named warning bits. "
+                               "Recover the exact pattern from bytes 2 and 3 of the original admitted frame.",
+            }],
         },
     },
 }
@@ -684,6 +708,8 @@ def check_qualified_observations(got, index):
         (qualified["conditions"]["warning"], "symbol"),
     )
     for rule, value_kind in targets:
+        if value_kind == "symbol" and rule["loss"][0]["reversible"] is not False:
+            fail("qualified_observations")
         fact = index.facts.get(rule["target"], {})
         subject = fact.get("subject", {})
         if (fact.get("value_kind") != value_kind or subject.get("kind") != "resource.battery_pack"
@@ -715,10 +741,12 @@ def page_row(field):
 
 
 def check_page(got):
-    """The page repeats the field and named bit tables from the record."""
+    """The page repeats the evidence citations, field and named bit tables."""
     text = DOC.read_text(encoding="utf-8")
     required = ["3 600 000", "273.15", "ampere-hour", "Proven", "Hypothesis", "Unknown", *SELECTORS, *SELECTORS.values()]
     required.extend(item["element"] for item in PACKAGE_E)
+    evidence = got["qualified_observations"]["native_evidence"]
+    required.extend((evidence["revision"], f"({evidence['contract']})", f"({evidence['revision_source']})"))
     for item in required:
         if re.search(r"(?<![A-Za-z0-9_])" + re.escape(item) + r"(?![A-Za-z0-9_])", text) is None:
             fail("page")

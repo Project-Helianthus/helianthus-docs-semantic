@@ -149,6 +149,13 @@ dimension. The mapping is qualified for this profile. Physical qualification
 is separate. Retain the source frame, decoded native fields and observation
 time, including status and reserved bits.
 
+The native contract covers the frame layout and status interpretation. The
+cited protocol edition is V1.04 Rev_04, page 4 for the `0x311` operating
+state, page 5 for the `0x312` bit assignments, and page 6 for the `0x313`
+measurements. The charge-positive sign below is the qualified mapping convention.
+[Native CAN contract](https://github.com/Project-Helianthus/helianthus-docs-canbus/blob/main/protocols/growatt/low-voltage-bms-can-v104.md),
+[V1.04 Rev_04 protocol document](https://www.amosplanet.org/wp-content/uploads/2022/04/Growatt-BMS-CAN-Bus-protocol-low-voltage-V1.04-1.pdf)
+
 `storage.pack.power` is the voltage in volts multiplied by the signed current
 in amperes from the same `0x313` frame. The result is in watts, positive for
 charging and negative for discharging. Mark its origin `derived` and retain
@@ -181,6 +188,12 @@ When all named bits in a group are clear in an admitted frame, its symbol is
 frame's observation time only. A missing or rejected frame supplies no clear
 value. Retained clear evidence describes only its original frame and makes no
 current battery-health claim. There is no `storage.status.alarm` mapping.
+
+The three status mappings declare `symbol` loss with `reversible: false`.
+Operating `active` loses the distinction between charging and discharging.
+Protection `active` and warning `present` lose which named bits were set.
+Exact native recovery requires the original admitted frame's status word or
+the corresponding protection or warning bytes.
 
 ### Device-reported limits
 
