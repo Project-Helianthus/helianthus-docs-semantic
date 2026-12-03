@@ -394,7 +394,11 @@ class Repo:
         self.write_json("vec/diag.json", {"fields": {"kept": "1"}, "inputs": {}, "selectors": selector_map(diag, DIAG)})
         self.write_json("vec/native.json", {"average_c": "25.0"})
         self.write_json("vec/new-native.json", {
-            "fields": {"native.average_c": "25.0"},
+            "fields": {
+                "native.average_c": "25.0",
+                "native.note": "  sample reading  ",
+                "native.words": ["first", "second"],
+            },
             "inputs": INPUTS, "selectors": selector_map(meas, MEAS),
         })
         self.write_json("vec/binding.json", {"key": "temperature", "subject": "average", "value": "298.15"})
@@ -2803,12 +2807,22 @@ func TestUnaccounted(t *testing.T) {
         dest = self.repo.private_dest()
         witness = """package dest
 
-import "testing"
+import (
+    "encoding/json"
+    "os"
+    "testing"
+)
 
 func TestNewBinding(t *testing.T) {
+    var pins map[string]string
+    if err := json.Unmarshal([]byte(os.Getenv("MANIFEST_PINNED_FIELDS")), &pins); err != nil {
+        t.Fatal(err)
+    }
     t.Log("MANIFEST_RESULT case=new-binding-case row=new-binding assertion=new-binding-assert")
     t.Log("MANIFEST_INPUT raw=020001000300 qualifiers=header clock=t0 state=idle")
     t.Log("MANIFEST_FIELD field=native.average_c expected=25.0 observed=25.0")
+    t.Logf(`MANIFEST_FIELD {"field":"native.words","expected":%s,"observed":["first", "second"]}`, pins["native.words"])
+    t.Log(`MANIFEST_FIELD {"field":"native.note","expected":"  sample reading  ","observed":"  sample reading  "}`)
     t.Log("MANIFEST_FIELD field=binding.key expected=temperature observed=temperature")
     t.Log("MANIFEST_FIELD field=binding.subject expected=average observed=average")
     t.Log("MANIFEST_FIELD field=binding.value expected=298.15 observed=298.15")
@@ -2819,6 +2833,21 @@ func TestNewBinding(t *testing.T) {
         self.assert_ok(compared)
         self.assertIn("field=native.average_c expected=25.0 observed=25.0", compared.stdout)
         self.assertIn("field=binding.value expected=298.15 observed=298.15", compared.stdout)
+        self.assertIn('field=native.words expected=["first","second"] observed=["first","second"]', compared.stdout)
+        self.assertIn("field=native.note expected=  sample reading   observed=  sample reading  ", compared.stdout)
+        for original, replacement, field in (
+            ('"observed":["first", "second"]', '"observed":["first", "wrong"]', "native.words"),
+            ('"observed":"  sample reading  "', '"observed":"  sample reading "', "native.note"),
+        ):
+            with self.subTest(field=field):
+                plant(dest, Path(path).name, witness.replace(original, replacement))
+                self.assert_fail(self.repo.compare(row, dest), f"field={field}", "result=fail")
+        wrong_array = witness.replace('"observed":["first", "second"]', '"observed":["first", "wrong"]').replace(
+            'pins["native.words"])', '`["first","wrong"]`)'
+        )
+        plant(dest, Path(path).name, wrong_array)
+        self.assert_fail(self.repo.compare(row, dest), 'expected=["first","wrong"] observed=["first","wrong"]', "result=fail")
+        self.assert_ok(self.repo.check(row))
         for field, value in (
             ("native.average_c", "25.0"), ("binding.key", "temperature"),
             ("binding.subject", "average"), ("binding.value", "298.15"),
