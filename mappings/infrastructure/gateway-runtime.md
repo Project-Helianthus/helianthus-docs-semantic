@@ -71,7 +71,6 @@ zero, or a healthy state. No implemented Infrastructure field is verified here.
 | `infrastructure.status.readiness` | Unknown / unsupported | No qualified electrical state observation; runtime state is not electrical state. |
 | `infrastructure.status.breaker` | Unknown / unsupported | No qualified electrical state observation; runtime state is not electrical state. |
 | `infrastructure.status.fault` | Unknown / unsupported | No qualified electrical state observation; runtime state is not electrical state. |
-| `infrastructure.status.interlock` | Unknown / unsupported | No qualified electrical state observation; runtime state is not electrical state. |
 | `infrastructure.dimension.site` | Unknown / unsupported | No evidenced electrical asset identity or dimension binding. |
 | `infrastructure.dimension.grid_connection` | Unknown / unsupported | No evidenced electrical asset identity or dimension binding. |
 | `infrastructure.dimension.feeder` | Unknown / unsupported | No evidenced electrical asset identity or dimension binding. |

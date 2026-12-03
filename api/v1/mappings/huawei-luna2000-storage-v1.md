@@ -289,9 +289,9 @@ quantity is evidenced.
 
 ## Control-adjacent items
 
-The charge and discharge power limits, the interlock, working modes, schedules,
+The charge and discharge power limits, working modes, schedules,
 remote dispatch and every write are withheld or unsupported. `storage.limit.charge_power`,
-`storage.limit.discharge_power`, `storage.status.interlock`,
+`storage.limit.discharge_power`,
 `storage.operation.set_charge_limit` and `storage.operation.set_discharge_limit`
 are never requested by this gate. No authority, acknowledgement, readback, retry
 or route exists, and a request for one is rejected with `unsupported_or_withheld`.
@@ -322,7 +322,7 @@ generation-fenced.
 | `STG-NEG-004-asset-missing` | A blank asset identifier fails closed. |
 | `STG-NEG-005-lifecycle-missing` | The source epoch is required. |
 | `STG-NEG-006-live-qualified` | A live qualification requires a revision of this gate. |
-| `STG-NEG-007-charge-limit-operation` | The gate has no limit, interlock, route or authority. |
+| `STG-NEG-007-charge-limit-operation` | The gate has no limit, route or authority. |
 | `STG-NEG-008-ampere-hour-to-kilowatt-hour` | Capacity is never converted to energy units. |
 | `STG-NEG-009-limit-item-requested` | A control-adjacent item is not requestable. |
 | `STG-NEG-010-error-precedence` | The first error of the precedence list is reported. |

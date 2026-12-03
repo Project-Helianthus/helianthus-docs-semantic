@@ -625,7 +625,6 @@
     "calibration_control_adjacent_fields",
     "writable_ranges",
     "charge_discharge_limits",
-    "interlock",
     "authority",
     "write_operations",
     "acknowledgement",

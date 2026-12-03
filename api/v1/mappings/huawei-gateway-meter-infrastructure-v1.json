@@ -172,7 +172,7 @@
     {"native_id": "sun2000_inverter_exposed_meter_group_refused", "gateway_path": "sun2000_m3", "native": null, "grade": "proven", "disposition": {"outcome": "withheld", "reason": "infrastructure.reason.refused_on_family"}},
     {"native_id": "profile_meter_groups", "gateway_path": "sun2000_profiles", "native": null, "grade": "unknown", "disposition": {"outcome": "withheld", "reason": "infrastructure.reason.profile_withholds_meter"}}
   ],
-  "unsupported": ["role_inference", "direction_split_without_a_stated_sign", "mixed_sign_references", "meter_identity", "connection_readiness_breaker_fault_interlock_state", "gateway_runtime_state_as_electrical_state", "write_operations", "acknowledgement", "readback", "retry", "control_routes"],
+  "unsupported": ["role_inference", "direction_split_without_a_stated_sign", "mixed_sign_references", "meter_identity", "connection_readiness_breaker_fault_state", "gateway_runtime_state_as_electrical_state", "write_operations", "acknowledgement", "readback", "retry", "control_routes"],
   "projection": {
     "target": "SemReg_infrastructure_projection",
     "requested_items": [

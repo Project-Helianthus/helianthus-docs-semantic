@@ -108,7 +108,7 @@ PINS = {
 LOSS_KINDS = {"unit", "range", "precision", "time", "symbol", "provenance", "identity", "capability", "operation", "policy"}
 ERROR_PRECEDENCE = ["native_evidence_missing", "revision_or_unit_or_slice_invalid", "identity_missing_or_invalid", "lifecycle_missing", "mapping_unqualified", "unsupported_or_withheld"]
 OPAQUE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@-]*$")
-UNSUPPORTED = ["pack_power", "state_of_health", "cell_temperature_meaning", "pack_module_cell_string_topology", "repeated_pack_identity", "warning_error_company_status", "extension_words", "calibration_control_adjacent_fields", "writable_ranges", "charge_discharge_limits", "interlock", "authority", "write_operations", "acknowledgement", "readback", "retry", "control_routes"]
+UNSUPPORTED = ["pack_power", "state_of_health", "cell_temperature_meaning", "pack_module_cell_string_topology", "repeated_pack_identity", "warning_error_company_status", "extension_words", "calibration_control_adjacent_fields", "writable_ranges", "charge_discharge_limits", "authority", "write_operations", "acknowledgement", "readback", "retry", "control_routes"]
 
 
 def load():

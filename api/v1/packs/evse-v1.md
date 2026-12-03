@@ -10,7 +10,7 @@ is an exact `DefinitionRef` owned by this PackRef.
 
 The catalog declares electrical phase measurements, session and lifetime energy
 counters, advertised/configured/allocated/actual current limits, and connection,
-charging, readiness, fault, and interlock facts.
+charging, readiness, and fault facts.
 `evse.limit.allocated_current_phase` is in ampere on the phase dimension, with
 the same bounds as `evse.limit.allocated_current`. The two facts stay
 distinct: the connector allocation remains on the connector dimension, and
@@ -107,7 +107,6 @@ evse.limit.allocated_current       evse.limit.actual_current
 evse.limit.allocated_current_phase
 evse.status.connection             evse.status.charging
 evse.status.readiness              evse.status.fault
-evse.status.interlock
 evse.dimension.asset               evse.dimension.evse
 evse.dimension.connector           evse.dimension.phase
 evse.dimension.session             evse.dimension.meter

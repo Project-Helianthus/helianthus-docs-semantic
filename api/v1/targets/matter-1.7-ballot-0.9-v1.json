@@ -1082,59 +1082,6 @@
           "id": "helianthus.pack.evse",
           "version": "1.0.0"
         },
-        "id": "evse.status.interlock",
-        "version": "1.0.0"
-      },
-      "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
-      "loss": [
-        {
-          "kind": "policy",
-          "source_items": [
-            "evse.status.interlock"
-          ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
-          "reversible": false
-        }
-      ],
-      "source": {
-        "kernel_contract": "helianthus.semantic.kernel/v1",
-        "requested": {
-          "kind": "fact",
-          "item_id": "evse.status.interlock",
-          "item_version": "1.0.0"
-        },
-        "revision_binding": {
-          "snapshot_id": "exact_input_snapshot",
-          "revisions": "exact_input_revisions"
-        },
-        "fact_keys": [
-          {
-            "pack_id": "helianthus.pack.evse",
-            "pack_version": "1.0.0",
-            "fact_id": "evse.status.interlock",
-            "dimensions": {
-              "mode": "exact_runtime_fact_key",
-              "definition": {
-                "pack": {
-                  "id": "helianthus.pack.evse",
-                  "version": "1.0.0"
-                },
-                "id": "evse.dimension.connector",
-                "version": "1.0.0"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "ref": {
-        "pack": {
-          "id": "helianthus.pack.evse",
-          "version": "1.0.0"
-        },
         "id": "evse.status.readiness",
         "version": "1.0.0"
       },
@@ -2504,59 +2451,6 @@
                   "version": "1.0.0"
                 },
                 "id": "infrastructure.dimension.site",
-                "version": "1.0.0"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "ref": {
-        "pack": {
-          "id": "helianthus.pack.infrastructure",
-          "version": "1.0.0"
-        },
-        "id": "infrastructure.status.interlock",
-        "version": "1.0.0"
-      },
-      "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
-      "loss": [
-        {
-          "kind": "policy",
-          "source_items": [
-            "infrastructure.status.interlock"
-          ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
-          "reversible": false
-        }
-      ],
-      "source": {
-        "kernel_contract": "helianthus.semantic.kernel/v1",
-        "requested": {
-          "kind": "fact",
-          "item_id": "infrastructure.status.interlock",
-          "item_version": "1.0.0"
-        },
-        "revision_binding": {
-          "snapshot_id": "exact_input_snapshot",
-          "revisions": "exact_input_revisions"
-        },
-        "fact_keys": [
-          {
-            "pack_id": "helianthus.pack.infrastructure",
-            "pack_version": "1.0.0",
-            "fact_id": "infrastructure.status.interlock",
-            "dimensions": {
-              "mode": "exact_runtime_fact_key",
-              "definition": {
-                "pack": {
-                  "id": "helianthus.pack.infrastructure",
-                  "version": "1.0.0"
-                },
-                "id": "infrastructure.dimension.circuit",
                 "version": "1.0.0"
               }
             }
@@ -5713,59 +5607,6 @@
                   "version": "1.1.0"
                 },
                 "id": "storage.dimension.pack",
-                "version": "1.1.0"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "ref": {
-        "pack": {
-          "id": "helianthus.pack.storage",
-          "version": "1.1.0"
-        },
-        "id": "storage.status.interlock",
-        "version": "1.1.0"
-      },
-      "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
-      "loss": [
-        {
-          "kind": "policy",
-          "source_items": [
-            "storage.status.interlock"
-          ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
-          "reversible": false
-        }
-      ],
-      "source": {
-        "kernel_contract": "helianthus.semantic.kernel/v1",
-        "requested": {
-          "kind": "fact",
-          "item_id": "storage.status.interlock",
-          "item_version": "1.1.0"
-        },
-        "revision_binding": {
-          "snapshot_id": "exact_input_snapshot",
-          "revisions": "exact_input_revisions"
-        },
-        "fact_keys": [
-          {
-            "pack_id": "helianthus.pack.storage",
-            "pack_version": "1.1.0",
-            "fact_id": "storage.status.interlock",
-            "dimensions": {
-              "mode": "exact_runtime_fact_key",
-              "definition": {
-                "pack": {
-                  "id": "helianthus.pack.storage",
-                  "version": "1.1.0"
-                },
-                "id": "storage.dimension.interface",
                 "version": "1.1.0"
               }
             }

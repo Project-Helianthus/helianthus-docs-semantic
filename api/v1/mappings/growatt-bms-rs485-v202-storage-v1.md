@@ -171,7 +171,7 @@ each row names that missing definition rather than a substituted fact. A joule
 capacity is not derived from an ampere-hour capacity. Counters retain the
 reset/wrap loss and never infer a reset.
 
-There is no charge/discharge limit, interlock, authority, write, acknowledgement,
+There is no charge/discharge limit, authority, write, acknowledgement,
 readback, retry, or control route. `outbound_allowed=false` grants no operation.
 
 ## Later consumer cutover

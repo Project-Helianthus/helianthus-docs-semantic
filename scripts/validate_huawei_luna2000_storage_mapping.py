@@ -126,8 +126,8 @@ READS = {read: nid for nid, source, read in INVENTORY if read}
 RUNTIME_REASONS = {"storage.reason.battery_group_not_read", "storage.reason.zero_word_is_not_a_battery_value", "storage.reason.battery_group_exception_no_negation"}
 PRIMARY_REASON = "storage.reason.no_admitted_battery_profile"
 REQUESTED = ["storage.energy.charged", "storage.energy.discharged", "storage.pack.power", "storage.state.soc", "storage.status.operating"]
-NEVER_REQUESTED = ["storage.limit.charge_power", "storage.limit.discharge_power", "storage.status.interlock", "storage.operation.set_charge_limit", "storage.operation.set_discharge_limit"]
-UNSUPPORTED = ["rated_capacity_in_energy_units", "state_of_health", "cell_and_module_values", "charge_and_discharge_power_limits", "interlock", "working_mode_or_schedule", "remote_dispatch", "authority", "write_operations", "acknowledgement", "readback", "retry", "control_routes"]
+NEVER_REQUESTED = ["storage.limit.charge_power", "storage.limit.discharge_power", "storage.operation.set_charge_limit", "storage.operation.set_discharge_limit"]
+UNSUPPORTED = ["rated_capacity_in_energy_units", "state_of_health", "cell_and_module_values", "charge_and_discharge_power_limits", "working_mode_or_schedule", "remote_dispatch", "authority", "write_operations", "acknowledgement", "readback", "retry", "control_routes"]
 SIGNS = {"unknown_no_value_without_a_graded_sign", "positive_while_charging_negative_while_discharging"}
 COUNTERS = {"reset_wrap_and_continuity_never_inferred"}
 DOC_TOKENS = ("gateway-allocated", "operator label", "no anchor key source", "unknown, not absent", "section 15", "en-1", "unknown, never zero", "no binary floating point", "capacity in energy units is withheld", "outbound_allowed=false", "one atomic cutover", "never converted")

@@ -30,7 +30,6 @@ infrastructure.accuracy.range_minimum_active_power
 infrastructure.accuracy.range_maximum_active_power
 infrastructure.status.connection          infrastructure.status.readiness
 infrastructure.status.breaker             infrastructure.status.fault
-infrastructure.status.interlock
 infrastructure.dimension.site
 infrastructure.dimension.grid_connection  infrastructure.dimension.feeder
 infrastructure.dimension.circuit          infrastructure.dimension.phase
@@ -74,7 +73,7 @@ The typed fields cover per-phase voltage, current, active/reactive/apparent
 power; line-to-line voltage on the line-pair dimension; grid frequency and
 power factor; direction-separated import/export active/reactive power plus
 non-directional apparent power; import/export energy counters; and connection,
-readiness, breaker, fault, and interlock state. Line-to-line voltage is
+readiness, breaker, and fault state. Line-to-line voltage is
 `infrastructure.ac.voltage_line_line` on `infrastructure.dimension.line_pair`.
 It is not the phase voltage `infrastructure.ac.voltage`, and it is not stored
 on `infrastructure.dimension.phase`. The line-pair service has a read

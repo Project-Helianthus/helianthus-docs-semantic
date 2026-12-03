@@ -12,7 +12,7 @@ VECTORS=ROOT/'api/v1/packs/storage-bms-acceptance-vectors.json'
 TABLES=ROOT/'api/v1/packs/storage-bms-contract-tables.json'
 DOCUMENT=ROOT/'api/v1/packs/storage-bms-v1.md'
 PACK={'id':'helianthus.pack.storage','version':'1.1.0'}
-COUNTS={'field_specs':106,'services':7,'capabilities':20,'relations':7,'operations':17,'effects':17,'portal_contributions':5,'events':2}
+COUNTS={'field_specs':105,'services':7,'capabilities':20,'relations':7,'operations':17,'effects':17,'portal_contributions':5,'events':2}
 TABLE_MEMBERS={'capabilities','contract','definition_index','effects','events','field_specs','operations','portal_contributions','qualifier_dimensions','relations','services','supersession'}
 RELATION_MEMBERS={'id','from','to','cardinality','order'}
 DEFINITION_GROUPS={'dimensions','fields','operations','portal','qualifier_dimensions','relations'}
@@ -21,7 +21,7 @@ PINS={'semantic_docs':'346cda9b675a03a7d1a8c886a3467eab84ce8fb2','semreg_project
 LOSS={'native_enum_bitfield','precision_range','cell_module_topology','signed_direction','aggregation_reference','counter_reset_wrap','unavailable_fields','conflicting_sources','vendor_extensions','unsupported_operations'}
 LIFECYCLE={'source_epoch','driver_generation','semantic_revision','capability_qualification','activation','generation_fencing','partial_updates','stale_unknown_evidence','last_known_good_retention'}
 OUTCOMES=['rejected','failed_no_contact','acknowledged_unverified','applied','no_effect','conflict','indeterminate']
-TABLE_SHA256='b62b56c087d70f1f40775a0e18b42f2e3a591eb390201e2a9b52cc395ad19239'
+TABLE_SHA256='a83cb1c7e3f23bab5bb1d9f0bf668b4adb5945c109bdd917c607036917975ac1'
 MEASUREMENT_QUALIFIER='storage.dimension.measurement_type'
 MEASUREMENT_SYMBOLS=['active_current','active_power','apparent_current','apparent_energy','apparent_power','electrical_energy','frequency','neutral_current','power_factor','reactive_current','reactive_energy','reactive_power','rms_current','rms_power','rms_voltage','unspecified','voltage']
 QUALIFIER_DIMENSIONS=[{'id':MEASUREMENT_QUALIFIER,'kind':'symbol','symbols':MEASUREMENT_SYMBOLS}]
@@ -41,7 +41,6 @@ ACCURACY_FIELDS={
 # The SI unit set of the unit rule in api/README.md (a working reading): a pack field declares no customary or prefixed unit.
 CANONICAL_UNITS=frozenset({'unit.ampere','unit.ampere_hour','unit.cubic_metre_per_second','unit.hertz','unit.joule','unit.kelvin','unit.pascal','unit.ratio','unit.reciprocal_second','unit.volt','unit.volt_ampere','unit.volt_ampere_reactive','unit.watt', 'unit.second', 'unit.cubic_metre', 'unit.metre', 'unit.ohm', 'unit.radian', 'unit.one', 'unit.volt_ampere_reactive_second', 'unit.volt_ampere_second', 'unit.kilogram_per_cubic_metre', 'unit.becquerel_per_cubic_metre', 'unit.kilogram_per_joule', 'unit.watt_per_square_metre', 'unit.metre_per_joule', 'unit.currency', 'unit.currency_per_joule'})
 
-INTERLOCK_FIELD={'id':'storage.status.interlock','kind':'symbol','dimension':'storage.dimension.interface','optional':True,'symbols':['storage.status.interlock.active','storage.status.interlock.clear']}
 PRECONDITIONS=['current_generation','qualified_active_capability','exact_route','authority_admitted']
 SUPERSESSION={'superseded_pack_ref':{'id':'helianthus.pack.storage','version':'1.0.0'},'operation_use':'superseded_non_implementable','reason':'required_precondition_without_source'}
 PUBLICATION={'admission':['exact_source_epoch','current_driver_generation','exact_semantic_revision','qualified_active_capability'],'stale_generation':'reject','partial_publication':'supplied_valid_only_preserve_permitted_last_known_good','withdrawal':'explicit_generation_fenced','evidence':'stale_unknown_never_promote_or_authorize','tombstone':'retained_non_actionable'}
@@ -63,7 +62,7 @@ def si_bounds(field):
 
 
 def check_plain_field(field):
-    """Boolean and text fields carry identity, kind, dimension and optionality; an accuracy fact adds its qualifier."""
+    """Boolean and text fields carry identity, kind, dimension and optionality. An accuracy fact adds its qualifier."""
     members = {'id', 'kind', 'dimension', 'optional'} | ({'qualifiers'} if field.get('id') in ACCURACY_FIELDS else set())
     if field.get('kind') not in ('boolean', 'text') or set(field) != members:
         raise ValueError('field kind')
@@ -102,7 +101,6 @@ def validate_tables(table):
  if table.get('supersession')!=SUPERSESSION: raise ValueError('supersession')
  fields=table['field_specs']
  if len({field.get('id') for field in fields})!=len(fields): raise ValueError('duplicate field')
- if fields[-1]!=INTERLOCK_FIELD: raise ValueError('interlock field')
  for field in fields:
   if field.get('optional') is not True: raise ValueError('field optionality')
   if field.get('kind')=='quantity':
@@ -121,9 +119,9 @@ def validate_tables(table):
   if not isinstance(refs,list) or [ref.get('id') for ref in refs]!=sorted(ids): raise ValueError('noncanonical DefinitionIndex order')
   if any(ref!={'pack':PACK,'id':identifier,'version':'1.1.0'} for ref,identifier in zip(refs,sorted(ids))): raise ValueError('DefinitionRef owner/version')
  cap=table['capabilities'][2]
- if cap!={'id':'storage.capability.read.interface','service':'storage.service.interface','field_ids':['storage.limit.charge_power','storage.limit.discharge_power','storage.status.interlock'],'operation':None,'binding':'qualified_current_semantic_evidence','order':30}: raise ValueError('qualified-current interface capability')
+ if cap!={'id':'storage.capability.read.interface','service':'storage.service.interface','field_ids':['storage.limit.charge_power','storage.limit.discharge_power'],'operation':None,'binding':'qualified_current_semantic_evidence','order':30}: raise ValueError('qualified-current interface capability')
  portal=table['portal_contributions'][2]
- if portal!={'id':'storage.portal.read.interface','service':'storage.service.interface','capability':'storage.capability.read.interface','fields':['storage.limit.charge_power','storage.limit.discharge_power','storage.status.interlock'],'order':30}: raise ValueError('Portal interface contribution')
+ if portal!={'id':'storage.portal.read.interface','service':'storage.service.interface','capability':'storage.capability.read.interface','fields':['storage.limit.charge_power','storage.limit.discharge_power'],'order':30}: raise ValueError('Portal interface contribution')
  effects={effect['id']:effect for effect in table['effects']}
  for operation in table['operations']:
   if operation.get('terminal_outcomes')!=OUTCOMES or operation.get('retry')!='forbidden_after_possible_side_effect_or_indeterminate': raise ValueError('kernel outcomes/no-blind-retry')
@@ -280,7 +278,7 @@ def document(data,table=None):
 def main():
  document(load())
  text=DOCUMENT.read_text()
- for token in ('storage.status.interlock.active','storage.status.interlock.clear','qualified-current','superseded','declared_by_specification','No generic contactor','unbounded maximum','no live authority','storage.energy.remaining','storage.energy.usable_capacity','storage.energy.nominal_capacity','may omit validity duration','starts counting at receipt','deactivates the setpoint','explicit zero','command execution deadline','storage.operation.set_ac_power','storage.operation.set_dc_power','storage.operation.set_pcc_power','storage.setpoint.active','storage.setpoint.duration',MEASUREMENT_QUALIFIER,*ACCURACY_FIELDS):
+ for token in ('qualified-current','superseded','declared_by_specification','No generic contactor','unbounded maximum','no live authority','storage.energy.remaining','storage.energy.usable_capacity','storage.energy.nominal_capacity','may omit validity duration','starts counting at receipt','deactivates the setpoint','explicit zero','command execution deadline','storage.operation.set_ac_power','storage.operation.set_dc_power','storage.operation.set_pcc_power','storage.setpoint.active','storage.setpoint.duration',MEASUREMENT_QUALIFIER,*ACCURACY_FIELDS):
   if token not in text: raise ValueError('document boundary')
  print('storage/BMS pack v1.1: PASS')
 if __name__=='__main__': main()

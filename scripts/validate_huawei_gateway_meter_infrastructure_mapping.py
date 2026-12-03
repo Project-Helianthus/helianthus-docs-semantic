@@ -107,7 +107,7 @@ FEEDABLE = [nid for nid, path in INVENTORY[:6]]
 PRIMARY_REASON = "infrastructure.reason.no_meter_class_contract"
 RUNTIME_REASONS = {"infrastructure.reason.answered_not_decoded", "infrastructure.reason.read_exception_no_negation"}
 REQUESTED = ["infrastructure.ac.active_power", "infrastructure.ac.current", "infrastructure.ac.power_factor", "infrastructure.ac.voltage", "infrastructure.energy.export", "infrastructure.energy.import", "infrastructure.power.export_active", "infrastructure.power.import_active"]
-UNSUPPORTED = ["role_inference", "direction_split_without_a_stated_sign", "mixed_sign_references", "meter_identity", "connection_readiness_breaker_fault_interlock_state", "gateway_runtime_state_as_electrical_state", "write_operations", "acknowledgement", "readback", "retry", "control_routes"]
+UNSUPPORTED = ["role_inference", "direction_split_without_a_stated_sign", "mixed_sign_references", "meter_identity", "connection_readiness_breaker_fault_state", "gateway_runtime_state_as_electrical_state", "write_operations", "acknowledgement", "readback", "retry", "control_routes"]
 SIGN_REFERENCES = {"positive_export", "positive_import", "not_stated"}
 DOC_TOKENS = ("gateway-configured", "unknown, never zero", "no binary floating point", "outbound_allowed=false", "one atomic cutover", "role is configuration", "no meter register is decoded",
               "section 15", "en-1", "en-8", "operator label", "unknown, not absent", "never the device that reports it")

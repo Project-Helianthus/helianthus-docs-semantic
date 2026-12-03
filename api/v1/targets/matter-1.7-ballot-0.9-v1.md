@@ -3,8 +3,8 @@
 `helianthus.gateway.matter-projection/v1` is a versioned projection contract
 for the pinned `matter.data-model` target. Its machine-readable ledger is
 [matter-1.7-ballot-0.9-v1.json](matter-1.7-ballot-0.9-v1.json), validated from
-the accepted immutable pack metadata by
-`scripts/validate_matter_17_projection_v1.py`.
+the [ballot profile pack metadata](matter-1.7-ballot-0.9-pack-metadata.json)
+by `scripts/validate_matter_17_projection_v1.py`.
 
 The target version is
 `1.7-draft-ballot-0.9+29b4768a513cf566011ab8cd60df1bc495204953`. The ledger
@@ -14,8 +14,8 @@ pins the `connectedhomeip` branch `dm-0.9-1.7` and commit
 scraper `alchemy v1.7.10+dirty`. It also pins SemReg `089ed6ae9004`, docs base
 `2b3ca78`, and the five accepted pack versions.
 
-Every accepted field, capability, and operation receives exactly one kernel-v1
-row: 88 `fact`, 32 `capability`, and 7 `operation` rows. Rows are canonically
+Each field, capability, and operation in the ballot profile receives exactly
+one kernel-v1 row for a total of 137 facts, 37 capabilities, and 7 operations. Rows are canonically
 sorted by `(pack id, pack version, definition id, definition version)`; kind
 does not create a second ordering group. Each row carries its typed kernel
 request, exact revision binding, and structured loss accounting.

@@ -71,7 +71,7 @@
     {"source": "provisional.InhibitCharging", "reason": "no_evse_inhibit_fact_and_no_state_inference"},
     {"source": "zero_timeout", "reason": "interoperability_unresolved"}
   ],
-  "unsupported": ["power", "energy", "phase", "session", "readiness", "connector_topology", "state_of_charge", "thermal", "fault", "interlock", "meter", "sender", "route", "authority", "acknowledgement_authority", "readback_authority", "retry", "live_control"],
+  "unsupported": ["power", "energy", "phase", "session", "readiness", "connector_topology", "state_of_charge", "thermal", "fault", "meter", "sender", "route", "authority", "acknowledgement_authority", "readback_authority", "retry", "live_control"],
   "projection": {
     "source_path": "modbus.v1.tesla.gen3.evse.current_limit.get",
     "error_precedence": ["profile_or_version_invalid", "identity_invalid", "source_path_invalid", "evidence_binding_invalid", "lifecycle_invalid", "unsupported_fact_or_operation"],

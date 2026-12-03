@@ -137,8 +137,8 @@
     {"native_id": "site_rated_storage_capacity", "source": "monitoring_contract_planned", "native": {"type": "U32", "gain": 1000, "unit": "kWh"}, "grade": "hypothesis", "disposition": {"outcome": "withheld", "reason": "storage.reason.no_energy_capacity_fact_in_pack"}}
   ],
   "capacity": {"energy_units": "withheld", "pack_carries": "ampere_hours_only", "conversion": "forbidden", "needs": "separate_semreg_and_pack_revision"},
-  "unsupported": ["rated_capacity_in_energy_units", "state_of_health", "cell_and_module_values", "charge_and_discharge_power_limits", "interlock", "working_mode_or_schedule", "remote_dispatch", "authority", "write_operations", "acknowledgement", "readback", "retry", "control_routes"],
-  "pack_items_never_requested": ["storage.limit.charge_power", "storage.limit.discharge_power", "storage.status.interlock", "storage.operation.set_charge_limit", "storage.operation.set_discharge_limit"],
+  "unsupported": ["rated_capacity_in_energy_units", "state_of_health", "cell_and_module_values", "charge_and_discharge_power_limits", "working_mode_or_schedule", "remote_dispatch", "authority", "write_operations", "acknowledgement", "readback", "retry", "control_routes"],
+  "pack_items_never_requested": ["storage.limit.charge_power", "storage.limit.discharge_power", "storage.operation.set_charge_limit", "storage.operation.set_discharge_limit"],
   "projection": {
     "target": "SemReg_storage_projection",
     "requested_items": [{"kind": "fact", "item_id": "storage.energy.charged"}, {"kind": "fact", "item_id": "storage.energy.discharged"}, {"kind": "fact", "item_id": "storage.pack.power"}, {"kind": "fact", "item_id": "storage.state.soc"}, {"kind": "fact", "item_id": "storage.status.operating"}],
@@ -383,7 +383,7 @@
     {"id": "STG-NEG-004-asset-missing", "polarity": "negative", "baseline": "default", "mutations": [{"path": "identity.asset_id", "value": ""}], "expect": {"error": "identity_missing_or_invalid"}},
     {"id": "STG-NEG-005-lifecycle-missing", "polarity": "negative", "baseline": "default", "mutations": [{"path": "lifecycle.source_epoch", "value": null}], "expect": {"error": "lifecycle_missing"}},
     {"id": "STG-NEG-006-live-qualified", "polarity": "negative", "baseline": "default", "mutations": [{"path": "qualification.live_qualified", "value": true}], "expect": {"error": "mapping_unqualified"}},
-    {"id": "STG-NEG-007-charge-limit-operation", "polarity": "negative", "baseline": "default", "note": "the gate has no limit, interlock, route or authority", "mutations": [{"path": "request_operation", "value": "storage.operation.set_charge_limit"}], "expect": {"error": "unsupported_or_withheld"}},
+    {"id": "STG-NEG-007-charge-limit-operation", "polarity": "negative", "baseline": "default", "note": "the gate has no limit, route or authority", "mutations": [{"path": "request_operation", "value": "storage.operation.set_charge_limit"}], "expect": {"error": "unsupported_or_withheld"}},
     {"id": "STG-NEG-008-ampere-hour-to-kilowatt-hour", "polarity": "negative", "baseline": "default", "note": "capacity is never converted to energy units", "mutations": [{"path": "request_conversion", "value": "ampere_hour_to_kilowatt_hour"}], "expect": {"error": "unsupported_or_withheld"}},
     {"id": "STG-NEG-009-limit-item-requested", "polarity": "negative", "baseline": "default", "mutations": [{"path": "request_item", "value": "storage.limit.charge_power"}], "expect": {"error": "unsupported_or_withheld"}},
     {"id": "STG-NEG-010-error-precedence", "polarity": "negative", "baseline": "default", "mutations": [{"path": "luna_selection.outcome", "value": "PROFILE_SELECTED"}, {"path": "identity.asset_id", "value": ""}], "expect": {"error": "gate_revision_required"}}
