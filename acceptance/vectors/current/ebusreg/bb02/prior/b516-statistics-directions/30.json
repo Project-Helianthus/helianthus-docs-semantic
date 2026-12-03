@@ -1,0 +1,29 @@
+{
+  "case": "b516_statistics_directions:{\"direction\":\"positive\",\"family\":\"vaillant\",\"field\":\"ordered-fields\",\"operation\":17,\"variant\":\"ab72-statistics-index\"}",
+  "source_key": {
+    "direction": "positive",
+    "family": "vaillant",
+    "field": "ordered-fields",
+    "operation": 17,
+    "variant": "ab72-statistics-index"
+  },
+  "fields": {
+    "direction": "positive",
+    "family": "vaillant",
+    "field": "ordered-fields",
+    "freshness": "Unknown",
+    "label": "",
+    "level": "Hypothesis",
+    "name": "ordered-fields",
+    "observed_at": "",
+    "period": "",
+    "raw": null,
+    "scope_month": 0,
+    "scope_year": 0,
+    "source": "",
+    "usage": "",
+    "value_kwh": null,
+    "variant": "ab72-statistics-index"
+  },
+  "status": 0
+}

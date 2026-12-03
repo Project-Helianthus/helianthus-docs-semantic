@@ -1,0 +1,30 @@
+{
+  "case": "b516_statistics_directions:{\"direction\":\"request\",\"family\":\"vaillant\",\"field\":\"energy-index\",\"operation\":16,\"selector\":0,\"variant\":\"ab72-statistics-read\"}",
+  "source_key": {
+    "direction": "request",
+    "family": "vaillant",
+    "field": "energy-index",
+    "operation": 16,
+    "selector": 0,
+    "variant": "ab72-statistics-read"
+  },
+  "fields": {
+    "direction": "request",
+    "family": "vaillant",
+    "field": "energy-index",
+    "freshness": "Unknown",
+    "label": "",
+    "level": "Hypothesis",
+    "name": "energy-index",
+    "observed_at": "",
+    "period": "",
+    "raw": null,
+    "scope_month": 0,
+    "scope_year": 0,
+    "source": "",
+    "usage": "",
+    "value_kwh": null,
+    "variant": "ab72-statistics-read"
+  },
+  "status": 0
+}

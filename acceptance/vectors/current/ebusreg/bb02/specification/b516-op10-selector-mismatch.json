@@ -1,0 +1,25 @@
+{
+  "case": "b516-op10-selector-mismatch",
+  "fields": {
+    "request": "1002ffff04046030",
+    "date_word": 12384,
+    "period": "month",
+    "source": "gas",
+    "request_usage": 4,
+    "reply_usage": 3,
+    "raw_reply": "020000040360300050c347aa",
+    "value_kwh": null
+  },
+  "inputs": {
+    "raw": "020000040360300050c347aa",
+    "qualifiers": "request=1002ffff04046030",
+    "clock": "2024-03-15T08:00:00Z",
+    "state": ""
+  },
+  "selectors": {
+    "command": "B516",
+    "operation": 16,
+    "direction": "positive",
+    "request_usage": 4
+  }
+}

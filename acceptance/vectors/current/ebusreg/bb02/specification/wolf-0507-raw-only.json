@@ -1,0 +1,19 @@
+{
+  "case": "wolf-0507-raw-only",
+  "fields": {
+    "raw": "aa2a",
+    "raw_setpoint": 42,
+    "unit": "",
+    "binding_count": 0
+  },
+  "inputs": {
+    "raw": "aa2a",
+    "qualifiers": "",
+    "clock": "",
+    "state": ""
+  },
+  "selectors": {
+    "command": "0507",
+    "direction": "observation"
+  }
+}

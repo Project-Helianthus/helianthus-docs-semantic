@@ -1,0 +1,18 @@
+{
+  "case": "b501-symbolic-write",
+  "fields": {
+    "request": "c000341242",
+    "declaration_sends": 0
+  },
+  "inputs": {
+    "raw": "42",
+    "qualifiers": "address=4660,explicit-write",
+    "clock": "",
+    "state": ""
+  },
+  "selectors": {
+    "command": "B501",
+    "direction": "request",
+    "address_mode": "symbolic"
+  }
+}

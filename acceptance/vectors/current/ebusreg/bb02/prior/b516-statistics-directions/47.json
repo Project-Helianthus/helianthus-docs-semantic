@@ -1,0 +1,29 @@
+{
+  "case": "b516_statistics_directions:{\"direction\":\"positive\",\"family\":\"vaillant\",\"field\":\"flags\",\"operation\":18,\"variant\":\"ab72-meter-low-six-bits\"}",
+  "source_key": {
+    "direction": "positive",
+    "family": "vaillant",
+    "field": "flags",
+    "operation": 18,
+    "variant": "ab72-meter-low-six-bits"
+  },
+  "fields": {
+    "direction": "positive",
+    "family": "vaillant",
+    "field": "flags",
+    "freshness": "Unknown",
+    "label": "",
+    "level": "Hypothesis",
+    "name": "flags",
+    "observed_at": "",
+    "period": "",
+    "raw": null,
+    "scope_month": 0,
+    "scope_year": 0,
+    "source": "",
+    "usage": "",
+    "value_kwh": null,
+    "variant": "ab72-meter-low-six-bits"
+  },
+  "status": 0
+}

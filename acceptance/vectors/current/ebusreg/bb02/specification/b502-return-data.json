@@ -1,0 +1,18 @@
+{
+  "case": "b502-return-data",
+  "fields": {
+    "service_role": "return-data",
+    "candidate_grade": "Hypothesis",
+    "raw": "ff00"
+  },
+  "inputs": {
+    "raw": "ff00",
+    "qualifiers": "B502",
+    "clock": "",
+    "state": ""
+  },
+  "selectors": {
+    "command": "B502",
+    "direction": "reply"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "case": "ab20-energy-write",
+  "source_key": {
+    "alternative": "none",
+    "direction": "write-positive",
+    "family": "vaillant",
+    "field": "energy-type",
+    "instance_scope": "none",
+    "primary": 181,
+    "secondary": 22,
+    "variant": "energy-type"
+  },
+  "fields": {
+    "direction": "write-positive",
+    "family": "vaillant",
+    "field": "energy-type",
+    "freshness": "Unknown",
+    "label": "unresolved",
+    "level": "Hypothesis",
+    "name": "energy-type",
+    "observed_at": "",
+    "period": "",
+    "raw": null,
+    "scope_month": 0,
+    "scope_year": 0,
+    "source": "",
+    "usage": "",
+    "value_kwh": null,
+    "variant": "energy-type"
+  },
+  "status": 0
+}

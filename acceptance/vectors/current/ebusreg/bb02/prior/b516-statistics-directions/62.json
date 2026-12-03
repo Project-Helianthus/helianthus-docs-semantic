@@ -1,0 +1,29 @@
+{
+  "case": "b516_statistics_directions:{\"direction\":\"request\",\"family\":\"vaillant\",\"field\":\"yield-type\",\"operation\":25,\"variant\":\"ab72-yield-reset\"}",
+  "source_key": {
+    "direction": "request",
+    "family": "vaillant",
+    "field": "yield-type",
+    "operation": 25,
+    "variant": "ab72-yield-reset"
+  },
+  "fields": {
+    "direction": "request",
+    "family": "vaillant",
+    "field": "yield-type",
+    "freshness": "Unknown",
+    "label": "",
+    "level": "Hypothesis",
+    "name": "yield-type",
+    "observed_at": "",
+    "period": "",
+    "raw": null,
+    "scope_month": 0,
+    "scope_year": 0,
+    "source": "",
+    "usage": "",
+    "value_kwh": null,
+    "variant": "ab72-yield-reset"
+  },
+  "status": 0
+}

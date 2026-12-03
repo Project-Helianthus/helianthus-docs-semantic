@@ -1,0 +1,18 @@
+{
+  "case": "b501-positive-status",
+  "fields": {
+    "service_role": "positive-status",
+    "candidate_grade": "Hypothesis",
+    "raw": "ff00"
+  },
+  "inputs": {
+    "raw": "ff00",
+    "qualifiers": "B501",
+    "clock": "",
+    "state": ""
+  },
+  "selectors": {
+    "command": "B501",
+    "direction": "reply"
+  }
+}
