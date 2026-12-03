@@ -1768,6 +1768,8 @@ class Matter161TargetTests(unittest.TestCase):
             | qu09_thermal | qu10_thermal | qu11_thermal | qu12_equipment
             | supported_room_modes
             | {
+                "evse.energy.station_lifetime_charged",
+                "evse.energy.station_lifetime_discharged",
                 "thermal.dhw.one_time_overrun",
                 "thermal.room.capability_set_heating_setpoint",
                 "thermal.room.key_heating_setpoint",

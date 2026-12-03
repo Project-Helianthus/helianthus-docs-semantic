@@ -234,6 +234,8 @@ PE06_FIELD_IDS = frozenset({
     'evse.demand.optimal_energy',
     'evse.energy.lifetime',
     'evse.energy.lifetime_exported',
+    'evse.energy.station_lifetime_charged',
+    'evse.energy.station_lifetime_discharged',
     'evse.energy.session',
     'evse.energy.session_discharged',
     'evse.limit.actual_current',
@@ -357,6 +359,7 @@ STRUCTURAL_EVSE_IDS = frozenset({
     'evse.portal.read.meter',
     'evse.portal.read.phase',
     'evse.portal.read.session',
+    'evse.portal.read.station',
     'evse.portal.read.vehicle',
     'evse.relation.asset_evse',
     'evse.relation.connector_phase',
@@ -369,6 +372,7 @@ STRUCTURAL_EVSE_IDS = frozenset({
     'evse.service.meter',
     'evse.service.phase',
     'evse.service.session',
+    'evse.service.station',
     'evse.service.vehicle',
 })
 

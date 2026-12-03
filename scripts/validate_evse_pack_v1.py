@@ -91,6 +91,8 @@ FIELD_CONTRACTS = {
     'evse.ac.total_active_power': ('quantity', 'unit.watt', 'evse.dimension.evse', True, None, None),
     'evse.ac.connected_phases': ('quantity', 'unit.one', 'evse.dimension.connector', True, None, None),
     'evse.energy.lifetime_exported': ('quantity', 'unit.joule', 'evse.dimension.meter', True, None, None),
+    'evse.energy.station_lifetime_charged': ('quantity', 'unit.joule', 'evse.dimension.asset', True, None, ('0', 0, None, None)),
+    'evse.energy.station_lifetime_discharged': ('quantity', 'unit.joule', 'evse.dimension.asset', True, None, ('0', 0, None, None)),
     'evse.accuracy.measured': ('boolean', None, 'evse.dimension.meter', True, None, None),
     'evse.accuracy.ratio_maximum': ('quantity', 'unit.ratio', 'evse.dimension.meter', True, None, None),
     'evse.accuracy.measured_minimum_active_current': ('quantity', 'unit.ampere', 'evse.dimension.meter', True, None, None),
@@ -371,7 +373,8 @@ SERVICES = {"evse.service.evse": "evse.dimension.evse",
             "evse.service.phase": "evse.dimension.phase",
             "evse.service.session": "evse.dimension.session",
             "evse.service.meter": "evse.dimension.meter",
-            "evse.service.vehicle": "evse.dimension.vehicle"}
+            "evse.service.vehicle": "evse.dimension.vehicle",
+            "evse.service.station": "evse.dimension.asset"}
 RELATIONS = {"evse.relation.asset_evse": ("evse.dimension.asset", "evse.dimension.evse", "one_to_many"),
              "evse.relation.evse_connector": ("evse.dimension.evse", "evse.dimension.connector", "one_to_many"),
              "evse.relation.connector_phase": ("evse.dimension.connector", "evse.dimension.phase", "one_to_many"),
@@ -408,6 +411,7 @@ PORTAL_READS = {"evse.portal.read.evse": ("evse.service.evse", ("evse.ac.frequen
                 "evse.portal.read.phase": ("evse.service.phase", ("evse.ac.active_power", "evse.ac.current", "evse.ac.voltage", "evse.limit.allocated_current_phase", "evse.limit.allocated_current_phase_active", "evse.limit.recommended_current_phase", "evse.limit.recommended_current_phase_active", "evse.limit.vehicle_minimum_current_phase", "evse.limit.vehicle_maximum_current_phase")),
                 "evse.portal.read.session": ("evse.service.session", ("evse.energy.session", "evse.session.identifier", "evse.session.start", "evse.session.duration", "evse.energy.session_discharged", "evse.session.rfid_token", "evse.session.communication_standard", "evse.session.asymmetric_charging", "evse.demand.minimum_energy", "evse.demand.optimal_energy", "evse.demand.maximum_energy", "evse.demand.departure_time", "evse.summary.energy_grid", "evse.summary.energy_self_produced", "evse.summary.self_produced_ratio", "evse.summary.cost", "evse.summary.currency", "evse.summary.end")),
                 "evse.portal.read.meter": ("evse.service.meter", ("evse.energy.lifetime", "evse.energy.lifetime_exported", "evse.accuracy.measured", "evse.accuracy.ratio_maximum", "evse.accuracy.measured_minimum_active_current", "evse.accuracy.measured_maximum_active_current", "evse.accuracy.range_minimum_active_current", "evse.accuracy.range_maximum_active_current", "evse.accuracy.measured_minimum_active_power", "evse.accuracy.measured_maximum_active_power", "evse.accuracy.range_minimum_active_power", "evse.accuracy.range_maximum_active_power")),
+                "evse.portal.read.station": ("evse.service.station", ("evse.energy.station_lifetime_charged", "evse.energy.station_lifetime_discharged")),
                 "evse.portal.read.vehicle": ("evse.service.vehicle", ("evse.vehicle.state_of_charge", "evse.vehicle.battery_capacity", "evse.vehicle.state_of_health", "evse.vehicle.travel_range", "evse.vehicle.identifier", "evse.vehicle.minimum_power", "evse.vehicle.maximum_power", "evse.vehicle.standby_power", "evse.vehicle.sleep", "evse.vehicle.connection", "evse.vehicle.ac_power"))}
 QUALIFIED = {
     'evse.target.days': ('evse.dimension.target_schedule',),
