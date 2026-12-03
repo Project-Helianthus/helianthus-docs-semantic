@@ -1780,6 +1780,15 @@ class Matter161TargetTests(unittest.TestCase):
                 "thermal.room.setpoint_heating_relation_complete",
                 "thermal.room.setpoint_heating_step",
                 "thermal.room.setpoint_heating_value",
+                "thermal.room.capability_set_cooling_setpoint",
+                "thermal.room.key_cooling_setpoint",
+                "thermal.room.operation_set_cooling_setpoint",
+                "thermal.room.setpoint_cooling_maximum",
+                "thermal.room.setpoint_cooling_minimum",
+                "thermal.room.setpoint_cooling_modes",
+                "thermal.room.setpoint_cooling_relation_complete",
+                "thermal.room.setpoint_cooling_step",
+                "thermal.room.setpoint_cooling_value",
             }
         )
         self.assertEqual({row['ref']['id'] for row in extra}, expected_extra)

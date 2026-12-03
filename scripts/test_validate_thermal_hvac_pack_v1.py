@@ -69,6 +69,13 @@ FIELD_TABLE = {
     "thermal.room.setpoint_heating_step": (ROOM, "unit.kelvin", (None, None)),
     "thermal.room.setpoint_heating_modes": (ROOM, None, (None, None)),
     "thermal.room.setpoint_heating_relation_complete": (ROOM, None, (None, None)),
+    "thermal.room.key_cooling_setpoint": (ROOM, "unit.one", (None, None)),
+    "thermal.room.setpoint_cooling_value": (ROOM, "unit.kelvin", (None, None)),
+    "thermal.room.setpoint_cooling_minimum": (ROOM, "unit.kelvin", (None, None)),
+    "thermal.room.setpoint_cooling_maximum": (ROOM, "unit.kelvin", (None, None)),
+    "thermal.room.setpoint_cooling_step": (ROOM, "unit.kelvin", (None, None)),
+    "thermal.room.setpoint_cooling_modes": (ROOM, None, (None, None)),
+    "thermal.room.setpoint_cooling_relation_complete": (ROOM, None, (None, None)),
     "thermal.measurement.air_temperature": (ZONE, "unit.kelvin", TEMPERATURE),
     "thermal.measurement.humidity": (ZONE, "unit.ratio", RATIO),
     "thermal.setpoint.temperature_setpoint": (ZONE, "unit.kelvin", SET_TEMPERATURE),
@@ -2150,24 +2157,26 @@ def qu11_mutants(document: dict) -> int:
     )
 
 
-def check_room_heating_setpoint_rejections(document):
+def check_room_setpoint_rejections(document):
     mutations = (
         ("fields", "thermal.room.setpoint_heating_value", "qualifiers", [],
          "field qualifiers differ"),
         ("fields", "thermal.room.setpoint_heating_relation_complete", "kind", "text",
-         "room heating setpoint field has wrong shape"),
+         "room setpoint field has wrong shape"),
         ("operations", "thermal.room.operation_set_heating_setpoint", "parameters", [],
-         "room heating setpoint operation must select the exact setpoint"),
+         "room setpoint operation must select the exact setpoint"),
         ("effect_rules", "thermal.room.effect_set_heating_setpoint", "fact",
          "thermal.room.setpoint_temperature_setpoint",
-         "room heating setpoint effect must confirm the addressed value"),
+         "room setpoint effect must confirm the addressed value"),
     )
-    for group, identifier, key, value, message in mutations:
-        candidate = copy.deepcopy(document)
-        row = next(item for item in definitions(candidate)[group] if item["id"] == identifier)
-        row[key] = value
-        reject(candidate, message)
-    print("room heating setpoint schema mutants: 4 REJECTED")
+    for direction in ("heating", "cooling"):
+        for group, identifier, key, value, message in mutations:
+            candidate = copy.deepcopy(document)
+            identity = identifier.replace("heating", direction)
+            row = next(item for item in definitions(candidate)[group] if item["id"] == identity)
+            row[key] = value
+            reject(candidate, message)
+    print("room setpoint schema mutants: 8 REJECTED")
 
 
 def main() -> None:
@@ -2175,7 +2184,7 @@ def main() -> None:
     validator.validate_document(document)
     print("baseline: PASS")
     check_overrun_identity(document)
-    check_room_heating_setpoint_rejections(document)
+    check_room_setpoint_rejections(document)
     check_occupancy_setpoints(document)
     check_pump_and_valve(document)
     check_field_table(document)
