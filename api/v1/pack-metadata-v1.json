@@ -15076,14 +15076,6 @@
             "id": "helianthus.pack.evse",
             "version": "1.0.0"
           },
-          "id": "evse.status.interlock",
-          "version": "1.0.0"
-        },
-        {
-          "pack": {
-            "id": "helianthus.pack.evse",
-            "version": "1.0.0"
-          },
           "id": "evse.status.readiness",
           "version": "1.0.0"
         },
@@ -22663,25 +22655,6 @@
               "id": "helianthus.pack.evse",
               "version": "1.0.0"
             },
-            "id": "evse.status.interlock",
-            "version": "1.0.0"
-          },
-          "canonical_unit": null,
-          "dimension": {
-            "pack": {
-              "id": "helianthus.pack.evse",
-              "version": "1.0.0"
-            },
-            "id": "evse.dimension.connector",
-            "version": "1.0.0"
-          }
-        },
-        {
-          "ref": {
-            "pack": {
-              "id": "helianthus.pack.evse",
-              "version": "1.0.0"
-            },
             "id": "evse.status.readiness",
             "version": "1.0.0"
           },
@@ -25792,14 +25765,6 @@
             "id": "helianthus.pack.infrastructure",
             "version": "1.0.0"
           },
-          "id": "infrastructure.status.interlock",
-          "version": "1.0.0"
-        },
-        {
-          "pack": {
-            "id": "helianthus.pack.infrastructure",
-            "version": "1.0.0"
-          },
           "id": "infrastructure.status.readiness",
           "version": "1.0.0"
         },
@@ -27592,25 +27557,6 @@
               "version": "1.0.0"
             },
             "id": "infrastructure.dimension.site",
-            "version": "1.0.0"
-          }
-        },
-        {
-          "ref": {
-            "pack": {
-              "id": "helianthus.pack.infrastructure",
-              "version": "1.0.0"
-            },
-            "id": "infrastructure.status.interlock",
-            "version": "1.0.0"
-          },
-          "canonical_unit": null,
-          "dimension": {
-            "pack": {
-              "id": "helianthus.pack.infrastructure",
-              "version": "1.0.0"
-            },
-            "id": "infrastructure.dimension.circuit",
             "version": "1.0.0"
           }
         },
@@ -33167,14 +33113,6 @@
             "id": "helianthus.pack.storage",
             "version": "1.1.0"
           },
-          "id": "storage.status.interlock",
-          "version": "1.1.0"
-        },
-        {
-          "pack": {
-            "id": "helianthus.pack.storage",
-            "version": "1.1.0"
-          },
           "id": "storage.status.operating",
           "version": "1.1.0"
         },
@@ -35466,25 +35404,6 @@
               "version": "1.1.0"
             },
             "id": "storage.dimension.pack",
-            "version": "1.1.0"
-          }
-        },
-        {
-          "ref": {
-            "pack": {
-              "id": "helianthus.pack.storage",
-              "version": "1.1.0"
-            },
-            "id": "storage.status.interlock",
-            "version": "1.1.0"
-          },
-          "canonical_unit": null,
-          "dimension": {
-            "pack": {
-              "id": "helianthus.pack.storage",
-              "version": "1.1.0"
-            },
-            "id": "storage.dimension.interface",
             "version": "1.1.0"
           }
         },

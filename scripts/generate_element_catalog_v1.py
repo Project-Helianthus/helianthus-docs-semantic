@@ -181,7 +181,6 @@ FIELD_CLASS_PLANES = {
     "temperature": ("diagnostic",),
     "status": ("diagnostic",),
 }
-INTERLOCK_CLASS = "status.interlock"
 # Rule F3.
 MEMBER_CLASSES = frozenset({
     "dc", "ac", "power", "pack", "cell", "energy", "capacity", "state", "measurement", "temperature",
@@ -531,10 +530,7 @@ def field_planes(field, model):
     name = field_class(field["id"])
     if name not in FIELD_CLASS_PLANES:
         raise SeedError(f"rule F2 has no planes for {field['id']}")
-    planes = set(FIELD_CLASS_PLANES[name])
-    if field["id"].split(".", 1)[1].startswith(INTERLOCK_CLASS):
-        planes.add("control")
-    return planes
+    return set(FIELD_CLASS_PLANES[name])
 
 
 # ------------------------------------------------------------------ relations

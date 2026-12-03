@@ -240,7 +240,6 @@ These catalog elements are in the battery and source domain and have no attribut
 | `storage.cell.voltage_maximum` | quantity, `unit.volt`, subject `resource.battery_cell` | same | 243 | 135 |
 | `storage.temperature.cell` | quantity, `unit.kelvin`, subject `resource.battery_cell` | no temperature attribute on these clusters | 291 | 169 |
 | `storage.temperature.pack` | quantity, `unit.kelvin`, subject `resource.battery_pack` | same | 292 | 170 |
-| `storage.status.interlock` | symbol, no canonical unit, subject `resource.storage_interface` | no interlock attribute; not named as a feed | 287 | 165; catalog canonical unit `storage.status.interlock` none |
 | `pv.status.fault` | symbol, no canonical unit, subject `resource.inverter` | enum literals of WiredFaultEnum and BatFaultEnum are not in this record; not named as a feed | 233 | 125; catalog canonical unit `pv.status.fault` none |
 | `pv.status.derating` | symbol, no canonical unit, subject `resource.inverter` | PowerSourceStatusEnum literals are not in this record; not named on Status | 232 | 124; catalog canonical unit `pv.status.derating` none |
 

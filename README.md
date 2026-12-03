@@ -50,8 +50,7 @@ authority exist. Affected eeBUS rows remain unknown pending STD-01.
 - [Thermal/HVAC pack v1](api/v1/packs/thermal-hvac-v1.md) defines the accepted
   first capability pack and its native-evidence boundary.
 - [Storage/BMS pack v1.1](api/v1/packs/storage-bms-v1.md) defines accepted typed
-  storage vocabulary, a qualified-current interface interlock predicate, and
-  offline candidate boundaries.
+  storage vocabulary, interface limit operations, and offline candidate boundaries.
 - [Growatt BMS RS-485 v2.02 mapping gate](api/v1/mappings/growatt-bms-rs485-v202-storage-v1.md)
   freezes a read-only source-specific projection and its withheld/unsupported
   boundary; it does not qualify a device or publish a consumer binding.

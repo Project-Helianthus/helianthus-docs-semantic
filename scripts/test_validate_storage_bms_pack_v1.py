@@ -151,14 +151,11 @@ def check_current_limits(table):
     dimension: moving it off storage.dimension.pack fails the table digest.
     bounds.minimum: filling the charge-current minimum fails the table digest.
     bounds.maximum: filling the discharge-current maximum fails the table digest.
-    interlock last: swapping the last field off storage.status.interlock fails the interlock check.
     interface field list: inserting the current limit fails the interface capability check.
     """
     specs = table['field_specs']
-    if len(specs) != 106:
-        raise AssertionError('field_specs is not 106')
-    if specs[-1]['id'] != 'storage.status.interlock':
-        raise AssertionError('interlock is not last')
+    if len(specs) != 105:
+        raise AssertionError('field_specs is not 105')
     for ident in ('storage.limit.charge_current', 'storage.limit.discharge_current'):
         field = next(item for item in specs if item['id'] == ident)
         if field['unit'] != 'unit.ampere' or field['dimension'] != 'storage.dimension.pack':
@@ -166,7 +163,7 @@ def check_current_limits(table):
         if field['bounds'] != {'minimum': None, 'maximum': None}:
             raise AssertionError(ident + ' bounds are not empty')
     cap = next(item for item in table['capabilities'] if item['id'] == 'storage.capability.read.interface')
-    expected = ['storage.limit.charge_power', 'storage.limit.discharge_power', 'storage.status.interlock']
+    expected = ['storage.limit.charge_power', 'storage.limit.discharge_power']
     if cap['field_ids'] != expected:
         raise AssertionError('interface capability field list changed')
     print('current_limits: PASS')
@@ -182,7 +179,7 @@ def main():
   ('wrong_pack_version',lambda c:c['pack'].update(version='1.0.0'),'PackRef'),
   ('missing_domain',lambda c:c['domain_catalog'].pop(),'five-domain'),
   ('missing_field',lambda c:c['definitions']['fields'].pop(),'field catalog'),
-  ('interlock_symbol_drift',lambda c:next(field for field in c['definitions']['fields'] if field['id']=='storage.status.interlock')['symbols'].reverse(),'field catalog'),
+  ('alarm_symbol_drift',lambda c:next(field for field in c['definitions']['fields'] if field['id']=='storage.status.alarm')['symbols'].reverse(),'field catalog'),
   ('unit_swap',lambda c:c['definitions']['fields'][0].update(unit='unit.volt'),'field catalog'),
   ('dimension_swap',lambda c:c['definitions']['fields'][0].update(dimension='storage.dimension.cell'),'field catalog'),
   ('can_live',lambda c:c['candidate_mappings'][0].update(physical_qualified=True),'mapping'),
@@ -205,8 +202,7 @@ def main():
   ('quantity_unit_retyped',lambda t:t['field_specs'][0].update(unit='unit.volt'),'exact contract tables'),
   ('quantity_dimension_crosswire',lambda t:t['field_specs'][0].update(dimension='storage.dimension.cell'),'exact contract tables'),
   ('duplicate_field_id',lambda t:t['field_specs'][1].update(id='storage.state.soc'),'duplicate field'),
-  ('interlock_field_drift',lambda t:next(field for field in t['field_specs'] if field['id']=='storage.status.interlock').update(dimension='storage.dimension.pack'),'interlock field'),
-  ('interlock_symbol_drift',lambda t:next(field for field in t['field_specs'] if field['id']=='storage.status.interlock')['symbols'].reverse(),'interlock field'),
+  ('alarm_symbol_drift',lambda t:next(field for field in t['field_specs'] if field['id']=='storage.status.alarm')['symbols'].reverse(),'field symbols'),
   ('service_dimension_crosswire',lambda t:t['services'][2].update(dimension='storage.dimension.cell'),'exact contract tables'),
   ('relation_endpoint_crosswire',lambda t:t['relations'][0].update(to='storage.service.pack'),'exact contract tables'),
   ('relation_origin_crosswire',lambda t:t['relations'][1].update(**{'from':'storage.service.system'}),'exact contract tables'),
@@ -221,8 +217,8 @@ def main():
   ('portal_field_drift',lambda t:t['portal_contributions'][2]['fields'].pop(),'Portal interface contribution'),
   ('operation_input_crosswire',lambda t:t['operations'][0].update(input='storage.limit.discharge_power'),'exact contract tables'),
   ('operation_authority_weakened',lambda t:t['operations'][0]['preconditions'].remove('authority_admitted'),'generic preconditions'),
-  ('predicate_precondition_readded',lambda t:t['operations'][0]['preconditions'].append('canonical_'+'interlock_predicate'),'generic preconditions'),
-  ('predicate_member_added',lambda t:t['operations'][0].update({'canonical_'+'interlock_predicate':{}}),'operation predicate member'),
+  ('predicate_precondition_readded',lambda t:t['operations'][0]['preconditions'].append('canonical_predicate'),'generic preconditions'),
+  ('predicate_member_added',lambda t:t['operations'][0].update({'canonical_predicate':{}}),'operation predicate member'),
   ('effect_dimension_drift',lambda t:t['effects'][0].update(fact_key_dimensions=['storage.dimension.pack']),'same-interface equal predicate'),
   ('effect_comparator_drift',lambda t:t['effects'][0].update(comparator='greater_than'),'same-interface equal predicate'),
   ('operation_terminal_drift',lambda t:t['operations'][0]['terminal_outcomes'].pop(),'kernel outcomes/no-blind-retry'),
@@ -246,7 +242,6 @@ def main():
   ('charge_current_dimension',lambda t:next(field for field in t['field_specs'] if field['id']=='storage.limit.charge_current').update(dimension='storage.dimension.cell'),'exact contract tables'),
   ('charge_current_minimum',lambda t:next(field for field in t['field_specs'] if field['id']=='storage.limit.charge_current')['bounds'].update(minimum={'coefficient':'0','exponent10':0}),'exact contract tables'),
   ('discharge_current_maximum',lambda t:next(field for field in t['field_specs'] if field['id']=='storage.limit.discharge_current')['bounds'].update(maximum={'coefficient':'1','exponent10':0}),'exact contract tables'),
-  ('interlock_not_last',lambda t:t['field_specs'].__setitem__(slice(-2,None),list(reversed(t['field_specs'][-2:]))),'interlock field'),
   ('current_on_interface',lambda t:next(item for item in t['capabilities'] if item['id']=='storage.capability.read.interface')['field_ids'].insert(0,'storage.limit.charge_current'),'qualified-current interface capability'),
   ('text_field_extra_member',lambda t:next(field for field in t['field_specs'] if field['id']=='storage.cob.actor').update(unit='unit.one'),'field kind'),
   ('boolean_field_extra_member',lambda t:next(field for field in t['field_specs'] if field['id']=='storage.setpoint.active').update(symbols=['on']),'field kind'),

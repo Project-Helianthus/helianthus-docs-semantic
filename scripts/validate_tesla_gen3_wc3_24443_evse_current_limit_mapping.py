@@ -221,7 +221,7 @@ def validate_contract(contract, catalog=None):
         fail("lifecycle_contract")
     if contract.get("field_rules") != expected_field_rules(catalog):
         fail("field_rules")
-    if len(contract.get("withheld", [])) != 3 or contract.get("unsupported") != ["power", "energy", "phase", "session", "readiness", "connector_topology", "state_of_charge", "thermal", "fault", "interlock", "meter", "sender", "route", "authority", "acknowledgement_authority", "readback_authority", "retry", "live_control"]:
+    if len(contract.get("withheld", [])) != 3 or contract.get("unsupported") != ["power", "energy", "phase", "session", "readiness", "connector_topology", "state_of_charge", "thermal", "fault", "meter", "sender", "route", "authority", "acknowledgement_authority", "readback_authority", "retry", "live_control"]:
         fail("withheld_or_unsupported")
     projection = contract.get("projection", {})
     if projection.get("source_path") != "modbus.v1.tesla.gen3.evse.current_limit.get" or projection.get("error_precedence") != ERRORS or projection.get("operations") != "all_unavailable_no_authority" or projection.get("missing_native") != "withheld_unavailable_never_zero":

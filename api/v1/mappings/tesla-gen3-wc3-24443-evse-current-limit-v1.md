@@ -98,7 +98,7 @@ owner states otherwise. No plane membership appears in the gate.
 
 ## Loss and operations
 
-Power, energy, phase, session, readiness, SOC, thermal, fault, interlock,
+Power, energy, phase, session, readiness, SOC, thermal, fault,
 meter, and all unsupported native facts remain withheld or native-only. The
 injected projection remains read-only and carries `outbound_allowed=false`.
 It cannot declare a route or issue a command.

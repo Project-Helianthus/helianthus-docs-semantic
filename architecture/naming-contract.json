@@ -268,30 +268,6 @@
     {
       "source": "semreg/v1/packs/evse/definitions.go",
       "kind": "definition_literal",
-      "historical_name": "evse.status.interlock",
-      "canonical_name": "evse.status.interlock",
-      "status": "provisional",
-      "question": "Confirm identity, role, vocabulary and consumer applicability before adoption."
-    },
-    {
-      "source": "semreg/v1/packs/evse/definitions.go",
-      "kind": "definition_literal",
-      "historical_name": "evse.status.interlock.active",
-      "canonical_name": "evse.status.interlock.active",
-      "status": "provisional",
-      "question": "Confirm identity, role, vocabulary and consumer applicability before adoption."
-    },
-    {
-      "source": "semreg/v1/packs/evse/definitions.go",
-      "kind": "definition_literal",
-      "historical_name": "evse.status.interlock.clear",
-      "canonical_name": "evse.status.interlock.clear",
-      "status": "provisional",
-      "question": "Confirm identity, role, vocabulary and consumer applicability before adoption."
-    },
-    {
-      "source": "semreg/v1/packs/evse/definitions.go",
-      "kind": "definition_literal",
       "historical_name": "evse.status.readiness",
       "canonical_name": "evse.status.readiness",
       "status": "provisional",
@@ -766,30 +742,6 @@
       "kind": "definition_literal",
       "historical_name": "infrastructure.status.fault.present",
       "canonical_name": "infrastructure.status.fault.present",
-      "status": "provisional",
-      "question": "Confirm identity, role, vocabulary and consumer applicability before adoption."
-    },
-    {
-      "source": "semreg/v1/packs/infrastructure/definitions.go",
-      "kind": "definition_literal",
-      "historical_name": "infrastructure.status.interlock",
-      "canonical_name": "infrastructure.status.interlock",
-      "status": "provisional",
-      "question": "Confirm identity, role, vocabulary and consumer applicability before adoption."
-    },
-    {
-      "source": "semreg/v1/packs/infrastructure/definitions.go",
-      "kind": "definition_literal",
-      "historical_name": "infrastructure.status.interlock.active",
-      "canonical_name": "infrastructure.status.interlock.active",
-      "status": "provisional",
-      "question": "Confirm identity, role, vocabulary and consumer applicability before adoption."
-    },
-    {
-      "source": "semreg/v1/packs/infrastructure/definitions.go",
-      "kind": "definition_literal",
-      "historical_name": "infrastructure.status.interlock.clear",
-      "canonical_name": "infrastructure.status.interlock.clear",
       "status": "provisional",
       "question": "Confirm identity, role, vocabulary and consumer applicability before adoption."
     },
@@ -1830,30 +1782,6 @@
       "kind": "definition_literal",
       "historical_name": "storage.status.warning.present",
       "canonical_name": "storage.status.warning.present",
-      "status": "provisional",
-      "question": "Confirm identity, role, vocabulary and consumer applicability before adoption."
-    },
-    {
-      "source": "semreg/v1/packs/storage/definitions.go",
-      "kind": "definition_literal",
-      "historical_name": "storage.status.interlock",
-      "canonical_name": "storage.status.interlock",
-      "status": "provisional",
-      "question": "Confirm identity, role, vocabulary and consumer applicability before adoption."
-    },
-    {
-      "source": "semreg/v1/packs/storage/definitions.go",
-      "kind": "definition_literal",
-      "historical_name": "storage.status.interlock.active",
-      "canonical_name": "storage.status.interlock.active",
-      "status": "provisional",
-      "question": "Confirm identity, role, vocabulary and consumer applicability before adoption."
-    },
-    {
-      "source": "semreg/v1/packs/storage/definitions.go",
-      "kind": "definition_literal",
-      "historical_name": "storage.status.interlock.clear",
-      "canonical_name": "storage.status.interlock.clear",
       "status": "provisional",
       "question": "Confirm identity, role, vocabulary and consumer applicability before adoption."
     },

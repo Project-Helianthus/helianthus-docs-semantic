@@ -6,6 +6,12 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- Remove the unsourced storage, EVSE, and infrastructure interlock facts and
+  symbols from the semantic packs and target rosters. Storage interface reads
+  still expose the charge and discharge power limits, and storage operations
+  keep their existing admission and readback requirements. The Matter 1.7
+  ballot profile now covers 181 items and retains its ballot evidence.
+
 - A certification reference `stated_value` gains `statement`, the certificate's own
   words for the accuracy, as written, for example a class designation with the
   standard it names. A certificate that states only a class is a reference.
@@ -253,7 +259,7 @@ status: "unreleased change record; implementation and consumer adoption remain p
   the setpoint. Omitted duration and explicit zero are distinct, and neither
   is a command execution deadline. Charge and discharge capacity stay
   `unit.ampere_hour`, as do the remaining and full-charge capacities. The two
-  current limits and the interlock field stay as they are. Two-vendor-only
+  current limits stay as they are. Two-vendor-only
   rows stay out. The low-voltage CAN storage gate emits pack
   `storage.state.cycle_count` and does not emit the module-sourced count as
   that pack fact. The historical Matter 1.7 roster stays at 184 items. No pack

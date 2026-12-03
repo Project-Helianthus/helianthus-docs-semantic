@@ -117,7 +117,7 @@ accepted typed contracts, exact semantic revision, source epoch, current driver
 generation and qualified active capability. Unknown, stale, conflict, unsupported
 and unqualified evidence fail closed; grades cannot promote themselves. Conflict
 retains alternatives and lineage without choosing a convenient source. Balance
-enable never becomes measured current or interlock-clear. PCS extrema cannot fill
+enable never becomes measured current. PCS extrema cannot fill
 missing individual indices. No system, battery or pack aggregate is fabricated.
 
 Compatibility is proposed additive minor only if the typed owner accepts the

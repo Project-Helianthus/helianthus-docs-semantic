@@ -11,11 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "api/v1/targets/matter-1.7-ballot-0.9-v1.json"
 EVIDENCE = ROOT / "api/v1/targets/matter-1.7-ballot-0.9-source-evidence-v1.json"
 METADATA = ROOT / "api/v1/targets/matter-1.7-ballot-0.9-pack-metadata.json"
-METADATA_OPERAND_BLOB = "d2c2a36abf6a2024b07c5797f85058be88ef5b15"
-# Published ledger bytes. Ownership names the renamed runtime repository, so the
-# pre-rename ledger does not satisfy OWNERSHIP and is not this pin.
-LEDGER_BLOB = "6bcc1599165258e94dd1a24de4d1690d7489fa83"
-ROSTER_SIZE = 184
+METADATA_OPERAND_BLOB = "903de81e5f90a82eb6512d494f7eda75f07d77b4"
+# Published profile ledger bytes after the interlock rows were removed.
+LEDGER_BLOB = "a006c1cf995a69fa1330ff2e61b9019aa217f09a"
+ROSTER_SIZE = 181
 
 
 def git_blob_sha(data):
@@ -190,10 +189,10 @@ def validate_evidence(evidence):
 
 def operand_roster():
     if git_blob_sha(METADATA.read_bytes()) != METADATA_OPERAND_BLOB:
-        raise ValueError("historical pack-metadata operand blob")
+        raise ValueError("ballot pack-metadata operand blob")
     expected = expected_items(load(METADATA))
     if len(expected) != ROSTER_SIZE:
-        raise ValueError("historical roster size")
+        raise ValueError("ballot roster size")
     return expected
 
 
@@ -322,7 +321,7 @@ def validate(document):
 def main():
     validate(load(LEDGER))
     print(
-        "Matter 1.7 projection v1: PASS; 184 kernel-v1 rows (1 transformed, 183 unknown)"
+        "Matter 1.7 projection v1: PASS; 181 kernel-v1 rows (1 transformed, 180 unknown)"
     )
 
 

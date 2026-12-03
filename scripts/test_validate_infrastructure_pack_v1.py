@@ -373,7 +373,7 @@ PRIOR_FIELDS = frozenset({
     "infrastructure.power.import_reactive", "infrastructure.power.export_reactive", "infrastructure.power.apparent",
     "infrastructure.energy.import", "infrastructure.energy.export", "infrastructure.energy.self_consumption",
     "infrastructure.status.connection", "infrastructure.status.readiness", "infrastructure.status.breaker",
-    "infrastructure.status.fault", "infrastructure.status.interlock",
+    "infrastructure.status.fault",
     "infrastructure.accuracy.measured", "infrastructure.accuracy.ratio_maximum",
 })
 EXCLUDED_IDS = (
