@@ -38120,6 +38120,14 @@
             "id": "helianthus.pack.thermal",
             "version": "1.0.0"
           },
+          "id": "thermal.dhw.one_time_overrun",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
           "id": "thermal.effect.enable_detector_alarm",
           "version": "1.0.0"
         },
@@ -42399,6 +42407,25 @@
               "version": "1.0.0"
             },
             "id": "thermal.dhw.heater_types",
+            "version": "1.0.0"
+          },
+          "canonical_unit": null,
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.dimension.dhw",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.dhw.one_time_overrun",
             "version": "1.0.0"
           },
           "canonical_unit": null,

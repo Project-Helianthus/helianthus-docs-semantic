@@ -78421,6 +78421,87 @@
           "id": "helianthus.pack.thermal",
           "version": "1.0.0"
         },
+        "id": "thermal.dhw.one_time_overrun",
+        "version": "1.0.0"
+      },
+      "kind": "fact",
+      "disposition": "cited",
+      "reason": "eebus.cited.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "thermal.dhw.one_time_overrun"
+          ],
+          "description": "the citation records the fact-table cells and does not emit a SPINE datagram or allocate an entity",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "fact",
+          "item_id": "thermal.dhw.one_time_overrun",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": [
+          {
+            "pack_id": "helianthus.pack.thermal",
+            "pack_version": "1.0.0",
+            "fact_id": "thermal.dhw.one_time_overrun",
+            "dimensions": {
+              "mode": "exact_runtime_fact_key",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.thermal",
+                  "version": "1.0.0"
+                },
+                "id": "thermal.dimension.dhw",
+                "version": "1.0.0"
+              }
+            }
+          }
+        ]
+      },
+      "target": {
+        "use_cases": [
+          {
+            "name": "Monitoring of DHW System Function",
+            "revision": "1.0.0",
+            "scenarios": [
+              "MDSF-002",
+              "MDSF-sc2"
+            ]
+          }
+        ],
+        "scenarios": [
+          "MDSF-002",
+          "MDSF-sc2"
+        ],
+        "spine": [
+          {
+            "feature": "HVAC",
+            "functions": [
+              "hvacOverrunListData.overrunStatus"
+            ]
+          }
+        ],
+        "entity_types": [
+          "DHW Circuit"
+        ],
+        "equivalence": "Hypothesis"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
         "id": "thermal.energy.electrical_consumed",
         "version": "1.0.0"
       },

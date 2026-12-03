@@ -1767,6 +1767,7 @@ class Matter161TargetTests(unittest.TestCase):
             | storage_rows | evse_rows | energy_rows | qu08_energy
             | qu09_thermal | qu10_thermal | qu11_thermal | qu12_equipment
             | supported_room_modes
+            | {"thermal.dhw.one_time_overrun"}
         )
         self.assertEqual({row['ref']['id'] for row in extra}, expected_extra)
         for row in extra:
