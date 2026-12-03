@@ -6,6 +6,13 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- The [graph contract](api/v1/graph.md) uses the catalog's exact `ElementRef`
+  for core and pack relation publication, cut lookup, lens traversal and
+  withdrawal. A qualified and coherent inverter-to-storage-interface
+  `relation.storage_coupling` instance is reachable in the energy cut. The
+  contract keeps the existing pack relation behavior and adds synthetic
+  witnesses for SemReg implementation.
+
 - Remove the unsourced storage, EVSE, and infrastructure interlock facts and
   symbols from the semantic packs and target rosters. Storage interface reads
   still expose the charge and discharge power limits, and storage operations
