@@ -475,6 +475,15 @@ uses `thermal.mode.dhw_supported` on `thermal.capability.set_dhw_mode`.
 The qualified current owner must observe the choice set in the scope of
 the setting. Only a member of that set is an admissible request.
 
+Validate the requested symbol in the operation argument's namespace
+and every choice in its corresponding supported-field namespace. Compare
+their local tokens after validation. For example, room heating request
+`thermal.room.mode_zone.auto` matches
+`thermal.room.mode_zone_supported.auto`, and the DHW request
+`thermal.mode.dhw.on` matches `thermal.mode.dhw_supported.on`.
+An unknown symbol or a scalar from the cooling namespace cannot match
+a heating choice even if the local token is the same.
+
 For eeBUS DHW, resolve the exact circuit's system function ID in
 `hvacSystemFunctionOperationModeRelationListData` and resolve its related
 IDs through `hvacOperationModeDescriptionListData`. Configuration of DHW
