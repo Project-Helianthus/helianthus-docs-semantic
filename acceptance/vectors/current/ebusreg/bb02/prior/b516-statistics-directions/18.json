@@ -1,0 +1,30 @@
+{
+  "case": "b516_statistics_directions:{\"direction\":\"request\",\"family\":\"vaillant\",\"field\":\"period-index\",\"operation\":16,\"selector\":0,\"variant\":\"ab72-statistics-write\"}",
+  "source_key": {
+    "direction": "request",
+    "family": "vaillant",
+    "field": "period-index",
+    "operation": 16,
+    "selector": 0,
+    "variant": "ab72-statistics-write"
+  },
+  "fields": {
+    "direction": "request",
+    "family": "vaillant",
+    "field": "period-index",
+    "freshness": "Unknown",
+    "label": "",
+    "level": "Hypothesis",
+    "name": "period-index",
+    "observed_at": "",
+    "period": "",
+    "raw": null,
+    "scope_month": 0,
+    "scope_year": 0,
+    "source": "",
+    "usage": "",
+    "value_kwh": null,
+    "variant": "ab72-statistics-write"
+  },
+  "status": 0
+}

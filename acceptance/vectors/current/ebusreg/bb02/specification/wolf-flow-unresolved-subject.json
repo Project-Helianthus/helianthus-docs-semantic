@@ -1,0 +1,17 @@
+{
+  "case": "wolf-flow-unresolved-subject",
+  "fields": {
+    "binding_count": 0
+  },
+  "inputs": {
+    "raw": "f401",
+    "qualifiers": "register=280d00",
+    "clock": "",
+    "state": "subject-unresolved"
+  },
+  "selectors": {
+    "command": "5022",
+    "register": "280d00",
+    "direction": "reply"
+  }
+}

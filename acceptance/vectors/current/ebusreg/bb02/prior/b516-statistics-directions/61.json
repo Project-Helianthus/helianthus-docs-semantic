@@ -1,0 +1,29 @@
+{
+  "case": "b516_statistics_directions:{\"direction\":\"positive\",\"family\":\"vaillant\",\"field\":\"yield-type\",\"operation\":24,\"variant\":\"ab72-yield-write\"}",
+  "source_key": {
+    "direction": "positive",
+    "family": "vaillant",
+    "field": "yield-type",
+    "operation": 24,
+    "variant": "ab72-yield-write"
+  },
+  "fields": {
+    "direction": "positive",
+    "family": "vaillant",
+    "field": "yield-type",
+    "freshness": "Unknown",
+    "label": "",
+    "level": "Hypothesis",
+    "name": "yield-type",
+    "observed_at": "",
+    "period": "",
+    "raw": null,
+    "scope_month": 0,
+    "scope_year": 0,
+    "source": "",
+    "usage": "",
+    "value_kwh": null,
+    "variant": "ab72-yield-write"
+  },
+  "status": 0
+}

@@ -1,0 +1,29 @@
+{
+  "case": "b516_statistics_directions:{\"direction\":\"positive\",\"family\":\"vaillant\",\"field\":\"year-index\",\"operation\":26,\"variant\":\"ab72-yield-month\"}",
+  "source_key": {
+    "direction": "positive",
+    "family": "vaillant",
+    "field": "year-index",
+    "operation": 26,
+    "variant": "ab72-yield-month"
+  },
+  "fields": {
+    "direction": "positive",
+    "family": "vaillant",
+    "field": "year-index",
+    "freshness": "Unknown",
+    "label": "",
+    "level": "Hypothesis",
+    "name": "year-index",
+    "observed_at": "",
+    "period": "",
+    "raw": null,
+    "scope_month": 0,
+    "scope_year": 0,
+    "source": "",
+    "usage": "",
+    "value_kwh": null,
+    "variant": "ab72-yield-month"
+  },
+  "status": 0
+}

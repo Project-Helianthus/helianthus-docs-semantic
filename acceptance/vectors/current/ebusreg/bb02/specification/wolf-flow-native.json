@@ -1,0 +1,18 @@
+{
+  "case": "wolf-flow-native",
+  "fields": {
+    "value_celsius": "50.0",
+    "raw": "f401"
+  },
+  "inputs": {
+    "raw": "f401",
+    "qualifiers": "register=280d00",
+    "clock": "",
+    "state": ""
+  },
+  "selectors": {
+    "command": "5022",
+    "register": "280d00",
+    "direction": "reply"
+  }
+}

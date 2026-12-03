@@ -1,0 +1,32 @@
+{
+  "case": "ab20-time-generic",
+  "source_key": {
+    "alternative": "none",
+    "direction": "positive",
+    "family": "vaillant",
+    "field": "system-time",
+    "instance_scope": "none",
+    "primary": 181,
+    "secondary": 22,
+    "variant": "generic"
+  },
+  "fields": {
+    "direction": "positive",
+    "family": "vaillant",
+    "field": "system-time",
+    "freshness": "Unknown",
+    "label": "unresolved",
+    "level": "Hypothesis",
+    "name": "system-time",
+    "observed_at": "",
+    "period": "",
+    "raw": null,
+    "scope_month": 0,
+    "scope_year": 0,
+    "source": "",
+    "usage": "",
+    "value_kwh": null,
+    "variant": "generic"
+  },
+  "status": 0
+}

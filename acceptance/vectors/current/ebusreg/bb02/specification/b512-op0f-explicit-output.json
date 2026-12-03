@@ -1,0 +1,19 @@
+{
+  "case": "b512-op0f-explicit-output",
+  "fields": {
+    "request": "0f0302",
+    "declaration_sends": 0
+  },
+  "inputs": {
+    "raw": "0302",
+    "qualifiers": "explicit-write",
+    "clock": "",
+    "state": ""
+  },
+  "selectors": {
+    "command": "B512",
+    "operation": 15,
+    "direction": "request",
+    "variant": "valve-io"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "case": "b516_statistics_directions:{\"direction\":\"positive\",\"family\":\"vaillant\",\"field\":\"return-nibble\",\"operation\":16,\"variant\":\"ab72-statistics-write\"}",
+  "source_key": {
+    "direction": "positive",
+    "family": "vaillant",
+    "field": "return-nibble",
+    "operation": 16,
+    "variant": "ab72-statistics-write"
+  },
+  "fields": {
+    "direction": "positive",
+    "family": "vaillant",
+    "field": "return-nibble",
+    "freshness": "Unknown",
+    "label": "",
+    "level": "Hypothesis",
+    "name": "return-nibble",
+    "observed_at": "",
+    "period": "",
+    "raw": null,
+    "scope_month": 0,
+    "scope_year": 0,
+    "source": "",
+    "usage": "",
+    "value_kwh": null,
+    "variant": "ab72-statistics-write"
+  },
+  "status": 0
+}

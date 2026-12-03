@@ -1,0 +1,27 @@
+{
+  "case": "b507_energy_candidates:{\"command_role\":null,\"direction\":null,\"family\":\"vaillant\",\"field\":\"preference_word\",\"group\":null,\"operation\":9,\"primary\":181,\"register\":null,\"requested_instance\":null,\"secondary\":7,\"variant\":\"B507\"}",
+  "source_key": {
+    "command_role": null,
+    "direction": null,
+    "family": "vaillant",
+    "field": "preference_word",
+    "group": null,
+    "operation": 9,
+    "primary": 181,
+    "register": null,
+    "requested_instance": null,
+    "secondary": 7,
+    "variant": "B507"
+  },
+  "fields": {
+    "family": "vaillant",
+    "field": "preference_word",
+    "level": "Unknown",
+    "name": "preference_word",
+    "note": "register absent",
+    "raw": null,
+    "register": null,
+    "variant": "B507"
+  },
+  "status": 0
+}
