@@ -63,27 +63,27 @@ does not yield an absolute allocation.
 `evse.energy.station_lifetime_discharged` are optional, non-negative quantities
 in joules, keyed by `evse.dimension.asset` on the reporting station. The
 direction describes energy transferred to or from the vehicle, respectively.
-The EVSE read view may expose the observations associated with the station
-asset. Multiple EVSEs on the same station do not create multiple station
+The read-only `evse.service.station` and `evse.portal.read.station` use the
+same station asset key. Multiple EVSEs on the same station do not create multiple station
 totals. The meter-scoped `evse.energy.lifetime` and
 `evse.energy.lifetime_exported` remain independent readings. A station total
 does not establish the meter, connector, metrology point, or session that
 contributed to it.
 
-Sigenergy documents separate cumulative charged and discharged values for
-EVDC under its plant interface, distinct from grid import/export and ESS
-energy. In a plant whose reported EVDC totals belong to one uniquely
-identified charger, this corroborates the station aggregate concept. A
-plant total without that attribution supplies no station fact. This
-comparison adds no Sigenergy driver mapping and supplies no common reset
-rule. [Sigenergy Modbus Protocol V2.7 §5.1, rows 114–115](https://www.sigenergy.com/uploads/us_download/1755488219226583.pdf#page=20)
+Sigenergy Modbus V2.9 §5.3 lists cumulative charged and discharged
+energy for the DC charger attached to the addressed hybrid inverter.
+The distinct station statistics and the per-session readings establish
+separate scopes. They do not prove a common reset rule or a Sigenergy
+driver mapping. [Sigenergy Modbus Protocol V2.9, rows 153–154](https://github.com/ks00410/sigenergy-modbus-profile/blob/fba1ef6b57ebe02013ffe088bfe6cf559edc5991/references/Sigenergy%20Modbus%20Protocol%202026-05-13%20V2.9.pdf)
 
-For the documented Gen 3 Wall Connector RS-485 firmware 26.34.0 and 26.42.0,
-a qualified current lifetime result can supply either direction when the native
-energy member is present and the accumulation type is explicitly 1, the code
-reported for these statistics. A period-bearing form whose meaning is unresolved
-stays native evidence. The two values are independent. Convert the observed Wh
-exactly by multiplying by 3,600. A value that the canonical decimal cannot
+For the observed Gen 3 Wall Connector RS-485 firmware 26.34.0 and 26.42.0,
+a qualified current lifetime result can supply a charged value from
+`chargingEnergy.energyWh` and a discharged value from
+`dischargingEnergy.energyWh`. Each qualifies only when its energy value
+and type are present, `accumulationType` is 1 as observed for the lifetime
+response, and its `periodS` wrapper is absent. Other types and responses
+with a period wrapper stay native. The two values are independent. Convert the exact observed binary32 Wh value
+by multiplying by 3,600. A value that the canonical decimal cannot
 represent exactly remains native evidence. Omission does not produce a zero. An explicitly
 reported zero remains a value. Reset and continuity behavior is unresolved.
 [TEDAPI specification §6.4.2](https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/aff1012ca768716cfe1370a9be6e42942d2d2503/protocols/tesla/tedapi-specification.md#642-63--64-wcapigetlifetimestatsrequest--wcapigetlifetimestatsresponse)
