@@ -401,6 +401,42 @@ owns the protocol-specific qualification, cardinalities and native step behavior
 
 The control operation `thermal.room.operation_set_heating_setpoint` takes the temperature and exact heating setpoint selector on `thermal.service.room` through `thermal.room.capability_set_heating_setpoint`. The selector must agree with the admitted setting route's qualifier, and the request must satisfy the exact selected record's available limits. This updates one selected value. A shared record still has one value, with its source-declared mode associations preserved. The effect `thermal.room.effect_set_heating_setpoint` checks the same room and setpoint key in confirming current-generation readback. A write acknowledgement does not supply an observation. Missing identity, duplicate ownership, incomplete mandatory relation, or stale evidence leaves the setting unqualified for a CRHT peer.
 
+### Room cooling setpoint identity
+
+An addressed cooling setpoint belongs to one exact room, cooling function and
+observed source binding. The room remains the subject and
+`thermal.dimension.cooling_setpoint` qualifies one record. Its identifier is
+a nonnegative integral `unit.one` quantity. The numeric value can recur in
+another room or in a heating record, with independent identity and authority.
+The occupied-cooling scalar remains available for sources that publish a
+single value without a per-mode relationship.
+
+| Room field | Shape | Qualifier |
+|---|---|---|
+| `thermal.room.setpoint_cooling_value` | absolute quantity in kelvin | cooling setpoint |
+| `thermal.room.setpoint_cooling_minimum` | absolute quantity in kelvin | cooling setpoint |
+| `thermal.room.setpoint_cooling_maximum` | absolute quantity in kelvin | cooling setpoint |
+| `thermal.room.setpoint_cooling_step` | increment in kelvin, when supplied | cooling setpoint |
+| `thermal.room.setpoint_cooling_modes` | symbols from `auto`, `on`, `off`, `eco` | cooling setpoint |
+| `thermal.room.setpoint_cooling_relation_complete` | boolean, observed relation coverage | room subject only |
+| `thermal.room.key_cooling_setpoint` | integral identity in `unit.one` used for exact route selection | room subject only |
+
+The same cooling record may serve several modes. An association with `auto`
+does not identify the currently selected setpoint. Completeness comes from
+the exact binding's observed cooling relationships. Partial, cross-room and
+unresolved references leave cooling configuration unqualified. The
+[eeBUS CRCT V1.0.0 reference](https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-publication-v1.md#configure-room-cooling-temperature)
+owns the protocol qualification, address, cardinality and rounding rules.
+
+`thermal.room.operation_set_cooling_setpoint` takes the temperature and
+cooling selector on `thermal.service.room` through
+`thermal.room.capability_set_cooling_setpoint`. The current-generation
+route must match the selector and the available limits of that exact record.
+Only same-room, same-binding current-generation readback of that cooling
+record can confirm `thermal.room.effect_set_cooling_setpoint`. The write
+acknowledgement leaves the observation unchanged until new source evidence
+arrives.
+
 Room writes are control operations on `thermal.service.room`. Each argument
 is a fact of `thermal.dimension.room`:
 
