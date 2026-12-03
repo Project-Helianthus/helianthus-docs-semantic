@@ -425,6 +425,53 @@ includes `TestManagedResourceIdentityPublishesAndReopens` and
   never written to the latest reader and never broadcast. With no owner route, an
   ambiguous one or a withdrawn one, nothing is sent. [item 56; rule 17]
 
+### 5.1 Observations from a second managed publisher
+
+A managed driver may receive native evidence about an existing resource that
+another managed instance publishes. The resource has one home asset. The
+semantic graph's [several-source model](graph.md#64-one-unit-seen-through-two-paths)
+puts both source paths in that asset, each with its own binding and qualified
+identity link. Capturing the resource through semantic input confers read
+access. A second publisher needs an explicit observation grant from trusted
+installation configuration for the resource's home asset.
+
+Only a host implementing managed multiple-source admission may activate a
+grant. A host without that support refuses the grant. It cannot represent the
+observation by publishing a second resource or a cross-asset pair.
+
+A grant identifies both managed instances, the committed resource and its
+home asset, the exact versioned and dimensioned fact keys, and the source
+priority authorized by the installation. The observer cannot choose that
+priority. Current and retained observations compete under section 5 at the
+configured priority. If the installation gives an observer priority over an
+owner source for the same key, its stale retained value keeps that priority
+until withdrawal or expiry. An operator who wants the owner's value to remain
+authoritative assigns it higher priority.
+
+The host checks the same grant, owner, home asset and current resource as part
+of accepting the publication. It stamps the observer's own source, epoch and
+generation and retains qualified native evidence. The binding's identity link
+names only the granted resource. The observer cannot create or alter resources,
+capabilities, services, operation routes or another source through this port.
+
+Grants are immutable during a host run. Removing or narrowing one in trusted
+configuration prevents its removed observations from becoming current on
+reopen. An owner or observer generation change, resource withdrawal or home
+asset change invalidates pending writes. A moved resource needs a new grant
+for its new home. An observer stop fences its own observations. An owner stop
+makes the asset unavailable until the current owner publishes it. Recovery may
+replay accepted history to restore the member revision chain. A replayed record
+can enter current selection only under its original observer ownership and
+the matching grant, subject to current resource and source availability.
+
+Using the home asset preserves the kernel's existing resource, binding and
+candidate checks. Giving the observer a second copy of the resource would create
+a second subject, even when the cut can identify the pair. Routing the observer's
+raw messages through the owner's driver would couple the owner to the observing
+protocol and obscure which producer supplied the evidence. Sharing an asset
+without scope would give the observer more publication rights than its evidence
+requires.
+
 ## 6. Joins
 
 - The types freeze as `MatchClaim` (member, scheme, issuer, digest key, proof)
