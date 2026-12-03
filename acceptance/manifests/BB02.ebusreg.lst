@@ -1,0 +1,5 @@
+driver/rows/native/energy_rows.go
+driver/rows/native/energy_rows_test.go
+driver/rows/native/wolf_vectors_test.go
+driver/vaillant/owner/energy_catalogues.go
+driver/vaillant/owner/energy_catalogues_test.go
