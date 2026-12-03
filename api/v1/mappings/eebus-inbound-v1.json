@@ -6,6 +6,54 @@
     "revision": "eddcff9c6a2406bfb6ae4773d0dcbfb002195378",
     "directory": "driver/inbound"
   },
+  "qualified_aggregate_energy": {
+    "input": "managed_native_observation",
+    "positive_energy_direction": "consume",
+    "rows": [
+      {
+        "entity": "PVSystem",
+        "field": "yieldTotal",
+        "use_case": "visualizationOfAggregatedPhotovoltaicData",
+        "scenario": 3,
+        "conversion": "negative_watt_hour_magnitude",
+        "fact": "pv.energy.generated",
+        "resource_kind": "resource.pv_system",
+        "dimension": "pv.dimension.system",
+        "target": "self",
+        "native_unit": "Wh",
+        "canonical_unit": "unit.joule",
+        "native_accepted_domain": "non_positive"
+      },
+      {
+        "entity": "BatterySystem",
+        "field": "energyCharged",
+        "use_case": "visualizationOfAggregatedBatteryData",
+        "scenario": 2,
+        "conversion": "watt_hour",
+        "fact": "storage.system.energy_charged",
+        "resource_kind": "resource.storage_system",
+        "dimension": "storage.dimension.system",
+        "target": "self",
+        "native_unit": "Wh",
+        "canonical_unit": "unit.joule",
+        "native_accepted_domain": "non_negative"
+      },
+      {
+        "entity": "BatterySystem",
+        "field": "energyDischarged",
+        "use_case": "visualizationOfAggregatedBatteryData",
+        "scenario": 3,
+        "conversion": "negative_watt_hour_magnitude",
+        "fact": "storage.system.energy_discharged",
+        "resource_kind": "resource.storage_system",
+        "dimension": "storage.dimension.system",
+        "target": "self",
+        "native_unit": "Wh",
+        "canonical_unit": "unit.joule",
+        "native_accepted_domain": "non_positive"
+      }
+    ]
+  },
   "entity_resources": {
     "GridConnectionPointOfPremises": {
       "kind": "resource.grid_connection",
@@ -641,6 +689,7 @@
     {
       "entity": "PVSystem",
       "field": "yieldTotal",
+      "input": "normalized_observation",
       "target": "self",
       "resource_kind": "resource.pv_system",
       "conversion": "watt_hour",
@@ -665,6 +714,7 @@
     {
       "entity": "BatterySystem",
       "field": "energyCharged",
+      "input": "normalized_observation",
       "target": "self",
       "resource_kind": "resource.storage_system",
       "conversion": "watt_hour",
@@ -677,6 +727,7 @@
     {
       "entity": "BatterySystem",
       "field": "energyDischarged",
+      "input": "normalized_observation",
       "target": "self",
       "resource_kind": "resource.storage_system",
       "conversion": "watt_hour",
