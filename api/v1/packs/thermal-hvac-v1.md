@@ -465,6 +465,40 @@ is a fact of `thermal.dimension.room`:
 
 A room control does not take a zone argument.
 
+### DHW temperature setpoint identity
+
+An addressed temperature record belongs to one exact domestic-hot-water
+circuit and source binding. The circuit is the subject and
+`thermal.dimension.dhw_setpoint` qualifies one record. The identifier is a
+nonnegative integral `unit.one` quantity. The same number on another
+circuit or binding names an independent record. A circuit-level temperature
+setting remains available for sources that publish only a scalar.
+
+| DHW field | Shape | Qualifier |
+|---|---|---|
+| `thermal.dhw.setpoint_temperature_value` | absolute quantity in kelvin | DHW setpoint |
+| `thermal.dhw.setpoint_temperature_minimum` | absolute quantity in kelvin | DHW setpoint |
+| `thermal.dhw.setpoint_temperature_maximum` | absolute quantity in kelvin | DHW setpoint |
+| `thermal.dhw.setpoint_temperature_step` | increment in kelvin, when supplied | DHW setpoint |
+| `thermal.dhw.setpoint_temperature_modes` | symbols from `auto`, `on`, `off`, `eco` | DHW setpoint |
+| `thermal.dhw.setpoint_temperature_relation_complete` | boolean, observed relation coverage | circuit subject only |
+| `thermal.dhw.key_temperature_setpoint` | integral identity in `unit.one` used for exact route selection | circuit subject only |
+
+Several DHW modes can refer to one record and its single observed value. A
+relationship with `auto` does not identify which available record the source
+currently uses. The exact binding must observe the complete relationship.
+Partial, cross-circuit and unresolved references leave configuration
+unqualified. The [native CDT reference](https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-publication-v1.md#configure-dhw-temperature)
+owns the protocol qualification, address, cardinality and rounding rules.
+
+`thermal.dhw.operation_set_temperature_setpoint` takes the temperature and
+record selector on `thermal.service.dhw` through
+`thermal.dhw.capability_set_temperature_setpoint`. The current-generation
+route must match the selector and the available limits of that record.
+`thermal.dhw.effect_set_temperature_setpoint` requires readback from the same
+circuit, binding, record and generation. The acknowledgement leaves the
+observed value unchanged until new source evidence arrives.
+
 ## Lifecycle and qualification
 
 Source epoch, driver generation, semantic revision, qualification, activation,

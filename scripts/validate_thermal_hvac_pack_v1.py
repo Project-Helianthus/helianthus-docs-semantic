@@ -349,30 +349,34 @@ FIELD_CONTRACT = {
     "thermal.air.uncertainty": ("zone", ("unit.ratio",)),
     "thermal.air.measurement_medium": ("zone", ('air', 'soil', 'water')),
 }
-ROOM_SETPOINT_DIRECTIONS = ("heating", "cooling")
-ROOM_SETPOINT_SHAPES = {}
-ROOM_SETPOINT_OPERATIONS = {}
-ROOM_SETPOINT_EFFECTS = {}
-ROOM_SETPOINT_QUALIFIERS = {}
-for direction in ROOM_SETPOINT_DIRECTIONS:
-    prefix = f"thermal.room.setpoint_{direction}_"
-    qualifier = f"thermal.dimension.{direction}_setpoint"
-    selector = f"thermal.room.key_{direction}_setpoint"
-    operation = f"thermal.room.operation_set_{direction}_setpoint"
-    capability = f"thermal.room.capability_set_{direction}_setpoint"
-    effect = f"thermal.room.effect_set_{direction}_setpoint"
+ADDRESSED_SETPOINT_SUBJECTS = (
+    ("room", "heating", "heating_setpoint"),
+    ("room", "cooling", "cooling_setpoint"),
+    ("dhw", "temperature", "dhw_setpoint"),
+)
+ADDRESSED_SETPOINT_SHAPES = {}
+ADDRESSED_SETPOINT_OPERATIONS = {}
+ADDRESSED_SETPOINT_EFFECTS = {}
+ADDRESSED_SETPOINT_QUALIFIERS = {}
+for subject, direction, dimension in ADDRESSED_SETPOINT_SUBJECTS:
+    prefix = f"thermal.{subject}.setpoint_{direction}_"
+    qualifier = f"thermal.dimension.{dimension}"
+    selector = f"thermal.{subject}.key_{direction}_setpoint"
+    operation = f"thermal.{subject}.operation_set_{direction}_setpoint"
+    capability = f"thermal.{subject}.capability_set_{direction}_setpoint"
+    effect = f"thermal.{subject}.effect_set_{direction}_setpoint"
     for suffix in ("value", "minimum", "maximum", "step", "modes"):
         field = prefix + suffix
         modes = suffix == "modes"
-        FIELD_CONTRACT[field] = ("room", ("auto", "eco", "off", "on") if modes else ("unit.kelvin",))
-        ROOM_SETPOINT_SHAPES[field] = "symbols" if modes else "quantity"
-        ROOM_SETPOINT_QUALIFIERS[field] = (qualifier,)
-    FIELD_CONTRACT[prefix + "relation_complete"] = ("room", None)
-    FIELD_CONTRACT[selector] = ("room", ("unit.one",))
-    ROOM_SETPOINT_SHAPES[prefix + "relation_complete"] = "boolean"
-    ROOM_SETPOINT_SHAPES[selector] = "quantity"
-    ROOM_SETPOINT_OPERATIONS[operation] = (prefix + "value", selector, capability, effect)
-    ROOM_SETPOINT_EFFECTS[effect] = (operation, prefix + "value")
+        FIELD_CONTRACT[field] = (subject, ("auto", "eco", "off", "on") if modes else ("unit.kelvin",))
+        ADDRESSED_SETPOINT_SHAPES[field] = "symbols" if modes else "quantity"
+        ADDRESSED_SETPOINT_QUALIFIERS[field] = (qualifier,)
+    FIELD_CONTRACT[prefix + "relation_complete"] = (subject, None)
+    FIELD_CONTRACT[selector] = (subject, ("unit.one",))
+    ADDRESSED_SETPOINT_SHAPES[prefix + "relation_complete"] = "boolean"
+    ADDRESSED_SETPOINT_SHAPES[selector] = "quantity"
+    ADDRESSED_SETPOINT_OPERATIONS[operation] = (prefix + "value", selector, capability, effect, f"thermal.service.{subject}")
+    ADDRESSED_SETPOINT_EFFECTS[effect] = (operation, prefix + "value")
     CAPS.add(capability)
     OPS.add(operation)
     EFFECTS.add(effect)
@@ -445,9 +449,9 @@ PINS = {
 }
 
 
-QUALIFIERS.update(ROOM_SETPOINT_QUALIFIERS)
-for direction in ROOM_SETPOINT_DIRECTIONS:
-    QUALIFIER_CONTRACT[f"thermal.dimension.{direction}_setpoint"] = ("quantity", "unit.one", None)
+QUALIFIERS.update(ADDRESSED_SETPOINT_QUALIFIERS)
+for _, _, dimension in ADDRESSED_SETPOINT_SUBJECTS:
+    QUALIFIER_CONTRACT[f"thermal.dimension.{dimension}"] = ("quantity", "unit.one", None)
 
 
 def pairs(items):
@@ -559,16 +563,16 @@ def check_field_qualifiers(field):
 
 
 def check_operation_contract(item, caps):
-    addressed = ROOM_SETPOINT_OPERATIONS.get(item["id"])
+    addressed = ADDRESSED_SETPOINT_OPERATIONS.get(item["id"])
     if addressed is not None:
-        value, selector, capability_id, effect = addressed
+        value, selector, capability_id, effect, service = addressed
         capability = next(cap for cap in caps if cap["id"] == capability_id)
         if (item.get("capability") != capability_id
                 or item.get("effect_rule") != effect
                 or item.get("arguments") != [value]
                 or item.get("parameters") != [selector]
-                or capability.get("service") != "thermal.service.room"):
-            raise ValueError("room setpoint operation must select the exact setpoint")
+                or capability.get("service") != service):
+            raise ValueError("addressed setpoint operation must select the exact setpoint")
         return
     contract = OPERATION_CONTRACT.get(item["id"])
     if contract is None:
@@ -640,10 +644,10 @@ def validate_symbols(field, contract):
         raise ValueError("field has invalid semantic symbols")
 
 
-def validate_room_setpoint_shape(field):
-    kind = ROOM_SETPOINT_SHAPES.get(field["id"])
+def validate_addressed_setpoint_shape(field):
+    kind = ADDRESSED_SETPOINT_SHAPES.get(field["id"])
     if kind is not None and (field["kind"] != kind or not field["optional"]):
-        raise ValueError("room setpoint field has wrong shape")
+        raise ValueError("addressed setpoint field has wrong shape")
 
 
 def validate_explicit_field_shape(field):
@@ -666,7 +670,7 @@ def validate_field(field):
         raise ValueError("field lacks optionality")
     subject, contract = FIELD_CONTRACT[field["id"]]
     validate_explicit_field_shape(field)
-    validate_room_setpoint_shape(field)
+    validate_addressed_setpoint_shape(field)
     if field["id"].startswith("thermal.room.mode_") and any(
             isinstance(symbol, str) and symbol.endswith(".comfort") for symbol in field.get("symbols", [])):
         raise ValueError("room mode includes zone comfort")
@@ -766,9 +770,9 @@ def validate_defs(catalog):
     for item in effects:
         if item.get("operation") not in OPS or item.get("fact") not in FIELDS or item.get("operator") != "equal":
             raise ValueError("effect dangling reference")
-        addressed = ROOM_SETPOINT_EFFECTS.get(item["id"])
+        addressed = ADDRESSED_SETPOINT_EFFECTS.get(item["id"])
         if addressed is not None and (item["operation"], item["fact"]) != addressed:
-            raise ValueError("room setpoint effect must confirm the addressed value")
+            raise ValueError("addressed setpoint effect must confirm the addressed value")
     events = definitions.get("events")
     exact(refs(events, "events"), set(EVENT_CONTRACT), "event catalog")
     validate_events(events)
