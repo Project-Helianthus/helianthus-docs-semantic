@@ -597,6 +597,14 @@ def validate_symbols(field, contract):
         raise ValueError("field has invalid semantic symbols")
 
 
+def validate_explicit_field_shape(field):
+    if field["id"] == "thermal.dhw.one_time_overrun" and (field["kind"] != "symbol" or not field["optional"]):
+        raise ValueError("one-time DHW overrun requires an optional symbol")
+    if field["id"] in {"thermal.room.mode_zone_supported", "thermal.room.mode_zone_cooling_supported"}:
+        if field["kind"] != "symbols":
+            raise ValueError("supported room modes require a symbol list")
+
+
 def validate_field(field):
     if field.get("kind") not in KINDS:
         raise ValueError("field has non-kernel ValueKind")
@@ -608,11 +616,7 @@ def validate_field(field):
     if not isinstance(field.get("optional"), bool):
         raise ValueError("field lacks optionality")
     subject, contract = FIELD_CONTRACT[field["id"]]
-    if field["id"] == "thermal.dhw.one_time_overrun" and (field["kind"] != "symbol" or not field["optional"]):
-        raise ValueError("one-time DHW overrun requires an optional symbol")
-    if field["id"] in {"thermal.room.mode_zone_supported", "thermal.room.mode_zone_cooling_supported"}:
-        if field["kind"] != "symbols":
-            raise ValueError("supported room modes require a symbol list")
+    validate_explicit_field_shape(field)
     if field["id"].startswith("thermal.room.mode_") and any(
             isinstance(symbol, str) and symbol.endswith(".comfort") for symbol in field.get("symbols", [])):
         raise ValueError("room mode includes zone comfort")
