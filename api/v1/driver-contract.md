@@ -435,23 +435,34 @@ identity link. Capturing the resource through semantic input confers read
 access. A second publisher needs an explicit observation grant from trusted
 installation configuration for the resource's home asset.
 
-A grant identifies the owner and observing managed instances, the exact resource
-and the exact versioned, dimensioned fact keys the observer may provide. The
-host resolves the owner, current resource and its home asset before accepting an
-observation. It stamps the observer's own source, epoch and generation and
-retains qualified native evidence for the observation path. The identity link
-names the existing resource. Any other subject, qualifier, producer or key is
-outside the grant. The observer cannot create or alter resources, capabilities,
-services, operation routes or another source through this port.
+Only a host implementing managed multiple-source admission may activate a
+grant. A host without that support refuses the grant. It cannot represent the
+observation by publishing a second resource or a cross-asset pair.
 
-A held grant does not keep a withdrawn resource current. A changed owner or
-observer generation invalidates pending writes from the predecessor. An observer
-stop fences its own observations without withdrawing the home resource or
-another observer's source. An owner stop makes the asset unavailable until the
-current owner has published it. Recovery restores a committed observation only
-under its original observer ownership and the same grant, subject to current
-resource and source availability. Stopped retained evidence follows the lifetime
-in section 5.
+A grant identifies both managed instances, the committed resource and its
+home asset, the exact versioned and dimensioned fact keys, and the source
+priority authorized by the installation. The observer cannot choose that
+priority. Current and retained observations compete under section 5 at the
+configured priority. If the installation gives an observer priority over an
+owner source for the same key, its stale retained value keeps that priority
+until withdrawal or expiry. An operator who wants the owner's value to remain
+authoritative assigns it higher priority.
+
+The host checks the same grant, owner, home asset and current resource as part
+of accepting the publication. It stamps the observer's own source, epoch and
+generation and retains qualified native evidence. The binding's identity link
+names only the granted resource. The observer cannot create or alter resources,
+capabilities, services, operation routes or another source through this port.
+
+Grants are immutable during a host run. Removing or narrowing one in trusted
+configuration prevents its removed observations from becoming current on
+reopen. An owner or observer generation change, resource withdrawal or home
+asset change invalidates pending writes. A moved resource needs a new grant
+for its new home. An observer stop fences its own observations. An owner stop
+makes the asset unavailable until the current owner publishes it. Recovery may
+replay accepted history to restore the member revision chain. A replayed record
+can enter current selection only under its original observer ownership and
+the matching grant, subject to current resource and source availability.
 
 Using the home asset preserves the kernel's existing resource, binding and
 candidate checks. Giving the observer a second copy of the resource would create
