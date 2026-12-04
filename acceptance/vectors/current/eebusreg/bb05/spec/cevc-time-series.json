@@ -1,0 +1,50 @@
+{
+  "case": "cevc-time-series",
+  "kind": "specification",
+  "inputs": {
+    "raw": "{\"duration\":\"PT30M\",\"end\":\"PT2H\",\"max_watts\":2500,\"slot\":1,\"start\":\"PT1H\"}",
+    "state": "{\"bound\":true,\"series\":[{\"end\":\"PT1H\",\"id\":1,\"slots\":[{\"duration\":\"PT15M\",\"id\":2,\"max_watts\":500},{\"duration\":\"PT15M\",\"id\":1,\"max_watts\":1000,\"value_watts\":40}],\"start\":\"PT0S\"},{\"end\":\"PT4H\",\"id\":3,\"slots\":[{\"duration\":\"PT5M\",\"id\":1,\"max_watts\":80}],\"start\":\"PT3H\"}]}"
+  },
+  "selectors": {
+    "driver_instance": "alpha",
+    "remote_device": "d:_n:cevc-peer",
+    "entity": [
+      1
+    ],
+    "feature_type": "TimeSeries",
+    "function": "timeSeriesListData",
+    "description_key": "timeSeriesId",
+    "series": 1,
+    "slot": 1,
+    "series_type": "constraints",
+    "writeable": true,
+    "unit": "W"
+  },
+  "fields": {
+    "write.count": "2",
+    "write.series": "1",
+    "write.partial": "true",
+    "write.start": "PT1H",
+    "write.end": "PT2H",
+    "write.slot_count": "2",
+    "write.slot.id": "1",
+    "write.slot.max_watts": "2500",
+    "write.slot.value_watts": "40",
+    "write.slot.duration": "PT30M",
+    "write.sibling_unchanged": "true",
+    "readback.series": "1",
+    "readback.start": "PT1H",
+    "readback.end": "PT2H",
+    "readback.slot_count_after_write": "2",
+    "readback.slot.max_watts": "2500",
+    "readback.slot.value_watts": "40",
+    "readback.slot.duration": "PT30M",
+    "readback.sibling_unchanged_after_write": "true",
+    "inverse.series": "1",
+    "inverse.delete": "true",
+    "inverse.slot_selector_present": "false",
+    "inverse.slot_element_marked": "true",
+    "readback.slot_count_after_inverse": "0",
+    "readback.other_series_unchanged": "true"
+  }
+}

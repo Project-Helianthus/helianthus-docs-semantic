@@ -1,0 +1,45 @@
+{
+  "case": "phase-obligation",
+  "kind": "specification",
+  "inputs": {
+    "raw": "{\"inverse_phase\":\"a\",\"set_a_amperes\":10,\"set_b_amperes\":8}",
+    "state": "{\"bound\":true,\"limits\":[{\"amperes\":16,\"category\":\"obligation\",\"id\":1,\"measurement\":1},{\"amperes\":16,\"category\":\"obligation\",\"id\":2,\"measurement\":2},{\"amperes\":6,\"category\":\"recommendation\",\"id\":3,\"measurement\":1},{\"amperes\":16,\"category\":\"obligation\",\"id\":4,\"measurement\":3}],\"limits_changeable\":true,\"limits_initially_active\":false,\"phase_measurements\":{\"a\":1,\"b\":2,\"c\":3}}"
+  },
+  "selectors": {
+    "driver_instance": "alpha",
+    "remote_device": "d:_n:opev-peer",
+    "entity": [
+      1
+    ],
+    "feature_type": "LoadControl",
+    "function": "loadControlLimitListData",
+    "description_key": "limitId",
+    "phase": "a",
+    "limit_type": "maxValueLimit",
+    "limit_category": "obligation",
+    "scope_type": "overloadProtection",
+    "unit": "A"
+  },
+  "fields": {
+    "select.a.limit_id": "1",
+    "select.a.measurement_id": "1",
+    "select.b.limit_id": "2",
+    "write.count": "3",
+    "set.a.limit_id": "1",
+    "set.a.active": "true",
+    "set.a.amperes": "10",
+    "set.b.limit_id": "2",
+    "set.b.active": "true",
+    "set.b.amperes": "8",
+    "inverse.limit_id": "1",
+    "inverse.active": "false",
+    "readback.after_inverse.a.amperes": "10",
+    "readback.after_inverse.a.active": "false",
+    "readback.after_inverse.b.amperes": "8",
+    "readback.after_inverse.b.active": "true",
+    "readback.after_inverse.limit_3.amperes": "6",
+    "readback.after_inverse.limit_3.active": "false",
+    "readback.after_inverse.limit_4.amperes": "16",
+    "readback.after_inverse.limit_4.active": "false"
+  }
+}

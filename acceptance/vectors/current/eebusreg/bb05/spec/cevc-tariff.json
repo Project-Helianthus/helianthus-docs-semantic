@@ -1,0 +1,55 @@
+{
+  "case": "cevc-tariff",
+  "kind": "specification",
+  "inputs": {
+    "raw": "{\"description\":{\"boundary\":9,\"boundary_type\":\"energyBoundary\",\"incentive\":8,\"incentive_type\":\"relativeCost\",\"label\":\"written-one\",\"tier\":4,\"tier_type\":\"dynamicCost\"},\"sequence\":[\"WriteDescription\",\"WriteValues\",\"InverseValues\",\"InverseDescription\"],\"tariff\":1,\"values\":{\"boundary\":9,\"end_relative\":\"PT2H\",\"incentive\":8,\"lower\":1,\"slot\":2,\"start_relative\":\"PT1H\",\"table\":4,\"tier\":4,\"upper\":5,\"value\":3}}",
+    "state": "{\"bound\":true,\"scope_type\":\"simpleIncentiveTable\",\"tariffs\":[{\"description\":{\"boundary\":1,\"boundary_type\":\"powerBoundary\",\"incentive\":1,\"incentive_type\":\"absoluteCost\",\"label\":\"seed-one\",\"tier\":1,\"tier_type\":\"fixedCost\"},\"id\":1,\"values\":{\"boundary\":1,\"end_relative\":\"PT1H\",\"incentive\":1,\"lower\":0,\"slot\":1,\"start_relative\":\"PT0S\",\"table\":1,\"tier\":1,\"upper\":1,\"value\":1}},{\"description\":{\"boundary\":2,\"boundary_type\":\"energyBoundary\",\"incentive\":2,\"incentive_type\":\"relativeCost\",\"label\":\"seed-two\",\"tier\":2,\"tier_type\":\"dynamicCost\"},\"id\":2,\"values\":{\"boundary\":2,\"end_relative\":\"PT4H\",\"incentive\":2,\"lower\":2,\"slot\":1,\"start_relative\":\"PT3H\",\"table\":2,\"tier\":2,\"upper\":4,\"value\":2}}],\"writeable\":true}"
+  },
+  "selectors": {
+    "driver_instance": "alpha",
+    "remote_device": "d:_n:cevc-peer",
+    "entity": [
+      1
+    ],
+    "feature_type": "IncentiveTable",
+    "function": "incentiveTableDescriptionData",
+    "description_key": "tariffId",
+    "values_function": "incentiveTableData",
+    "tariff": 1,
+    "scope_type": "simpleIncentiveTable",
+    "writeable": true
+  },
+  "fields": {
+    "write.count": "4",
+    "write.filter_count": "0",
+    "write.description.tariff": "1",
+    "write.values.tariff": "1",
+    "readback.tariff": "1",
+    "readback.description.scope_type": "simpleIncentiveTable",
+    "readback.description.writeable": "true",
+    "readback.description.label": "written-one",
+    "readback.description.tier": "4",
+    "readback.description.tier_type": "dynamicCost",
+    "readback.description.boundary": "9",
+    "readback.description.boundary_type": "energyBoundary",
+    "readback.description.incentive": "8",
+    "readback.description.incentive_type": "relativeCost",
+    "readback.values.table": "4",
+    "readback.values.slot": "2",
+    "readback.values.start_relative": "PT1H",
+    "readback.values.end_relative": "PT2H",
+    "readback.values.tier": "4",
+    "readback.values.boundary": "9",
+    "readback.values.lower": "1",
+    "readback.values.upper": "5",
+    "readback.values.incentive": "8",
+    "readback.values.value": "3",
+    "inverse.values.tariff": "1",
+    "inverse.description.tariff": "1",
+    "readback.after_values_inverse.values_present": "false",
+    "readback.after_values_inverse.description_unchanged": "true",
+    "readback.after_description_inverse.description_present": "false",
+    "readback.after_description_inverse.values_present": "false",
+    "readback.other_tariff_unchanged": "true"
+  }
+}
