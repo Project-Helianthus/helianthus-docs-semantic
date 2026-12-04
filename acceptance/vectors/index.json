@@ -11620,6 +11620,15 @@
       "case": "wolf-flow-unresolved-subject"
     },
     {
+      "path": "current/eebusreg/bb05/spec/cevc-selected-slot-inverse.json",
+      "sha256": "20fafd03df9100db9e73c4ef00e5a5898ba0a64f57568bc943674d091349e434",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "cevc-selected-slot-inverse"
+    },
+    {
       "path": "current/eebusreg/bb05/spec/cevc-tariff.json",
       "sha256": "1f8573c0e3e679706e65c4302eb02f71b5c47eb9fdeb67b8878109ca26486394",
       "origin": "specification",
