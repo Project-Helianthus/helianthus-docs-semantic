@@ -1,0 +1,84 @@
+{
+  "case": "evsoc",
+  "kind": "specification",
+  "evidence": {
+    "repository": "Project-Helianthus/helianthus-eebusreg",
+    "basis": "synthetic-native-test-witness",
+    "protocol_requirement": false,
+    "cases": {
+      "live": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesServeEveryEVSEAndEVScenario"
+      },
+      "absent": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesAbsentChargingValueIsAbsentNeverZero"
+      },
+      "stale_capacity": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesReplyOnlyChargingValuesKeepReplyTimeAndTurnStale"
+      },
+      "vehicle_soc": {
+        "file": "driver/inbound/charger_test.go",
+        "test": "TestChargerVehicle"
+      },
+      "nominal_capacity_reads": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesNominalCapacityIsReadOncePerConnection"
+      }
+    },
+    "files": {
+      "driver/inbound/charger_test.go": "00cb8e4f96e063c3688020b7319b76a341e5f3bf8d1222a48616c99b70932670",
+      "internal/eebusfacade/remote_usecases_test.go": "a1d583fe35278f93c328bb18a94d0423a0b17b2dbfc9913c7dcb6e9b7793f97e"
+    },
+    "typed_contracts": [
+      "api/v1/mappings/eebus-inbound-v1.json",
+      "api/v1/packs/evse-v1.md"
+    ]
+  },
+  "inputs": {
+    "raw": "{\"absent\":{\"characteristics\":[],\"ev_measurements\":[]},\"live\":{\"characteristic\":{\"connection_id\":1,\"context\":\"entity\",\"parameter_id\":1,\"scaled_number\":[64,3],\"type\":\"energyCapacityNominalMax\",\"unit\":\"Wh\"},\"classifier\":\"reply\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":5,\"scaled_number\":[55,0],\"scope\":\"stateOfCharge\",\"type\":\"percentage\",\"unit\":\"pct\"},{\"commodity\":null,\"id\":6,\"scaled_number\":[97,0],\"scope\":\"stateOfHealth\",\"type\":\"percentage\",\"unit\":\"pct\"},{\"commodity\":null,\"id\":7,\"scaled_number\":[312,3],\"scope\":\"travelRange\",\"type\":\"distance\",\"unit\":\"m\"}]},\"nominal_capacity_reads\":{\"read_feature\":7,\"sequence\":[\"initial_announcement\",\"repeat_notify\",\"reconnect_reply\"]},\"stale_capacity\":{\"after_reply\":\"disconnect\",\"characteristic\":{\"connection_id\":1,\"context\":\"entity\",\"parameter_id\":1,\"scaled_number\":[64,3],\"type\":\"energyCapacityNominalMax\",\"unit\":\"Wh\"},\"classifier\":\"reply\"},\"vehicle_soc\":{\"readings\":[[\"stateOfCharge\",\"25\",\"%\"],[\"sleepMode\",\"true\"],[\"communicationStandard\",\"iec61851\"]]}}",
+    "state": "{\"absent\":{\"announced\":[1,2,3,4],\"connected\":true,\"entity\":[1,1],\"parent\":[1]},\"live\":{\"announced\":[1,2,3,4],\"connected\":true,\"entity\":[1,1],\"functions\":[\"electricalConnectionCharacteristicListData\",\"measurementDescriptionListData\",\"measurementListData\"],\"parent\":[1]},\"nominal_capacity_reads\":{\"announced\":[1,2,3,4],\"entity\":[1,1],\"function\":\"electricalConnectionCharacteristicListData\",\"initial_session_index\":1,\"reconnected_session_index\":2},\"stale_capacity\":{\"announced\":[1,2,3,4],\"connected\":true,\"entity\":[1,1],\"parent\":[1]},\"vehicle_soc\":{\"connected\":true,\"entity\":[2],\"generation\":4,\"ready\":true}}"
+  },
+  "selectors": {
+    "entity": "EV",
+    "actor": "EV",
+    "use_case": "evStateOfCharge"
+  },
+  "fields": {
+    "live.s1.stateOfCharge.kind": "number",
+    "live.s1.stateOfCharge.value": "55",
+    "live.s1.stateOfCharge.unit": "%",
+    "live.s1.stateOfCharge.source": "reply",
+    "live.s1.stateOfCharge.stale": "false",
+    "live.s2.nominalCapacity.kind": "number",
+    "live.s2.nominalCapacity.value": "64000",
+    "live.s2.nominalCapacity.unit": "Wh",
+    "live.s2.nominalCapacity.source": "reply",
+    "live.s2.nominalCapacity.stale": "false",
+    "live.s3.stateOfHealth.kind": "number",
+    "live.s3.stateOfHealth.value": "97",
+    "live.s3.stateOfHealth.unit": "%",
+    "live.s3.stateOfHealth.source": "reply",
+    "live.s3.stateOfHealth.stale": "false",
+    "live.s4.travelRange.kind": "number",
+    "live.s4.travelRange.value": "312000",
+    "live.s4.travelRange.unit": "m",
+    "live.s4.travelRange.source": "reply",
+    "live.s4.travelRange.stale": "false",
+    "absent.observation_count": "0",
+    "stale_capacity.s2.nominalCapacity.value": "64000",
+    "stale_capacity.s2.nominalCapacity.unit": "Wh",
+    "stale_capacity.s2.nominalCapacity.source": "reply",
+    "stale_capacity.s2.nominalCapacity.stale": "true",
+    "stale_capacity.s2.nominalCapacity.reply_time_retained": "true",
+    "vehicle_soc.evse.vehicle.state_of_charge.subject": "resource.vehicle",
+    "vehicle_soc.evse.vehicle.state_of_charge.coefficient": "25",
+    "vehicle_soc.evse.vehicle.state_of_charge.exponent": "-2",
+    "vehicle_soc.evse.vehicle.state_of_charge.unit": "unit.ratio",
+    "vehicle_soc.storage.system.state_of_charge.present": "false",
+    "nominal_capacity_reads.initial.count": "1",
+    "nominal_capacity_reads.repeat_notify.count": "1",
+    "nominal_capacity_reads.reconnect_reply.count": "2"
+  }
+}

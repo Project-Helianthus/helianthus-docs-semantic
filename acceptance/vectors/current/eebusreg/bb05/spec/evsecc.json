@@ -1,0 +1,94 @@
+{
+  "case": "evsecc",
+  "kind": "specification",
+  "evidence": {
+    "repository": "Project-Helianthus/helianthus-eebusreg",
+    "basis": "synthetic-native-test-witness",
+    "protocol_requirement": false,
+    "cases": {
+      "live": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesServeEveryEVSEAndEVScenario"
+      },
+      "partial": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesAbsentChargingValueIsAbsentNeverZero"
+      },
+      "cleared_error": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesFailureTextIsReplacedByTheNextStateReply"
+      },
+      "stale": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesReplyOnlyChargingValuesKeepReplyTimeAndTurnStale"
+      }
+    },
+    "files": {
+      "internal/eebusfacade/remote_usecases_test.go": "a1d583fe35278f93c328bb18a94d0423a0b17b2dbfc9913c7dcb6e9b7793f97e"
+    },
+    "typed_contracts": [
+      "api/v1/mappings/eebus-inbound-v1.json",
+      "api/v1/packs/evse-v1.md"
+    ]
+  },
+  "inputs": {
+    "raw": "{\"cleared_error\":[{\"classifier\":\"notify\",\"lastErrorCode\":\"E-17\",\"operatingState\":\"failure\"},{\"classifier\":\"reply\",\"operatingState\":\"normalOperation\"}],\"live\":{\"classifier\":\"reply\",\"diagnosis\":{\"lastErrorCode\":\"E7: überlast \\\"x\\\"\",\"operatingState\":\"failure\"},\"manufacturer\":{\"brandName\":\"evse-brand\",\"deviceCode\":\"evse-code\",\"deviceName\":\"evse-name\",\"hardwareRevision\":\"evse-hw\",\"manufacturerLabel\":\"evse label\",\"softwareRevision\":\"evse-sw\",\"vendorCode\":\"evse-vendor-code\",\"vendorName\":\"evse-vendor\"}},\"partial\":{\"classifier\":\"reply\",\"manufacturer\":{\"deviceName\":\"only-name\"}},\"stale\":{\"after_reply\":\"disconnect\",\"classifier\":\"reply\",\"manufacturer\":{\"deviceName\":\"  exact name  \",\"vendorName\":\"Ünï \\\"v\\\"\"}}}",
+    "state": "{\"cleared_error\":{\"announced\":[2],\"connected\":true,\"entity\":[1]},\"live\":{\"announced\":[1,2],\"connected\":true,\"entity\":[1],\"functions\":[\"deviceClassificationManufacturerData\",\"deviceDiagnosisStateData\"]},\"partial\":{\"announced\":[1,2],\"connected\":true,\"entity\":[1]},\"stale\":{\"announced\":[1,2],\"connected\":true,\"entity\":[1]}}"
+  },
+  "selectors": {
+    "entity": "EVSE",
+    "actor": "EVSE",
+    "use_case": "evseCommissioningAndConfiguration"
+  },
+  "fields": {
+    "live.s1.deviceName.kind": "text",
+    "live.s1.deviceName.value": "evse-name",
+    "live.s1.deviceName.source": "reply",
+    "live.s1.deviceName.stale": "false",
+    "live.s1.deviceCode.kind": "text",
+    "live.s1.deviceCode.value": "evse-code",
+    "live.s1.deviceCode.source": "reply",
+    "live.s1.deviceCode.stale": "false",
+    "live.s1.softwareRevision.kind": "text",
+    "live.s1.softwareRevision.value": "evse-sw",
+    "live.s1.softwareRevision.source": "reply",
+    "live.s1.softwareRevision.stale": "false",
+    "live.s1.hardwareRevision.kind": "text",
+    "live.s1.hardwareRevision.value": "evse-hw",
+    "live.s1.hardwareRevision.source": "reply",
+    "live.s1.hardwareRevision.stale": "false",
+    "live.s1.vendorName.kind": "text",
+    "live.s1.vendorName.value": "evse-vendor",
+    "live.s1.vendorName.source": "reply",
+    "live.s1.vendorName.stale": "false",
+    "live.s1.vendorCode.kind": "text",
+    "live.s1.vendorCode.value": "evse-vendor-code",
+    "live.s1.vendorCode.source": "reply",
+    "live.s1.vendorCode.stale": "false",
+    "live.s1.brandName.kind": "text",
+    "live.s1.brandName.value": "evse-brand",
+    "live.s1.brandName.source": "reply",
+    "live.s1.brandName.stale": "false",
+    "live.s1.manufacturerLabel.kind": "text",
+    "live.s1.manufacturerLabel.value": "evse label",
+    "live.s1.manufacturerLabel.source": "reply",
+    "live.s1.manufacturerLabel.stale": "false",
+    "live.s2.operatingState.kind": "text",
+    "live.s2.operatingState.value": "failure",
+    "live.s2.operatingState.source": "reply",
+    "live.s2.operatingState.stale": "false",
+    "live.s2.lastErrorCode.kind": "text",
+    "live.s2.lastErrorCode.value": "E7: überlast \"x\"",
+    "live.s2.lastErrorCode.source": "reply",
+    "live.s2.lastErrorCode.stale": "false",
+    "partial.observation_count": "1",
+    "partial.only_observation.text": "only-name",
+    "cleared_error.before.s2.lastErrorCode.value": "E-17",
+    "cleared_error.before.s2.lastErrorCode.source": "notify",
+    "cleared_error.after.s2.lastErrorCode.present": "false",
+    "stale.s1.deviceName.value": "  exact name  ",
+    "stale.s1.deviceName.source": "reply",
+    "stale.s1.deviceName.stale": "true",
+    "stale.s1.deviceName.reply_time_retained": "true"
+  }
+}

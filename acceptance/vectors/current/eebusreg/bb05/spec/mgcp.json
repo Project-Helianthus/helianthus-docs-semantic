@@ -1,0 +1,151 @@
+{
+  "case": "mgcp",
+  "kind": "specification",
+  "evidence": {
+    "repository": "Project-Helianthus/helianthus-eebusreg",
+    "basis": "synthetic-native-test-witness",
+    "protocol_requirement": false,
+    "cases": {
+      "live": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesServeEveryGridAndPowerScenario"
+      },
+      "unannounced": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesConsumeOnlyAnnouncedScenarios"
+      },
+      "invalid": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesAbsentValueIsAbsentNeverZero"
+      },
+      "retained": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesStaleAfterDisconnectKeepsValueAndTime"
+      },
+      "signed_refusal": {
+        "file": "driver/inbound/grid_test.go",
+        "test": "TestGridRejectsSignedQuantities"
+      },
+      "carrier_gridconnectionpointofpremises": {
+        "file": "driver/peer_factory_monitoring_test.go",
+        "test": "TestGridCurtailmentSourcePreservesNativeCarrierAndRank"
+      },
+      "carrier_cem": {
+        "file": "driver/peer_factory_monitoring_test.go",
+        "test": "TestGridCurtailmentSourcePreservesNativeCarrierAndRank"
+      },
+      "normalized_grid": {
+        "file": "driver/inbound/grid_test.go",
+        "test": "TestGridPublication"
+      }
+    },
+    "files": {
+      "driver/inbound/grid_test.go": "fa0dac94e246261505614d8748ca8fd608a4067d6570575c274beab23dbc53d2",
+      "internal/eebusfacade/remote_usecases_test.go": "a1d583fe35278f93c328bb18a94d0423a0b17b2dbfc9913c7dcb6e9b7793f97e",
+      "driver/peer_factory_monitoring_test.go": "73951dcacc6cc1722c4d7c476eb0744de1bda07c8693161cc21644bbb01662de"
+    },
+    "typed_contracts": [
+      "api/v1/mappings/eebus-inbound-v1.json",
+      "api/v1/packs/infrastructure-v1.md"
+    ]
+  },
+  "inputs": {
+    "raw": "{\"carrier_cem\":{\"field\":\"powerLimitationFactor\",\"generation\":1,\"unit\":\"%\"},\"carrier_gridconnectionpointofpremises\":{\"field\":\"powerLimitationFactor\",\"generation\":1,\"unit\":\"%\"},\"invalid\":{\"classifier\":\"reply\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[0,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":7,\"scaled_number\":null,\"scope\":\"acFrequency\",\"type\":\"frequency\",\"unit\":\"Hz\"},{\"commodity\":\"electricity\",\"id\":4,\"scaled_number\":[5,0],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[9,0],\"scope\":\"gridConsumption\",\"type\":\"energy\",\"unit\":\"kWh\"}]},\"live\":{\"classifier\":\"reply\",\"configuration\":[{\"key_id\":3,\"key_name\":\"pvCurtailmentLimitFactor\",\"scaled_number\":[70,0]}],\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[70,1],\"scope\":\"gridFeedIn\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[4200,0],\"scope\":\"gridConsumption\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":4,\"phase\":\"a\",\"scaled_number\":[12,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":5,\"phase\":\"b\",\"scaled_number\":[34,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":6,\"phase\":\"c\",\"scaled_number\":[2301,-1],\"scope\":\"acVoltage\",\"type\":\"voltage\",\"unit\":\"V\"},{\"commodity\":\"electricity\",\"id\":7,\"scaled_number\":[5001,-2],\"scope\":\"acFrequency\",\"type\":\"frequency\",\"unit\":\"Hz\"}]},\"normalized_grid\":{\"readings\":[[\"power\",\"-2500\",\"W\"],[\"frequency\",\"50\",\"Hz\"],[\"powerLimitationFactor\",\"50\",\"%\"],[\"energyFeedIn\",\"3\",\"Wh\"],[\"energyConsumed\",\"4\",\"Wh\"]]},\"retained\":{\"sequence\":[[\"notify\",{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"}],[\"reply\",{\"key_id\":3,\"key_name\":\"pvCurtailmentLimitFactor\",\"scaled_number\":[60,0]}],\"disconnect\",[\"reply\",{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1800,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"}],[\"notify\",{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1900,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"}],\"reconnect\",[\"reply\",{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1600,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"}]]},\"signed_refusal\":{\"readings\":[[\"energyFeedIn\",\"-1\",\"Wh\"],[\"currentPerPhase\",\"-5\",\"A\",\"b\"]]},\"unannounced\":{\"classifier\":\"notify\",\"configuration\":[{\"key_id\":3,\"key_name\":\"pvCurtailmentLimitFactor\",\"scaled_number\":[70,0]}],\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[70,1],\"scope\":\"gridFeedIn\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[4200,0],\"scope\":\"gridConsumption\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":4,\"phase\":\"a\",\"scaled_number\":[12,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":5,\"phase\":\"b\",\"scaled_number\":[34,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":6,\"phase\":\"c\",\"scaled_number\":[2301,-1],\"scope\":\"acVoltage\",\"type\":\"voltage\",\"unit\":\"V\"},{\"commodity\":\"electricity\",\"id\":7,\"scaled_number\":[5001,-2],\"scope\":\"acFrequency\",\"type\":\"frequency\",\"unit\":\"Hz\"}]}}",
+    "state": "{\"carrier_cem\":{\"actor\":\"GridConnectionPoint\",\"entity\":[3],\"entity_type\":\"CEM\"},\"carrier_gridconnectionpointofpremises\":{\"actor\":\"GridConnectionPoint\",\"entity\":[3],\"entity_type\":\"GridConnectionPointOfPremises\"},\"invalid\":{\"announced\":[1,2,3,4,5,6,7],\"connected\":true,\"entity\":[3]},\"live\":{\"announced\":[1,2,3,4,5,6,7],\"connected\":true,\"entity\":[3],\"functions\":[\"measurementDescriptionListData\",\"electricalConnectionParameterDescriptionListData\",\"deviceConfigurationKeyValueDescriptionListData\",\"measurementListData\",\"deviceConfigurationKeyValueListData\"]},\"normalized_grid\":{\"entity\":[1],\"generation\":4,\"ready\":true},\"retained\":{\"announced\":[1,2,3,4,5,6,7],\"connected\":true,\"entity\":[3],\"reconnect_session_index\":2},\"signed_refusal\":{\"entity\":[1],\"generation\":4,\"ready\":true},\"unannounced\":{\"announced\":[2],\"connected\":true,\"entity\":[3]}}"
+  },
+  "selectors": {
+    "entity": "GridConnectionPointOfPremises",
+    "actor": "GridConnectionPoint",
+    "use_case": "monitoringOfGridConnectionPoint"
+  },
+  "fields": {
+    "live.s1.powerLimitationFactor.kind": "number",
+    "live.s1.powerLimitationFactor.value": "70",
+    "live.s1.powerLimitationFactor.unit": "%",
+    "live.s1.powerLimitationFactor.source": "reply",
+    "live.s1.powerLimitationFactor.stale": "false",
+    "live.s2.power.kind": "number",
+    "live.s2.power.value": "1500",
+    "live.s2.power.unit": "W",
+    "live.s2.power.source": "reply",
+    "live.s2.power.stale": "false",
+    "live.s3.energyFeedIn.kind": "number",
+    "live.s3.energyFeedIn.value": "700",
+    "live.s3.energyFeedIn.unit": "Wh",
+    "live.s3.energyFeedIn.source": "reply",
+    "live.s3.energyFeedIn.stale": "false",
+    "live.s4.energyConsumed.kind": "number",
+    "live.s4.energyConsumed.value": "4200",
+    "live.s4.energyConsumed.unit": "Wh",
+    "live.s4.energyConsumed.source": "reply",
+    "live.s4.energyConsumed.stale": "false",
+    "live.s5.currentPerPhase.a.kind": "number",
+    "live.s5.currentPerPhase.a.value": "1.2",
+    "live.s5.currentPerPhase.a.unit": "A",
+    "live.s5.currentPerPhase.a.source": "reply",
+    "live.s5.currentPerPhase.a.stale": "false",
+    "live.s5.currentPerPhase.b.kind": "number",
+    "live.s5.currentPerPhase.b.value": "3.4",
+    "live.s5.currentPerPhase.b.unit": "A",
+    "live.s5.currentPerPhase.b.source": "reply",
+    "live.s5.currentPerPhase.b.stale": "false",
+    "live.s6.voltagePerPhase.c.kind": "number",
+    "live.s6.voltagePerPhase.c.value": "230.1",
+    "live.s6.voltagePerPhase.c.unit": "V",
+    "live.s6.voltagePerPhase.c.source": "reply",
+    "live.s6.voltagePerPhase.c.stale": "false",
+    "live.s7.frequency.kind": "number",
+    "live.s7.frequency.value": "50.01",
+    "live.s7.frequency.unit": "Hz",
+    "live.s7.frequency.source": "reply",
+    "live.s7.frequency.stale": "false",
+    "unannounced.observation_count": "1",
+    "unannounced.s2.power.source": "notify",
+    "invalid.observation_count": "1",
+    "invalid.s2.power.value": "0",
+    "invalid.s4.energyConsumed.present": "false",
+    "invalid.s5.currentPerPhase.present": "false",
+    "invalid.s7.frequency.present": "false",
+    "retained.disconnected.s2.power.stale": "true",
+    "retained.disconnected.s2.power.source": "notify",
+    "retained.disconnected.s2.power.value_retained": "true",
+    "retained.disconnected.s2.power.time_retained": "true",
+    "retained.disconnected.s1.powerLimitationFactor.stale": "true",
+    "retained.disconnected.s1.powerLimitationFactor.source": "reply",
+    "retained.disconnected.s1.powerLimitationFactor.value_retained": "true",
+    "retained.disconnected.s1.powerLimitationFactor.time_retained": "true",
+    "retained.reconnected.s2.power.stale": "true",
+    "retained.refreshed.s2.power.value": "1600",
+    "retained.refreshed.s2.power.source": "reply",
+    "retained.refreshed.s2.power.stale": "false",
+    "retained.refreshed.s1.powerLimitationFactor.stale": "true",
+    "signed_refusal.infrastructure.energy.export.present": "false",
+    "signed_refusal.infrastructure.ac.current.present": "false",
+    "signed_refusal.gap.negative_energy:energyFeedIn": "true",
+    "signed_refusal.gap.signed_current_not_admitted:b": "true",
+    "carrier_gridconnectionpointofpremises.entity_type": "GridConnectionPointOfPremises",
+    "carrier_gridconnectionpointofpremises.rank": "",
+    "carrier_cem.entity_type": "CEM",
+    "carrier_cem.rank": "relayed",
+    "normalized_grid.infrastructure.power.pcc.subject": "resource.grid_connection",
+    "normalized_grid.infrastructure.power.pcc.coefficient": "-25",
+    "normalized_grid.infrastructure.power.pcc.exponent": "2",
+    "normalized_grid.infrastructure.power.pcc.unit": "unit.watt",
+    "normalized_grid.infrastructure.ac.frequency.subject": "resource.grid_connection",
+    "normalized_grid.infrastructure.ac.frequency.coefficient": "5",
+    "normalized_grid.infrastructure.ac.frequency.exponent": "1",
+    "normalized_grid.infrastructure.ac.frequency.unit": "unit.hertz",
+    "normalized_grid.infrastructure.limit.pv_curtailment_factor.subject": "resource.grid_connection",
+    "normalized_grid.infrastructure.limit.pv_curtailment_factor.coefficient": "5",
+    "normalized_grid.infrastructure.limit.pv_curtailment_factor.exponent": "-1",
+    "normalized_grid.infrastructure.limit.pv_curtailment_factor.unit": "unit.ratio",
+    "normalized_grid.infrastructure.energy.export.subject": "resource.meter",
+    "normalized_grid.infrastructure.energy.export.coefficient": "108",
+    "normalized_grid.infrastructure.energy.export.exponent": "2",
+    "normalized_grid.infrastructure.energy.export.unit": "unit.joule",
+    "normalized_grid.infrastructure.energy.import.subject": "resource.meter",
+    "normalized_grid.infrastructure.energy.import.coefficient": "144",
+    "normalized_grid.infrastructure.energy.import.exponent": "2",
+    "normalized_grid.infrastructure.energy.import.unit": "unit.joule"
+  }
+}

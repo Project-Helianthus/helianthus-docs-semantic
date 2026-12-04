@@ -11618,6 +11618,105 @@
       "role": "input",
       "recorder": "hand-authored",
       "case": "wolf-flow-unresolved-subject"
+    },
+    {
+      "path": "current/eebusreg/bb05/spec/cevc-tariff.json",
+      "sha256": "1f8573c0e3e679706e65c4302eb02f71b5c47eb9fdeb67b8878109ca26486394",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "cevc-tariff"
+    },
+    {
+      "path": "current/eebusreg/bb05/spec/cevc-time-series.json",
+      "sha256": "319a05a07d6e320444040af36611794dd4fb8b03353eda0f655f94b212121bdd",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "cevc-time-series"
+    },
+    {
+      "path": "current/eebusreg/bb05/spec/evcc.json",
+      "sha256": "9e611092596565209779506306b587352c251e1e6fb485e1b03c527eed304e8a",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "evcc"
+    },
+    {
+      "path": "current/eebusreg/bb05/spec/evcem.json",
+      "sha256": "40ed4cb7f4345ab79dc4d638432b4427d010a432753cdf0c0601a4201d4fcc22",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "evcem"
+    },
+    {
+      "path": "current/eebusreg/bb05/spec/evsecc.json",
+      "sha256": "f1a9f62f0df25abbd5243857621c3d1d0aeddb8cc0dec568232faf559f24f3f8",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "evsecc"
+    },
+    {
+      "path": "current/eebusreg/bb05/spec/evsoc.json",
+      "sha256": "22b29d554f6f5329e7d35ce7fe1277ac201e70c77a1fb4968e32ec58da1d92d2",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "evsoc"
+    },
+    {
+      "path": "current/eebusreg/bb05/spec/mgcp.json",
+      "sha256": "e64a3121d073893727b0c59e99426bff849ea6cc99e2dccb750ef2cbc4f5c1a2",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "mgcp"
+    },
+    {
+      "path": "current/eebusreg/bb05/spec/mpc.json",
+      "sha256": "4128cd52c80d4c9d041e1dbec8687f8376c469558b480c15fedd438235d5778f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "mpc"
+    },
+    {
+      "path": "current/eebusreg/bb05/spec/phase-obligation.json",
+      "sha256": "0f412ff0617a019af0715587f2522ea69c2a9b3060067df0cbc355bc8af527f3",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "phase-obligation"
+    },
+    {
+      "path": "current/eebusreg/bb05/spec/vabd.json",
+      "sha256": "7c08415a7adbd0bd57bbd4af8254fe2f0b75f9efac0545f5d9c0828f0e8f6f81",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "vabd"
+    },
+    {
+      "path": "current/eebusreg/bb05/spec/vapd.json",
+      "sha256": "512de1ed56576f5a795fa38ee9c80eeed96ed3b73a3a96f924eb24bfbaca97a8",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "vapd"
     }
   ]
 }
