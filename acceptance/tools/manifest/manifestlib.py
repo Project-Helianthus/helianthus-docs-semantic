@@ -7,7 +7,7 @@ import json
 import os
 import re
 import subprocess
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from pathlib import Path
 from typing import Any
 
@@ -1552,6 +1552,7 @@ def _pins(
 
 def _parse_marked(
     output: str, prefix: str, *, exact: bool = False, structured: bool = False, json_raw: bool = False,
+    canonical_fields: Collection[str] = (),
 ) -> list[dict[str, str]]:
     found = []
     for line in output.splitlines():
@@ -1564,7 +1565,8 @@ def _parse_marked(
             except json.JSONDecodeError:
                 continue
             if isinstance(body, dict) and isinstance(body.get("field"), str):
-                render = patternlib.canonical if exact else _render_binding_field
+                canonical = exact or body["field"] in canonical_fields
+                render = patternlib.canonical if canonical else _render_binding_field
                 found.append({
                     key: value if key == "field" else render(value)
                     for key, value in body.items()
@@ -1585,6 +1587,10 @@ def _parse_marked(
                 continue
             key, value = part.split("=", 1)
             item[key] = value
+        if item.get("field", "") in canonical_fields:
+            for key in ("expected", "observed"):
+                if key in item:
+                    item[key] = patternlib.canonical(item[key])
         if item:
             found.append(item)
     return found
@@ -1602,6 +1608,7 @@ def _run_case(
     test = entry["test"]
     identity = f"case={case} row={row} assertion={assertion} test={test}"
     local_move = expectation["kind"] == "local-move"
+    specification = expectation["kind"] == "specification"
     new_binding = _is_new_binding(expectation)
     template_free_binding = new_binding and not any(
         reference["role"] == "caller-template" for reference in expectation["references"]
@@ -1613,7 +1620,7 @@ def _run_case(
             rf"\bfunc\s+{re.escape(test)}\s*\(", closure.blank_source(path.read_text(encoding="utf-8"))
         ):
             return [f"not-executed {identity}"]
-    render = _render_binding_field if new_binding else str
+    render = _render_binding_field if new_binding or specification else str
     if local_move:
         render = patternlib.canonical
     pins = _pins(manifest, expectation, render=render)
@@ -1712,7 +1719,17 @@ def _run_case(
                         f"expected={template[key]} observed={meta.get(key, '')}"
                     )
                     failed = True
-    fields = _parse_marked(output, "MANIFEST_FIELD ", exact=local_move, structured=new_binding)
+    canonical_fields = {
+        name
+        for reference in expectation.get("references") or []
+        if specification and reference["role"] == "specification"
+        for name, value in ((reference.get("projection") or {}).get("fields") or {}).items()
+        if isinstance(value, (list, dict))
+    }
+    fields = _parse_marked(
+        output, "MANIFEST_FIELD ", exact=local_move, structured=new_binding or specification,
+        canonical_fields=canonical_fields,
+    )
     by_name = {item.get("field", ""): item for item in fields}
     if local_move and len(by_name) != len(fields):
         messages.append(f"duplicate-field {identity}")

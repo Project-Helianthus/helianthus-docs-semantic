@@ -18,6 +18,8 @@ from contextlib import ExitStack, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[3]
 TOOL = Path(__file__).resolve().parent
@@ -5437,6 +5439,56 @@ class TestManifestCaseOutput:
                 "projection": {"fields": {"value": 2}, "status": 0},
             }],
         }
+
+    @pytest.mark.parametrize(("field", "pinned", "changed", "wrong_type"), [
+        ("native.write_order", ["rate", "mode"], ["rate", "limit"], ["rate", None]),
+        ("native.raw_words", ["0000", "0003"], ["0000", "0004"], ["0000", 3]),
+    ])
+    def test_specification_compares_structured_fields(
+        self, tmp_path, monkeypatch, field, pinned, changed, wrong_type,
+    ):
+        expectation = {
+            "case": "sample", "kind": "specification", "inputs": {"raw": "aa"},
+            "references": [{
+                "role": "specification",
+                "projection": {"fields": {field: pinned, "native.scalar": 2}},
+            }],
+        }
+        diagnostics = (
+            "MANIFEST_INPUT raw=aa\n"
+            "MANIFEST_FIELD field=native.scalar expected=2 observed=2"
+        )
+
+        def compare(expected, observed):
+            payload = json.dumps({"field": field, "expected": expected, "observed": observed})
+            return self.run_case(
+                tmp_path, monkeypatch, expectation, f"{diagnostics}\nMANIFEST_FIELD {payload}",
+            )
+
+        matched = compare(pinned, pinned)
+        assert matched[0].endswith("result=pass"), matched
+
+        array_text = json.dumps(pinned, separators=(",", ":"))
+        for expected, observed in (
+            (pinned, pinned[::-1]),
+            (pinned, changed),
+            (pinned, wrong_type),
+            (pinned, array_text),
+            (changed, changed),
+        ):
+            rejected = compare(expected, observed)
+            assert rejected[0].endswith("result=fail"), rejected
+            assert any(line.startswith(f"field assertion=assert-a field={field} ") for line in rejected), rejected
+
+        tokens = self.run_case(
+            tmp_path, monkeypatch, expectation,
+            f"{diagnostics}\nMANIFEST_FIELD field={field} expected={array_text} observed={array_text}",
+        )
+        assert tokens[0].endswith("result=fail"), tokens
+
+        missing = self.run_case(tmp_path, monkeypatch, expectation, diagnostics)
+        assert missing[0].endswith("result=fail"), missing
+        assert f"missing-field assertion=assert-a field={field}" in missing
 
     def test_local_move_compares_equivalent_source_key_encodings(self, tmp_path, monkeypatch):
         expectation = self.local_move(r'{"group":1,"selector":"r\u00f6d"}')
