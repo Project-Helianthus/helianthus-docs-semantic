@@ -11729,7 +11729,7 @@
     },
     {
       "path": "current/eebusreg/bb05/spec/vapd.json",
-      "sha256": "512de1ed56576f5a795fa38ee9c80eeed96ed3b73a3a96f924eb24bfbaca97a8",
+      "sha256": "7f3561541ca8e8aeb24826f5d60023c243c37c48f274196e14a2112b0ce78ebc",
       "origin": "specification",
       "reference": "current",
       "role": "input",
