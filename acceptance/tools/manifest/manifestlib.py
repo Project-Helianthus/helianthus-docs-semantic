@@ -16,6 +16,7 @@ import gitstore
 import patterns as patternlib
 
 TEMPLATE_KEYS = ("origin", "quality", "source", "timing", "provenance")
+INPUT_KEYS = ("raw", "qualifiers", "clock", "state")
 BINDING_ROLES = ("donor-native", "new-binding", "caller-template")
 MAPPING_KINDS = ("donor-backed", "specification", "binding")
 CLASSIFIER_PREFIXES = ("cmd/growatt-can-classify", "internal/growattcanclassify")
@@ -1552,13 +1553,28 @@ def _pins(
 
 def _parse_marked(
     output: str, prefix: str, *, exact: bool = False, structured: bool = False, json_raw: bool = False,
-    canonical_fields: Collection[str] = (),
+    canonical_fields: Collection[str] = (), specification_input: bool = False,
 ) -> list[dict[str, str]]:
     found = []
-    for line in output.splitlines():
+    # A JSON string can contain Unicode characters that splitlines treats as line breaks.
+    lines = output.split("\n") if specification_input else output.splitlines()
+    for line in lines:
         if prefix not in line:
             continue
         payload = line[line.index(prefix) + len(prefix):].strip()
+        if specification_input and payload.startswith(("{", "[")):
+            try:
+                body = json.loads(payload)
+            except json.JSONDecodeError:
+                return []
+            if (
+                not isinstance(body, dict)
+                or body.keys() != set(INPUT_KEYS)
+                or not all(isinstance(value, str) for value in body.values())
+            ):
+                return []
+            found.append(body)
+            continue
         if exact or (structured and payload.startswith("{")):
             try:
                 body = json.loads(payload)
@@ -1689,10 +1705,12 @@ def _run_case(
         messages.append(f"not-executed {identity}")
         return messages
     failed = False
-    inputs = _parse_marked(output, "MANIFEST_INPUT ", json_raw=local_move)
+    inputs = _parse_marked(
+        output, "MANIFEST_INPUT ", json_raw=local_move, specification_input=specification,
+    )
     if inputs and (not local_move or len(inputs) == 1):
         observed_input = inputs[-1]
-        for key in ("raw", "qualifiers", "clock", "state"):
+        for key in INPUT_KEYS:
             if observed_input.get(key, "") != expectation["inputs"].get(key, ""):
                 messages.append(
                     f"input-mismatch {identity} field={key} "
