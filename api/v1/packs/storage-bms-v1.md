@@ -9,6 +9,13 @@ as well. They require admission, authority, exact route and current
 generation before operation dispatch, then separate acknowledgement, readback,
 terminal outcome, and applied effect confirmation.
 
+For verified storage-only inverter placement, use the core graph's
+[`relation.storage_system_inverter`](../graph.md#storage-only-inverter-placement).
+The pack's `storage.relation.system_battery` continues to express battery
+membership. The core `relation.storage_coupling` continues to express
+electrical coupling. The placement adds no storage pack definition or native
+write authority.
+
 The table's `definition_index` is a complete kernel `DefinitionRef` index for
 fields, services, capabilities, operations, and effect rules. Every reference
 names `helianthus.pack.storage` version `1.1.0`; no owner or version is inferred
