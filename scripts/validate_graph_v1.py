@@ -28,6 +28,7 @@ import hashlib
 import json
 import re
 import sys
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -621,6 +622,9 @@ PUBLICATION_STATEMENTS = {
     "G-POS-PUB-1": Statement("Publication", "apply", None),
     "G-NEG-PUB-1": Statement("Publication", "apply", "relation_not_qualified"),
 }
+STORAGE_PLACEMENT_VECTORS = frozenset({
+    "G-POS-REL-9", "G-POS-REL-10", "G-NEG-REL-9", "G-NEG-REL-10", "G-NEG-REL-11",
+})
 
 
 def section_19(graph_text: str) -> str:
@@ -680,6 +684,81 @@ def check_statements(document: dict[str, Any], context: Context) -> list[str]:
     for identifier, vector in by_id.items():
         if identifier in rows:
             problems += statement_problems(vector, rows[identifier], operations)
+    return sorted_problems(problems)
+
+
+def placement_error(upsert: dict[str, Any], resources: dict[str, Any], entries: dict[str, Any]) -> str | None:
+    entry = entries.get(ref_key(upsert["definition"]))
+    if not entry or entry["element_kind"] != "relation" or entry["disposition"] != "member":
+        return "membership_missing"
+    attributes = entry["attributes"]
+    for side in ("from", "to"):
+        resource = resources.get(upsert[side])
+        if resource is None:
+            return "dangling_reference"
+        if resource["state"] != "current":
+            return "stale_relation"
+        if resource["kind"] not in attributes[f"{side}_kinds"]:
+            return "identity_drift"
+    if (upsert["basis_class"] not in attributes["basis_classes"]
+            or upsert["origin"]["kind"] != "operator" or not upsert["basis"]):
+        return "relation_not_qualified"
+    return None
+
+
+def containment_children(relations: Any, entries: dict[str, Any]) -> Counter:
+    children = Counter()
+    for relation in relations:
+        attributes = entries.get(ref_key(relation["definition"]), {}).get("attributes", {})
+        if relation["state"] == "qualified" and attributes.get("core_type") == "contains":
+            child = "to" if attributes["orientation"] == "as_core" else "from"
+            children[relation[child]] += 1
+    return children
+
+
+def storage_placement_result(vector: dict[str, Any], prior: dict[str, Any], entries: dict[str, Any]
+                             ) -> tuple[str | None, list[dict[str, Any]]]:
+    batch = vector["input"]
+    resources, held = {}, {}
+    for previous in prior["batches"]:
+        if previous["asset_id"] != batch["asset_id"]:
+            continue
+        resources.update((row["resource_id"], row) for row in previous.get("resource_upserts", []))
+        held.update((relation_order(row), row) for row in previous.get("relation_upserts", []))
+        for key in previous.get("relation_withdrawals", []):
+            held.pop(relation_order(key), None)
+    upserts = batch["relation_upserts"]
+    for upsert in upserts:
+        error = placement_error(upsert, resources, entries)
+        if error is not None:
+            return error, []
+        held[relation_order(upsert)] = upsert
+    children = containment_children(held.values(), entries)
+    states = []
+    for upsert in upserts:
+        state = {key: upsert[key] for key in ("definition", "from", "to", "state")}
+        if upsert["state"] == "qualified" and children[upsert["to"]] > 1:
+            state["state"] = "conflict"
+        states.append(state)
+    return None, states
+
+
+def check_storage_placement(document: dict[str, Any], context: Context) -> list[str]:
+    states = prior_states(document)
+    entries, _ = state_entries(document, context)
+    problems = []
+    for vector in document["vectors"]:
+        label = vector["id"]
+        if label not in STORAGE_PLACEMENT_VECTORS:
+            continue
+        name = vector["prior_state"]
+        error, states_after = storage_placement_result(vector, states[name], entries[name])
+        expect = vector["expect"]
+        if error is not None:
+            if expect["result"] != "reject" or expect["error_id"] != error:
+                problems.append(f"{label}: storage placement rejects with {error}")
+        elif expect["result"] != "accept" or expect.get("relation_states") != states_after:
+            problems.append(f"{label}: storage placement relation states differ from the expected states")
     return sorted_problems(problems)
 
 
@@ -2251,6 +2330,7 @@ RULES = (
     ("definitions", check_definitions),
     ("anchor_keys", check_anchor_keys),
     ("statements", check_statements),
+    ("storage_placement", check_storage_placement),
     ("cuts", check_cuts),
     ("reads", check_reads),
     ("subject_cases", check_subject_cases),

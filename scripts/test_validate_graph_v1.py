@@ -66,6 +66,42 @@ class CommittedDocumentTest(unittest.TestCase):
         self.assertEqual(validator.validate(DOCUMENT, CONTEXT), [])
 
 
+class StoragePlacementTest(unittest.TestCase):
+    def test_exact_placement_key_and_state(self):
+        changes = (
+            (("definition", "owner", "kind"), "pack"),
+            (("definition", "owner", "contract"), "helianthus.example/v1"),
+            (("definition", "id"), "relation.storage_coupling"),
+            (("definition", "version"), "1.0.1"),
+            (("from",), "resource:storage-system:02"),
+            (("to",), "resource:storage-interface:01"),
+            (("state",), "candidate"),
+        )
+        for path, replacement in changes:
+            with self.subTest(path=path):
+                document = copy.deepcopy(DOCUMENT)
+                state = vector(document, "G-POS-REL-9")["expect"]["relation_states"][0]
+                for member in path[:-1]:
+                    state = state[member]
+                state[path[-1]] = replacement
+                self.assertIn("G-POS-REL-9: storage placement relation states differ from the expected states",
+                              validator.check_storage_placement(document, CONTEXT))
+
+    def test_origin_and_basis_are_required(self):
+        for change in ({"origin": {"kind": "native_observation"}}, {"basis": []}):
+            with self.subTest(change=change):
+                document = copy.deepcopy(DOCUMENT)
+                vector(document, "G-POS-REL-9")["input"]["relation_upserts"][0].update(change)
+                self.assertIn("G-POS-REL-9: storage placement rejects with relation_not_qualified",
+                              validator.check_storage_placement(document, CONTEXT))
+
+    def test_ambiguity_never_chooses_one_parent(self):
+        document = copy.deepcopy(DOCUMENT)
+        vector(document, "G-POS-REL-10")["expect"]["relation_states"][0]["state"] = "qualified"
+        self.assertIn("G-POS-REL-10: storage placement relation states differ from the expected states",
+                      validator.check_storage_placement(document, CONTEXT))
+
+
 SCHEME_VECTORS = ("G-NEG-ID-8", "G-NEG-ID-9")
 
 

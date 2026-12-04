@@ -529,8 +529,10 @@ and its plane membership.
   a storage interface or a terminal unit. `relation.storage_coupling` supplies
   the electrical medium from an inverter to a battery or a storage interface.
   Its nominal direction is inverter to battery or storage interface, charging
-  positive. `relation.meter_measures` measures from a meter to a battery, a
-  charging station, an electrical circuit, a heat generator, an inverter, a PV
+  positive. `relation.storage_system_inverter` contains an inverter in a
+  storage system for verified storage-only placement. `relation.meter_measures`
+  measures from a meter to a battery, a charging station, an electrical
+  circuit, a heat generator, an inverter, a PV
   system, a site, a storage system or a terminal unit. `relation.energy_control`
   is the control by generic equipment of a connector, an electrical circuit,
   an EVSE, an inverter, a PV system or a storage interface. A pack never owns a
@@ -551,6 +553,33 @@ documents the relation as observable. `configuration` is admitted when no
 native owner does. The question each native owner answers is in section 15.
 Similarity of values or names, ordinal position and address arithmetic are
 never a basis.
+
+#### Storage-only inverter placement
+
+`relation.storage_system_inverter` version `1.0.0` is a core-owned
+`contains` definition in the physical plane, oriented `as_core` from
+`resource.storage_system` to `resource.inverter`. It is `one_to_many`,
+with `over_time: false`, and admits only `configuration`.
+The [owner decision for #391](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/391)
+adds this definition under the canonical graph contract (#67) for the
+ordinary electrical-storage hierarchy.
+
+The producer MUST qualify this edge only when an operator or installer
+declaration verifies that the exact inverter belongs to the exact storage
+system in a storage-only role. Publish from the storage system's home asset,
+with current endpoints, an operator origin and explicit placement evidence.
+An unresolved placement remains unknown. Evidence of a shared electrical
+connection, battery membership or equipment coupling alone cannot qualify it.
+
+A consumer placing the inverter under ordinary electrical storage MUST
+require the exact definition, qualified state, coherent endpoints and one
+eligible parent in the current cut. Competing containment claims put the
+edges in conflict under REL-6 and the consumer MUST withhold placement.
+A coherent qualified PV system membership for the same inverter is
+incompatible with storage-only placement. Withhold the ordinary placement
+and preserve the independent PV topology for hybrid evaluation. The edge
+provides placement only. Consumers still require their own admission
+evidence for the battery, electrical coupling and capabilities.
 
 ### Relation definition identity
 
@@ -1331,6 +1360,11 @@ Negative vectors and cut outcomes, as testable statements:
 | Stale relation | G-POS-CUT-3 | `assemble_cut` where the `to` resource is retired in its home | accept; coherence `stale`; in no plane |
 | Dangling endpoint | G-NEG-REL-5 | `apply` a relation instance whose `from` is not a current resource of the asset | reject `dangling_reference` |
 | Core publication | G-POS-REL-7 | `apply` qualified `relation.storage_coupling` from an inverter to a storage interface with an admitted configuration basis | accept and store the exact core key |
+| Storage placement | G-POS-REL-9 | `apply` explicit storage-only inverter placement from a current storage system | accept the qualified containment |
+| Storage placement | G-POS-REL-10 | `apply` two qualified storage systems claiming the same inverter | accept both as conflict and choose neither parent |
+| Storage placement | G-NEG-REL-9 | `apply` the storage placement definition from a PV system | reject `identity_drift` |
+| Storage placement | G-NEG-REL-10 | `apply` the storage placement definition in reverse | reject `identity_drift` |
+| Storage placement | G-NEG-REL-11 | `apply` the storage placement definition with a gate-rule basis | reject `relation_not_qualified` |
 | Core withdrawal | G-POS-REL-8 | `apply` a withdrawal of that exact key in the publishing asset | accept and remove that instance |
 | Core endpoint | G-NEG-REL-6 | `apply` that definition from the storage interface to the inverter | reject `identity_drift` |
 | Core endpoint | G-NEG-REL-7 | `apply` that definition from one inverter to another | reject `identity_drift` |
