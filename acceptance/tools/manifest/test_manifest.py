@@ -5403,12 +5403,13 @@ class TestManifestCaseOutput:
 
         path = tmp_path / "witness_test.go"
         path.write_text("package witness\nfunc TestWitness(t *testing.T) {}\n", encoding="utf-8")
+        case = expectation["case"]
         entry = {
-            "case": "sample", "row": "row-a", "assertion": "assert-a",
+            "case": case, "row": "row-a", "assertion": "assert-a",
             "path": path.name, "test": "TestWitness",
         }
         output = (
-            "    witness_test.go:5: MANIFEST_RESULT case=sample row=row-a assertion=assert-a\n"
+            f"    witness_test.go:5: MANIFEST_RESULT case={case} row=row-a assertion=assert-a\n"
             f"{diagnostics}\n--- PASS: TestWitness (0.00s)\n"
         )
         calls = []
@@ -5489,6 +5490,61 @@ class TestManifestCaseOutput:
         missing = self.run_case(tmp_path, monkeypatch, expectation, diagnostics)
         assert missing[0].endswith("result=fail"), missing
         assert f"missing-field assertion=assert-a field={field}" in missing
+
+    def test_specification_compares_exact_released_evsecc_inputs(self, tmp_path, monkeypatch):
+        monkeypatch.syspath_prepend(str(TOOL))
+        import manifestlib
+
+        operand = ROOT / "acceptance/vectors/current/eebusreg/bb05/spec/evsecc.json"
+        blob = operand.read_bytes()
+        projection = manifestlib._projection_for("specification", blob)
+        inputs = manifestlib._inputs(projection["inputs"])
+        expectation = {
+            "case": json.loads(blob)["case"], "kind": "specification", "inputs": inputs,
+            "references": [{"role": "specification", "projection": projection}],
+        }
+        fields = [
+            "MANIFEST_FIELD " + json.dumps({"field": name, "expected": value, "observed": value})
+            for name, value in projection["fields"].items()
+        ]
+
+        def compare(payload):
+            diagnostics = "\n".join(["MANIFEST_INPUT " + payload, *fields])
+            return self.run_case(tmp_path, monkeypatch, expectation, diagnostics)
+
+        assert len(inputs["raw"]) == 706
+        matched = compare(json.dumps(inputs, ensure_ascii=False))
+        assert matched[0].endswith("result=pass"), matched
+
+        changed_raw = inputs["raw"].replace("E7: überlast", "E7:überlast", 1)
+        assert changed_raw != inputs["raw"]
+        for key, changed in {
+            "raw": changed_raw,
+            "qualifiers": "unexpected qualifier",
+            "clock": "different clock",
+            "state": inputs["state"] + " ",
+        }.items():
+            rejected = compare(json.dumps({**inputs, key: changed}, ensure_ascii=False))
+            assert rejected[0].endswith("result=fail"), rejected
+            assert any(line.startswith("input-mismatch ") and f" field={key} " in line for line in rejected)
+
+    def test_specification_rejects_malformed_structured_input(self, tmp_path, monkeypatch):
+        inputs = {"raw": "aa", "qualifiers": "", "clock": "", "state": ""}
+        expectation = {"case": "sample", "kind": "specification", "inputs": inputs}
+        legacy = "MANIFEST_INPUT raw=aa"
+        invalid_payloads = [
+            '{"raw": "aa", raw=aa }',
+            json.dumps([inputs]),
+            json.dumps({key: value for key, value in inputs.items() if key != "state"}),
+            *(json.dumps({**inputs, key: value}) for key, value in (
+                ("raw", {"word": "aa"}), ("qualifiers", []), ("clock", 0), ("state", None),
+            )),
+        ]
+        for payload in invalid_payloads:
+            diagnostics = f"{legacy}\nMANIFEST_INPUT {payload}"
+            rejected = self.run_case(tmp_path, monkeypatch, expectation, diagnostics)
+            assert rejected[0].endswith("result=fail"), rejected
+            assert any(line.startswith("input-mismatch ") for line in rejected), rejected
 
     def test_local_move_compares_equivalent_source_key_encodings(self, tmp_path, monkeypatch):
         expectation = self.local_move(r'{"group":1,"selector":"r\u00f6d"}')
