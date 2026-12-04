@@ -13,6 +13,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -882,11 +883,126 @@ def check_vector(document, vector):
         raise ValueError(f"{vector.get('id')}: accepted")
 
 
+DIRECT_ROOM_SETPOINT_REFUSALS = {
+    "BELOW-MIN": "below_minimum",
+    "ABOVE-MAX": "above_maximum",
+    "OFF-STEP": "off_step",
+    "NO-OWNER": "owner_unavailable",
+    "STALE-OWNER": "owner_unavailable",
+    "UNQUALIFIED-OWNER": "owner_unavailable",
+    "AMBIGUOUS-OWNER": "owner_unavailable",
+    "NO-LIMITS": "limits_unavailable",
+}
+DIRECT_ROOM_OWNER_CASES = {
+    "missing": "NO-OWNER",
+    "stale": "STALE-OWNER",
+    "unqualified": "UNQUALIFIED-OWNER",
+    "ambiguous": "AMBIGUOUS-OWNER",
+}
+
+
+def setpoint_decimal(value, label):
+    if not isinstance(value, str) or not re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", value):
+        raise ValueError(f"{label} must be a finite decimal string")
+    return Fraction(value)
+
+
+def direct_room_setpoint_limits(limits, label):
+    if not isinstance(limits, dict) or not all(
+        isinstance(limits.get(key), str) and limits[key].strip() for key in ("origin", "evidence")
+    ):
+        raise ValueError(f"{label} needs sourced limits")
+    minimum, maximum, step = (
+        setpoint_decimal(limits.get(key), f"{label} {key}") for key in ("min", "max", "step")
+    )
+    if minimum > maximum or step <= 0:
+        raise ValueError(f"{label} needs ordered limits and a positive step")
+    return minimum, maximum, step
+
+
+def direct_room_setpoint_scenario(case, fixture, label):
+    requested = setpoint_decimal(case.get("requested"), label)
+    owner = case.get("owner", fixture["owner"])
+    if owner != fixture["owner"]:
+        if not isinstance(owner, str) or owner not in DIRECT_ROOM_OWNER_CASES:
+            raise ValueError(f"{label} has an unknown owner state")
+        return DIRECT_ROOM_OWNER_CASES[owner]
+    limits = case.get("limits", fixture["limits"])
+    if limits is None:
+        return "NO-LIMITS"
+    minimum, maximum, step = direct_room_setpoint_limits(limits, label)
+    if requested < minimum:
+        return "BELOW-MIN"
+    if requested > maximum:
+        return "ABOVE-MAX"
+    if (requested - minimum) % step:
+        return "OFF-STEP"
+    if requested == minimum:
+        return "LOWER-BOUND"
+    if requested == maximum:
+        return "UPPER-BOUND"
+    if requested == setpoint_decimal(fixture.get("observed"), label):
+        return "UNCHANGED"
+    return "CHANGED"
+
+
+def check_direct_room_setpoint_case(case, fixture):
+    label = case["id"]
+    scenario = direct_room_setpoint_scenario(case, fixture, label)
+    exact(label, f"TH-ROOM-SETPOINT-{scenario}", f"{label} scenario")
+    reason = DIRECT_ROOM_SETPOINT_REFUSALS.get(scenario)
+    expected = {"dispatch": reason is None}
+    if reason is not None:
+        expected["reason"] = reason
+    if scenario == "CHANGED":
+        expected["confirmed_by_same_scope_readback"] = case["requested"]
+    actual = case.get("expect")
+    if not isinstance(actual, dict) or actual.get("dispatch") is not expected["dispatch"]:
+        raise ValueError(f"{label} dispatch expectation differs")
+    exact(actual, expected, f"{label} outcome")
+
+
+def check_direct_room_setpoint_cases(cases, fixture):
+    label = "direct room setpoint cases"
+    if not isinstance(cases, list) or not all(
+        isinstance(case, dict) and isinstance(case.get("id"), str) for case in cases
+    ):
+        raise ValueError(f"{label} must be a list of named cases")
+    required = {*DIRECT_ROOM_SETPOINT_REFUSALS, "CHANGED", "LOWER-BOUND", "UPPER-BOUND"}
+    expected_ids = sorted(f"TH-ROOM-SETPOINT-{name}" for name in required)
+    exact(sorted(case["id"] for case in cases), expected_ids, label)
+    for case in cases:
+        check_direct_room_setpoint_case(case, fixture)
+
+
+def validate_direct_room_setpoint_vectors(group):
+    label = "direct room setpoint vectors"
+    if not isinstance(group, dict):
+        raise ValueError(f"{label} must be present")
+    operation = "thermal.room.operation_set_temperature"
+    capability, argument, effect = ROOM_OPERATIONS[operation]
+    for key, expected in {
+        "operation": operation, "capability": capability, "argument": argument,
+        "effect": effect, "unit": "unit.kelvin",
+    }.items():
+        exact(group.get(key), expected, f"{label} {key}")
+    fixture = group.get("fixture")
+    if not isinstance(fixture, dict):
+        raise ValueError(f"{label} need a fixture")
+    exact(fixture.get("owner"), "current_qualified_unique", f"{label} fixture owner")
+    exact(fixture.get("step_alignment"), "from_minimum", f"{label} fixture step alignment")
+    direct_room_setpoint_limits(fixture.get("limits"), label)
+    setpoint_decimal(fixture.get("observed"), f"{label} observation")
+
+    check_direct_room_setpoint_cases(group.get("cases"), fixture)
+
+
 def validate_document(document):
     if (document.get("contract") != "helianthus.semantic.pack.thermal.acceptance/v1"
             or document.get("pack_contract") != "helianthus.pack.thermal/v1"):
         raise ValueError("contract ID")
     validate_catalog(document.get("catalog"))
+    validate_direct_room_setpoint_vectors(document.get("direct_room_setpoint_vectors"))
     vectors = document.get("vectors", [])
     polarities = {vector.get("polarity") for vector in vectors}
     if not {"positive", "negative"} <= polarities:

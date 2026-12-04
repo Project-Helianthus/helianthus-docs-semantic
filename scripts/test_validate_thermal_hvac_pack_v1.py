@@ -2219,6 +2219,57 @@ def check_dhw_overrun_control(document):
     print("one-time DHW overrun admission and effect mutants: 5 REJECTED")
 
 
+def test_direct_room_setpoint_vectors() -> None:
+    document = validator.load_document(validator.VECTORS)
+    validator.validate_document(document)
+
+    candidate = copy.deepcopy(document)
+    del candidate["direct_room_setpoint_vectors"]
+    reject(candidate, "direct room setpoint vectors")
+
+    candidate = copy.deepcopy(document)
+    candidate["direct_room_setpoint_vectors"]["cases"].pop()
+    reject(candidate, "direct room setpoint cases")
+
+    group = document["direct_room_setpoint_vectors"]
+    for index, case in enumerate(group["cases"]):
+        candidate = copy.deepcopy(document)
+        mutated = candidate["direct_room_setpoint_vectors"]["cases"][index]
+        mutated["expect"] = {"dispatch": not case["expect"]["dispatch"]}
+        reject(candidate, case["id"])
+
+    for change in (
+        {"expect": {"dispatch": True}},
+        {"expect": {"dispatch": True, "confirmed_by_same_scope_readback": group["fixture"]["observed"]}},
+        {"requested": group["fixture"]["observed"]},
+    ):
+        candidate = copy.deepcopy(document)
+        changed = next(case for case in candidate["direct_room_setpoint_vectors"]["cases"]
+                       if case["id"] == "TH-ROOM-SETPOINT-CHANGED")
+        changed.update(change)
+        reject(candidate, changed["id"])
+
+
+def test_direct_room_setpoint_witnesses() -> None:
+    document = validator.load_document(validator.VECTORS)
+    fixture = document["direct_room_setpoint_vectors"]["fixture"]
+    for suffix, change in (
+        ("LOWER-BOUND", {"requested": fixture["observed"]}),
+        ("UPPER-BOUND", {"requested": fixture["observed"]}),
+        ("BELOW-MIN", {"requested": fixture["limits"]["min"]}),
+        ("ABOVE-MAX", {"requested": fixture["limits"]["max"]}),
+        ("OFF-STEP", {"requested": fixture["observed"]}),
+        ("STALE-OWNER", {"owner": fixture["owner"]}),
+        ("NO-LIMITS", {"limits": fixture["limits"]}),
+    ):
+        candidate = copy.deepcopy(document)
+        case_id = f"TH-ROOM-SETPOINT-{suffix}"
+        case = next(case for case in candidate["direct_room_setpoint_vectors"]["cases"]
+                    if case["id"] == case_id)
+        case.update(change)
+        reject(candidate, case_id)
+
+
 def main() -> None:
     document = validator.load_document(validator.VECTORS)
     validator.validate_document(document)
@@ -2226,6 +2277,8 @@ def main() -> None:
     check_overrun_identity(document)
     check_addressed_setpoint_rejections(document)
     check_supported_mode_constraints(document)
+    test_direct_room_setpoint_vectors()
+    test_direct_room_setpoint_witnesses()
     check_dhw_overrun_control(document)
     check_occupancy_setpoints(document)
     check_pump_and_valve(document)
