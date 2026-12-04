@@ -708,6 +708,20 @@ requires.
   error` with that prepared batch, followed by `Commit(ctx)`; the driver does
   not call a concrete runtime's preparation method. Staging alone publishes
   nothing. [helianthus-semreg:semreg/runtime/cut_publish.go]
+- An ordinary `driver.PublicationTransaction` may expose the optional method
+  `RetireOwnedDeclaredCandidate(key v1.FactKey, id v1.CandidateID) error`.
+  Supply the committed ID of a current `OriginDeclared` candidate and its full
+  exact fact key, including pack ID, pack version, fact ID, and all dimension
+  IDs and values. At commit the current owner session must match the declaring
+  driver and durable instance on the same asset. That authority survives recovery
+  into a successor epoch, and the request still uses the original committed ID.
+  Stage the ordinary publication batch separately with `Stage`. A successful
+  retirement request stages intent only. Use `Commit(ctx)` to determine the
+  outcome. A successful commit can retire the candidate and its matching sample
+  atomically with a native replacement carried in the same batch. Rejected
+  authorization or a failed transaction leaves the committed candidate and sample
+  in place. [helianthus-semreg:semreg/runtime/cut_publish.go;
+  helianthus-semreg:semreg/runtime/cut_declared_test.go]
 - The same `driver.PublicationTransaction` offers
   `StageLink(driver.LinkClaim) error`. The claim commits with the staged batch
   under the transaction's ownership stamp. Aborting the transaction or
