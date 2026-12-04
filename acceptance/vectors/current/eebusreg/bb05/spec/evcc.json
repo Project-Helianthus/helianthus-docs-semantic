@@ -1,0 +1,89 @@
+{
+  "case": "evcc",
+  "kind": "specification",
+  "evidence": {
+    "repository": "Project-Helianthus/helianthus-eebusreg",
+    "basis": "synthetic-native-test-witness",
+    "protocol_requirement": false,
+    "cases": {
+      "live": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesServeEveryEVSEAndEVScenario"
+      },
+      "removed": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesEVRemovalDropsOnlyTheEV"
+      },
+      "unmapped_symbol": {
+        "file": "driver/inbound/charger_test.go",
+        "test": "TestChargerVehicle"
+      }
+    },
+    "files": {
+      "driver/inbound/charger_test.go": "00cb8e4f96e063c3688020b7319b76a341e5f3bf8d1222a48616c99b70932670",
+      "internal/eebusfacade/remote_usecases_test.go": "a1d583fe35278f93c328bb18a94d0423a0b17b2dbfc9913c7dcb6e9b7793f97e"
+    },
+    "typed_contracts": [
+      "api/v1/mappings/eebus-inbound-v1.json",
+      "api/v1/packs/evse-v1.md"
+    ]
+  },
+  "inputs": {
+    "raw": "{\"live\":{\"classifier\":\"reply\",\"configuration\":[[1,\"communicationsStandard\",\"iso15118-2ed2\"],[2,\"asymmetricChargingSupported\",true]],\"diagnosis\":{\"operatingState\":\"standby\"},\"manufacturer\":{\"deviceName\":\"ev-name\",\"vendorName\":\"ev-vendor\"},\"permitted_power\":{\"ac_connected_phases\":3,\"connection_id\":1,\"discrete\":[[5,0]],\"maximum\":[11,3],\"minimum\":[1380,0],\"parameter_id\":1,\"scope\":\"acPowerTotal\"}},\"removed\":{\"entity\":[1,1],\"event\":\"entityRemove\"},\"unmapped_symbol\":{\"reading\":[\"communicationStandard\",\"iso15118-2ed2\"]}}",
+    "state": "{\"live\":{\"announced\":[1,2,3,4,5,6,7,8],\"connected\":true,\"entity\":[1,1],\"functions\":[\"deviceConfigurationKeyValueDescriptionListData\",\"deviceConfigurationKeyValueListData\",\"deviceClassificationManufacturerData\",\"electricalConnectionDescriptionListData\",\"electricalConnectionParameterDescriptionListData\",\"electricalConnectionPermittedValueSetListData\",\"deviceDiagnosisStateData\"],\"parent\":[1]},\"removed\":{\"announced\":[1],\"connected\":true,\"entity\":[1,1],\"evse_announced\":[1,2],\"parent\":[1]},\"unmapped_symbol\":{\"connected\":true,\"entity\":[2],\"generation\":4,\"ready\":true}}"
+  },
+  "selectors": {
+    "entity": "EV",
+    "actor": "EV",
+    "use_case": "evCommissioningAndConfiguration"
+  },
+  "fields": {
+    "live.s1.connected.kind": "boolean",
+    "live.s1.connected.value": "true",
+    "live.s1.connected.source": "reply",
+    "live.s1.connected.stale": "false",
+    "live.s2.communicationStandard.kind": "text",
+    "live.s2.communicationStandard.value": "iso15118-2ed2",
+    "live.s2.communicationStandard.source": "reply",
+    "live.s2.communicationStandard.stale": "false",
+    "live.s3.asymmetricChargingSupported.kind": "boolean",
+    "live.s3.asymmetricChargingSupported.value": "true",
+    "live.s3.asymmetricChargingSupported.source": "reply",
+    "live.s3.asymmetricChargingSupported.stale": "false",
+    "live.s5.deviceName.kind": "text",
+    "live.s5.deviceName.value": "ev-name",
+    "live.s5.deviceName.source": "reply",
+    "live.s5.deviceName.stale": "false",
+    "live.s5.vendorName.kind": "text",
+    "live.s5.vendorName.value": "ev-vendor",
+    "live.s5.vendorName.source": "reply",
+    "live.s5.vendorName.stale": "false",
+    "live.s6.minimumChargingPower.kind": "number",
+    "live.s6.minimumChargingPower.value": "1380",
+    "live.s6.minimumChargingPower.unit": "W",
+    "live.s6.minimumChargingPower.source": "reply",
+    "live.s6.minimumChargingPower.stale": "false",
+    "live.s6.maximumChargingPower.kind": "number",
+    "live.s6.maximumChargingPower.value": "11000",
+    "live.s6.maximumChargingPower.unit": "W",
+    "live.s6.maximumChargingPower.source": "reply",
+    "live.s6.maximumChargingPower.stale": "false",
+    "live.s6.standbyChargingPower.kind": "number",
+    "live.s6.standbyChargingPower.value": "5",
+    "live.s6.standbyChargingPower.unit": "W",
+    "live.s6.standbyChargingPower.source": "reply",
+    "live.s6.standbyChargingPower.stale": "false",
+    "live.s7.chargeState.kind": "text",
+    "live.s7.chargeState.value": "standby",
+    "live.s7.chargeState.source": "reply",
+    "live.s7.chargeState.stale": "false",
+    "live.s7.sleepMode.kind": "boolean",
+    "live.s7.sleepMode.value": "true",
+    "live.s7.sleepMode.source": "reply",
+    "live.s7.sleepMode.stale": "false",
+    "removed.ev.present": "false",
+    "removed.evse.present": "true",
+    "unmapped_symbol.evse.session.communication_standard.present": "false",
+    "unmapped_symbol.gap.projection_loss:evse.session.communication_standard:iso15118-2ed2": "true"
+  }
+}

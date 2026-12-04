@@ -1,0 +1,62 @@
+{
+  "case": "evcem",
+  "kind": "specification",
+  "evidence": {
+    "repository": "Project-Helianthus/helianthus-eebusreg",
+    "basis": "synthetic-native-test-witness",
+    "protocol_requirement": false,
+    "cases": {
+      "live": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesServeEveryEVSEAndEVScenario"
+      },
+      "absent": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesAbsentChargingValueIsAbsentNeverZero"
+      }
+    },
+    "files": {
+      "internal/eebusfacade/remote_usecases_test.go": "a1d583fe35278f93c328bb18a94d0423a0b17b2dbfc9913c7dcb6e9b7793f97e"
+    },
+    "typed_contracts": [
+      "api/v1/mappings/eebus-inbound-v1.json",
+      "api/v1/packs/evse-v1.md"
+    ]
+  },
+  "inputs": {
+    "raw": "{\"absent\":{\"ev_measurements\":[]},\"live\":{\"ac_connected_phases\":3,\"classifier\":\"reply\",\"connection_id\":1,\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[160,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[170,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[3680,0],\"scope\":\"acPower\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":4,\"scaled_number\":[12345,0],\"scope\":\"charge\",\"type\":\"energy\",\"unit\":\"Wh\"}],\"phase_parameters\":[[1,2,1,\"a\"],[1,3,2,\"b\"],[1,4,3,\"a\"]]}}",
+    "state": "{\"absent\":{\"announced\":[1,2,3],\"connected\":true,\"entity\":[1,1],\"parent\":[1]},\"live\":{\"announced\":[1,2,3],\"connected\":true,\"entity\":[1,1],\"functions\":[\"electricalConnectionDescriptionListData\",\"electricalConnectionParameterDescriptionListData\",\"measurementDescriptionListData\",\"measurementListData\"],\"parent\":[1]}}"
+  },
+  "selectors": {
+    "entity": "EV",
+    "actor": "EV",
+    "use_case": "measurementOfElectricityDuringEvCharging"
+  },
+  "fields": {
+    "live.s1.phasesConnected.kind": "number",
+    "live.s1.phasesConnected.value": "3",
+    "live.s1.phasesConnected.source": "reply",
+    "live.s1.phasesConnected.stale": "false",
+    "live.s1.currentPerPhase.a.kind": "number",
+    "live.s1.currentPerPhase.a.value": "16",
+    "live.s1.currentPerPhase.a.unit": "A",
+    "live.s1.currentPerPhase.a.source": "reply",
+    "live.s1.currentPerPhase.a.stale": "false",
+    "live.s1.currentPerPhase.b.kind": "number",
+    "live.s1.currentPerPhase.b.value": "17",
+    "live.s1.currentPerPhase.b.unit": "A",
+    "live.s1.currentPerPhase.b.source": "reply",
+    "live.s1.currentPerPhase.b.stale": "false",
+    "live.s2.powerPerPhase.a.kind": "number",
+    "live.s2.powerPerPhase.a.value": "3680",
+    "live.s2.powerPerPhase.a.unit": "W",
+    "live.s2.powerPerPhase.a.source": "reply",
+    "live.s2.powerPerPhase.a.stale": "false",
+    "live.s3.energyCharged.kind": "number",
+    "live.s3.energyCharged.value": "12345",
+    "live.s3.energyCharged.unit": "Wh",
+    "live.s3.energyCharged.source": "reply",
+    "live.s3.energyCharged.stale": "false",
+    "absent.observation_count": "0"
+  }
+}

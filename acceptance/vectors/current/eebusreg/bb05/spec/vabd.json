@@ -1,0 +1,121 @@
+{
+  "case": "vabd",
+  "kind": "specification",
+  "evidence": {
+    "repository": "Project-Helianthus/helianthus-eebusreg",
+    "basis": "synthetic-native-test-witness",
+    "protocol_requirement": false,
+    "cases": {
+      "live": {
+        "file": "internal/eebusfacade/remote_visualization_test.go",
+        "test": "TestRemoteUseCasesVisualization",
+        "subtest": "serves every battery and photovoltaic scenario"
+      },
+      "unannounced": {
+        "file": "internal/eebusfacade/remote_visualization_test.go",
+        "test": "TestRemoteUseCasesVisualization",
+        "subtest": "an absent or unannounced value is absent never zero"
+      },
+      "invalid_soc": {
+        "file": "driver/inbound/aggregate_test.go",
+        "test": "TestAggregateRatioBounds"
+      },
+      "unavailable_soc": {
+        "file": "driver/inbound/aggregate_test.go",
+        "test": "TestAggregateUnavailableKeepsValue"
+      },
+      "qualified_energy": {
+        "file": "driver/inbound/aggregate_energy_test.go",
+        "test": "TestQualifiedAggregateEnergyKeepsSignedNativeEvidence"
+      },
+      "refused_energy": {
+        "file": "driver/inbound/aggregate_energy_test.go",
+        "test": "TestQualifiedAggregateEnergyKeepsSignedNativeEvidence"
+      },
+      "normalized": {
+        "file": "driver/inbound/aggregate_test.go",
+        "test": "TestAggregatePublication"
+      }
+    },
+    "files": {
+      "driver/inbound/aggregate_energy_test.go": "02c71b2c668229692f6d0acfa2b6a16a54192c19e9e6370eba33b91373b78090",
+      "driver/inbound/aggregate_test.go": "0c4cd539ae21729818eef1e372dc5acdd65b42c09f7a5866ff164ea3b4152fce",
+      "internal/eebusfacade/remote_visualization_test.go": "0c6dd577ed668d8a1437d35d2b5ca2378641ec4f87b9a33e0ec57e7b9bb8ecbe"
+    },
+    "typed_contracts": [
+      "api/v1/mappings/eebus-inbound-v1.json",
+      "api/v1/packs/storage-bms-v1.md"
+    ]
+  },
+  "inputs": {
+    "raw": "{\"invalid_soc\":{\"readings\":[[\"stateOfCharge\",\"150\",\"%\"]]},\"live\":{\"classifier\":\"reply\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[-2500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[8100,0],\"scope\":\"charge\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[7300,0],\"scope\":\"discharge\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":4,\"scaled_number\":[64,0],\"scope\":\"stateOfCharge\",\"type\":\"percentage\",\"unit\":\"pct\"}]},\"normalized\":{\"readings\":[[\"stateOfCharge\",\"50\",\"%\"],[\"power\",\"-800\",\"W\"],[\"energyCharged\",\"3\",\"Wh\"],[\"energyDischarged\",\"4\",\"Wh\"]]},\"qualified_energy\":{\"readings\":[[\"energyCharged\",\"4\",\"Wh\",\"consume\"],[\"energyDischarged\",\"-3\",\"Wh\",\"consume\"]]},\"refused_energy\":{\"readings\":[[\"energyCharged\",\"4\",\"Wh\",\"produce\"],[\"energyDischarged\",\"3\",\"Wh\",\"consume\"]]},\"unannounced\":{\"classifier\":\"notify\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[-2500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[8100,0],\"scope\":\"charge\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[7300,0],\"scope\":\"discharge\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":4,\"scaled_number\":[64,0],\"scope\":\"stateOfCharge\",\"type\":\"percentage\",\"unit\":\"pct\"}]},\"unavailable_soc\":{\"readings\":[[\"stateOfCharge\",\"50\",\"%\"]],\"ready_sequence\":[true,false]}}",
+    "state": "{\"invalid_soc\":{\"entity\":[2],\"generation\":4,\"ready\":true},\"live\":{\"announced\":[1,2,3,4],\"connected\":true,\"entity\":[1],\"functions\":[\"measurementDescriptionListData\",\"measurementListData\"]},\"normalized\":{\"entity\":[2],\"generation\":4,\"ready\":true},\"qualified_energy\":{\"entity\":[2],\"feature\":\"measurement/7/4\",\"generation\":4,\"reading_generation\":4,\"ready\":true},\"refused_energy\":{\"entity\":[2],\"feature\":\"measurement/7/4\",\"generation\":4,\"reading_generation\":4,\"ready\":true},\"unannounced\":{\"announced\":[1,4],\"connected\":true,\"entity\":[1]},\"unavailable_soc\":{\"entity\":[2],\"generation\":4,\"ready\":true}}"
+  },
+  "selectors": {
+    "entity": "BatterySystem",
+    "actor": "BatterySystem",
+    "use_case": "visualizationOfAggregatedBatteryData"
+  },
+  "fields": {
+    "live.s1.power.kind": "number",
+    "live.s1.power.value": "-2500",
+    "live.s1.power.unit": "W",
+    "live.s1.power.source": "reply",
+    "live.s1.power.stale": "false",
+    "live.s2.energyCharged.kind": "number",
+    "live.s2.energyCharged.value": "8100",
+    "live.s2.energyCharged.unit": "Wh",
+    "live.s2.energyCharged.source": "reply",
+    "live.s2.energyCharged.stale": "false",
+    "live.s3.energyDischarged.kind": "number",
+    "live.s3.energyDischarged.value": "7300",
+    "live.s3.energyDischarged.unit": "Wh",
+    "live.s3.energyDischarged.source": "reply",
+    "live.s3.energyDischarged.stale": "false",
+    "live.s4.stateOfCharge.kind": "number",
+    "live.s4.stateOfCharge.value": "64",
+    "live.s4.stateOfCharge.unit": "%",
+    "live.s4.stateOfCharge.source": "reply",
+    "live.s4.stateOfCharge.stale": "false",
+    "unannounced.s2.energyCharged.present": "false",
+    "unannounced.s3.energyDischarged.present": "false",
+    "unannounced.s4.stateOfCharge.source": "notify",
+    "normalized.storage.system.state_of_charge.subject": "resource.storage_system",
+    "normalized.storage.system.state_of_charge.coefficient": "5",
+    "normalized.storage.system.state_of_charge.exponent": "-1",
+    "normalized.storage.system.state_of_charge.unit": "unit.ratio",
+    "normalized.storage.state.soc.present": "false",
+    "normalized.pack.id": "helianthus.pack.storage",
+    "normalized.pack.version": "1.1.0",
+    "invalid_soc.storage.system.state_of_charge.present": "false",
+    "invalid_soc.gap.ratio_out_of_range:stateOfCharge": "true",
+    "unavailable_soc.storage.system.state_of_charge.subject": "resource.storage_system",
+    "unavailable_soc.storage.system.state_of_charge.coefficient": "5",
+    "unavailable_soc.storage.system.state_of_charge.exponent": "-1",
+    "unavailable_soc.storage.system.state_of_charge.unit": "unit.ratio",
+    "unavailable_soc.storage.system.state_of_charge.availability": "unavailable",
+    "qualified_energy.storage.system.energy_charged.subject": "resource.storage_system",
+    "qualified_energy.storage.system.energy_charged.coefficient": "144",
+    "qualified_energy.storage.system.energy_charged.exponent": "2",
+    "qualified_energy.storage.system.energy_charged.unit": "unit.joule",
+    "qualified_energy.storage.system.energy_discharged.subject": "resource.storage_system",
+    "qualified_energy.storage.system.energy_discharged.coefficient": "108",
+    "qualified_energy.storage.system.energy_discharged.exponent": "2",
+    "qualified_energy.storage.system.energy_discharged.unit": "unit.joule",
+    "refused_energy.storage.system.energy_charged.present": "false",
+    "refused_energy.storage.system.energy_discharged.present": "false",
+    "normalized.storage.system.ac_power.subject": "resource.storage_system",
+    "normalized.storage.system.ac_power.coefficient": "-8",
+    "normalized.storage.system.ac_power.exponent": "2",
+    "normalized.storage.system.ac_power.unit": "unit.watt",
+    "normalized.storage.system.energy_charged.subject": "resource.storage_system",
+    "normalized.storage.system.energy_charged.coefficient": "108",
+    "normalized.storage.system.energy_charged.exponent": "2",
+    "normalized.storage.system.energy_charged.unit": "unit.joule",
+    "normalized.storage.system.energy_discharged.subject": "resource.storage_system",
+    "normalized.storage.system.energy_discharged.coefficient": "144",
+    "normalized.storage.system.energy_discharged.exponent": "2",
+    "normalized.storage.system.energy_discharged.unit": "unit.joule",
+    "normalized.gap.sign_reference_uninstantiated:storage.system.ac_power": "true"
+  }
+}

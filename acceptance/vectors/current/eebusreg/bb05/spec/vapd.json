@@ -1,0 +1,102 @@
+{
+  "case": "vapd",
+  "kind": "specification",
+  "evidence": {
+    "repository": "Project-Helianthus/helianthus-eebusreg",
+    "basis": "synthetic-native-test-witness",
+    "protocol_requirement": false,
+    "cases": {
+      "live": {
+        "file": "internal/eebusfacade/remote_visualization_test.go",
+        "test": "TestRemoteUseCasesVisualization",
+        "subtest": "serves every battery and photovoltaic scenario"
+      },
+      "absent": {
+        "file": "internal/eebusfacade/remote_visualization_test.go",
+        "test": "TestRemoteUseCasesVisualization",
+        "subtest": "an absent or unannounced value is absent never zero"
+      },
+      "unannounced_yield": {
+        "file": "internal/eebusfacade/remote_visualization_test.go",
+        "test": "TestRemoteUseCasesVisualization",
+        "subtest": "key varies entity use case scenario and remote"
+      },
+      "normalized": {
+        "file": "driver/inbound/aggregate_test.go",
+        "test": "TestAggregatePublication"
+      },
+      "qualified_yield": {
+        "file": "driver/inbound/aggregate_energy_test.go",
+        "test": "TestQualifiedAggregateEnergyKeepsSignedNativeEvidence"
+      },
+      "stale_generation": {
+        "file": "driver/inbound/aggregate_energy_test.go",
+        "test": "TestQualifiedAggregateEnergyKeepsSignedNativeEvidence"
+      }
+    },
+    "files": {
+      "driver/inbound/aggregate_energy_test.go": "02c71b2c668229692f6d0acfa2b6a16a54192c19e9e6370eba33b91373b78090",
+      "driver/inbound/aggregate_test.go": "0c4cd539ae21729818eef1e372dc5acdd65b42c09f7a5866ff164ea3b4152fce",
+      "internal/eebusfacade/remote_visualization_test.go": "0c6dd577ed668d8a1437d35d2b5ca2378641ec4f87b9a33e0ec57e7b9bb8ecbe"
+    },
+    "typed_contracts": [
+      "api/v1/mappings/eebus-inbound-v1.json",
+      "api/v1/packs/pv-inverter-v1.md"
+    ]
+  },
+  "inputs": {
+    "raw": "{\"absent\":{\"configuration\":[],\"measurements\":[]},\"live\":{\"classifier\":\"reply\",\"configuration\":[{\"key_id\":1,\"key_name\":\"peakPowerOfPVSystem\",\"scaled_number\":[10,3]}],\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[4200,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[91,6],\"scope\":\"acYieldTotal\",\"type\":\"energy\",\"unit\":\"Wh\"}]},\"normalized\":{\"readings\":[[\"nominalPeakPower\",\"4000\",\"W\"],[\"power\",\"-1500\",\"W\"],[\"yieldTotal\",\"5\",\"Wh\"]]},\"qualified_yield\":{\"readings\":[[\"yieldTotal\",\"-2\",\"Wh\",\"consume\"]]},\"stale_generation\":{\"readings\":[[\"yieldTotal\",\"-2\",\"Wh\",\"consume\"]]},\"unannounced_yield\":{\"classifier\":\"reply\",\"configuration\":[{\"key_id\":1,\"key_name\":\"peakPowerOfPVSystem\",\"scaled_number\":[10,3]}],\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[4200,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[91,6],\"scope\":\"acYieldTotal\",\"type\":\"energy\",\"unit\":\"Wh\"}]}}",
+    "state": "{\"absent\":{\"announced\":[1,2,3],\"connected\":true,\"entity\":[2]},\"live\":{\"announced\":[1,2,3],\"connected\":true,\"entity\":[2],\"functions\":[\"measurementDescriptionListData\",\"measurementListData\",\"deviceConfigurationKeyValueDescriptionListData\",\"deviceConfigurationKeyValueListData\"]},\"normalized\":{\"entity\":[1],\"generation\":4,\"ready\":true},\"qualified_yield\":{\"entity\":[1],\"feature\":\"measurement/7/4\",\"generation\":4,\"reading_generation\":4,\"ready\":true},\"stale_generation\":{\"entity\":[1],\"feature\":\"measurement/7/4\",\"generation\":4,\"reading_generation\":3,\"ready\":true},\"unannounced_yield\":{\"announced\":[2],\"connected\":true,\"entity\":[2]}}"
+  },
+  "selectors": {
+    "entity": "PVSystem",
+    "actor": "PVSystem",
+    "use_case": "visualizationOfAggregatedPhotovoltaicData"
+  },
+  "fields": {
+    "live.s1.nominalPeakPower.kind": "number",
+    "live.s1.nominalPeakPower.value": "10000",
+    "live.s1.nominalPeakPower.unit": "W",
+    "live.s1.nominalPeakPower.source": "reply",
+    "live.s1.nominalPeakPower.stale": "false",
+    "live.s2.power.kind": "number",
+    "live.s2.power.value": "4200",
+    "live.s2.power.unit": "W",
+    "live.s2.power.source": "reply",
+    "live.s2.power.stale": "false",
+    "live.s3.yieldTotal.kind": "number",
+    "live.s3.yieldTotal.value": "91000000",
+    "live.s3.yieldTotal.unit": "Wh",
+    "live.s3.yieldTotal.source": "reply",
+    "live.s3.yieldTotal.stale": "false",
+    "live.s1.power.present": "false",
+    "absent.observation_count": "0",
+    "absent.scenario_count": "3",
+    "unannounced_yield.s2.power.value": "4200",
+    "unannounced_yield.s3.yieldTotal.present": "false",
+    "normalized.pv.nameplate.peak_power.subject": "resource.pv_system",
+    "normalized.pv.nameplate.peak_power.coefficient": "4",
+    "normalized.pv.nameplate.peak_power.exponent": "3",
+    "normalized.pv.nameplate.peak_power.unit": "unit.watt",
+    "normalized.pv.vapd.ac_power_total.subject": "resource.pv_system",
+    "normalized.pv.vapd.ac_power_total.coefficient": "-15",
+    "normalized.pv.vapd.ac_power_total.exponent": "2",
+    "normalized.pv.vapd.ac_power_total.unit": "unit.watt",
+    "normalized.pv.vapd.ac_yield_total.subject": "resource.pv_system",
+    "normalized.pv.vapd.ac_yield_total.coefficient": "18",
+    "normalized.pv.vapd.ac_yield_total.exponent": "3",
+    "normalized.pv.vapd.ac_yield_total.unit": "unit.joule",
+    "normalized.pv.system.active_power.present": "false",
+    "normalized.pv.energy.generated.present": "false",
+    "normalized.pack.id": "helianthus.pack.pv",
+    "normalized.pack.version": "1.0.0",
+    "normalized.gap.sign_reference_uninstantiated:pv.vapd.ac_power_total": "true",
+    "normalized.gap.sign_reference_uninstantiated:pv.vapd.ac_yield_total": "true",
+    "qualified_yield.pv.energy.generated.subject": "resource.pv_system",
+    "qualified_yield.pv.energy.generated.coefficient": "72",
+    "qualified_yield.pv.energy.generated.exponent": "2",
+    "qualified_yield.pv.energy.generated.unit": "unit.joule",
+    "qualified_yield.pv.vapd.ac_yield_total.present": "false",
+    "stale_generation.pv.energy.generated.present": "false"
+  }
+}

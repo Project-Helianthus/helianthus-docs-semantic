@@ -1,0 +1,74 @@
+{
+  "case": "mpc",
+  "kind": "specification",
+  "evidence": {
+    "repository": "Project-Helianthus/helianthus-eebusreg",
+    "basis": "synthetic-native-test-witness",
+    "protocol_requirement": false,
+    "cases": {
+      "live": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesServeEveryGridAndPowerScenario"
+      },
+      "unannounced": {
+        "file": "internal/eebusfacade/remote_usecases_test.go",
+        "test": "TestRemoteUseCasesConsumeOnlyAnnouncedScenarios"
+      }
+    },
+    "files": {
+      "internal/eebusfacade/remote_usecases_test.go": "a1d583fe35278f93c328bb18a94d0423a0b17b2dbfc9913c7dcb6e9b7793f97e"
+    },
+    "typed_contracts": [
+      "api/v1/mappings/eebus-inbound-v1.json",
+      "api/v1/packs/infrastructure-v1.md"
+    ]
+  },
+  "inputs": {
+    "raw": "{\"live\":{\"classifier\":\"reply\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":4,\"phase\":\"a\",\"scaled_number\":[12,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":5,\"phase\":\"b\",\"scaled_number\":[34,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":6,\"phase\":\"c\",\"scaled_number\":[2301,-1],\"scope\":\"acVoltage\",\"type\":\"voltage\",\"unit\":\"V\"},{\"commodity\":\"electricity\",\"id\":7,\"scaled_number\":[5001,-2],\"scope\":\"acFrequency\",\"type\":\"frequency\",\"unit\":\"Hz\"},{\"commodity\":\"electricity\",\"id\":8,\"phase\":\"a\",\"scaled_number\":[480,0],\"scope\":\"acPower\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":9,\"scaled_number\":[9000,0],\"scope\":\"acEnergyConsumed\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":10,\"scaled_number\":[15,2],\"scope\":\"acEnergyProduced\",\"type\":\"energy\",\"unit\":\"Wh\"}]},\"unannounced\":{\"classifier\":\"notify\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":4,\"phase\":\"a\",\"scaled_number\":[12,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":5,\"phase\":\"b\",\"scaled_number\":[34,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":6,\"phase\":\"c\",\"scaled_number\":[2301,-1],\"scope\":\"acVoltage\",\"type\":\"voltage\",\"unit\":\"V\"},{\"commodity\":\"electricity\",\"id\":7,\"scaled_number\":[5001,-2],\"scope\":\"acFrequency\",\"type\":\"frequency\",\"unit\":\"Hz\"},{\"commodity\":\"electricity\",\"id\":8,\"phase\":\"a\",\"scaled_number\":[480,0],\"scope\":\"acPower\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":9,\"scaled_number\":[9000,0],\"scope\":\"acEnergyConsumed\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":10,\"scaled_number\":[15,2],\"scope\":\"acEnergyProduced\",\"type\":\"energy\",\"unit\":\"Wh\"}]}}",
+    "state": "{\"live\":{\"announced\":[1,2,3,4,5],\"connected\":true,\"entity\":[3],\"functions\":[\"measurementDescriptionListData\",\"electricalConnectionParameterDescriptionListData\",\"measurementListData\"]},\"unannounced\":{\"announced\":[5],\"connected\":true,\"entity\":[3]}}"
+  },
+  "selectors": {
+    "entity": "GridConnectionPointOfPremises",
+    "actor": "MonitoredUnit",
+    "use_case": "monitoringOfPowerConsumption"
+  },
+  "fields": {
+    "live.s1.power.kind": "number",
+    "live.s1.power.value": "1500",
+    "live.s1.power.unit": "W",
+    "live.s1.power.source": "reply",
+    "live.s1.power.stale": "false",
+    "live.s1.powerPerPhase.a.kind": "number",
+    "live.s1.powerPerPhase.a.value": "480",
+    "live.s1.powerPerPhase.a.unit": "W",
+    "live.s1.powerPerPhase.a.source": "reply",
+    "live.s1.powerPerPhase.a.stale": "false",
+    "live.s2.energyConsumed.kind": "number",
+    "live.s2.energyConsumed.value": "9000",
+    "live.s2.energyConsumed.unit": "Wh",
+    "live.s2.energyConsumed.source": "reply",
+    "live.s2.energyConsumed.stale": "false",
+    "live.s2.energyProduced.kind": "number",
+    "live.s2.energyProduced.value": "1500",
+    "live.s2.energyProduced.unit": "Wh",
+    "live.s2.energyProduced.source": "reply",
+    "live.s2.energyProduced.stale": "false",
+    "live.s3.currentPerPhase.a.kind": "number",
+    "live.s3.currentPerPhase.a.value": "1.2",
+    "live.s3.currentPerPhase.a.unit": "A",
+    "live.s3.currentPerPhase.a.source": "reply",
+    "live.s3.currentPerPhase.a.stale": "false",
+    "live.s4.voltagePerPhase.c.kind": "number",
+    "live.s4.voltagePerPhase.c.value": "230.1",
+    "live.s4.voltagePerPhase.c.unit": "V",
+    "live.s4.voltagePerPhase.c.source": "reply",
+    "live.s4.voltagePerPhase.c.stale": "false",
+    "live.s5.frequency.kind": "number",
+    "live.s5.frequency.value": "50.01",
+    "live.s5.frequency.unit": "Hz",
+    "live.s5.frequency.source": "reply",
+    "live.s5.frequency.stale": "false",
+    "unannounced.observation_count": "1",
+    "unannounced.s5.frequency.present": "true"
+  }
+}
