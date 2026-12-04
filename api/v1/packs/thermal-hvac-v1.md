@@ -465,6 +465,38 @@ is a fact of `thermal.dimension.room`:
 
 A room control does not take a zone argument.
 
+### Direct room temperature setpoint admission
+
+The direct scalar capability takes one `unit.kelvin` quantity. Its selected
+setting route must have one current, qualified owner for the exact room,
+binding, and scalar capability instance. Use the existing `SettingRoute.Limits`
+(`ValueLimits`) with evidence and origin from that owner. The limits supply
+both inclusive bounds in kelvin and a finite positive step in kelvin when a
+step applies. The driver establishes applicability and the step's alignment
+from the qualified setting. Missing applicable step evidence leaves the
+setting unavailable. The [driver contract](../driver-contract.md#5-several-sources-of-one-element)
+governs route ownership and limit provenance. The pack supplies no numeric
+default for the bounds or step.
+
+Validate the requested quantity against the selected route's bounds and any
+applicable step. The current observation and the requested value are
+independent. An otherwise admissible changed value can dispatch. Reject an
+out-of-range or off-step request before dispatch. Reject before dispatch if
+the owner is missing, stale, unqualified or ambiguous, or the required limits
+are missing or invalid. Retained last-known-good observations keep their
+existing read semantics and cannot confer write authority.
+
+The confirming effect compares the requested value with post-dispatch,
+current-generation readback of `thermal.room.setpoint_temperature_setpoint`
+for the same room and binding. Acknowledgement alone leaves the observation
+unchanged. The keyed heating and cooling operations use their own records,
+selectors and effects. Each driver owns its protocol-specific qualifiers.
+
+The acceptance file's `direct_room_setpoint_vectors` specify invocation
+behavior for a synthetic owner. An otherwise valid changed request refused
+because it differs from the current observation, or a request dispatched
+without the owner or outside its limits, falsifies this contract.
+
 ### HVAC mode capability choices
 
 The mode capability declares the observed supported choices for its exact
