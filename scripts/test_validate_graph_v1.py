@@ -626,13 +626,14 @@ class ReadMutationTest(unittest.TestCase):
         for field in ("contract", "asset_id", "snapshot_id", "order"):
             with self.subTest(field=field):
                 def change(document, field=field):
-                    served = read_of(document, "G-NEG-SUM-4")["cut"]
+                    served = vector(document, "G-NEG-SUM-4")["input"]["lens_result"]["cut"]
                     served["cut_id"] = wrong(served["members"], field)
                 self.assert_rule_rejects(validator.check_reads, mutated(change), "cut_id")
 
     def test_committed_read_cut_identifiers_match_members(self):
         for item in DOCUMENT["vectors"]:
-            served = (item["expect"].get("read") or {}).get("cut")
+            served = ((item["expect"].get("read") or {}).get("cut")
+                      or item["input"].get("lens_result", {}).get("cut"))
             if served is None:
                 continue
             with self.subTest(vector=item["id"]):
@@ -681,32 +682,67 @@ class ReadMutationTest(unittest.TestCase):
         for key in ("facts", "findings", "frontier"):
             self.assertNotIn(key, read)
         pages = read["pages"]
-        token = json.loads(pages[0]["next_page"])
+        token = validator.typed_token(pages[0]["next_page"])
         self.assertIsInstance(pages[0]["next_page"], str)
         self.assertEqual(token["cut_id"], read["cut"]["cut_id"])
-        self.assertEqual(token["request_digest"], validator.request_digest(item["input"]["request"]))
+        lens, error = validator.named_lens(item["input"]["request"], CONTEXT.catalog)
+        self.assertIsNone(error)
+        self.assertEqual(token["request"], validator.lens_request_digest(item["input"], lens, CONTEXT))
+        self.assertEqual(token["cursor"], 1)
         self.assertNotIn("next_page", pages[-1])
         self.assertEqual({page["cut"]["cut_id"] for page in pages}, {read["cut"]["cut_id"]})
-        union = [row["resource_id"] for page in pages for row in page["resources"]]
-        self.assertEqual(union, [row["resource_id"] for row in read["resources"]])
+        union = [row for page in pages for row in page["resources"]]
+        self.assertEqual(union, read["resources"])
+        self.assertEqual([row for page in pages for row in page.get("relations", [])], read["relations"])
+        continuation = copy.deepcopy(item)
+        continuation["input"]["request"]["page_token"] = pages[0]["next_page"]
+        entries = validator.catalog_entries(CONTEXT)
+        self.assertEqual(validator.evaluate_read(continuation, entries, CONTEXT), (None, pages[1]))
 
     def test_page_token_fields_are_recomputed(self):
-        # cut_id: the token names another cut. request_digest: the token names another request.
+        # cut_id binds the served cut, request binds the retrieval identity, and cursor
+        # selects the next resource. Each wrong member is rejected independently.
         def rewrite(document, field, value):
             page = read_of(document, "G-POS-RET-1")["pages"][0]
-            parsed = json.loads(page["next_page"])
+            parsed = validator.typed_token(page["next_page"])
             parsed[field] = value
-            page["next_page"] = json.dumps(parsed, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+            page["next_page"] = validator.page_token_text(parsed["cut_id"], parsed["request"], parsed["cursor"])
 
-        def cut_field(document):
-            rewrite(document, "cut_id", digest_of("other-cut"))
-
-        def digest_field(document):
-            rewrite(document, "request_digest", digest_of("other-request"))
-
-        for field, change in (("cut_id", cut_field), ("request_digest", digest_field)):
+        for field, value in (("cut_id", digest_of("other-cut")),
+                             ("request", digest_of("other-request")), ("cursor", 0)):
             with self.subTest(field=field):
-                self.assert_rule_rejects(validator.check_reads, mutated(change), "next_page")
+                self.assert_rule_rejects(validator.check_reads,
+                                         mutated(lambda document: rewrite(document, field, value)), "next_page")
+
+    def test_typed_traversal_pages_bind_cut_request_and_cursor(self):
+        item = copy.deepcopy(vector(DOCUMENT, "G-POS-RET-4"))
+        request = item["input"]["request"]
+        request["page_size"] = 1
+        entries = validator.catalog_entries(CONTEXT)
+        error, read = validator.evaluate_read(item, entries, CONTEXT)
+        self.assertIsNone(error)
+        pages = read["pages"]
+        expected = item["expect"]["read"]
+        self.assertEqual([page["resources"] for page in pages], [[row] for row in expected["resources"]])
+        self.assertEqual({page["cut_id"] for page in pages}, {expected["cut_id"]})
+        relations = [row for page in pages for row in page.get("relations", [])]
+        self.assertEqual(sorted(relations, key=validator.relation_order), expected["relations"])
+        identity = {"entry_kind": "resource", "resource": request["entry"]["resource"],
+                    "planes": ["energy"], "direction": "both", "depth": 4, "page_size": 1}
+        digest = "sha256:" + hashlib.sha256(jcs(identity)).hexdigest()
+        for cursor, (page, following) in enumerate(zip(pages, pages[1:]), 1):
+            request["page_token"] = page["next_page"]
+            self.assertEqual(validator.typed_token(page["next_page"]),
+                             {"cut_id": expected["cut_id"], "request": digest, "cursor": cursor})
+            self.assertEqual(validator.evaluate_read(item, entries, CONTEXT), (None, following))
+        self.assertNotIn("next_page", pages[-1])
+        request["page_size"] = 2
+        self.assertEqual(validator.evaluate_read(item, entries, CONTEXT), ("revision_conflict", None))
+        request["page_token"] = "malformed"
+        self.assertEqual(validator.evaluate_read(item, entries, CONTEXT), ("invalid_value", None))
+        del request["page_token"]
+        request["page_size"] = 0
+        self.assertEqual(validator.evaluate_read(item, entries, CONTEXT), ("invalid_value", None))
 
     def test_object_page_token_is_invalid_value(self):
         # page_token: an object is not the string NextPage, so the token is malformed.
@@ -725,6 +761,49 @@ class ReadMutationTest(unittest.TestCase):
             read_of(document, "G-POS-RET-1")["facts"] = []
 
         self.assert_rule_rejects(validator.check_reads, mutated(change), "facts")
+
+    def test_inferred_lens_freshness_includes_unreached_transitive_inputs(self):
+        item = copy.deepcopy(vector(DOCUMENT, "G-POS-LNS-1"))
+        snapshot = item["input"]["snapshots"][0]
+        hidden, visible = snapshot["facts"]
+        resource = copy.deepcopy(next(row for row in snapshot["resources"] if row["kind"] == "resource.inverter"))
+        hidden_id = "resource:inverter:02"
+        resource["resource_id"] = resource["anchor"]["slot"] = hidden_id
+        resource["origin"]["origin_id"] = f"origin:operator:{hidden_id}"
+        snapshot["resources"].append(resource)
+        subject = visible["key"]["dimensions"][0]["value"]["text"]
+        item["input"]["request"]["entry"] = {"kind": "resource", "resource": subject}
+        hidden["key"]["dimensions"][0]["value"]["text"] = hidden_id
+        intermediate = hidden["candidates"][0]
+        intermediate["key"] = hidden["key"]
+        leaf = copy.deepcopy(intermediate)
+        leaf["candidate_id"] += ":input"
+        leaf["origin"]["origin_id"] = f"origin:native:{leaf['candidate_id']}"
+        leaf["times"]["received_at"]["unix_nanoseconds"] = "800000000000"
+        leaf["times"]["receipt_monotonic"]["clock_epoch_id"] = "clock-epoch:earlier"
+        hidden["candidates"].append(leaf)
+        path = {key: leaf[key] for key in ("binding_id", "source_epoch_id", "driver_generation")}
+        path["source_id"] = leaf["origin"]["source_id"]
+        derived = visible["candidates"][0]
+        for candidate, dependency in ((intermediate, leaf), (derived, intermediate)):
+            candidate["quality"]["assertion"] = "inferred"
+            candidate["origin"] = {"kind": "derived", "origin_id": f"origin:derived:{candidate['candidate_id']}",
+                                   "evidence": candidate["evidence"]}
+            candidate["derivation"] = {"algorithm": "algorithm.synthetic", "version": "1.0.0",
+                                       "evidence": candidate["evidence"], "inputs": [{
+                                           "candidate_id": dependency["candidate_id"],
+                                           "candidate_revision": dependency["revision"], "source_paths": [path],
+                                       }]}
+            for key in ("binding_id", "source_epoch_id", "driver_generation"):
+                del candidate[key]
+        snapshot["snapshot_id"] = snapshot_identifier(snapshot)
+        error, read = validator.evaluate_read(item, validator.catalog_entries(CONTEXT), CONTEXT)
+        self.assertIsNone(error)
+        self.assertEqual([row["key"] for row in read["facts"]], [visible["key"]])
+        self.assertEqual(read["facts"][0]["evaluation"], [{
+            "candidate_id": derived["candidate_id"], "candidate_revision": derived["revision"],
+            "freshness": "expired", "effective_availability": "unavailable",
+        }])
 
     def test_resource_order_fields_are_recomputed(self):
         # depth: the recorded depth changed. resource_id: the recorded resource changed.
@@ -863,7 +942,8 @@ class ReadMutationTest(unittest.TestCase):
     def test_lens_resource_rows_carry_lens_planes(self):
         # planes: the recorded lens resources drop the planes PLN-3 places them in. The recomputed
         # lens result keeps those planes, and a paged lens result carries the same rows.
-        rows = {row["resource_id"]: row["planes"] for row in read_of(DOCUMENT, "G-POS-LNS-1")["resources"]}
+        rows = {row["resource"]["resource_id"]: row["planes"]
+                for row in read_of(DOCUMENT, "G-POS-LNS-1")["resources"]}
         self.assertEqual(rows["resource:inverter:01"], ["physical", "diagnostic"])
         self.assertEqual(rows["resource:input:01"], ["physical"])
         self.assertEqual(rows["resource:input:02"], ["physical"])
@@ -905,35 +985,51 @@ class ReadMutationTest(unittest.TestCase):
 
         self.assert_rule_rejects(validator.check_reads, mutated(change), "observed_aggregate")
 
-    def test_distinct_catalog_sign_references_withhold(self):
-        # sign_reference: the catalog references differ and the fact members agree. SUM-5 withholds.
-        rows = [
-            {"asset_id": "asset:pv:01",
-             "entry": {"attributes": {"direction": "signed", "sign_reference": "native_convention"}},
-             "fact": {"sign_reference": "native_convention"}},
-            {"asset_id": "asset:pv:01",
-             "entry": {"attributes": {"direction": "signed", "sign_reference": "other"}},
-             "fact": {"sign_reference": "native_convention"}},
-        ]
-        self.assertEqual(validator.sign_reason(rows), "mixed_sign_reference")
+    def test_distinct_released_supplies_references_withhold(self):
+        # Equalizing the sign references would permit the sum. Cross-asset
+        # native convention withholds with its own reason.
+        item = copy.deepcopy(vector(DOCUMENT, "G-NEG-SUM-4"))
+        facts = item["input"]["lens_result"]["facts"]
+        refs = [row["sign_reference"]["relation"] for row in facts]
+        self.assertNotEqual(*refs)
+        entries = validator.catalog_entries(CONTEXT)
+        for ref in refs:
+            self.assertEqual(entries[validator.ref_key(ref)]["attributes"]["core_type"], "supplies")
+        self.assertEqual(validator.evaluate_read(item, entries, CONTEXT),
+                         (None, {"withheld": True, "reason": "mixed_sign_reference"}))
+        facts[1]["sign_reference"] = copy.deepcopy(facts[0]["sign_reference"])
+        self.assertEqual(validator.evaluate_read(item, entries, CONTEXT),
+                         (None, {"withheld": False, "value": {
+                             "number": {"coefficient": "185", "exponent10": 0}, "unit": "unit.ratio"}}))
+        for row in facts:
+            row["sign_reference"] = {"native_convention": True}
+        self.assertEqual(validator.evaluate_read(item, entries, CONTEXT),
+                         (None, {"withheld": True, "reason": "native_convention"}))
 
     def test_injected_fact_sign_reference_does_not_withhold_a_one_asset_sum(self):
         # sign_reference: both member facts carry a different undeclared sign_reference, on one
         # asset. The catalog reference is native_convention, so the recomputed sum has a value.
-        self.assertEqual(read_of(DOCUMENT, "G-NEG-SUM-4")["withheld"], "mixed_sign_reference")
-        self.assertEqual(len(vector(DOCUMENT, "G-NEG-SUM-4")["input"]["snapshots"]), 2)
         item = copy.deepcopy(vector(DOCUMENT, "G-NEG-SUM-4"))
-        primary, other = item["input"]["snapshots"]
-        primary["resources"].extend(other["resources"])
-        primary["facts"].extend(other["facts"])
-        item["input"]["snapshots"] = [primary]
-        primary["facts"][0]["sign_reference"] = "native_convention"
-        primary["facts"][1]["sign_reference"] = "other"
-        registered, _found = validator.state_entries(DOCUMENT, CONTEXT)
-        error, body = validator.evaluate_read(item, registered[item["prior_state"]], CONTEXT)
-        self.assertIsNone(error)
-        self.assertEqual(body["value"]["coefficient"], "185")
-        self.assertNotIn("withheld", body)
+        result = item["input"]["lens_result"]
+        entries = validator.catalog_entries(CONTEXT)
+        snapshot = {"asset_id": result["cut"]["members"][0]["asset_id"], "facts": result["facts"]}
+        for fact, reference in zip(snapshot["facts"], ("native_convention", "other"), strict=True):
+            fact["sign_reference"] = reference
+        rows = validator.sum_fact_rows([snapshot], entries, {"energy"})
+        self.assertEqual(len(rows), 2)
+        self.assertIsNone(validator.sign_reason(rows))
+        self.assertEqual(validator.add_quantities(rows)["coefficient"], "185")
+
+    def test_typed_same_unit_finding_withholds_a_sum(self):
+        item = copy.deepcopy(vector(DOCUMENT, "G-NEG-SUM-4"))
+        result = item["input"]["lens_result"]
+        first, second = result["facts"]
+        second["sign_reference"] = copy.deepcopy(first["sign_reference"])
+        result["findings"] = [{"kind": "same_unit", "resources": [
+            {"asset_id": row["asset_id"], "resource_id": row["subject"]} for row in (first, second)
+        ]}]
+        self.assertEqual(validator.evaluate_read(item, validator.catalog_entries(CONTEXT), CONTEXT),
+                         (None, {"withheld": True, "reason": "same_unit"}))
 
     def test_unknown_lens_and_outside_planes_are_both_membership_missing(self):
         # planes: the outside-planes vector's planes are widened to admit the named definition.
@@ -957,7 +1053,7 @@ class ReadMutationTest(unittest.TestCase):
         report = item["input"]["request"]["report"]
         self.assertNotIn("lens", report)
         self.assertEqual(report["manifest"]["lens"], item["input"]["request"]["lens"])
-        self.assertEqual(report["contract"], "helianthus.semantic.kernel/v1")
+        self.assertEqual(report["contract"], "helianthus.semantic.projection/v1")
         disposition = report["dispositions"][0]
         for key in ("kind", "item_id", "outcome", "source_keys", "loss"):
             self.assertIn(key, disposition)
