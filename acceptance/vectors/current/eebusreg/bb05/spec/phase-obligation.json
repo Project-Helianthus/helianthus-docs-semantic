@@ -1,6 +1,15 @@
 {
   "case": "phase-obligation",
   "kind": "specification",
+  "evidence": {
+    "repository": "Project-Helianthus/helianthus-eebusreg",
+    "basis": "synthetic-peer-witness",
+    "protocol_requirement": false,
+    "test": "TestPeerOPEVSetInverseAndReadback",
+    "files": {
+      "driver/examples/peer/peer_opev_test.go": "a74f835e0cd94308bc6a2690f62aa5f58a71ca902b520570b47271e7cd4834f0"
+    }
+  },
   "inputs": {
     "raw": "{\"inverse_phase\":\"a\",\"set_a_amperes\":10,\"set_b_amperes\":8}",
     "state": "{\"bound\":true,\"limits\":[{\"amperes\":16,\"category\":\"obligation\",\"id\":1,\"measurement\":1},{\"amperes\":16,\"category\":\"obligation\",\"id\":2,\"measurement\":2},{\"amperes\":6,\"category\":\"recommendation\",\"id\":3,\"measurement\":1},{\"amperes\":16,\"category\":\"obligation\",\"id\":4,\"measurement\":3}],\"limits_changeable\":true,\"limits_initially_active\":false,\"phase_measurements\":{\"a\":1,\"b\":2,\"c\":3}}"
