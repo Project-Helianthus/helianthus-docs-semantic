@@ -6,6 +6,11 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- Correct eleven [graph acceptance vectors](api/v1/graph-acceptance-vectors.json)
+  to use complete kernel snapshots, canonical graph collection order, typed
+  symbols, relation origins and decimal quantities. Recompute snapshot, cut,
+  pagination and projection references from the corrected records.
+
 - The [graph contract](api/v1/graph.md) uses the catalog's exact `ElementRef`
   for core and pack relation publication, cut lookup, lens traversal and
   withdrawal. A qualified and coherent inverter-to-storage-interface

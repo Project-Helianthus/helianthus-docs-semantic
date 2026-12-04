@@ -15401,8 +15401,105 @@
         },
         "snapshots": [
           {
+            "contract": "helianthus.semantic.kernel/v1",
             "asset_id": "asset:pv:01",
+            "revisions": {
+              "semantic": "1",
+              "identity": "1",
+              "facts": "1",
+              "services": "1",
+              "capabilities": "1",
+              "structure": "1"
+            },
+            "evaluated_at": {
+              "unix_nanoseconds": "1000000000000",
+              "clock_id": "clock.utc",
+              "uncertainty_ns": "0"
+            },
+            "evaluate_monotonic": {
+              "clock_epoch_id": "clock-epoch:publication",
+              "nanoseconds": "1000"
+            },
+            "sources": [],
+            "bindings": [],
+            "identity_links": [],
             "facts": [],
+            "services": [],
+            "capabilities": [],
+            "fences": [],
+            "cursors": [],
+            "resources": [
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "component",
+                  "slot": "resource:input:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f7897b95c8d0e3ee41ea06be7b1c9695ca5a7d7609d2bc306bd47efb7b461ca0",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.dc_input",
+                "resource_id": "resource:input:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:input:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:435787faf2300a5cf8326c937250429a17563ae36e56040e578be4f7350a5327",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "equipment",
+                  "slot": "resource:inverter:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:76ce0a3b2213406db9013305a542018a7243ab90dcdf59c0adeb93f6ed4b986a",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.inverter",
+                "resource_id": "resource:inverter:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f469c435d60162c1ed1a8ed0ad2bb1494a351f148a8f6b1f67bb70393c77ae52",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              }
+            ],
             "relations": [
               {
                 "definition": {
@@ -15418,32 +15515,36 @@
                 },
                 "from": "resource:inverter:01",
                 "state": "qualified",
-                "to": "resource:input:01"
+                "to": "resource:input:01",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               }
             ],
-            "resources": [
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "equipment",
-                  "slot": "resource:inverter:01"
-                },
-                "kind": "resource.inverter",
-                "resource_id": "resource:inverter:01",
-                "state": "current"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "component",
-                  "slot": "resource:input:01"
-                },
-                "kind": "resource.dc_input",
-                "resource_id": "resource:input:01",
-                "state": "current"
-              }
-            ],
-            "snapshot_id": "sha256:5fd54e539f2c67b604711a7a93bc6ab976084dba3091a4201cc234ddcb9302bf"
+            "snapshot_id": "sha256:8259ce8f6f99bcbe340f8b602d7d870f1c7e0032ae912286e2d5cbcdb87e15d8"
           }
         ]
       },
@@ -15457,11 +15558,11 @@
           "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
           "cut": {
             "completeness": "complete",
-            "cut_id": "sha256:81ba7cde051b3bb37ddfccdd5bfcd8fd243725c1ef4374858fcb7eb7c7272189",
+            "cut_id": "sha256:86370fc807f91001f712805200ca71fd707bf148d730ac695b684d7d01387aaf",
             "members": [
               {
                 "asset_id": "asset:pv:01",
-                "snapshot_id": "sha256:5fd54e539f2c67b604711a7a93bc6ab976084dba3091a4201cc234ddcb9302bf"
+                "snapshot_id": "sha256:8259ce8f6f99bcbe340f8b602d7d870f1c7e0032ae912286e2d5cbcdb87e15d8"
               }
             ],
             "not_included": []
@@ -15516,11 +15617,11 @@
               "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
               "cut": {
                 "completeness": "complete",
-                "cut_id": "sha256:81ba7cde051b3bb37ddfccdd5bfcd8fd243725c1ef4374858fcb7eb7c7272189",
+                "cut_id": "sha256:86370fc807f91001f712805200ca71fd707bf148d730ac695b684d7d01387aaf",
                 "members": [
                   {
                     "asset_id": "asset:pv:01",
-                    "snapshot_id": "sha256:5fd54e539f2c67b604711a7a93bc6ab976084dba3091a4201cc234ddcb9302bf"
+                    "snapshot_id": "sha256:8259ce8f6f99bcbe340f8b602d7d870f1c7e0032ae912286e2d5cbcdb87e15d8"
                   }
                 ],
                 "not_included": []
@@ -15559,7 +15660,7 @@
                   "to": "resource:input:01"
                 }
               ],
-              "next_page": "{\"cut_id\":\"sha256:81ba7cde051b3bb37ddfccdd5bfcd8fd243725c1ef4374858fcb7eb7c7272189\",\"request_digest\":\"sha256:f3f2f8db222dbe3ffce7f4dba2f88ac89f9a2dab73ab9fac25440ee239cce29a\"}"
+              "next_page": "{\"cut_id\":\"sha256:86370fc807f91001f712805200ca71fd707bf148d730ac695b684d7d01387aaf\",\"request_digest\":\"sha256:f3f2f8db222dbe3ffce7f4dba2f88ac89f9a2dab73ab9fac25440ee239cce29a\"}"
             },
             {
               "contract": "helianthus.semantic.lens-result/v1",
@@ -15567,11 +15668,11 @@
               "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
               "cut": {
                 "completeness": "complete",
-                "cut_id": "sha256:81ba7cde051b3bb37ddfccdd5bfcd8fd243725c1ef4374858fcb7eb7c7272189",
+                "cut_id": "sha256:86370fc807f91001f712805200ca71fd707bf148d730ac695b684d7d01387aaf",
                 "members": [
                   {
                     "asset_id": "asset:pv:01",
-                    "snapshot_id": "sha256:5fd54e539f2c67b604711a7a93bc6ab976084dba3091a4201cc234ddcb9302bf"
+                    "snapshot_id": "sha256:8259ce8f6f99bcbe340f8b602d7d870f1c7e0032ae912286e2d5cbcdb87e15d8"
                   }
                 ],
                 "not_included": []
@@ -15660,8 +15761,105 @@
         },
         "snapshots": [
           {
+            "contract": "helianthus.semantic.kernel/v1",
             "asset_id": "asset:pv:01",
+            "revisions": {
+              "semantic": "1",
+              "identity": "1",
+              "facts": "1",
+              "services": "1",
+              "capabilities": "1",
+              "structure": "1"
+            },
+            "evaluated_at": {
+              "unix_nanoseconds": "1000000000000",
+              "clock_id": "clock.utc",
+              "uncertainty_ns": "0"
+            },
+            "evaluate_monotonic": {
+              "clock_epoch_id": "clock-epoch:publication",
+              "nanoseconds": "1000"
+            },
+            "sources": [],
+            "bindings": [],
+            "identity_links": [],
             "facts": [],
+            "services": [],
+            "capabilities": [],
+            "fences": [],
+            "cursors": [],
+            "resources": [
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "equipment",
+                  "slot": "resource:inverter:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:76ce0a3b2213406db9013305a542018a7243ab90dcdf59c0adeb93f6ed4b986a",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.inverter",
+                "resource_id": "resource:inverter:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f469c435d60162c1ed1a8ed0ad2bb1494a351f148a8f6b1f67bb70393c77ae52",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "function",
+                  "slot": "resource:pv-system:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:430795bfa017c1266886fc06a3d7f8ee5ba6ab581ca4ec1b025758a02ee3bbf6",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.pv_system",
+                "resource_id": "resource:pv-system:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:pv-system:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:13745c79707c5701affb1c398651aed409f4f17c57e7aa85f7204d6b04121198",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              }
+            ],
             "relations": [
               {
                 "definition": {
@@ -15677,32 +15875,36 @@
                 },
                 "from": "resource:pv-system:01",
                 "state": "qualified",
-                "to": "resource:inverter:01"
+                "to": "resource:inverter:01",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               }
             ],
-            "resources": [
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "function",
-                  "slot": "resource:pv-system:01"
-                },
-                "kind": "resource.pv_system",
-                "resource_id": "resource:pv-system:01",
-                "state": "current"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "equipment",
-                  "slot": "resource:inverter:01"
-                },
-                "kind": "resource.inverter",
-                "resource_id": "resource:inverter:01",
-                "state": "current"
-              }
-            ],
-            "snapshot_id": "sha256:c8041d2646c47353e28f0f94abe21f44cf51a357c67c8788f6f27108ab75f265"
+            "snapshot_id": "sha256:7337f45f5e9ad2513a4622c4bde9716d9277da59d1502857d9e00e40d688d5c6"
           }
         ]
       },
@@ -15716,11 +15918,11 @@
           "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
           "cut": {
             "completeness": "partial",
-            "cut_id": "sha256:ab58e4e3b210de8c104d2b037b1a40a7be92f6dd5ae5ad28ebb9254f08497966",
+            "cut_id": "sha256:b2ea0ce7c97978d74df536247f180e412733d6f0ff3af065992e9ff593be3c57",
             "members": [
               {
                 "asset_id": "asset:pv:01",
-                "snapshot_id": "sha256:c8041d2646c47353e28f0f94abe21f44cf51a357c67c8788f6f27108ab75f265"
+                "snapshot_id": "sha256:7337f45f5e9ad2513a4622c4bde9716d9277da59d1502857d9e00e40d688d5c6"
               }
             ],
             "not_included": [
@@ -16121,41 +16323,176 @@
         },
         "snapshots": [
           {
+            "contract": "helianthus.semantic.kernel/v1",
             "asset_id": "asset:pv:01",
+            "revisions": {
+              "semantic": "1",
+              "identity": "1",
+              "facts": "1",
+              "services": "1",
+              "capabilities": "1",
+              "structure": "1"
+            },
+            "evaluated_at": {
+              "unix_nanoseconds": "1000000000000",
+              "clock_id": "clock.utc",
+              "uncertainty_ns": "0"
+            },
+            "evaluate_monotonic": {
+              "clock_epoch_id": "clock-epoch:publication",
+              "nanoseconds": "1000"
+            },
+            "sources": [],
+            "bindings": [],
+            "identity_links": [],
             "facts": [],
+            "services": [],
+            "capabilities": [],
+            "fences": [],
+            "cursors": [],
+            "resources": [
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "equipment",
+                  "slot": "resource:inverter:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:76ce0a3b2213406db9013305a542018a7243ab90dcdf59c0adeb93f6ed4b986a",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.inverter",
+                "resource_id": "resource:inverter:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f469c435d60162c1ed1a8ed0ad2bb1494a351f148a8f6b1f67bb70393c77ae52",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "equipment",
+                  "slot": "resource:inverter:02",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:012de150b94eec52f3b18b9ca059ee58de228d01b9d09ac7a3a285b55692e433",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.inverter",
+                "resource_id": "resource:inverter:02",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:02",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:2b607a515cf1ea80ef1691abded5ba9559a64bd2e859efc66759f14041e3c638",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "component",
+                  "slot": "resource:phase:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:2b7c8b62db02bdb9adb24e1e43d962f0cace08150bbeaabbed4f941d60c79f49",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.phase",
+                "resource_id": "resource:phase:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:phase:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:7212e1d377bfecb01c4ca0146affac9aaf6b3c3bf88fc900a7bf2c15a8d4ad28",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "function",
+                  "slot": "resource:pv-system:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:430795bfa017c1266886fc06a3d7f8ee5ba6ab581ca4ec1b025758a02ee3bbf6",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.pv_system",
+                "resource_id": "resource:pv-system:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:pv-system:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:13745c79707c5701affb1c398651aed409f4f17c57e7aa85f7204d6b04121198",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              }
+            ],
             "relations": [
-              {
-                "definition": {
-                  "id": "pv.relation.system_inverter",
-                  "owner": {
-                    "kind": "pack",
-                    "pack": {
-                      "id": "helianthus.pack.pv",
-                      "version": "1.0.0"
-                    }
-                  },
-                  "version": "1.0.0"
-                },
-                "from": "resource:pv-system:01",
-                "state": "qualified",
-                "to": "resource:inverter:01"
-              },
-              {
-                "definition": {
-                  "id": "pv.relation.system_inverter",
-                  "owner": {
-                    "kind": "pack",
-                    "pack": {
-                      "id": "helianthus.pack.pv",
-                      "version": "1.0.0"
-                    }
-                  },
-                  "version": "1.0.0"
-                },
-                "from": "resource:pv-system:01",
-                "state": "qualified",
-                "to": "resource:inverter:02"
-              },
               {
                 "definition": {
                   "id": "pv.relation.inverter_phase",
@@ -16170,7 +16507,33 @@
                 },
                 "from": "resource:inverter:01",
                 "state": "qualified",
-                "to": "resource:phase:01"
+                "to": "resource:phase:01",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               },
               {
                 "definition": {
@@ -16186,52 +16549,120 @@
                 },
                 "from": "resource:inverter:02",
                 "state": "qualified",
-                "to": "resource:phase:01"
+                "to": "resource:phase:01",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "definition": {
+                  "id": "pv.relation.system_inverter",
+                  "owner": {
+                    "kind": "pack",
+                    "pack": {
+                      "id": "helianthus.pack.pv",
+                      "version": "1.0.0"
+                    }
+                  },
+                  "version": "1.0.0"
+                },
+                "from": "resource:pv-system:01",
+                "state": "qualified",
+                "to": "resource:inverter:01",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "definition": {
+                  "id": "pv.relation.system_inverter",
+                  "owner": {
+                    "kind": "pack",
+                    "pack": {
+                      "id": "helianthus.pack.pv",
+                      "version": "1.0.0"
+                    }
+                  },
+                  "version": "1.0.0"
+                },
+                "from": "resource:pv-system:01",
+                "state": "qualified",
+                "to": "resource:inverter:02",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               }
             ],
-            "resources": [
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "function",
-                  "slot": "resource:pv-system:01"
-                },
-                "kind": "resource.pv_system",
-                "resource_id": "resource:pv-system:01",
-                "state": "current"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "equipment",
-                  "slot": "resource:inverter:01"
-                },
-                "kind": "resource.inverter",
-                "resource_id": "resource:inverter:01",
-                "state": "current"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "equipment",
-                  "slot": "resource:inverter:02"
-                },
-                "kind": "resource.inverter",
-                "resource_id": "resource:inverter:02",
-                "state": "current"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "component",
-                  "slot": "resource:phase:01"
-                },
-                "kind": "resource.phase",
-                "resource_id": "resource:phase:01",
-                "state": "current"
-              }
-            ],
-            "snapshot_id": "sha256:a1e8cfceece935c93dc112cf527f50338ea2b89849eb5d04c5bc90c4dfbe7060"
+            "snapshot_id": "sha256:c3d18253e641062342c2572e848beaf98af67562bfd0a703f604659e4f4f6f8b"
           }
         ]
       },
@@ -16242,11 +16673,11 @@
         "read": {
           "cut": {
             "completeness": "complete",
-            "cut_id": "sha256:1731c643fafb8fd7040c2f27525262a965539bb7c43a54e085ef91ec442a4279",
+            "cut_id": "sha256:7cac86b4767f488aa0e4ea99b93c45da237e36cf3b85980a0e25e3900ea4c73e",
             "members": [
               {
                 "asset_id": "asset:pv:01",
-                "snapshot_id": "sha256:a1e8cfceece935c93dc112cf527f50338ea2b89849eb5d04c5bc90c4dfbe7060"
+                "snapshot_id": "sha256:c3d18253e641062342c2572e848beaf98af67562bfd0a703f604659e4f4f6f8b"
               }
             ],
             "not_included": []
@@ -16446,25 +16877,141 @@
         },
         "snapshots": [
           {
+            "contract": "helianthus.semantic.kernel/v1",
             "asset_id": "asset:pv:01",
+            "revisions": {
+              "semantic": "1",
+              "identity": "1",
+              "facts": "1",
+              "services": "1",
+              "capabilities": "1",
+              "structure": "1"
+            },
+            "evaluated_at": {
+              "unix_nanoseconds": "1000000000000",
+              "clock_id": "clock.utc",
+              "uncertainty_ns": "0"
+            },
+            "evaluate_monotonic": {
+              "clock_epoch_id": "clock-epoch:publication",
+              "nanoseconds": "1000"
+            },
+            "sources": [],
+            "bindings": [],
+            "identity_links": [],
             "facts": [],
-            "relations": [
+            "services": [],
+            "capabilities": [],
+            "fences": [],
+            "cursors": [],
+            "resources": [
               {
-                "definition": {
-                  "id": "pv.relation.system_inverter",
-                  "owner": {
-                    "kind": "pack",
-                    "pack": {
-                      "id": "helianthus.pack.pv",
-                      "version": "1.0.0"
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "component",
+                  "slot": "resource:input:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f7897b95c8d0e3ee41ea06be7b1c9695ca5a7d7609d2bc306bd47efb7b461ca0",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
                     }
-                  },
-                  "version": "1.0.0"
+                  ]
                 },
-                "from": "resource:pv-system:01",
-                "state": "qualified",
-                "to": "resource:inverter:01"
+                "kind": "resource.dc_input",
+                "resource_id": "resource:input:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:input:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:435787faf2300a5cf8326c937250429a17563ae36e56040e578be4f7350a5327",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "equipment",
+                  "slot": "resource:inverter:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:76ce0a3b2213406db9013305a542018a7243ab90dcdf59c0adeb93f6ed4b986a",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.inverter",
+                "resource_id": "resource:inverter:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f469c435d60162c1ed1a8ed0ad2bb1494a351f148a8f6b1f67bb70393c77ae52",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "function",
+                  "slot": "resource:pv-system:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:430795bfa017c1266886fc06a3d7f8ee5ba6ab581ca4ec1b025758a02ee3bbf6",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.pv_system",
+                "resource_id": "resource:pv-system:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:pv-system:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:13745c79707c5701affb1c398651aed409f4f17c57e7aa85f7204d6b04121198",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              }
+            ],
+            "relations": [
               {
                 "definition": {
                   "id": "pv.relation.inverter_input",
@@ -16479,42 +17026,78 @@
                 },
                 "from": "resource:inverter:01",
                 "state": "qualified",
-                "to": "resource:input:01"
-              }
-            ],
-            "resources": [
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "function",
-                  "slot": "resource:pv-system:01"
+                "to": "resource:input:01",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
                 },
-                "kind": "resource.pv_system",
-                "resource_id": "resource:pv-system:01",
-                "state": "current"
+                "revision": "1"
               },
               {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "equipment",
-                  "slot": "resource:inverter:01"
+                "definition": {
+                  "id": "pv.relation.system_inverter",
+                  "owner": {
+                    "kind": "pack",
+                    "pack": {
+                      "id": "helianthus.pack.pv",
+                      "version": "1.0.0"
+                    }
+                  },
+                  "version": "1.0.0"
                 },
-                "kind": "resource.inverter",
-                "resource_id": "resource:inverter:01",
-                "state": "current"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "component",
-                  "slot": "resource:input:01"
+                "from": "resource:pv-system:01",
+                "state": "qualified",
+                "to": "resource:inverter:01",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
                 },
-                "kind": "resource.dc_input",
-                "resource_id": "resource:input:01",
-                "state": "current"
+                "revision": "1"
               }
             ],
-            "snapshot_id": "sha256:a1e5a7d4bb9778d1cea575e3dcdbc6f43a72884a85c418c98e01e0f234b55d9e"
+            "snapshot_id": "sha256:12b63ccdc526557febebe164b548dde0f6be80af413ccc27bba801c6375e13e4"
           }
         ]
       },
@@ -16525,11 +17108,11 @@
         "read": {
           "cut": {
             "completeness": "complete",
-            "cut_id": "sha256:42ff53059e2e725d6dca224c38ea8e6ee92e9a96ed7c226a2088b1add8c89ddb",
+            "cut_id": "sha256:6a333279ea7ca95b24fc9768fa8987399606d331fd02b1c1c6c4817f06e9d8ec",
             "members": [
               {
                 "asset_id": "asset:pv:01",
-                "snapshot_id": "sha256:a1e5a7d4bb9778d1cea575e3dcdbc6f43a72884a85c418c98e01e0f234b55d9e"
+                "snapshot_id": "sha256:12b63ccdc526557febebe164b548dde0f6be80af413ccc27bba801c6375e13e4"
               }
             ],
             "not_included": []
@@ -90802,25 +91385,141 @@
         },
         "snapshots": [
           {
+            "contract": "helianthus.semantic.kernel/v1",
             "asset_id": "asset:pv:01",
+            "revisions": {
+              "semantic": "1",
+              "identity": "1",
+              "facts": "1",
+              "services": "1",
+              "capabilities": "1",
+              "structure": "1"
+            },
+            "evaluated_at": {
+              "unix_nanoseconds": "1000000000000",
+              "clock_id": "clock.utc",
+              "uncertainty_ns": "0"
+            },
+            "evaluate_monotonic": {
+              "clock_epoch_id": "clock-epoch:publication",
+              "nanoseconds": "1000"
+            },
+            "sources": [],
+            "bindings": [],
+            "identity_links": [],
             "facts": [],
-            "relations": [
+            "services": [],
+            "capabilities": [],
+            "fences": [],
+            "cursors": [],
+            "resources": [
               {
-                "definition": {
-                  "id": "pv.relation.system_inverter",
-                  "owner": {
-                    "kind": "pack",
-                    "pack": {
-                      "id": "helianthus.pack.pv",
-                      "version": "1.0.0"
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "component",
+                  "slot": "resource:input:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f7897b95c8d0e3ee41ea06be7b1c9695ca5a7d7609d2bc306bd47efb7b461ca0",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
                     }
-                  },
-                  "version": "1.0.0"
+                  ]
                 },
-                "from": "resource:pv-system:01",
-                "state": "qualified",
-                "to": "resource:inverter:01"
+                "kind": "resource.dc_input",
+                "resource_id": "resource:input:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:input:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:435787faf2300a5cf8326c937250429a17563ae36e56040e578be4f7350a5327",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "equipment",
+                  "slot": "resource:inverter:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:76ce0a3b2213406db9013305a542018a7243ab90dcdf59c0adeb93f6ed4b986a",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.inverter",
+                "resource_id": "resource:inverter:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f469c435d60162c1ed1a8ed0ad2bb1494a351f148a8f6b1f67bb70393c77ae52",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "function",
+                  "slot": "resource:pv-system:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:430795bfa017c1266886fc06a3d7f8ee5ba6ab581ca4ec1b025758a02ee3bbf6",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.pv_system",
+                "resource_id": "resource:pv-system:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:pv-system:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:13745c79707c5701affb1c398651aed409f4f17c57e7aa85f7204d6b04121198",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              }
+            ],
+            "relations": [
               {
                 "definition": {
                   "id": "pv.relation.inverter_input",
@@ -90835,42 +91534,78 @@
                 },
                 "from": "resource:inverter:01",
                 "state": "qualified",
-                "to": "resource:input:01"
-              }
-            ],
-            "resources": [
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "function",
-                  "slot": "resource:pv-system:01"
+                "to": "resource:input:01",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
                 },
-                "kind": "resource.pv_system",
-                "resource_id": "resource:pv-system:01",
-                "state": "current"
+                "revision": "1"
               },
               {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "equipment",
-                  "slot": "resource:inverter:01"
+                "definition": {
+                  "id": "pv.relation.system_inverter",
+                  "owner": {
+                    "kind": "pack",
+                    "pack": {
+                      "id": "helianthus.pack.pv",
+                      "version": "1.0.0"
+                    }
+                  },
+                  "version": "1.0.0"
                 },
-                "kind": "resource.inverter",
-                "resource_id": "resource:inverter:01",
-                "state": "current"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "component",
-                  "slot": "resource:input:01"
+                "from": "resource:pv-system:01",
+                "state": "qualified",
+                "to": "resource:inverter:01",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
                 },
-                "kind": "resource.dc_input",
-                "resource_id": "resource:input:01",
-                "state": "current"
+                "revision": "1"
               }
             ],
-            "snapshot_id": "sha256:a1e5a7d4bb9778d1cea575e3dcdbc6f43a72884a85c418c98e01e0f234b55d9e"
+            "snapshot_id": "sha256:12b63ccdc526557febebe164b548dde0f6be80af413ccc27bba801c6375e13e4"
           }
         ]
       },
@@ -91023,7 +91758,69 @@
         },
         "snapshots": [
           {
+            "contract": "helianthus.semantic.kernel/v1",
             "asset_id": "asset:pv:01",
+            "revisions": {
+              "semantic": "1",
+              "identity": "1",
+              "facts": "1",
+              "services": "1",
+              "capabilities": "1",
+              "structure": "1"
+            },
+            "evaluated_at": {
+              "unix_nanoseconds": "1000000000000",
+              "clock_id": "clock.utc",
+              "uncertainty_ns": "0"
+            },
+            "evaluate_monotonic": {
+              "clock_epoch_id": "clock-epoch:publication",
+              "nanoseconds": "1000"
+            },
+            "sources": [
+              {
+                "source_id": "source:asset:pv:01",
+                "source_epoch_id": "epoch:asset:pv:01",
+                "protocol_id": "protocol.synthetic.vector",
+                "profile_id": "profile.synthetic.vector",
+                "profile_version": "1",
+                "registry_evidence": {
+                  "owner": "helianthus.example",
+                  "kind": "evidence.synthetic",
+                  "digest": "sha256:5d14fcb1564524408ea11779b682c291a796166d54090fc5678794d4482f8e84",
+                  "contract": "helianthus.example.evidence/v1",
+                  "access": "public",
+                  "redaction": "none"
+                },
+                "started_at": {
+                  "unix_nanoseconds": "1000000000000",
+                  "clock_id": "clock.utc",
+                  "uncertainty_ns": "0"
+                },
+                "state": "current",
+                "revision": "1"
+              }
+            ],
+            "bindings": [
+              {
+                "binding_id": "binding:asset:pv:01",
+                "asset_id": "asset:pv:01",
+                "source_id": "source:asset:pv:01",
+                "source_epoch_id": "epoch:asset:pv:01",
+                "driver_generation": "1",
+                "native_resource": {
+                  "owner": "helianthus.example",
+                  "kind": "evidence.synthetic",
+                  "digest": "sha256:0c2b40172eed64f1e6e549bd268ffda5d7a60d5bfcd28399e2aa11a9e282d94d",
+                  "contract": "helianthus.example.evidence/v1",
+                  "access": "public",
+                  "redaction": "none"
+                },
+                "state": "current",
+                "revision": "1"
+              }
+            ],
+            "identity_links": [],
             "facts": [
               {
                 "candidates": [
@@ -91046,12 +91843,78 @@
                     "quality": {
                       "availability": "available",
                       "freshness": "fresh",
-                      "validity": "good"
+                      "validity": "good",
+                      "assertion": "observed",
+                      "qualification": "qualified",
+                      "promotion": "promoted",
+                      "reasons": []
                     },
                     "value": {
                       "kind": "symbol",
-                      "symbol": "absent"
-                    }
+                      "symbol": {
+                        "namespace": "pv.status.fault",
+                        "token": "clear",
+                        "known": true
+                      }
+                    },
+                    "times": {
+                      "received_at": {
+                        "unix_nanoseconds": "1000000000000",
+                        "clock_id": "clock.utc",
+                        "uncertainty_ns": "0"
+                      },
+                      "receipt_monotonic": {
+                        "clock_epoch_id": "clock-epoch:publication",
+                        "nanoseconds": "1000"
+                      },
+                      "evaluated_at": {
+                        "unix_nanoseconds": "1000000000000",
+                        "clock_id": "clock.utc",
+                        "uncertainty_ns": "0"
+                      },
+                      "evaluate_monotonic": {
+                        "clock_epoch_id": "clock-epoch:publication",
+                        "nanoseconds": "1000"
+                      }
+                    },
+                    "freshness_policy": {
+                      "policy_id": "policy:synthetic",
+                      "version": "1.0.0",
+                      "fresh_for_ns": "30000000000",
+                      "retain_for_ns": "120000000000",
+                      "max_wall_uncertainty_ns": "1000000"
+                    },
+                    "binding_id": "binding:asset:pv:01",
+                    "source_epoch_id": "epoch:asset:pv:01",
+                    "driver_generation": "1",
+                    "origin": {
+                      "origin_id": "origin:native:candidate:pv.status.fault:resource:inverter:01",
+                      "kind": "native_observation",
+                      "source_id": "source:asset:pv:01",
+                      "source_epoch_id": "epoch:asset:pv:01",
+                      "binding_id": "binding:asset:pv:01",
+                      "evidence": [
+                        {
+                          "owner": "helianthus.example",
+                          "kind": "evidence.synthetic",
+                          "digest": "sha256:a5b3aed121f3b8fe83619a935ca09bf6c7ce48aeee5079ee42ef244e4eaabfc8",
+                          "contract": "helianthus.example.evidence/v1",
+                          "access": "public",
+                          "redaction": "none"
+                        }
+                      ]
+                    },
+                    "evidence": [
+                      {
+                        "owner": "helianthus.example",
+                        "kind": "evidence.synthetic",
+                        "digest": "sha256:3b281863ac5718d544c6a9af7c2efa82ea6195a5b6c5fba84d32a150e562e284",
+                        "contract": "helianthus.example.evidence/v1",
+                        "access": "public",
+                        "redaction": "none"
+                      }
+                    ],
+                    "revision": "1"
                   }
                 ],
                 "key": {
@@ -91067,7 +91930,10 @@
                   "fact_id": "pv.status.fault",
                   "pack_id": "helianthus.pack.pv",
                   "pack_version": "1.0.0"
-                }
+                },
+                "asset_id": "asset:pv:01",
+                "conflicts": [],
+                "revision": "1"
               },
               {
                 "candidates": [
@@ -91090,12 +91956,78 @@
                     "quality": {
                       "availability": "available",
                       "freshness": "fresh",
-                      "validity": "good"
+                      "validity": "good",
+                      "assertion": "observed",
+                      "qualification": "qualified",
+                      "promotion": "promoted",
+                      "reasons": []
                     },
                     "value": {
                       "kind": "symbol",
-                      "symbol": "producing"
-                    }
+                      "symbol": {
+                        "namespace": "pv.status.operating",
+                        "token": "generating",
+                        "known": true
+                      }
+                    },
+                    "times": {
+                      "received_at": {
+                        "unix_nanoseconds": "1000000000000",
+                        "clock_id": "clock.utc",
+                        "uncertainty_ns": "0"
+                      },
+                      "receipt_monotonic": {
+                        "clock_epoch_id": "clock-epoch:publication",
+                        "nanoseconds": "1000"
+                      },
+                      "evaluated_at": {
+                        "unix_nanoseconds": "1000000000000",
+                        "clock_id": "clock.utc",
+                        "uncertainty_ns": "0"
+                      },
+                      "evaluate_monotonic": {
+                        "clock_epoch_id": "clock-epoch:publication",
+                        "nanoseconds": "1000"
+                      }
+                    },
+                    "freshness_policy": {
+                      "policy_id": "policy:synthetic",
+                      "version": "1.0.0",
+                      "fresh_for_ns": "30000000000",
+                      "retain_for_ns": "120000000000",
+                      "max_wall_uncertainty_ns": "1000000"
+                    },
+                    "binding_id": "binding:asset:pv:01",
+                    "source_epoch_id": "epoch:asset:pv:01",
+                    "driver_generation": "1",
+                    "origin": {
+                      "origin_id": "origin:native:candidate:pv.status.operating:resource:inverter:01",
+                      "kind": "native_observation",
+                      "source_id": "source:asset:pv:01",
+                      "source_epoch_id": "epoch:asset:pv:01",
+                      "binding_id": "binding:asset:pv:01",
+                      "evidence": [
+                        {
+                          "owner": "helianthus.example",
+                          "kind": "evidence.synthetic",
+                          "digest": "sha256:a51ef194d5127c61d422b5fba172a5c7f7f67440b76b7ba1bd1bccd8c193651d",
+                          "contract": "helianthus.example.evidence/v1",
+                          "access": "public",
+                          "redaction": "none"
+                        }
+                      ]
+                    },
+                    "evidence": [
+                      {
+                        "owner": "helianthus.example",
+                        "kind": "evidence.synthetic",
+                        "digest": "sha256:2bbea0fbc9da9e9ffa5ba71317cd27d42765960d0365cc74e951dd54888f7517",
+                        "contract": "helianthus.example.evidence/v1",
+                        "access": "public",
+                        "redaction": "none"
+                      }
+                    ],
+                    "revision": "1"
                   }
                 ],
                 "key": {
@@ -91111,7 +92043,130 @@
                   "fact_id": "pv.status.operating",
                   "pack_id": "helianthus.pack.pv",
                   "pack_version": "1.0.0"
-                }
+                },
+                "asset_id": "asset:pv:01",
+                "conflicts": [],
+                "revision": "1"
+              }
+            ],
+            "services": [],
+            "capabilities": [],
+            "fences": [],
+            "cursors": [
+              {
+                "source_id": "source:asset:pv:01",
+                "source_epoch_id": "epoch:asset:pv:01",
+                "driver_generation": "1",
+                "last_sequence": "1",
+                "last_batch_digest": "sha256:b00a18043d4ca283d2a14ee3dc5db682fd9968e529952b28c94ed3ecbfddedaf",
+                "fenced": false
+              }
+            ],
+            "resources": [
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "component",
+                  "slot": "resource:input:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f7897b95c8d0e3ee41ea06be7b1c9695ca5a7d7609d2bc306bd47efb7b461ca0",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.dc_input",
+                "resource_id": "resource:input:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:input:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:435787faf2300a5cf8326c937250429a17563ae36e56040e578be4f7350a5327",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "component",
+                  "slot": "resource:input:02",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:da2fdc3e59f562b0de5718bfcd902aba43613ce6d346c3bd2128e3ae20715413",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.dc_input",
+                "resource_id": "resource:input:02",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:input:02",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:1c0b5611b7aa143d77885340dc24badd5b5fdfd7eeafcb57d73809d1a56ccb4b",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "equipment",
+                  "slot": "resource:inverter:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:76ce0a3b2213406db9013305a542018a7243ab90dcdf59c0adeb93f6ed4b986a",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.inverter",
+                "resource_id": "resource:inverter:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f469c435d60162c1ed1a8ed0ad2bb1494a351f148a8f6b1f67bb70393c77ae52",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               }
             ],
             "relations": [
@@ -91129,7 +92184,33 @@
                 },
                 "from": "resource:inverter:01",
                 "state": "qualified",
-                "to": "resource:input:01"
+                "to": "resource:input:01",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               },
               {
                 "definition": {
@@ -91145,42 +92226,36 @@
                 },
                 "from": "resource:inverter:01",
                 "state": "qualified",
-                "to": "resource:input:02"
+                "to": "resource:input:02",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               }
             ],
-            "resources": [
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "equipment",
-                  "slot": "resource:inverter:01"
-                },
-                "kind": "resource.inverter",
-                "resource_id": "resource:inverter:01",
-                "state": "current"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "component",
-                  "slot": "resource:input:01"
-                },
-                "kind": "resource.dc_input",
-                "resource_id": "resource:input:01",
-                "state": "current"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "component",
-                  "slot": "resource:input:02"
-                },
-                "kind": "resource.dc_input",
-                "resource_id": "resource:input:02",
-                "state": "current"
-              }
-            ],
-            "snapshot_id": "sha256:ae9ffcfe46f837c818ef4ff46485ba803abfeb3fa7240970aab34908d9e15095"
+            "snapshot_id": "sha256:2d73a21d352976fe60bf63bc769e8a00c753193b656e84d04037ec50ab3d6328"
           }
         ]
       },
@@ -91194,11 +92269,11 @@
           "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
           "cut": {
             "completeness": "complete",
-            "cut_id": "sha256:f9d648bb3d1596e1096063f72fe2efa02f8c8ddc6fae9a3d13bb2690cc2c4be8",
+            "cut_id": "sha256:c90bf71cf944ad66798884195099f5ac8b1ac98e2f6174f17d0cedc4833a0641",
             "members": [
               {
                 "asset_id": "asset:pv:01",
-                "snapshot_id": "sha256:ae9ffcfe46f837c818ef4ff46485ba803abfeb3fa7240970aab34908d9e15095"
+                "snapshot_id": "sha256:2d73a21d352976fe60bf63bc769e8a00c753193b656e84d04037ec50ab3d6328"
               }
             ],
             "not_included": []
@@ -91296,12 +92371,78 @@
                   "quality": {
                     "availability": "available",
                     "freshness": "fresh",
-                    "validity": "good"
+                    "validity": "good",
+                    "assertion": "observed",
+                    "qualification": "qualified",
+                    "promotion": "promoted",
+                    "reasons": []
                   },
                   "value": {
                     "kind": "symbol",
-                    "symbol": "absent"
-                  }
+                    "symbol": {
+                      "namespace": "pv.status.fault",
+                      "token": "clear",
+                      "known": true
+                    }
+                  },
+                  "times": {
+                    "received_at": {
+                      "unix_nanoseconds": "1000000000000",
+                      "clock_id": "clock.utc",
+                      "uncertainty_ns": "0"
+                    },
+                    "receipt_monotonic": {
+                      "clock_epoch_id": "clock-epoch:publication",
+                      "nanoseconds": "1000"
+                    },
+                    "evaluated_at": {
+                      "unix_nanoseconds": "1000000000000",
+                      "clock_id": "clock.utc",
+                      "uncertainty_ns": "0"
+                    },
+                    "evaluate_monotonic": {
+                      "clock_epoch_id": "clock-epoch:publication",
+                      "nanoseconds": "1000"
+                    }
+                  },
+                  "freshness_policy": {
+                    "policy_id": "policy:synthetic",
+                    "version": "1.0.0",
+                    "fresh_for_ns": "30000000000",
+                    "retain_for_ns": "120000000000",
+                    "max_wall_uncertainty_ns": "1000000"
+                  },
+                  "binding_id": "binding:asset:pv:01",
+                  "source_epoch_id": "epoch:asset:pv:01",
+                  "driver_generation": "1",
+                  "origin": {
+                    "origin_id": "origin:native:candidate:pv.status.fault:resource:inverter:01",
+                    "kind": "native_observation",
+                    "source_id": "source:asset:pv:01",
+                    "source_epoch_id": "epoch:asset:pv:01",
+                    "binding_id": "binding:asset:pv:01",
+                    "evidence": [
+                      {
+                        "owner": "helianthus.example",
+                        "kind": "evidence.synthetic",
+                        "digest": "sha256:a5b3aed121f3b8fe83619a935ca09bf6c7ce48aeee5079ee42ef244e4eaabfc8",
+                        "contract": "helianthus.example.evidence/v1",
+                        "access": "public",
+                        "redaction": "none"
+                      }
+                    ]
+                  },
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:3b281863ac5718d544c6a9af7c2efa82ea6195a5b6c5fba84d32a150e562e284",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ],
+                  "revision": "1"
                 }
               ],
               "key": {
@@ -91317,7 +92458,10 @@
                 "fact_id": "pv.status.fault",
                 "pack_id": "helianthus.pack.pv",
                 "pack_version": "1.0.0"
-              }
+              },
+              "asset_id": "asset:pv:01",
+              "conflicts": [],
+              "revision": "1"
             },
             {
               "candidates": [
@@ -91340,12 +92484,78 @@
                   "quality": {
                     "availability": "available",
                     "freshness": "fresh",
-                    "validity": "good"
+                    "validity": "good",
+                    "assertion": "observed",
+                    "qualification": "qualified",
+                    "promotion": "promoted",
+                    "reasons": []
                   },
                   "value": {
                     "kind": "symbol",
-                    "symbol": "producing"
-                  }
+                    "symbol": {
+                      "namespace": "pv.status.operating",
+                      "token": "generating",
+                      "known": true
+                    }
+                  },
+                  "times": {
+                    "received_at": {
+                      "unix_nanoseconds": "1000000000000",
+                      "clock_id": "clock.utc",
+                      "uncertainty_ns": "0"
+                    },
+                    "receipt_monotonic": {
+                      "clock_epoch_id": "clock-epoch:publication",
+                      "nanoseconds": "1000"
+                    },
+                    "evaluated_at": {
+                      "unix_nanoseconds": "1000000000000",
+                      "clock_id": "clock.utc",
+                      "uncertainty_ns": "0"
+                    },
+                    "evaluate_monotonic": {
+                      "clock_epoch_id": "clock-epoch:publication",
+                      "nanoseconds": "1000"
+                    }
+                  },
+                  "freshness_policy": {
+                    "policy_id": "policy:synthetic",
+                    "version": "1.0.0",
+                    "fresh_for_ns": "30000000000",
+                    "retain_for_ns": "120000000000",
+                    "max_wall_uncertainty_ns": "1000000"
+                  },
+                  "binding_id": "binding:asset:pv:01",
+                  "source_epoch_id": "epoch:asset:pv:01",
+                  "driver_generation": "1",
+                  "origin": {
+                    "origin_id": "origin:native:candidate:pv.status.operating:resource:inverter:01",
+                    "kind": "native_observation",
+                    "source_id": "source:asset:pv:01",
+                    "source_epoch_id": "epoch:asset:pv:01",
+                    "binding_id": "binding:asset:pv:01",
+                    "evidence": [
+                      {
+                        "owner": "helianthus.example",
+                        "kind": "evidence.synthetic",
+                        "digest": "sha256:a51ef194d5127c61d422b5fba172a5c7f7f67440b76b7ba1bd1bccd8c193651d",
+                        "contract": "helianthus.example.evidence/v1",
+                        "access": "public",
+                        "redaction": "none"
+                      }
+                    ]
+                  },
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:2bbea0fbc9da9e9ffa5ba71317cd27d42765960d0365cc74e951dd54888f7517",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ],
+                  "revision": "1"
                 }
               ],
               "key": {
@@ -91361,7 +92571,10 @@
                 "fact_id": "pv.status.operating",
                 "pack_id": "helianthus.pack.pv",
                 "pack_version": "1.0.0"
-              }
+              },
+              "asset_id": "asset:pv:01",
+              "conflicts": [],
+              "revision": "1"
             }
           ]
         },
@@ -91467,8 +92680,175 @@
         },
         "snapshots": [
           {
+            "contract": "helianthus.semantic.kernel/v1",
             "asset_id": "asset:pv:01",
+            "revisions": {
+              "semantic": "1",
+              "identity": "1",
+              "facts": "1",
+              "services": "1",
+              "capabilities": "1",
+              "structure": "1"
+            },
+            "evaluated_at": {
+              "unix_nanoseconds": "1000000000000",
+              "clock_id": "clock.utc",
+              "uncertainty_ns": "0"
+            },
+            "evaluate_monotonic": {
+              "clock_epoch_id": "clock-epoch:publication",
+              "nanoseconds": "1000"
+            },
+            "sources": [],
+            "bindings": [],
+            "identity_links": [],
             "facts": [],
+            "services": [],
+            "capabilities": [],
+            "fences": [],
+            "cursors": [],
+            "resources": [
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "component",
+                  "slot": "resource:input:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f7897b95c8d0e3ee41ea06be7b1c9695ca5a7d7609d2bc306bd47efb7b461ca0",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.dc_input",
+                "resource_id": "resource:input:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:input:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:435787faf2300a5cf8326c937250429a17563ae36e56040e578be4f7350a5327",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "component",
+                  "slot": "resource:input:02",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:da2fdc3e59f562b0de5718bfcd902aba43613ce6d346c3bd2128e3ae20715413",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.dc_input",
+                "resource_id": "resource:input:02",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:input:02",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:1c0b5611b7aa143d77885340dc24badd5b5fdfd7eeafcb57d73809d1a56ccb4b",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "equipment",
+                  "slot": "resource:inverter:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:76ce0a3b2213406db9013305a542018a7243ab90dcdf59c0adeb93f6ed4b986a",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.inverter",
+                "resource_id": "resource:inverter:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f469c435d60162c1ed1a8ed0ad2bb1494a351f148a8f6b1f67bb70393c77ae52",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "component",
+                  "slot": "resource:phase:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:2b7c8b62db02bdb9adb24e1e43d962f0cace08150bbeaabbed4f941d60c79f49",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.phase",
+                "resource_id": "resource:phase:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:phase:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:7212e1d377bfecb01c4ca0146affac9aaf6b3c3bf88fc900a7bf2c15a8d4ad28",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              }
+            ],
             "relations": [
               {
                 "definition": {
@@ -91484,7 +92864,33 @@
                 },
                 "from": "resource:inverter:01",
                 "state": "qualified",
-                "to": "resource:input:01"
+                "to": "resource:input:01",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               },
               {
                 "definition": {
@@ -91500,7 +92906,33 @@
                 },
                 "from": "resource:inverter:01",
                 "state": "candidate",
-                "to": "resource:input:02"
+                "to": "resource:input:02",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               },
               {
                 "definition": {
@@ -91516,52 +92948,36 @@
                 },
                 "from": "resource:inverter:01",
                 "state": "conflict",
-                "to": "resource:phase:01"
+                "to": "resource:phase:01",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               }
             ],
-            "resources": [
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "equipment",
-                  "slot": "resource:inverter:01"
-                },
-                "kind": "resource.inverter",
-                "resource_id": "resource:inverter:01",
-                "state": "current"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "component",
-                  "slot": "resource:input:01"
-                },
-                "kind": "resource.dc_input",
-                "resource_id": "resource:input:01",
-                "state": "current"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "component",
-                  "slot": "resource:input:02"
-                },
-                "kind": "resource.dc_input",
-                "resource_id": "resource:input:02",
-                "state": "current"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "component",
-                  "slot": "resource:phase:01"
-                },
-                "kind": "resource.phase",
-                "resource_id": "resource:phase:01",
-                "state": "current"
-              }
-            ],
-            "snapshot_id": "sha256:dad39b17e09cc9b3e75883d3028643615f62c8151231c20fd14ebb9a4fcdc9d6"
+            "snapshot_id": "sha256:e656e9200e0f36109883ae8ddd34951629612ff580adf0355f2d38ecf67dbca0"
           }
         ]
       },
@@ -91575,11 +92991,11 @@
           "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
           "cut": {
             "completeness": "complete",
-            "cut_id": "sha256:09e3d6d9758c1cecfedf36a1ff542a1a39dabce087b187a0c5ba7a27afb672a8",
+            "cut_id": "sha256:b5a244354f5dc2dc424360ba8a246e5af5c39f7909e4c87a79b6db9ad666dcd9",
             "members": [
               {
                 "asset_id": "asset:pv:01",
-                "snapshot_id": "sha256:dad39b17e09cc9b3e75883d3028643615f62c8151231c20fd14ebb9a4fcdc9d6"
+                "snapshot_id": "sha256:e656e9200e0f36109883ae8ddd34951629612ff580adf0355f2d38ecf67dbca0"
               }
             ],
             "not_included": []
@@ -93612,7 +95028,69 @@
         },
         "snapshots": [
           {
+            "contract": "helianthus.semantic.kernel/v1",
             "asset_id": "asset:pv:01",
+            "revisions": {
+              "semantic": "1",
+              "identity": "1",
+              "facts": "1",
+              "services": "1",
+              "capabilities": "1",
+              "structure": "1"
+            },
+            "evaluated_at": {
+              "unix_nanoseconds": "1000000000000",
+              "clock_id": "clock.utc",
+              "uncertainty_ns": "0"
+            },
+            "evaluate_monotonic": {
+              "clock_epoch_id": "clock-epoch:publication",
+              "nanoseconds": "1000"
+            },
+            "sources": [
+              {
+                "source_id": "source:asset:pv:01",
+                "source_epoch_id": "epoch:asset:pv:01",
+                "protocol_id": "protocol.synthetic.vector",
+                "profile_id": "profile.synthetic.vector",
+                "profile_version": "1",
+                "registry_evidence": {
+                  "owner": "helianthus.example",
+                  "kind": "evidence.synthetic",
+                  "digest": "sha256:5d14fcb1564524408ea11779b682c291a796166d54090fc5678794d4482f8e84",
+                  "contract": "helianthus.example.evidence/v1",
+                  "access": "public",
+                  "redaction": "none"
+                },
+                "started_at": {
+                  "unix_nanoseconds": "1000000000000",
+                  "clock_id": "clock.utc",
+                  "uncertainty_ns": "0"
+                },
+                "state": "current",
+                "revision": "1"
+              }
+            ],
+            "bindings": [
+              {
+                "binding_id": "binding:asset:pv:01",
+                "asset_id": "asset:pv:01",
+                "source_id": "source:asset:pv:01",
+                "source_epoch_id": "epoch:asset:pv:01",
+                "driver_generation": "1",
+                "native_resource": {
+                  "owner": "helianthus.example",
+                  "kind": "evidence.synthetic",
+                  "digest": "sha256:0c2b40172eed64f1e6e549bd268ffda5d7a60d5bfcd28399e2aa11a9e282d94d",
+                  "contract": "helianthus.example.evidence/v1",
+                  "access": "public",
+                  "redaction": "none"
+                },
+                "state": "current",
+                "revision": "1"
+              }
+            ],
+            "identity_links": [],
             "facts": [
               {
                 "candidates": [
@@ -93635,18 +95113,80 @@
                     "quality": {
                       "availability": "available",
                       "freshness": "fresh",
-                      "validity": "good"
+                      "validity": "good",
+                      "assertion": "observed",
+                      "qualification": "qualified",
+                      "promotion": "promoted",
+                      "reasons": []
                     },
                     "value": {
                       "kind": "quantity",
                       "quantity": {
                         "number": {
-                          "coefficient": "95",
+                          "coefficient": "94",
                           "exponent10": 0
                         },
                         "unit": "unit.ratio"
                       }
-                    }
+                    },
+                    "times": {
+                      "received_at": {
+                        "unix_nanoseconds": "1000000000000",
+                        "clock_id": "clock.utc",
+                        "uncertainty_ns": "0"
+                      },
+                      "receipt_monotonic": {
+                        "clock_epoch_id": "clock-epoch:publication",
+                        "nanoseconds": "1000"
+                      },
+                      "evaluated_at": {
+                        "unix_nanoseconds": "1000000000000",
+                        "clock_id": "clock.utc",
+                        "uncertainty_ns": "0"
+                      },
+                      "evaluate_monotonic": {
+                        "clock_epoch_id": "clock-epoch:publication",
+                        "nanoseconds": "1000"
+                      }
+                    },
+                    "freshness_policy": {
+                      "policy_id": "policy:synthetic",
+                      "version": "1.0.0",
+                      "fresh_for_ns": "30000000000",
+                      "retain_for_ns": "120000000000",
+                      "max_wall_uncertainty_ns": "1000000"
+                    },
+                    "binding_id": "binding:asset:pv:01",
+                    "source_epoch_id": "epoch:asset:pv:01",
+                    "driver_generation": "1",
+                    "origin": {
+                      "origin_id": "origin:native:candidate:pv.ac.power_factor:resource:inverter:01",
+                      "kind": "native_observation",
+                      "source_id": "source:asset:pv:01",
+                      "source_epoch_id": "epoch:asset:pv:01",
+                      "binding_id": "binding:asset:pv:01",
+                      "evidence": [
+                        {
+                          "owner": "helianthus.example",
+                          "kind": "evidence.synthetic",
+                          "digest": "sha256:f86967a8b713211af6d53b1a0b3148f52cb849681adb2c4960651d7640d1a8c3",
+                          "contract": "helianthus.example.evidence/v1",
+                          "access": "public",
+                          "redaction": "none"
+                        }
+                      ]
+                    },
+                    "evidence": [
+                      {
+                        "owner": "helianthus.example",
+                        "kind": "evidence.synthetic",
+                        "digest": "sha256:ff6e02f939dab926e919392d892b806aa0298f711744ff11cf7c0fc9a3378d42",
+                        "contract": "helianthus.example.evidence/v1",
+                        "access": "public",
+                        "redaction": "none"
+                      }
+                    ],
+                    "revision": "1"
                   }
                 ],
                 "key": {
@@ -93662,7 +95202,95 @@
                   "fact_id": "pv.ac.power_factor",
                   "pack_id": "helianthus.pack.pv",
                   "pack_version": "1.0.0"
-                }
+                },
+                "asset_id": "asset:pv:01",
+                "conflicts": [],
+                "revision": "1"
+              }
+            ],
+            "services": [],
+            "capabilities": [],
+            "fences": [],
+            "cursors": [
+              {
+                "source_id": "source:asset:pv:01",
+                "source_epoch_id": "epoch:asset:pv:01",
+                "driver_generation": "1",
+                "last_sequence": "1",
+                "last_batch_digest": "sha256:b00a18043d4ca283d2a14ee3dc5db682fd9968e529952b28c94ed3ecbfddedaf",
+                "fenced": false
+              }
+            ],
+            "resources": [
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "equipment",
+                  "slot": "resource:inverter:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:76ce0a3b2213406db9013305a542018a7243ab90dcdf59c0adeb93f6ed4b986a",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.inverter",
+                "resource_id": "resource:inverter:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f469c435d60162c1ed1a8ed0ad2bb1494a351f148a8f6b1f67bb70393c77ae52",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "function",
+                  "slot": "resource:pv-system:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:430795bfa017c1266886fc06a3d7f8ee5ba6ab581ca4ec1b025758a02ee3bbf6",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.pv_system",
+                "resource_id": "resource:pv-system:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:pv-system:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:13745c79707c5701affb1c398651aed409f4f17c57e7aa85f7204d6b04121198",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               }
             ],
             "relations": [
@@ -93680,7 +95308,33 @@
                 },
                 "from": "resource:pv-system:01",
                 "state": "qualified",
-                "to": "resource:inverter:01"
+                "to": "resource:inverter:01",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               },
               {
                 "definition": {
@@ -93696,35 +95350,101 @@
                 },
                 "from": "resource:pv-system:01",
                 "state": "qualified",
-                "to": "resource:inverter:02"
+                "to": "resource:inverter:02",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               }
             ],
-            "resources": [
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "function",
-                  "slot": "resource:pv-system:01"
-                },
-                "kind": "resource.pv_system",
-                "resource_id": "resource:pv-system:01",
-                "state": "current"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "equipment",
-                  "slot": "resource:inverter:01"
-                },
-                "kind": "resource.inverter",
-                "resource_id": "resource:inverter:01",
-                "state": "current"
-              }
-            ],
-            "snapshot_id": "sha256:4cfc876e8ad31369c336184cb8f42f523865107824eca4e9cde42d5de69912fe"
+            "snapshot_id": "sha256:5b910d94d5e3065c56c0f0cc7e60a5b6c4cce098ad6c4139e789eca7b52ba41b"
           },
           {
+            "contract": "helianthus.semantic.kernel/v1",
             "asset_id": "asset:pv:02",
+            "revisions": {
+              "semantic": "1",
+              "identity": "1",
+              "facts": "1",
+              "services": "1",
+              "capabilities": "1",
+              "structure": "1"
+            },
+            "evaluated_at": {
+              "unix_nanoseconds": "1000000000000",
+              "clock_id": "clock.utc",
+              "uncertainty_ns": "0"
+            },
+            "evaluate_monotonic": {
+              "clock_epoch_id": "clock-epoch:publication",
+              "nanoseconds": "1000"
+            },
+            "sources": [
+              {
+                "source_id": "source:asset:pv:02",
+                "source_epoch_id": "epoch:asset:pv:02",
+                "protocol_id": "protocol.synthetic.vector",
+                "profile_id": "profile.synthetic.vector",
+                "profile_version": "1",
+                "registry_evidence": {
+                  "owner": "helianthus.example",
+                  "kind": "evidence.synthetic",
+                  "digest": "sha256:c15f9da3e9876cd23fa2f6d82856943713f22d4ac9c64b9f65900293ea7a5707",
+                  "contract": "helianthus.example.evidence/v1",
+                  "access": "public",
+                  "redaction": "none"
+                },
+                "started_at": {
+                  "unix_nanoseconds": "1000000000000",
+                  "clock_id": "clock.utc",
+                  "uncertainty_ns": "0"
+                },
+                "state": "current",
+                "revision": "1"
+              }
+            ],
+            "bindings": [
+              {
+                "binding_id": "binding:asset:pv:02",
+                "asset_id": "asset:pv:02",
+                "source_id": "source:asset:pv:02",
+                "source_epoch_id": "epoch:asset:pv:02",
+                "driver_generation": "1",
+                "native_resource": {
+                  "owner": "helianthus.example",
+                  "kind": "evidence.synthetic",
+                  "digest": "sha256:add8e71709e52245b203335965c62a466d22164aaff48be8e282309d23378d27",
+                  "contract": "helianthus.example.evidence/v1",
+                  "access": "public",
+                  "redaction": "none"
+                },
+                "state": "current",
+                "revision": "1"
+              }
+            ],
+            "identity_links": [],
             "facts": [
               {
                 "candidates": [
@@ -93747,18 +95467,80 @@
                     "quality": {
                       "availability": "available",
                       "freshness": "fresh",
-                      "validity": "good"
+                      "validity": "good",
+                      "assertion": "observed",
+                      "qualification": "qualified",
+                      "promotion": "promoted",
+                      "reasons": []
                     },
                     "value": {
                       "kind": "quantity",
                       "quantity": {
                         "number": {
-                          "coefficient": "90",
+                          "coefficient": "91",
                           "exponent10": 0
                         },
                         "unit": "unit.ratio"
                       }
-                    }
+                    },
+                    "times": {
+                      "received_at": {
+                        "unix_nanoseconds": "1000000000000",
+                        "clock_id": "clock.utc",
+                        "uncertainty_ns": "0"
+                      },
+                      "receipt_monotonic": {
+                        "clock_epoch_id": "clock-epoch:publication",
+                        "nanoseconds": "1000"
+                      },
+                      "evaluated_at": {
+                        "unix_nanoseconds": "1000000000000",
+                        "clock_id": "clock.utc",
+                        "uncertainty_ns": "0"
+                      },
+                      "evaluate_monotonic": {
+                        "clock_epoch_id": "clock-epoch:publication",
+                        "nanoseconds": "1000"
+                      }
+                    },
+                    "freshness_policy": {
+                      "policy_id": "policy:synthetic",
+                      "version": "1.0.0",
+                      "fresh_for_ns": "30000000000",
+                      "retain_for_ns": "120000000000",
+                      "max_wall_uncertainty_ns": "1000000"
+                    },
+                    "binding_id": "binding:asset:pv:02",
+                    "source_epoch_id": "epoch:asset:pv:02",
+                    "driver_generation": "1",
+                    "origin": {
+                      "origin_id": "origin:native:candidate:pv.ac.power_factor:resource:inverter:02",
+                      "kind": "native_observation",
+                      "source_id": "source:asset:pv:02",
+                      "source_epoch_id": "epoch:asset:pv:02",
+                      "binding_id": "binding:asset:pv:02",
+                      "evidence": [
+                        {
+                          "owner": "helianthus.example",
+                          "kind": "evidence.synthetic",
+                          "digest": "sha256:dbeb0b4874e6eb411b5fde66bb15da25c08d5b491395bd5700c5fa8d940d48a4",
+                          "contract": "helianthus.example.evidence/v1",
+                          "access": "public",
+                          "redaction": "none"
+                        }
+                      ]
+                    },
+                    "evidence": [
+                      {
+                        "owner": "helianthus.example",
+                        "kind": "evidence.synthetic",
+                        "digest": "sha256:c230b1e989629f73ecc4364d7b670f9106034ed31a63e4247d3fb1b801cdd938",
+                        "contract": "helianthus.example.evidence/v1",
+                        "access": "public",
+                        "redaction": "none"
+                      }
+                    ],
+                    "revision": "1"
                   }
                 ],
                 "key": {
@@ -93774,23 +95556,63 @@
                   "fact_id": "pv.ac.power_factor",
                   "pack_id": "helianthus.pack.pv",
                   "pack_version": "1.0.0"
-                }
+                },
+                "asset_id": "asset:pv:02",
+                "conflicts": [],
+                "revision": "1"
               }
             ],
-            "relations": [],
+            "services": [],
+            "capabilities": [],
+            "fences": [],
+            "cursors": [
+              {
+                "source_id": "source:asset:pv:02",
+                "source_epoch_id": "epoch:asset:pv:02",
+                "driver_generation": "1",
+                "last_sequence": "1",
+                "last_batch_digest": "sha256:199b6375999fcb9630741b410e18ab8561b40e51708a58fea49a7d37c53d2290",
+                "fenced": false
+              }
+            ],
             "resources": [
               {
                 "anchor": {
                   "basis": "operator_slot",
                   "class": "equipment",
-                  "slot": "resource:inverter:02"
+                  "slot": "resource:inverter:02",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:012de150b94eec52f3b18b9ca059ee58de228d01b9d09ac7a3a285b55692e433",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
                 },
                 "kind": "resource.inverter",
                 "resource_id": "resource:inverter:02",
-                "state": "current"
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:02",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:2b607a515cf1ea80ef1691abded5ba9559a64bd2e859efc66759f14041e3c638",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               }
             ],
-            "snapshot_id": "sha256:fe9acd9bb94b5ce3657e5db63aba45d666b8fad2c5c6148830f32bdcbccbe8e8"
+            "snapshot_id": "sha256:8c784a6a017bc0c8a45bc6b5c74e9369f9915559cf7ef2a0e6a93c4f309fe1a8"
           }
         ]
       },
@@ -93802,15 +95624,15 @@
           "withheld": "mixed_sign_reference",
           "cut": {
             "completeness": "complete",
-            "cut_id": "sha256:8e05b85f5a26462d1230fd15abd16b7dde2c925bbecd84a5278ad5927cacb6e9",
+            "cut_id": "sha256:8cc416bf93e453de1b13e14422cca19609a10b5fd109a8bd070ecd877af32c69",
             "members": [
               {
                 "asset_id": "asset:pv:01",
-                "snapshot_id": "sha256:4cfc876e8ad31369c336184cb8f42f523865107824eca4e9cde42d5de69912fe"
+                "snapshot_id": "sha256:5b910d94d5e3065c56c0f0cc7e60a5b6c4cce098ad6c4139e789eca7b52ba41b"
               },
               {
                 "asset_id": "asset:pv:02",
-                "snapshot_id": "sha256:fe9acd9bb94b5ce3657e5db63aba45d666b8fad2c5c6148830f32bdcbccbe8e8"
+                "snapshot_id": "sha256:8c784a6a017bc0c8a45bc6b5c74e9369f9915559cf7ef2a0e6a93c4f309fe1a8"
               }
             ],
             "not_included": []
@@ -93915,13 +95737,14 @@
               "mapping_revision": "1",
               "lens": "lens.equipment_composition"
             },
-            "snapshot_id": "sha256:5fd54e539f2c67b604711a7a93bc6ab976084dba3091a4201cc234ddcb9302bf",
+            "snapshot_id": "sha256:8259ce8f6f99bcbe340f8b602d7d870f1c7e0032ae912286e2d5cbcdb87e15d8",
             "revisions": {
               "semantic": "1",
               "identity": "1",
               "facts": "1",
               "services": "1",
-              "capabilities": "1"
+              "capabilities": "1",
+              "structure": "1"
             },
             "requested": [
               {
@@ -93963,8 +95786,105 @@
         },
         "snapshots": [
           {
+            "contract": "helianthus.semantic.kernel/v1",
             "asset_id": "asset:pv:01",
+            "revisions": {
+              "semantic": "1",
+              "identity": "1",
+              "facts": "1",
+              "services": "1",
+              "capabilities": "1",
+              "structure": "1"
+            },
+            "evaluated_at": {
+              "unix_nanoseconds": "1000000000000",
+              "clock_id": "clock.utc",
+              "uncertainty_ns": "0"
+            },
+            "evaluate_monotonic": {
+              "clock_epoch_id": "clock-epoch:publication",
+              "nanoseconds": "1000"
+            },
+            "sources": [],
+            "bindings": [],
+            "identity_links": [],
             "facts": [],
+            "services": [],
+            "capabilities": [],
+            "fences": [],
+            "cursors": [],
+            "resources": [
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "component",
+                  "slot": "resource:input:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f7897b95c8d0e3ee41ea06be7b1c9695ca5a7d7609d2bc306bd47efb7b461ca0",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.dc_input",
+                "resource_id": "resource:input:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:input:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:435787faf2300a5cf8326c937250429a17563ae36e56040e578be4f7350a5327",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "equipment",
+                  "slot": "resource:inverter:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:76ce0a3b2213406db9013305a542018a7243ab90dcdf59c0adeb93f6ed4b986a",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.inverter",
+                "resource_id": "resource:inverter:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f469c435d60162c1ed1a8ed0ad2bb1494a351f148a8f6b1f67bb70393c77ae52",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              }
+            ],
             "relations": [
               {
                 "definition": {
@@ -93980,32 +95900,36 @@
                 },
                 "from": "resource:inverter:01",
                 "state": "qualified",
-                "to": "resource:input:01"
+                "to": "resource:input:01",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               }
             ],
-            "resources": [
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "equipment",
-                  "slot": "resource:inverter:01"
-                },
-                "kind": "resource.inverter",
-                "resource_id": "resource:inverter:01",
-                "state": "current"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "component",
-                  "slot": "resource:input:01"
-                },
-                "kind": "resource.dc_input",
-                "resource_id": "resource:input:01",
-                "state": "current"
-              }
-            ],
-            "snapshot_id": "sha256:5fd54e539f2c67b604711a7a93bc6ab976084dba3091a4201cc234ddcb9302bf"
+            "snapshot_id": "sha256:8259ce8f6f99bcbe340f8b602d7d870f1c7e0032ae912286e2d5cbcdb87e15d8"
           }
         ]
       },
@@ -94016,11 +95940,11 @@
         "read": {
           "cut": {
             "completeness": "complete",
-            "cut_id": "sha256:81ba7cde051b3bb37ddfccdd5bfcd8fd243725c1ef4374858fcb7eb7c7272189",
+            "cut_id": "sha256:86370fc807f91001f712805200ca71fd707bf148d730ac695b684d7d01387aaf",
             "members": [
               {
                 "asset_id": "asset:pv:01",
-                "snapshot_id": "sha256:5fd54e539f2c67b604711a7a93bc6ab976084dba3091a4201cc234ddcb9302bf"
+                "snapshot_id": "sha256:8259ce8f6f99bcbe340f8b602d7d870f1c7e0032ae912286e2d5cbcdb87e15d8"
               }
             ],
             "not_included": []
@@ -94040,13 +95964,14 @@
               "mapping_revision": "1",
               "lens": "lens.equipment_composition"
             },
-            "snapshot_id": "sha256:5fd54e539f2c67b604711a7a93bc6ab976084dba3091a4201cc234ddcb9302bf",
+            "snapshot_id": "sha256:8259ce8f6f99bcbe340f8b602d7d870f1c7e0032ae912286e2d5cbcdb87e15d8",
             "revisions": {
               "semantic": "1",
               "identity": "1",
               "facts": "1",
               "services": "1",
-              "capabilities": "1"
+              "capabilities": "1",
+              "structure": "1"
             },
             "requested": [
               {
@@ -94155,13 +96080,14 @@
               "mapping_revision": "1",
               "lens": "lens.equipment_composition"
             },
-            "snapshot_id": "sha256:c5336dbef5939d0a685862cf1a9300ee88b9eb416fd2eae562176c08156e86ed",
+            "snapshot_id": "sha256:865920119cef78e76818a9d9eec1cef4d1acaa125ba7cf3b3d2e08e8fd30f663",
             "revisions": {
               "semantic": "1",
               "identity": "1",
               "facts": "1",
               "services": "1",
-              "capabilities": "1"
+              "capabilities": "1",
+              "structure": "1"
             },
             "requested": [
               {
@@ -94203,8 +96129,105 @@
         },
         "snapshots": [
           {
+            "contract": "helianthus.semantic.kernel/v1",
             "asset_id": "asset:pv:01",
+            "revisions": {
+              "semantic": "1",
+              "identity": "1",
+              "facts": "1",
+              "services": "1",
+              "capabilities": "1",
+              "structure": "1"
+            },
+            "evaluated_at": {
+              "unix_nanoseconds": "1000000000000",
+              "clock_id": "clock.utc",
+              "uncertainty_ns": "0"
+            },
+            "evaluate_monotonic": {
+              "clock_epoch_id": "clock-epoch:publication",
+              "nanoseconds": "1000"
+            },
+            "sources": [],
+            "bindings": [],
+            "identity_links": [],
             "facts": [],
+            "services": [],
+            "capabilities": [],
+            "fences": [],
+            "cursors": [],
+            "resources": [
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "component",
+                  "slot": "resource:input:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f7897b95c8d0e3ee41ea06be7b1c9695ca5a7d7609d2bc306bd47efb7b461ca0",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.dc_input",
+                "resource_id": "resource:input:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:input:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:435787faf2300a5cf8326c937250429a17563ae36e56040e578be4f7350a5327",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "equipment",
+                  "slot": "resource:inverter:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:76ce0a3b2213406db9013305a542018a7243ab90dcdf59c0adeb93f6ed4b986a",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.inverter",
+                "resource_id": "resource:inverter:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f469c435d60162c1ed1a8ed0ad2bb1494a351f148a8f6b1f67bb70393c77ae52",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              }
+            ],
             "relations": [
               {
                 "definition": {
@@ -94220,32 +96243,36 @@
                 },
                 "from": "resource:inverter:01",
                 "state": "conflict",
-                "to": "resource:input:01"
+                "to": "resource:input:01",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:relation",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               }
             ],
-            "resources": [
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "equipment",
-                  "slot": "resource:inverter:01"
-                },
-                "kind": "resource.inverter",
-                "resource_id": "resource:inverter:01",
-                "state": "current"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
-                  "class": "component",
-                  "slot": "resource:input:01"
-                },
-                "kind": "resource.dc_input",
-                "resource_id": "resource:input:01",
-                "state": "current"
-              }
-            ],
-            "snapshot_id": "sha256:c5336dbef5939d0a685862cf1a9300ee88b9eb416fd2eae562176c08156e86ed"
+            "snapshot_id": "sha256:865920119cef78e76818a9d9eec1cef4d1acaa125ba7cf3b3d2e08e8fd30f663"
           }
         ]
       },
@@ -94427,6 +96454,302 @@
               "capabilities": "1",
               "structure": "1"
             },
+            "evaluated_at": {
+              "unix_nanoseconds": "1000000000000",
+              "clock_id": "clock.utc",
+              "uncertainty_ns": "0"
+            },
+            "evaluate_monotonic": {
+              "clock_epoch_id": "clock-epoch:publication",
+              "nanoseconds": "1000"
+            },
+            "sources": [
+              {
+                "source_id": "source:asset:thermal:room:01",
+                "source_epoch_id": "epoch:asset:thermal:room:01",
+                "protocol_id": "protocol.synthetic.vector",
+                "profile_id": "profile.synthetic.vector",
+                "profile_version": "1",
+                "registry_evidence": {
+                  "owner": "helianthus.example",
+                  "kind": "evidence.synthetic",
+                  "digest": "sha256:1eb5d2baaec706051a990abad10f5659c5979ab29007202c654fa03a23ee6d2a",
+                  "contract": "helianthus.example.evidence/v1",
+                  "access": "public",
+                  "redaction": "none"
+                },
+                "started_at": {
+                  "unix_nanoseconds": "1000000000000",
+                  "clock_id": "clock.utc",
+                  "uncertainty_ns": "0"
+                },
+                "state": "current",
+                "revision": "1"
+              }
+            ],
+            "bindings": [
+              {
+                "binding_id": "binding:asset:thermal:room:01",
+                "asset_id": "asset:thermal:room:01",
+                "source_id": "source:asset:thermal:room:01",
+                "source_epoch_id": "epoch:asset:thermal:room:01",
+                "driver_generation": "1",
+                "native_resource": {
+                  "owner": "helianthus.example",
+                  "kind": "evidence.synthetic",
+                  "digest": "sha256:3a8ce69edc574d3a7741d9b64acb7310bc57f18b8cc060d99ebae8904385cb2c",
+                  "contract": "helianthus.example.evidence/v1",
+                  "access": "public",
+                  "redaction": "none"
+                },
+                "state": "current",
+                "revision": "1"
+              }
+            ],
+            "identity_links": [],
+            "facts": [
+              {
+                "key": {
+                  "pack_id": "helianthus.pack.thermal",
+                  "pack_version": "1.0.0",
+                  "fact_id": "thermal.room.measurement_air_temperature",
+                  "dimensions": [
+                    {
+                      "id": "thermal.dimension.room",
+                      "value": {
+                        "kind": "text",
+                        "text": "resource:room:01"
+                      }
+                    }
+                  ]
+                },
+                "candidates": [
+                  {
+                    "candidate_id": "candidate:thermal.room.measurement_air_temperature:resource:room:01",
+                    "key": {
+                      "pack_id": "helianthus.pack.thermal",
+                      "pack_version": "1.0.0",
+                      "fact_id": "thermal.room.measurement_air_temperature",
+                      "dimensions": [
+                        {
+                          "id": "thermal.dimension.room",
+                          "value": {
+                            "kind": "text",
+                            "text": "resource:room:01"
+                          }
+                        }
+                      ]
+                    },
+                    "value": {
+                      "kind": "quantity",
+                      "quantity": {
+                        "number": {
+                          "coefficient": "29315",
+                          "exponent10": -2
+                        },
+                        "unit": "unit.kelvin"
+                      }
+                    },
+                    "quality": {
+                      "availability": "available",
+                      "freshness": "fresh",
+                      "validity": "good",
+                      "assertion": "observed",
+                      "qualification": "qualified",
+                      "promotion": "promoted",
+                      "reasons": []
+                    },
+                    "times": {
+                      "received_at": {
+                        "unix_nanoseconds": "1000000000000",
+                        "clock_id": "clock.utc",
+                        "uncertainty_ns": "0"
+                      },
+                      "receipt_monotonic": {
+                        "clock_epoch_id": "clock-epoch:publication",
+                        "nanoseconds": "1000"
+                      },
+                      "evaluated_at": {
+                        "unix_nanoseconds": "1000000000000",
+                        "clock_id": "clock.utc",
+                        "uncertainty_ns": "0"
+                      },
+                      "evaluate_monotonic": {
+                        "clock_epoch_id": "clock-epoch:publication",
+                        "nanoseconds": "1000"
+                      }
+                    },
+                    "freshness_policy": {
+                      "policy_id": "policy:synthetic",
+                      "version": "1.0.0",
+                      "fresh_for_ns": "30000000000",
+                      "retain_for_ns": "120000000000",
+                      "max_wall_uncertainty_ns": "1000000"
+                    },
+                    "binding_id": "binding:asset:thermal:room:01",
+                    "source_epoch_id": "epoch:asset:thermal:room:01",
+                    "driver_generation": "1",
+                    "origin": {
+                      "origin_id": "origin:native:candidate:thermal.room.measurement_air_temperature:resource:room:01",
+                      "kind": "native_observation",
+                      "source_id": "source:asset:thermal:room:01",
+                      "source_epoch_id": "epoch:asset:thermal:room:01",
+                      "binding_id": "binding:asset:thermal:room:01",
+                      "evidence": [
+                        {
+                          "owner": "helianthus.example",
+                          "kind": "evidence.synthetic",
+                          "digest": "sha256:bc10785d773628f0b94b768adb7ccc7e86addb3ed19fc80c5c6612a7fc39ea1c",
+                          "contract": "helianthus.example.evidence/v1",
+                          "access": "public",
+                          "redaction": "none"
+                        }
+                      ]
+                    },
+                    "evidence": [
+                      {
+                        "owner": "helianthus.example",
+                        "kind": "evidence.synthetic",
+                        "digest": "sha256:4b8b4579e255ca061f6f3298f87a1cd02299b377bde03541561eb9ec9345ffbd",
+                        "contract": "helianthus.example.evidence/v1",
+                        "access": "public",
+                        "redaction": "none"
+                      }
+                    ],
+                    "revision": "1"
+                  }
+                ],
+                "asset_id": "asset:thermal:room:01",
+                "conflicts": [],
+                "revision": "1"
+              },
+              {
+                "key": {
+                  "pack_id": "helianthus.pack.thermal",
+                  "pack_version": "1.0.0",
+                  "fact_id": "thermal.room.mode_zone",
+                  "dimensions": [
+                    {
+                      "id": "thermal.dimension.room",
+                      "value": {
+                        "kind": "text",
+                        "text": "resource:room:01"
+                      }
+                    }
+                  ]
+                },
+                "candidates": [
+                  {
+                    "candidate_id": "candidate:thermal.room.mode_zone:resource:room:01",
+                    "key": {
+                      "pack_id": "helianthus.pack.thermal",
+                      "pack_version": "1.0.0",
+                      "fact_id": "thermal.room.mode_zone",
+                      "dimensions": [
+                        {
+                          "id": "thermal.dimension.room",
+                          "value": {
+                            "kind": "text",
+                            "text": "resource:room:01"
+                          }
+                        }
+                      ]
+                    },
+                    "value": {
+                      "kind": "symbol",
+                      "symbol": {
+                        "namespace": "thermal.room.mode_zone",
+                        "token": "auto",
+                        "known": true
+                      }
+                    },
+                    "quality": {
+                      "availability": "available",
+                      "freshness": "fresh",
+                      "validity": "good",
+                      "assertion": "observed",
+                      "qualification": "qualified",
+                      "promotion": "promoted",
+                      "reasons": []
+                    },
+                    "times": {
+                      "received_at": {
+                        "unix_nanoseconds": "1000000000000",
+                        "clock_id": "clock.utc",
+                        "uncertainty_ns": "0"
+                      },
+                      "receipt_monotonic": {
+                        "clock_epoch_id": "clock-epoch:publication",
+                        "nanoseconds": "1000"
+                      },
+                      "evaluated_at": {
+                        "unix_nanoseconds": "1000000000000",
+                        "clock_id": "clock.utc",
+                        "uncertainty_ns": "0"
+                      },
+                      "evaluate_monotonic": {
+                        "clock_epoch_id": "clock-epoch:publication",
+                        "nanoseconds": "1000"
+                      }
+                    },
+                    "freshness_policy": {
+                      "policy_id": "policy:synthetic",
+                      "version": "1.0.0",
+                      "fresh_for_ns": "30000000000",
+                      "retain_for_ns": "120000000000",
+                      "max_wall_uncertainty_ns": "1000000"
+                    },
+                    "binding_id": "binding:asset:thermal:room:01",
+                    "source_epoch_id": "epoch:asset:thermal:room:01",
+                    "driver_generation": "1",
+                    "origin": {
+                      "origin_id": "origin:native:candidate:thermal.room.mode_zone:resource:room:01",
+                      "kind": "native_observation",
+                      "source_id": "source:asset:thermal:room:01",
+                      "source_epoch_id": "epoch:asset:thermal:room:01",
+                      "binding_id": "binding:asset:thermal:room:01",
+                      "evidence": [
+                        {
+                          "owner": "helianthus.example",
+                          "kind": "evidence.synthetic",
+                          "digest": "sha256:6ab3253b4181c6de935aef23b156c301268cfd6ab37b5ed06b29192e6d0035b9",
+                          "contract": "helianthus.example.evidence/v1",
+                          "access": "public",
+                          "redaction": "none"
+                        }
+                      ]
+                    },
+                    "evidence": [
+                      {
+                        "owner": "helianthus.example",
+                        "kind": "evidence.synthetic",
+                        "digest": "sha256:dbe9418bc2feca80ccaa60820e696ecfce09394eea0e6a476208bb59463b3e94",
+                        "contract": "helianthus.example.evidence/v1",
+                        "access": "public",
+                        "redaction": "none"
+                      }
+                    ],
+                    "revision": "1"
+                  }
+                ],
+                "asset_id": "asset:thermal:room:01",
+                "conflicts": [],
+                "revision": "1"
+              }
+            ],
+            "services": [],
+            "capabilities": [],
+            "fences": [],
+            "cursors": [
+              {
+                "source_id": "source:asset:thermal:room:01",
+                "source_epoch_id": "epoch:asset:thermal:room:01",
+                "driver_generation": "1",
+                "last_sequence": "1",
+                "last_batch_digest": "sha256:cb33799d17bd9621042949810d201604ce342c1efc2cec9a3b13325753c5ff09",
+                "fenced": false
+              }
+            ],
             "resources": [
               {
                 "resource_id": "resource:circuit:01",
@@ -94450,50 +96773,11 @@
                 "origin": {
                   "origin_id": "origin:operator:circuit-1",
                   "kind": "operator",
-                  "source_id": "source:thermal:room:01",
-                  "source_epoch_id": "source-epoch:thermal:room:01",
                   "evidence": [
                     {
                       "owner": "helianthus.example",
                       "kind": "evidence.synthetic",
                       "digest": "sha256:d51d5aeae28b879afe58fadf98f18945f8993e0f09561f0855975305d4b56b5d",
-                      "contract": "helianthus.example.evidence/v1",
-                      "access": "public",
-                      "redaction": "none"
-                    }
-                  ]
-                },
-                "revision": "1"
-              },
-              {
-                "resource_id": "resource:zone:01",
-                "kind": "resource.zone",
-                "anchor": {
-                  "class": "function",
-                  "basis": "operator_slot",
-                  "slot": "zone-1",
-                  "evidence": [
-                    {
-                      "owner": "helianthus.example",
-                      "kind": "evidence.synthetic",
-                      "digest": "sha256:1a1e74882355af2d843ae7116528f92b97f8d0bb440bcf04b0ed82bf69b6fe22",
-                      "contract": "helianthus.example.evidence/v1",
-                      "access": "public",
-                      "redaction": "none"
-                    }
-                  ]
-                },
-                "state": "current",
-                "origin": {
-                  "origin_id": "origin:operator:zone-1",
-                  "kind": "operator",
-                  "source_id": "source:thermal:room:01",
-                  "source_epoch_id": "source-epoch:thermal:room:01",
-                  "evidence": [
-                    {
-                      "owner": "helianthus.example",
-                      "kind": "evidence.synthetic",
-                      "digest": "sha256:8cf67330222cf8fdea395076b77299387cc44c6d64fcbff170a037f8c7e48836",
                       "contract": "helianthus.example.evidence/v1",
                       "access": "public",
                       "redaction": "none"
@@ -94524,8 +96808,6 @@
                 "origin": {
                   "origin_id": "origin:operator:room-1",
                   "kind": "operator",
-                  "source_id": "source:thermal:room:01",
-                  "source_epoch_id": "source-epoch:thermal:room:01",
                   "evidence": [
                     {
                       "owner": "helianthus.example",
@@ -94538,9 +96820,86 @@
                   ]
                 },
                 "revision": "1"
+              },
+              {
+                "resource_id": "resource:zone:01",
+                "kind": "resource.zone",
+                "anchor": {
+                  "class": "function",
+                  "basis": "operator_slot",
+                  "slot": "zone-1",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:1a1e74882355af2d843ae7116528f92b97f8d0bb440bcf04b0ed82bf69b6fe22",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:zone-1",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:8cf67330222cf8fdea395076b77299387cc44c6d64fcbff170a037f8c7e48836",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               }
             ],
             "relations": [
+              {
+                "definition": {
+                  "owner": {
+                    "kind": "pack",
+                    "pack": {
+                      "id": "helianthus.pack.thermal",
+                      "version": "1.0.0"
+                    }
+                  },
+                  "id": "thermal.relation.circuit_room",
+                  "version": "1.0.0"
+                },
+                "from": "resource:circuit:01",
+                "to": "resource:room:01",
+                "state": "qualified",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:d89d7fce980ba42cc879130778509e0e51569553b9b05d20bc67307154d1b8f1",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "revision": "1",
+                "origin": {
+                  "origin_id": "origin:operator:thermal.relation.circuit_room",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:d89d7fce980ba42cc879130778509e0e51569553b9b05d20bc67307154d1b8f1",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                }
+              },
               {
                 "definition": {
                   "owner": {
@@ -94567,7 +96926,21 @@
                     "redaction": "none"
                   }
                 ],
-                "revision": "1"
+                "revision": "1",
+                "origin": {
+                  "origin_id": "origin:operator:thermal.relation.circuit_zone",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:17bc9d1c1dc08e4aba4b209c71c43307af9a2a980d7bf11b729bf8110becd3c0",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                }
               },
               {
                 "definition": {
@@ -94595,88 +96968,24 @@
                     "redaction": "none"
                   }
                 ],
-                "revision": "1"
-              },
-              {
-                "definition": {
-                  "owner": {
-                    "kind": "pack",
-                    "pack": {
-                      "id": "helianthus.pack.thermal",
-                      "version": "1.0.0"
-                    }
-                  },
-                  "id": "thermal.relation.circuit_room",
-                  "version": "1.0.0"
-                },
-                "from": "resource:circuit:01",
-                "to": "resource:room:01",
-                "state": "qualified",
-                "basis_class": "configuration",
-                "basis": [
-                  {
-                    "owner": "helianthus.example",
-                    "kind": "evidence.synthetic",
-                    "digest": "sha256:d89d7fce980ba42cc879130778509e0e51569553b9b05d20bc67307154d1b8f1",
-                    "contract": "helianthus.example.evidence/v1",
-                    "access": "public",
-                    "redaction": "none"
-                  }
-                ],
-                "revision": "1"
-              }
-            ],
-            "facts": [
-              {
-                "key": {
-                  "pack_id": "helianthus.pack.thermal",
-                  "pack_version": "1.0.0",
-                  "fact_id": "thermal.room.measurement_air_temperature",
-                  "dimensions": [
+                "revision": "1",
+                "origin": {
+                  "origin_id": "origin:operator:thermal.relation.zone_room",
+                  "kind": "operator",
+                  "evidence": [
                     {
-                      "id": "thermal.dimension.room",
-                      "value": {
-                        "kind": "text",
-                        "text": "resource:room:01"
-                      }
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:a3013ef3203dbe1f123031ae0482a8d79d3dc8108b724be2603853c17744d727",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
                     }
                   ]
-                },
-                "value": {
-                  "kind": "quantity",
-                  "quantity": {
-                    "number": {
-                      "coefficient": "29315",
-                      "exponent10": -2
-                    },
-                    "unit": "unit.kelvin"
-                  }
-                }
-              },
-              {
-                "key": {
-                  "pack_id": "helianthus.pack.thermal",
-                  "pack_version": "1.0.0",
-                  "fact_id": "thermal.room.mode_zone",
-                  "dimensions": [
-                    {
-                      "id": "thermal.dimension.room",
-                      "value": {
-                        "kind": "text",
-                        "text": "resource:room:01"
-                      }
-                    }
-                  ]
-                },
-                "value": {
-                  "kind": "symbol",
-                  "symbol": "thermal.room.mode_zone.auto"
                 }
               }
             ],
-            "services": [],
-            "capabilities": [],
-            "snapshot_id": "sha256:b18b689a156a328137517d0ef7610bb8995ed578ebb30dca867fe142712e4901"
+            "snapshot_id": "sha256:05f1aa1e5d12f2c35c37de2bb76e95f7c3af7b8b3cf95539b36bb7e348c6ad15"
           }
         ]
       },
@@ -94689,12 +96998,12 @@
           "thermal.room.measurement_air_temperature and thermal.room.mode_zone stay on thermal.dimension.room."
         ],
         "cut": {
-          "cut_id": "sha256:6bf2f71651fe1d7606e1565aa3ef25fabb6bac1727d134fb14898498a28c1048",
+          "cut_id": "sha256:756e0edf0fc98624a2942f5efc9f0991cfd7d784b896a98778c729cd95d80c14",
           "completeness": "complete",
           "members": [
             {
               "asset_id": "asset:thermal:room:01",
-              "snapshot_id": "sha256:b18b689a156a328137517d0ef7610bb8995ed578ebb30dca867fe142712e4901"
+              "snapshot_id": "sha256:05f1aa1e5d12f2c35c37de2bb76e95f7c3af7b8b3cf95539b36bb7e348c6ad15"
             }
           ],
           "excluded_members": [],
