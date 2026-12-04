@@ -11683,6 +11683,15 @@
       "case": "mgcp"
     },
     {
+      "path": "current/eebusreg/bb05/spec/mob-021.json",
+      "sha256": "d64171a654aded2fde2f5d33c7a18107a63c8ae93452cc213b7eb3b459b129c6",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "mob-021"
+    },
+    {
       "path": "current/eebusreg/bb05/spec/mpc.json",
       "sha256": "4128cd52c80d4c9d041e1dbec8687f8376c469558b480c15fedd438235d5778f",
       "origin": "specification",

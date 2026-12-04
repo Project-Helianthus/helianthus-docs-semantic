@@ -1,0 +1,44 @@
+{
+  "case": "mob-021",
+  "kind": "specification",
+  "evidence": {
+    "basis": "synthetic-specification-operand",
+    "qualification": "unqualified",
+    "document": "EEBus UC TS - Monitoring of Battery",
+    "version": "1.0.0",
+    "clauses": [
+      "3.2.1.3.3.1, Table 18 (Monitoring Appliance)",
+      "3.4.3.2, MOB-021"
+    ],
+    "url": "https://www.eebus.org/specifications-media/",
+    "native_contract": "https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/protocols/eebus-normative-source-ledger.md",
+    "helianthus_basis": "BB05 MOB-021 publication target and the storage pack quantity definition",
+    "typed_contracts": [
+      "api/v1/packs/storage-bms-contract-tables.json"
+    ]
+  },
+  "inputs": {
+    "raw": "{\"measurementDescriptionListData\":[{\"commodityType\":\"electricity\",\"measurementId\":47,\"measurementType\":\"percentage\",\"scopeType\":\"stateOfCharge\",\"unit\":\"pct\"}],\"measurementListData\":[{\"measurementId\":47,\"value\":{\"number\":6739,\"scale\":-2},\"valueType\":\"value\"}]}",
+    "state": "{\"partial_read_supported\":true,\"scenario\":2}"
+  },
+  "selectors": {
+    "actor": "Monitoring Appliance",
+    "feature_type": "Measurement",
+    "description_read": {
+      "scopeType": "stateOfCharge"
+    },
+    "constraints_read": {
+      "measurementId": 47
+    },
+    "measurement_read": {
+      "measurementId": 47
+    }
+  },
+  "fields": {
+    "native.stateOfCharge.value": "67.39",
+    "native.stateOfCharge.unit": "pct",
+    "storage.state.soc.coefficient": "6739",
+    "storage.state.soc.exponent": "-4",
+    "storage.state.soc.unit": "unit.ratio"
+  }
+}
