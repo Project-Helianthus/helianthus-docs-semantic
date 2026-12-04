@@ -22,6 +22,7 @@ entries is bounds_exceeded. A projection report carries its lens in the manifest
 """
 from __future__ import annotations
 
+import base64
 import copy
 import hashlib
 import json
@@ -42,6 +43,7 @@ CATALOG = ROOT / CATALOG_PATH
 KERNEL_CONTRACT = "helianthus.semantic.kernel/v1"
 CUT_CONTRACT = "helianthus.semantic.graph-cut/v1"
 LENS_RESULT_CONTRACT = "helianthus.semantic.lens-result/v1"
+PROJECTION_CONTRACT = "helianthus.semantic.projection/v1"
 MAX_CUT_MEMBERS = 256
 FINDING_KINDS = ("anchor_parent_unresolved", "contradicted_absence", "duplicate_identity", "same_unit", "ungraphed")
 COHERENCE_STATES = ("coherent", "stale", "dangling", "outside_cut", "excluded", "conflict")
@@ -72,6 +74,9 @@ OPTIONAL_RESULT_LISTS = ("facts", "findings", "frontier", "relations")
 PAGE_BOUND = 4096
 FRONTIER_BOUND = 4096
 DEPTH_BOUND = 32
+REPLAY_WALL_NS = 10**12
+REPLAY_EPOCH = "clock-epoch:publication"
+REPLAY_TICKS_NS = (1 << 20) * 1000
 POLARITY = {"POS": "positive", "NEG": "negative"}
 
 DIGEST = {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
@@ -1002,6 +1007,29 @@ def request_digest(request: dict[str, Any]) -> str:
     return "sha256:" + hashlib.sha256(canonical(body)).hexdigest()
 
 
+def typed_read(payload: dict[str, Any]) -> bool:
+    return all(snapshot.get("contract") == KERNEL_CONTRACT for snapshot in payload["snapshots"])
+
+
+def lens_request_digest(payload: dict[str, Any], lens: dict[str, Any], context: Context) -> str:
+    request = payload["request"]
+    entry = request["entry"]
+    # The released graph replay evaluates the synthetic snapshots at this context.
+    identity = {
+        "lens": lens["id"], "entry_kind": entry["kind"],
+        "direction": request.get("direction", "outgoing"),
+        "depth": request.get("depth", depth_cap(lens)), "page_size": request.get("page_size", PAGE_BOUND),
+        "wall": str(REPLAY_WALL_NS), "clock": "clock.utc", "uncertainty": "0",
+        "epoch": REPLAY_EPOCH, "ticks": str(REPLAY_TICKS_NS),
+        "catalog": catalog_digest(context),
+    }
+    if "resource" in entry:
+        identity["resource"] = entry["resource"]
+    if payload.get("not_included"):
+        identity["not_included"] = sorted(payload["not_included"], key=lambda row: row["asset_id"])
+    return request_digest(identity)
+
+
 def catalog_digest(context: Context) -> str:
     return "sha256:" + hashlib.sha256(context.catalog_bytes).hexdigest()
 
@@ -1016,9 +1044,30 @@ def named_lens(request: dict[str, Any], catalog: dict[str, Any]) -> tuple[dict[s
     return lens, None
 
 
-def page_token_text(cut_id: str, digest: str) -> str:
+def page_token_text(cut_id: str, digest: str, cursor: int | None = None) -> str:
     """LensResult.NextPage is a string bound to the cut identifier and the request digest."""
-    return canonical({"cut_id": cut_id, "request_digest": digest}).decode("ascii")
+    if cursor is None:
+        return canonical({"cut_id": cut_id, "request_digest": digest}).decode("ascii")
+    raw = canonical({"cut_id": cut_id, "request": digest, "cursor": cursor})
+    return "pt1." + base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+
+
+def typed_token(token: Any) -> dict[str, Any] | None:
+    if not isinstance(token, str) or re.fullmatch(r"pt1\.[A-Za-z0-9_-]+", token) is None:
+        return None
+    encoded = token[4:]
+    try:
+        parsed = parse_document(base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)).decode("utf-8"))
+    except ValueError:
+        return None
+    if not isinstance(parsed, dict) or set(parsed) != {"cut_id", "request", "cursor"}:
+        return None
+    if type(parsed["cursor"]) is not int or parsed["cursor"] < 0:
+        return None
+    if any(not isinstance(parsed[key], str) or DIGEST_TEXT.fullmatch(parsed[key]) is None
+           for key in ("cut_id", "request")):
+        return None
+    return parsed
 
 
 def parsed_token(token: Any) -> dict[str, str] | None:
@@ -1038,15 +1087,18 @@ def parsed_token(token: Any) -> dict[str, str] | None:
     return parsed
 
 
-def token_error(request: dict[str, Any], cut_id: str) -> str | None:
+def token_error(request: dict[str, Any], cut_id: str, digest: str | None = None) -> str | None:
     token = request.get("page_token")
     if token is None:
         return None
-    parsed = parsed_token(token)
+    parsed = parsed_token(token) if digest is None else typed_token(token)
     if parsed is None:
         return "invalid_value"
-    if parsed["cut_id"] != cut_id or parsed["request_digest"] != request_digest(request):
+    token_digest = parsed["request_digest"] if digest is None else parsed["request"]
+    if parsed["cut_id"] != cut_id or token_digest != (digest or request_digest(request)):
         return "revision_conflict"
+    if digest is not None and parsed["cursor"] > PAGE_BOUND:
+        return "invalid_value"
     return None
 
 
@@ -1102,6 +1154,7 @@ def resource_index(snapshots: list[dict[str, Any]], entries: dict[str, dict[str,
                 "installation_root": bool(kind.get("attributes", {}).get("installation_root")),
                 "kind": resource["kind"],
                 "planes": list(kind.get("planes", [])),
+                "record": resource,
                 "resource_id": resource["resource_id"],
                 "state": resource.get("state"),
             }
@@ -1125,6 +1178,7 @@ def build_edges(snapshots: list[dict[str, Any]], resources: dict[str, dict[str, 
     for snapshot in snapshots:
         for relation in snapshot.get("relations", []):
             edges.append({
+                "asset_id": snapshot["asset_id"],
                 "coherence": coherence_of(relation, resources, completeness),
                 "definition": relation["definition"],
                 "from": relation["from"],
@@ -1156,6 +1210,7 @@ def annotate_edges(edges: list[dict[str, Any]], entries: dict[str, dict[str, Any
     for edge in edges:
         entry = entries.get(ref_key(edge["definition"]), {})
         edge["core_type"] = (entry.get("attributes") or {}).get("core_type")
+        edge["orientation"] = (entry.get("attributes") or {}).get("orientation")
         edge["follow"] = (ref_key(edge["definition"]) in followed and edge["state"] == "qualified"
                           and edge["coherence"] == "coherent")
         edge["in_plane"] = edge["follow"]
@@ -1219,14 +1274,18 @@ def walk_reached(entry_ids: list[str], edges: list[dict[str, Any]], direction: s
     return depth, frontier
 
 
-def resolve_entry(request: dict[str, Any], lens: dict[str, Any] | None, resources: dict[str, dict[str, Any]]
-                  ) -> list[str] | str:
+def resolve_entry(request: dict[str, Any], lens: dict[str, Any] | None, resources: dict[str, dict[str, Any]],
+                  typed: bool = False) -> list[str] | str:
     entry = request.get("entry") or {}
     if entry.get("kind") == "resource":
-        resource = resources.get(entry.get("resource_id"))
+        member = "resource" if typed else "resource_id"
+        resource_id = entry.get(member)
+        if typed and (set(entry) != {"kind", member} or not isinstance(resource_id, str) or not resource_id):
+            return "invalid_value"
+        resource = resources.get(resource_id)
         if resource is None or resource["state"] != "current":
             return "dangling_reference"
-        return [entry["resource_id"]]
+        return [resource_id]
     if entry.get("kind") == "sites":
         return sorted((rid for rid, resource in resources.items()
                        if resource["state"] == "current" and resource["installation_root"]),
@@ -1240,29 +1299,35 @@ def resolve_entry(request: dict[str, Any], lens: dict[str, Any] | None, resource
 
 
 def result_resources(depth: dict[str, int], resources: dict[str, dict[str, Any]],
-                     planes_of: dict[str, list[str]] | None = None) -> list[dict[str, Any]]:
+                     planes_of: dict[str, list[str]] | None = None, typed_lens: bool = False) -> list[dict[str, Any]]:
     rows = []
-    for rid, level in depth.items():
-        row = {"asset_id": resources[rid]["asset_id"], "depth": level, "kind": resources[rid]["kind"],
-               "resource_id": rid}
-        if planes_of is not None:
+    for rid in sorted(depth, key=lambda rid: (depth[rid], rid.encode())):
+        row = {"asset_id": resources[rid]["asset_id"], "depth": depth[rid]}
+        if typed_lens:
+            row["resource"] = resources[rid]["record"]
+        else:
+            row.update(kind=resources[rid]["kind"], resource_id=rid)
+        if planes_of is not None and (not typed_lens or planes_of.get(rid)):
             row["planes"] = list(planes_of.get(rid, []))
         rows.append(row)
-    rows.sort(key=lambda row: (row["depth"], row["resource_id"].encode()))
     return rows
 
 
-def result_relations(edges: list[dict[str, Any]], reached: set[str]) -> list[dict[str, Any]]:
+def result_relations(edges: list[dict[str, Any]], reached: set[str], typed: bool, lens: bool) -> list[dict[str, Any]]:
     chosen = []
     for edge in edges:
         both = edge["from"] in reached and edge["to"] in reached
         touched = edge["from"] in reached or edge["to"] in reached
         non_member = edge["state"] != "qualified" or edge["coherence"] != "coherent"
-        if (edge["follow"] and both) or (touched and non_member and not edge["follow"]):
-            chosen.append({
-                "coherence": edge["coherence"], "definition": edge["definition"], "from": edge["from"],
-                "in_plane": edge["in_plane"], "state": edge["state"], "to": edge["to"],
-            })
+        if (edge["follow"] and both) or (touched and non_member and (lens or not typed)):
+            row = {key: edge[key] for key in ("coherence", "definition", "from", "state", "to")}
+            if typed:
+                row["asset_id"] = edge["asset_id"]
+            if lens or not typed:
+                row["in_plane"] = edge["in_plane"]
+            if typed and lens:
+                row.update({key: edge[key] for key in ("core_type", "orientation") if edge[key] is not None})
+            chosen.append(row)
     chosen.sort(key=relation_order)
     return chosen
 
@@ -1280,8 +1345,42 @@ def fact_resource(fact: dict[str, Any], entries: dict[str, dict[str, Any]]
     return None, entry
 
 
+def evaluate_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
+    """Evaluate the observed candidate at the synthetic graph replay's read time."""
+    times = candidate["times"]
+    policy = candidate["freshness_policy"]
+    receipt = times["receipt_monotonic"]
+    if receipt["clock_epoch_id"] == REPLAY_EPOCH:
+        lower = upper = REPLAY_TICKS_NS - int(receipt["nanoseconds"])
+        comparable = True
+    else:
+        received = times["received_at"]
+        uncertainty = int(received["uncertainty_ns"])
+        elapsed = REPLAY_WALL_NS - int(received["unix_nanoseconds"])
+        lower, upper = max(0, elapsed - uncertainty), elapsed + uncertainty
+        comparable = received["clock_id"] == "clock.utc" and uncertainty <= int(policy["max_wall_uncertainty_ns"])
+    fresh, retain = int(policy["fresh_for_ns"]), int(policy["retain_for_ns"])
+    freshness = "unknown"
+    if comparable:
+        if upper < 0:
+            raise ValueError("evaluation precedes receipt")
+        if upper < fresh:
+            freshness = "fresh"
+        elif lower >= retain:
+            freshness = "expired"
+        elif lower >= fresh and upper < retain:
+            freshness = "stale"
+    availability = candidate["quality"]["availability"]
+    if freshness == "expired" and availability != "withdrawn":
+        availability = "unavailable"
+    elif freshness in ("stale", "unknown") and availability == "available":
+        availability = "degraded"
+    return {"candidate_id": candidate["candidate_id"], "candidate_revision": candidate["revision"],
+            "freshness": freshness, "effective_availability": availability}
+
+
 def result_facts(snapshots: list[dict[str, Any]], entries: dict[str, dict[str, Any]], reached: set[str],
-                 planes: set[str]) -> list[dict[str, Any]]:
+                 planes: set[str], typed: bool) -> list[dict[str, Any]]:
     chosen = []
     for snapshot in snapshots:
         for fact in snapshot.get("facts", []):
@@ -1290,14 +1389,28 @@ def result_facts(snapshots: list[dict[str, Any]], entries: dict[str, dict[str, A
                 continue
             if planes and not (set(entry.get("planes", [])) & planes):
                 continue
-            chosen.append(fact)
-    chosen.sort(key=lambda fact: canonical(fact["key"]))
+            if typed:
+                attributes = entry["attributes"]
+                ref = entry["ref"]
+                row = dict(fact, definition={"pack": ref["owner"]["pack"], "id": ref["id"],
+                                             "version": ref["version"]},
+                           subject=resource_id, aggregation=attributes["aggregation"],
+                           direction=attributes["direction"],
+                           evaluation=[evaluate_candidate(item) for item in fact["candidates"]])
+                sign = attributes.get("sign_reference")
+                if sign:
+                    row["sign_reference"] = {"native_convention": True} if sign == "native_convention" else {"relation": sign}
+                chosen.append(row)
+            else:
+                chosen.append(fact)
+    chosen.sort(key=lambda fact: (canonical(fact["key"]), fact.get("asset_id", "")))
     return chosen
 
 
 def finding_resources(finding: dict[str, Any]) -> set[str]:
     subject = finding.get("subject") or {}
-    found = set(subject.get("resource_ids") or [])
+    found = {row["resource_id"] for row in finding.get("resources", [])}
+    found.update(subject.get("resource_ids") or [])
     if "resource_id" in subject:
         found.add(subject["resource_id"])
     return found
@@ -1316,7 +1429,9 @@ def lists_are_sorted(findings: list[dict[str, Any]]) -> bool:
     return True
 
 
-def relation_page(relation: dict[str, Any], index_of: dict[str, int]) -> int:
+def relation_page(relation: dict[str, Any], index_of: dict[str, int], typed: bool) -> int:
+    if typed:
+        return min(index_of[rid] for rid in (relation["from"], relation["to"]) if rid in index_of)
     if relation["from"] in index_of:
         return index_of[relation["from"]]
     return index_of.get(relation["to"], 0)
@@ -1330,21 +1445,22 @@ def resource_pages(chunks: list[list[dict[str, Any]]]) -> dict[str, int]:
     index_of: dict[str, int] = {}
     for page_index, chunk in enumerate(chunks):
         for row in chunk:
-            index_of[row["resource_id"]] = page_index
+            index_of[row.get("resource", row)["resource_id"]] = page_index
     return index_of
 
 
 def one_page(body: dict[str, Any], index_of: dict[str, int], page_index: int, chunk: list[dict[str, Any]],
-             entries: dict[str, dict[str, Any]], digest: str, page_count: int) -> dict[str, Any]:
+             entries: dict[str, dict[str, Any]], digest: str, next_cursor: int | None,
+             typed: bool, more: bool) -> dict[str, Any]:
     """One page of a lens result: the same record, with a string token when another page follows."""
-    relations = [item for item in body.get("relations", []) if relation_page(item, index_of) == page_index]
+    relations = [item for item in body.get("relations", []) if relation_page(item, index_of, typed) == page_index]
     facts = []
     for fact in body.get("facts", []):
         resource_id, _entry = fact_resource(fact, entries)
         if index_of.get(resource_id) == page_index:
             facts.append(fact)
     frontier = [item for item in body.get("frontier", [])
-                if index_of.get(item["subject"]["resource_id"]) == page_index]
+                if index_of.get(item.get("subject", item)["resource_id"]) == page_index]
     page: dict[str, Any] = {}
     for key in ("contract", "lens", "catalog", "cut", "entry"):
         if key in body:
@@ -1356,8 +1472,8 @@ def one_page(body: dict[str, Any], index_of: dict[str, int], page_index: int, ch
         page["facts"] = facts
     if frontier:
         page["frontier"] = frontier
-    if page_index + 1 < page_count:
-        page["next_page"] = page_token_text(body["cut"]["cut_id"], digest)
+    if more:
+        page["next_page"] = page_token_text(body["cut"]["cut_id"], digest, next_cursor if typed else None)
     return page
 
 
@@ -1368,14 +1484,18 @@ def place_findings(pages: list[dict[str, Any]], findings: list[dict[str, Any]], 
             if resource_id in index_of:
                 page_index = index_of[resource_id]
                 break
-        pages[page_index].setdefault("findings", []).append(finding)
+        if page_index >= 0:
+            pages[page_index].setdefault("findings", []).append(finding)
 
 
-def paginate(body: dict[str, Any], page_size: int, entries: dict[str, dict[str, Any]], digest: str
+def paginate(body: dict[str, Any], page_size: int, entries: dict[str, dict[str, Any]], digest: str, typed: bool,
+             cursor: int = 0
              ) -> list[dict[str, Any]]:
-    chunks = page_chunks(body["resources"], page_size)
+    chunks = page_chunks(body["resources"][cursor:], page_size)
     index_of = resource_pages(chunks)
-    pages = [one_page(body, index_of, page_index, chunk, entries, digest, len(chunks))
+    index_of.update({row["resource"]["resource_id"]: -1 for row in body["resources"][:cursor]})
+    pages = [one_page(body, index_of, page_index, chunk, entries, digest,
+                      cursor + (page_index + 1) * page_size, typed, page_index + 1 < len(chunks))
              for page_index, chunk in enumerate(chunks)]
     place_findings(pages, body.get("findings", []), index_of)
     return pages
@@ -1409,8 +1529,13 @@ def list_read(resources: dict[str, dict[str, Any]], request: dict[str, Any], cut
 
 def graph_body(vector: dict[str, Any], entries: dict[str, dict[str, Any]], context: Context, cut: dict[str, Any],
                lens: dict[str, Any] | None, edges: list[dict[str, Any]]) -> dict[str, Any] | str:
-    request = vector["input"]["request"]
-    entry_ids = resolve_entry(request, lens, resource_index(vector["input"]["snapshots"], entries))
+    payload = vector["input"]
+    request = payload["request"]
+    snapshots = payload["snapshots"]
+    typed = typed_read(payload)
+    traversal = typed and vector["operation"] == "traverse"
+    indexed = resource_index(snapshots, entries)
+    entry_ids = resolve_entry(request, lens, indexed, typed)
     if isinstance(entry_ids, str):
         return entry_ids
     cap = depth_cap(lens)
@@ -1419,27 +1544,57 @@ def graph_body(vector: dict[str, Any], entries: dict[str, dict[str, Any]], conte
         return "bounds_exceeded"
     reached = set(depth)
     planes = set(lens["planes"]) if lens is not None else set(request.get("planes", []))
-    indexed = resource_index(vector["input"]["snapshots"], entries)
     membership = None
-    if lens is not None:
+    if typed or lens is not None:
+        membership = read_planes(snapshots, edges, entries, plane_order(context.catalog))
+    if lens is not None and not traversal:
         allowed = set(lens["planes"])
-        full = read_planes(vector["input"]["snapshots"], edges, entries, plane_order(context.catalog))
-        membership = {rid: [plane for plane in names if plane in allowed] for rid, names in full.items()}
-    resource_rows = result_resources(depth, indexed, membership)
+        membership = {rid: [plane for plane in names if plane in allowed] for rid, names in membership.items()}
+    typed_lens = typed and lens is not None and not traversal
     body: dict[str, Any] = {}
-    if lens is not None:
+    if traversal:
+        body.update({key: cut[key] for key in ("cut_id", "completeness", "members")})
+        body["catalog"] = catalog_digest(context)
+    elif lens is not None:
         body["contract"] = LENS_RESULT_CONTRACT
         body["lens"] = lens["id"]
         body["catalog"] = catalog_digest(context)
-    body["cut"] = cut
+    if not traversal:
+        body["cut"] = {key: value for key, value in cut.items()
+                       if key != "not_included" or value or not typed}
     body["entry"] = request.get("entry")
-    body["resources"] = resource_rows
-    body["relations"] = result_relations(edges, reached)
-    body["facts"] = result_facts(vector["input"]["snapshots"], entries, reached, planes) if lens is not None else []
-    body["findings"] = result_findings(vector["input"].get("findings", []), reached)
-    body["frontier"] = frontier
-    if request.get("page_size") is not None:
-        body["pages"] = paginate(body, request["page_size"], entries, request_digest(request))
+    if typed_lens and body["entry"]["kind"] == "lens_roots":
+        body["entry"] = dict(body["entry"], lens=lens["id"])
+    body["resources"] = result_resources(depth, indexed, membership, typed_lens)
+    if traversal:
+        for resource in body["resources"]:
+            if not resource["planes"]:
+                del resource["planes"]
+    body["relations"] = result_relations(edges, reached, typed, lens is not None and not traversal)
+    if lens is not None and not traversal:
+        body["facts"] = result_facts(snapshots, entries, reached, planes, typed)
+        findings = result_findings(payload.get("findings", []), reached)
+        body["findings"] = [
+            {"kind": finding["kind"], "resources": [
+                {"asset_id": indexed[rid]["asset_id"], "resource_id": rid}
+                for rid in sorted(finding_resources(finding), key=lambda rid: (indexed[rid]["asset_id"], rid))
+            ]}
+            for finding in findings
+        ] if typed else findings
+    body["frontier"] = [
+        {"resource_id": row["subject"]["resource_id"], "reason": row["kind"], "not_followed": row["not_followed"]}
+        for row in frontier
+    ] if typed else frontier
+    if request.get("page_size") is not None and not traversal:
+        digest = lens_request_digest(payload, lens, context) if typed_lens else request_digest(request)
+        token = typed_token(request.get("page_token")) if typed_lens else None
+        cursor = token["cursor"] if token else 0
+        if cursor and cursor >= len(body["resources"]):
+            return "invalid_value"
+        pages = paginate(body, request["page_size"], entries, digest, typed_lens, cursor)
+        if token:
+            return pages[0]
+        body["pages"] = pages
     return omit_empty(body)
 
 
@@ -1507,7 +1662,7 @@ def sign_reason(rows: list[dict[str, Any]]) -> str | None:
         return "mixed_sign_reference"
     reference = signed[0][1]
     if reference == "native_convention" and len({row["asset_id"] for row, _reference in signed}) > 1:
-        return "mixed_sign_reference"
+        return "native_convention"
     return None
 
 
@@ -1601,13 +1756,82 @@ def sum_read(vector: dict[str, Any], entries: dict[str, dict[str, Any]], context
     body = graph_body(vector, entries, context, cut, lens, edges)
     if isinstance(body, str):
         return body
-    reached = {row["resource_id"] for row in body["resources"]}
+    reached = {row.get("resource", row)["resource_id"] for row in body["resources"]}
     scope = request["scope"]
     members = scope_members(scope, edges) if scope in reached else set()
     decision = sum_decision(sum_fact_rows(vector["input"]["snapshots"], entries, set(lens["planes"])),
                             members, request["fact"], scope, vector["input"].get("findings", []), cut, entries)
     decision.update(cut=cut, fact=request["fact"]["id"], scope=scope)
     return decision
+
+
+def direct_sum_read(payload: dict[str, Any], entries: dict[str, dict[str, Any]], context: Context
+                    ) -> tuple[str | None, dict[str, Any] | None]:
+    """Replay SumMembers with a supplied LensResult, whose sign arms are part of the operand."""
+    result = payload["lens_result"]
+    request = payload["request"]
+    fact = request.get("fact")
+    if not isinstance(fact, dict) or set(fact) != {"pack", "id", "version"} or pack_ref_error(fact["pack"]):
+        return "invalid_value", None
+    lens, error = named_lens(result, context.catalog)
+    if (error or lens is None or result.get("contract") != LENS_RESULT_CONTRACT
+            or result.get("catalog") != catalog_digest(context)):
+        return "invalid_value", None
+    scope = request.get("scope")
+    assets = {row["resource"]["resource_id"]: row["asset_id"] for row in result["resources"]}
+    if not isinstance(scope, str) or scope not in assets:
+        return "invalid_value", None
+    edges = []
+    for relation in result.get("relations", []):
+        attributes = entries.get(ref_key(relation["definition"]), {}).get("attributes") or {}
+        if (relation.get("core_type") != attributes.get("core_type")
+                or relation.get("orientation") != attributes.get("orientation")):
+            return "invalid_value", None
+        edge = dict(relation, follow=relation["state"] == "qualified" and relation["coherence"] == "coherent")
+        if edge["orientation"] == "inverse":
+            edge["from"], edge["to"] = edge["to"], edge["from"]
+        edges.append(edge)
+    rows = []
+    for row in result.get("facts", []):
+        subject, entry = fact_resource(row, entries)
+        if entry is None or subject != row.get("subject") or assets.get(subject) != row.get("asset_id"):
+            return "invalid_value", None
+        attributes = entry["attributes"]
+        ref = entry["ref"]
+        definition = {"pack": ref["owner"]["pack"], "id": ref["id"], "version": ref["version"]}
+        if row.get("definition") != definition or any(row.get(key) != attributes[key] for key in ("aggregation", "direction")):
+            return "invalid_value", None
+        sign = row.get("sign_reference")
+        reference = None
+        if sign == {"native_convention": True}:
+            reference = "native_convention"
+        elif isinstance(sign, dict) and set(sign) == {"relation"}:
+            relation = entries.get(ref_key(sign["relation"]), {})
+            if (relation.get("attributes") or {}).get("core_type") != "supplies":
+                return "invalid_value", None
+            reference = sign["relation"]
+        if (attributes["direction"] == "signed") != (reference is not None):
+            return "invalid_value", None
+        candidates = row["candidates"]
+        evaluation = row.get("evaluation")
+        if (not isinstance(evaluation, list)
+                or [(r.get("candidate_id"), r.get("candidate_revision")) for r in evaluation]
+                != [(c["candidate_id"], c["revision"]) for c in candidates]):
+            return "invalid_value", None
+        evaluated = [dict(candidate, quality=dict(candidate["quality"], freshness=view["freshness"],
+                                                 availability=view["effective_availability"]))
+                     for candidate, view in zip(candidates, evaluation, strict=True)]
+        rows.append({"asset_id": row["asset_id"], "resource_id": subject,
+                     "entry": {"attributes": dict(attributes, sign_reference=reference)},
+                     "fact": dict(row, candidates=evaluated)})
+    wanted = catalog_ref(fact["pack"], fact["id"], fact["version"])
+    decision = sum_decision(rows, scope_members(scope, edges), wanted, scope, result.get("findings", []),
+                            dict(result["cut"], not_included=result["cut"].get("not_included", [])), entries)
+    if "withheld" in decision:
+        return None, {"withheld": True, "reason": decision["withheld"]}
+    quantity = decision["value"]
+    return None, {"withheld": False, "value": {"unit": quantity["unit"],
+                  "number": {key: quantity[key] for key in ("coefficient", "exponent10")}}}
 
 
 def cited_ok(report: dict[str, Any], edges: list[dict[str, Any]], resources: dict[str, dict[str, Any]]) -> bool:
@@ -1724,7 +1948,7 @@ def report_error(report: Any, request: dict[str, Any], snapshots: list[dict[str,
     required = allowed - {"causal"}
     if not isinstance(report, dict) or set(report) - allowed or required - set(report):
         return True
-    if report.get("contract") != KERNEL_CONTRACT or manifest_error(report.get("manifest"), request.get("lens")):
+    if report.get("contract") != PROJECTION_CONTRACT or manifest_error(report.get("manifest"), request.get("lens")):
         return True
     snapshot_id = report.get("snapshot_id")
     known = {item.get("snapshot_id") for item in snapshots}
@@ -1732,17 +1956,20 @@ def report_error(report: Any, request: dict[str, Any], snapshots: list[dict[str,
         return True
     if "causal" in report and not isinstance(report["causal"], dict):
         return True
-    return revision_error(report.get("revisions")) or items_error(report.get("requested"), report.get("dispositions"))
+    revisions = report.get("revisions")
+    snapshot = next(item for item in snapshots if item["snapshot_id"] == snapshot_id)
+    return (revision_error(revisions) or revisions != snapshot.get("revisions")
+            or items_error(report.get("requested"), report.get("dispositions")))
 
 
 def project_read(request: dict[str, Any], edges: list[dict[str, Any]], resources: dict[str, dict[str, Any]],
-                 cut: dict[str, Any], snapshots: list[dict[str, Any]]) -> dict[str, Any] | str:
+                 snapshots: list[dict[str, Any]]) -> dict[str, Any] | str:
     report = request.get("report")
     if report_error(report, request, snapshots):
         return "invalid_value"
     if not cited_ok(report, edges, resources):
         return "projection_incomplete"
-    return {"cut": cut, "report": report}
+    return report
 
 
 def prepare_read(vector: dict[str, Any], context: Context) -> tuple[dict[str, Any], dict[str, Any] | None, str | None]:
@@ -1754,13 +1981,17 @@ def prepare_read(vector: dict[str, Any], context: Context) -> tuple[dict[str, An
     if lens_error:
         return cut, None, lens_error
     held = payload.get("held_cuts", [cut["cut_id"]])
-    error = token_error(request, cut["cut_id"]) or pin_error(request, held) or bounds_error(request, lens)
+    digest = (lens_request_digest(payload, lens, context)
+              if lens is not None and typed_read(payload) and request.get("page_token") else None)
+    error = token_error(request, cut["cut_id"], digest) or pin_error(request, held) or bounds_error(request, lens)
     return cut, lens, error
 
 
 def evaluate_read(vector: dict[str, Any], entries: dict[str, dict[str, Any]], context: Context
                   ) -> tuple[str | None, dict[str, Any] | None]:
     """Recompute a read: an error identifier, or the canonical result body."""
+    if vector["operation"] == "sum_members" and "lens_result" in vector["input"]:
+        return direct_sum_read(vector["input"], entries, context)
     cut, lens, error = prepare_read(vector, context)
     if error:
         return error, None
@@ -1776,7 +2007,7 @@ def evaluate_read(vector: dict[str, Any], entries: dict[str, dict[str, Any]], co
         return follow_error, None
     annotate_edges(edges, entries, followed)
     if vector["operation"] == "project":
-        projected = project_read(request, edges, resources, cut, vector["input"]["snapshots"])
+        projected = project_read(request, edges, resources, vector["input"]["snapshots"])
         if isinstance(projected, str):
             return projected, None
         return None, projected
@@ -1804,6 +2035,30 @@ def read_snapshot_problems(vector: dict[str, Any]) -> list[str]:
         if snapshot.get("snapshot_id") != snapshot_identifier(snapshot):
             problems.append(f"{vector['id']}: snapshot_id of {snapshot.get('asset_id')} is not content-derived")
     return problems
+
+
+def sum_operand_problems(vector: dict[str, Any]) -> list[str]:
+    label = vector["id"]
+    payload = vector["input"]
+    result = payload["lens_result"]
+    required = {"contract", "lens", "catalog", "cut", "entry", "resources"}
+    optional = {"entry_status", "relations", "facts", "absences", "services", "capabilities",
+                "findings", "frontier", "next_page"}
+    if (vector["operation"] != "sum_members" or set(payload) != {"lens_result", "request"}
+            or not isinstance(payload["request"], dict) or set(payload["request"]) != {"fact", "scope"}
+            or not isinstance(result, dict) or required - set(result) or set(result) - required - optional):
+        return [f"{label}: a direct sum takes LensResult, DefinitionRef and scope"]
+    cut = result["cut"]
+    if not isinstance(cut, dict) or not isinstance(cut.get("members"), list):
+        return [f"{label}: a LensResult takes a cut with members"]
+    members = cut["members"]
+    if (not members or any(not isinstance(member, dict) or set(member) != {"asset_id", "snapshot_id"}
+                           or any(not isinstance(value, str) for value in member.values())
+                           or DIGEST_TEXT.fullmatch(member["snapshot_id"]) is None for member in members)
+            or [row["asset_id"] for row in members] != sorted({row["asset_id"] for row in members})
+            or cut.get("cut_id") != cut_identifier(members)):
+        return [f"{label}: cut_id or its member vector is not canonical"]
+    return []
 
 
 def lens_strings(value: Any, found: set[str]) -> None:
@@ -1870,7 +2125,8 @@ def mismatched_read(vector: dict[str, Any], error: str | None, body: dict[str, A
 def check_one_read(vector: dict[str, Any], entries: dict[str, dict[str, Any]], context: Context) -> list[str]:
     if vector["record_type"] != "Read":
         return [f"{vector['id']}: {vector['operation']} takes record_type Read"]
-    problems = read_snapshot_problems(vector)
+    problems = (sum_operand_problems(vector) if "lens_result" in vector["input"]
+                else read_snapshot_problems(vector))
     if problems:
         return problems
     if not lists_are_sorted(vector["input"].get("findings", [])):

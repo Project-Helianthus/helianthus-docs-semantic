@@ -6,6 +6,14 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- Correct the [graph acceptance vectors](api/v1/graph-acceptance-vectors.json)
+  for storage coupling, traversal, lens retrieval, sums, and projection.
+  Keep the storage-coupling keys and evidence while using the operator origin
+  arm. The validator checks the released read and projection records and both
+  recorded pages. The mixed-sign witness supplies two distinct `supplies`
+  references to `SumMembers`. The room witness records the conflict between
+  its two containment claims and the resulting energy and control membership.
+
 - Correct eleven [graph acceptance vectors](api/v1/graph-acceptance-vectors.json)
   to use complete kernel snapshots, canonical graph collection order, typed
   symbols, relation origins and decimal quantities. Recompute snapshot, cut,

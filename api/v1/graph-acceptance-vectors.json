@@ -4737,8 +4737,6 @@
               "origin": {
                 "origin_id": "origin:operator:inverter-1",
                 "kind": "operator",
-                "source_id": "source:configuration:energy:01",
-                "source_epoch_id": "source-epoch:configuration:energy:01",
                 "evidence": [
                   {
                     "owner": "helianthus.example",
@@ -4774,8 +4772,6 @@
               "origin": {
                 "origin_id": "origin:operator:inverter-2",
                 "kind": "operator",
-                "source_id": "source:configuration:energy:01",
-                "source_epoch_id": "source-epoch:configuration:energy:01",
                 "evidence": [
                   {
                     "owner": "helianthus.example",
@@ -4812,8 +4808,6 @@
               "origin": {
                 "origin_id": "origin:operator:interface-1",
                 "kind": "operator",
-                "source_id": "source:configuration:energy:01",
-                "source_epoch_id": "source-epoch:configuration:energy:01",
                 "evidence": [
                   {
                     "owner": "helianthus.example",
@@ -4878,8 +4872,6 @@
               "origin": {
                 "origin_id": "origin:operator:inverter-1",
                 "kind": "operator",
-                "source_id": "source:configuration:energy:01",
-                "source_epoch_id": "source-epoch:configuration:energy:01",
                 "evidence": [
                   {
                     "owner": "helianthus.example",
@@ -4915,8 +4907,6 @@
               "origin": {
                 "origin_id": "origin:operator:inverter-2",
                 "kind": "operator",
-                "source_id": "source:configuration:energy:01",
-                "source_epoch_id": "source-epoch:configuration:energy:01",
                 "evidence": [
                   {
                     "owner": "helianthus.example",
@@ -4953,8 +4943,6 @@
               "origin": {
                 "origin_id": "origin:operator:interface-1",
                 "kind": "operator",
-                "source_id": "source:configuration:energy:01",
-                "source_epoch_id": "source-epoch:configuration:energy:01",
                 "evidence": [
                   {
                     "owner": "helianthus.example",
@@ -5005,8 +4993,6 @@
               "origin": {
                 "origin_id": "origin:operator:storage-coupling",
                 "kind": "operator",
-                "source_id": "source:configuration:energy:01",
-                "source_epoch_id": "source-epoch:configuration:energy:01",
                 "evidence": [
                   {
                     "owner": "helianthus.example",
@@ -5088,8 +5074,6 @@
               "origin": {
                 "origin_id": "origin:operator:inverter-1",
                 "kind": "operator",
-                "source_id": "source:configuration:energy:01",
-                "source_epoch_id": "source-epoch:configuration:energy:01",
                 "evidence": [
                   {
                     "owner": "helianthus.example",
@@ -5125,8 +5109,6 @@
               "origin": {
                 "origin_id": "origin:operator:inverter-2",
                 "kind": "operator",
-                "source_id": "source:configuration:energy:01",
-                "source_epoch_id": "source-epoch:configuration:energy:01",
                 "evidence": [
                   {
                     "owner": "helianthus.example",
@@ -5163,8 +5145,6 @@
               "origin": {
                 "origin_id": "origin:operator:interface-1",
                 "kind": "operator",
-                "source_id": "source:configuration:energy:01",
-                "source_epoch_id": "source-epoch:configuration:energy:01",
                 "evidence": [
                   {
                     "owner": "helianthus.example",
@@ -15557,34 +15537,100 @@
           "lens": "lens.equipment_composition",
           "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
           "cut": {
-            "completeness": "complete",
             "cut_id": "sha256:86370fc807f91001f712805200ca71fd707bf148d730ac695b684d7d01387aaf",
+            "completeness": "complete",
             "members": [
               {
                 "asset_id": "asset:pv:01",
                 "snapshot_id": "sha256:8259ce8f6f99bcbe340f8b602d7d870f1c7e0032ae912286e2d5cbcdb87e15d8"
               }
-            ],
-            "not_included": []
+            ]
           },
           "entry": {
-            "kind": "lens_roots"
+            "kind": "lens_roots",
+            "lens": "lens.equipment_composition"
           },
           "resources": [
             {
-              "asset_id": "asset:pv:01",
+              "resource": {
+                "resource_id": "resource:inverter:01",
+                "kind": "resource.inverter",
+                "anchor": {
+                  "class": "equipment",
+                  "basis": "operator_slot",
+                  "slot": "resource:inverter:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:76ce0a3b2213406db9013305a542018a7243ab90dcdf59c0adeb93f6ed4b986a",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f469c435d60162c1ed1a8ed0ad2bb1494a351f148a8f6b1f67bb70393c77ae52",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
               "depth": 0,
-              "kind": "resource.inverter",
-              "resource_id": "resource:inverter:01",
+              "asset_id": "asset:pv:01",
               "planes": [
                 "physical"
               ]
             },
             {
-              "asset_id": "asset:pv:01",
+              "resource": {
+                "resource_id": "resource:input:01",
+                "kind": "resource.dc_input",
+                "anchor": {
+                  "class": "component",
+                  "basis": "operator_slot",
+                  "slot": "resource:input:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f7897b95c8d0e3ee41ea06be7b1c9695ca5a7d7609d2bc306bd47efb7b461ca0",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:input:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:435787faf2300a5cf8326c937250429a17563ae36e56040e578be4f7350a5327",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
               "depth": 1,
-              "kind": "resource.dc_input",
-              "resource_id": "resource:input:01",
+              "asset_id": "asset:pv:01",
               "planes": [
                 "physical"
               ]
@@ -15592,9 +15638,8 @@
           ],
           "relations": [
             {
-              "coherence": "coherent",
+              "asset_id": "asset:pv:01",
               "definition": {
-                "id": "pv.relation.inverter_input",
                 "owner": {
                   "kind": "pack",
                   "pack": {
@@ -15602,12 +15647,16 @@
                     "version": "1.0.0"
                   }
                 },
+                "id": "pv.relation.inverter_input",
                 "version": "1.0.0"
               },
               "from": "resource:inverter:01",
-              "in_plane": true,
+              "to": "resource:input:01",
               "state": "qualified",
-              "to": "resource:input:01"
+              "coherence": "coherent",
+              "in_plane": true,
+              "core_type": "contains",
+              "orientation": "as_core"
             }
           ],
           "pages": [
@@ -15616,25 +15665,58 @@
               "lens": "lens.equipment_composition",
               "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
               "cut": {
-                "completeness": "complete",
                 "cut_id": "sha256:86370fc807f91001f712805200ca71fd707bf148d730ac695b684d7d01387aaf",
+                "completeness": "complete",
                 "members": [
                   {
                     "asset_id": "asset:pv:01",
                     "snapshot_id": "sha256:8259ce8f6f99bcbe340f8b602d7d870f1c7e0032ae912286e2d5cbcdb87e15d8"
                   }
-                ],
-                "not_included": []
+                ]
               },
               "entry": {
-                "kind": "lens_roots"
+                "kind": "lens_roots",
+                "lens": "lens.equipment_composition"
               },
               "resources": [
                 {
-                  "asset_id": "asset:pv:01",
+                  "resource": {
+                    "resource_id": "resource:inverter:01",
+                    "kind": "resource.inverter",
+                    "anchor": {
+                      "class": "equipment",
+                      "basis": "operator_slot",
+                      "slot": "resource:inverter:01",
+                      "evidence": [
+                        {
+                          "owner": "helianthus.example",
+                          "kind": "evidence.synthetic",
+                          "digest": "sha256:76ce0a3b2213406db9013305a542018a7243ab90dcdf59c0adeb93f6ed4b986a",
+                          "contract": "helianthus.example.evidence/v1",
+                          "access": "public",
+                          "redaction": "none"
+                        }
+                      ]
+                    },
+                    "state": "current",
+                    "origin": {
+                      "origin_id": "origin:operator:resource:inverter:01",
+                      "kind": "operator",
+                      "evidence": [
+                        {
+                          "owner": "helianthus.example",
+                          "kind": "evidence.synthetic",
+                          "digest": "sha256:f469c435d60162c1ed1a8ed0ad2bb1494a351f148a8f6b1f67bb70393c77ae52",
+                          "contract": "helianthus.example.evidence/v1",
+                          "access": "public",
+                          "redaction": "none"
+                        }
+                      ]
+                    },
+                    "revision": "1"
+                  },
                   "depth": 0,
-                  "kind": "resource.inverter",
-                  "resource_id": "resource:inverter:01",
+                  "asset_id": "asset:pv:01",
                   "planes": [
                     "physical"
                   ]
@@ -15642,9 +15724,8 @@
               ],
               "relations": [
                 {
-                  "coherence": "coherent",
+                  "asset_id": "asset:pv:01",
                   "definition": {
-                    "id": "pv.relation.inverter_input",
                     "owner": {
                       "kind": "pack",
                       "pack": {
@@ -15652,40 +15733,77 @@
                         "version": "1.0.0"
                       }
                     },
+                    "id": "pv.relation.inverter_input",
                     "version": "1.0.0"
                   },
                   "from": "resource:inverter:01",
-                  "in_plane": true,
+                  "to": "resource:input:01",
                   "state": "qualified",
-                  "to": "resource:input:01"
+                  "coherence": "coherent",
+                  "in_plane": true,
+                  "core_type": "contains",
+                  "orientation": "as_core"
                 }
               ],
-              "next_page": "{\"cut_id\":\"sha256:86370fc807f91001f712805200ca71fd707bf148d730ac695b684d7d01387aaf\",\"request_digest\":\"sha256:f3f2f8db222dbe3ffce7f4dba2f88ac89f9a2dab73ab9fac25440ee239cce29a\"}"
+              "next_page": "pt1.eyJjdXJzb3IiOjEsImN1dF9pZCI6InNoYTI1Njo4NjM3MGZjODA3ZjkxMDAxZjcxMjgwNTIwMGNhNzFmZDcwN2JmMTQ4ZDczMGFjNjk1YjY4NGQ3ZDAxMzg3YWFmIiwicmVxdWVzdCI6InNoYTI1NjpiN2M4MTM5YWFkODE1Y2NjMDUzMjU4Zjc5OGQ5NGY1YTc1MWI3ODMxNTk0MzNhYWNlMDI2NWJkZDNhMmEyNmI4In0"
             },
             {
               "contract": "helianthus.semantic.lens-result/v1",
               "lens": "lens.equipment_composition",
               "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
               "cut": {
-                "completeness": "complete",
                 "cut_id": "sha256:86370fc807f91001f712805200ca71fd707bf148d730ac695b684d7d01387aaf",
+                "completeness": "complete",
                 "members": [
                   {
                     "asset_id": "asset:pv:01",
                     "snapshot_id": "sha256:8259ce8f6f99bcbe340f8b602d7d870f1c7e0032ae912286e2d5cbcdb87e15d8"
                   }
-                ],
-                "not_included": []
+                ]
               },
               "entry": {
-                "kind": "lens_roots"
+                "kind": "lens_roots",
+                "lens": "lens.equipment_composition"
               },
               "resources": [
                 {
-                  "asset_id": "asset:pv:01",
+                  "resource": {
+                    "resource_id": "resource:input:01",
+                    "kind": "resource.dc_input",
+                    "anchor": {
+                      "class": "component",
+                      "basis": "operator_slot",
+                      "slot": "resource:input:01",
+                      "evidence": [
+                        {
+                          "owner": "helianthus.example",
+                          "kind": "evidence.synthetic",
+                          "digest": "sha256:f7897b95c8d0e3ee41ea06be7b1c9695ca5a7d7609d2bc306bd47efb7b461ca0",
+                          "contract": "helianthus.example.evidence/v1",
+                          "access": "public",
+                          "redaction": "none"
+                        }
+                      ]
+                    },
+                    "state": "current",
+                    "origin": {
+                      "origin_id": "origin:operator:resource:input:01",
+                      "kind": "operator",
+                      "evidence": [
+                        {
+                          "owner": "helianthus.example",
+                          "kind": "evidence.synthetic",
+                          "digest": "sha256:435787faf2300a5cf8326c937250429a17563ae36e56040e578be4f7350a5327",
+                          "contract": "helianthus.example.evidence/v1",
+                          "access": "public",
+                          "redaction": "none"
+                        }
+                      ]
+                    },
+                    "revision": "1"
+                  },
                   "depth": 1,
-                  "kind": "resource.dc_input",
-                  "resource_id": "resource:input:01",
+                  "asset_id": "asset:pv:01",
                   "planes": [
                     "physical"
                   ]
@@ -15917,8 +16035,8 @@
           "lens": "lens.energy_flow",
           "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
           "cut": {
-            "completeness": "partial",
             "cut_id": "sha256:b2ea0ce7c97978d74df536247f180e412733d6f0ff3af065992e9ff593be3c57",
+            "completeness": "partial",
             "members": [
               {
                 "asset_id": "asset:pv:01",
@@ -15933,23 +16051,90 @@
             ]
           },
           "entry": {
-            "kind": "lens_roots"
+            "kind": "lens_roots",
+            "lens": "lens.energy_flow"
           },
           "resources": [
             {
-              "asset_id": "asset:pv:01",
+              "resource": {
+                "resource_id": "resource:pv-system:01",
+                "kind": "resource.pv_system",
+                "anchor": {
+                  "class": "function",
+                  "basis": "operator_slot",
+                  "slot": "resource:pv-system:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:430795bfa017c1266886fc06a3d7f8ee5ba6ab581ca4ec1b025758a02ee3bbf6",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:pv-system:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:13745c79707c5701affb1c398651aed409f4f17c57e7aa85f7204d6b04121198",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
               "depth": 0,
-              "kind": "resource.pv_system",
-              "resource_id": "resource:pv-system:01",
+              "asset_id": "asset:pv:01",
               "planes": [
                 "energy"
               ]
             },
             {
-              "asset_id": "asset:pv:01",
+              "resource": {
+                "resource_id": "resource:inverter:01",
+                "kind": "resource.inverter",
+                "anchor": {
+                  "class": "equipment",
+                  "basis": "operator_slot",
+                  "slot": "resource:inverter:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:76ce0a3b2213406db9013305a542018a7243ab90dcdf59c0adeb93f6ed4b986a",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f469c435d60162c1ed1a8ed0ad2bb1494a351f148a8f6b1f67bb70393c77ae52",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
               "depth": 1,
-              "kind": "resource.inverter",
-              "resource_id": "resource:inverter:01",
+              "asset_id": "asset:pv:01",
               "planes": [
                 "energy"
               ]
@@ -15957,9 +16142,8 @@
           ],
           "relations": [
             {
-              "coherence": "coherent",
+              "asset_id": "asset:pv:01",
               "definition": {
-                "id": "pv.relation.system_inverter",
                 "owner": {
                   "kind": "pack",
                   "pack": {
@@ -15967,12 +16151,16 @@
                     "version": "1.0.0"
                   }
                 },
+                "id": "pv.relation.system_inverter",
                 "version": "1.0.0"
               },
               "from": "resource:pv-system:01",
-              "in_plane": true,
+              "to": "resource:inverter:01",
               "state": "qualified",
-              "to": "resource:inverter:01"
+              "coherence": "coherent",
+              "in_plane": true,
+              "core_type": "groups",
+              "orientation": "as_core"
             }
           ]
         },
@@ -16315,7 +16503,7 @@
           "direction": "both",
           "entry": {
             "kind": "resource",
-            "resource_id": "resource:pv-system:01"
+            "resource": "resource:pv-system:01"
           },
           "planes": [
             "energy"
@@ -16424,41 +16612,6 @@
               {
                 "anchor": {
                   "basis": "operator_slot",
-                  "class": "component",
-                  "slot": "resource:phase:01",
-                  "evidence": [
-                    {
-                      "owner": "helianthus.example",
-                      "kind": "evidence.synthetic",
-                      "digest": "sha256:2b7c8b62db02bdb9adb24e1e43d962f0cace08150bbeaabbed4f941d60c79f49",
-                      "contract": "helianthus.example.evidence/v1",
-                      "access": "public",
-                      "redaction": "none"
-                    }
-                  ]
-                },
-                "kind": "resource.phase",
-                "resource_id": "resource:phase:01",
-                "state": "current",
-                "origin": {
-                  "origin_id": "origin:operator:resource:phase:01",
-                  "kind": "operator",
-                  "evidence": [
-                    {
-                      "owner": "helianthus.example",
-                      "kind": "evidence.synthetic",
-                      "digest": "sha256:7212e1d377bfecb01c4ca0146affac9aaf6b3c3bf88fc900a7bf2c15a8d4ad28",
-                      "contract": "helianthus.example.evidence/v1",
-                      "access": "public",
-                      "redaction": "none"
-                    }
-                  ]
-                },
-                "revision": "1"
-              },
-              {
-                "anchor": {
-                  "basis": "operator_slot",
                   "class": "function",
                   "slot": "resource:pv-system:01",
                   "evidence": [
@@ -16490,93 +16643,44 @@
                   ]
                 },
                 "revision": "1"
+              },
+              {
+                "anchor": {
+                  "basis": "operator_slot",
+                  "class": "component",
+                  "slot": "resource:storage-interface:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:2b7c8b62db02bdb9adb24e1e43d962f0cace08150bbeaabbed4f941d60c79f49",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "kind": "resource.storage_interface",
+                "resource_id": "resource:storage-interface:01",
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:storage-interface:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:7212e1d377bfecb01c4ca0146affac9aaf6b3c3bf88fc900a7bf2c15a8d4ad28",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               }
             ],
             "relations": [
-              {
-                "definition": {
-                  "id": "pv.relation.inverter_phase",
-                  "owner": {
-                    "kind": "pack",
-                    "pack": {
-                      "id": "helianthus.pack.pv",
-                      "version": "1.0.0"
-                    }
-                  },
-                  "version": "1.0.0"
-                },
-                "from": "resource:inverter:01",
-                "state": "qualified",
-                "to": "resource:phase:01",
-                "basis_class": "configuration",
-                "basis": [
-                  {
-                    "owner": "helianthus.example",
-                    "kind": "evidence.synthetic",
-                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
-                    "contract": "helianthus.example.evidence/v1",
-                    "access": "public",
-                    "redaction": "none"
-                  }
-                ],
-                "origin": {
-                  "origin_id": "origin:operator:relation",
-                  "kind": "operator",
-                  "evidence": [
-                    {
-                      "owner": "helianthus.example",
-                      "kind": "evidence.synthetic",
-                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
-                      "contract": "helianthus.example.evidence/v1",
-                      "access": "public",
-                      "redaction": "none"
-                    }
-                  ]
-                },
-                "revision": "1"
-              },
-              {
-                "definition": {
-                  "id": "pv.relation.inverter_phase",
-                  "owner": {
-                    "kind": "pack",
-                    "pack": {
-                      "id": "helianthus.pack.pv",
-                      "version": "1.0.0"
-                    }
-                  },
-                  "version": "1.0.0"
-                },
-                "from": "resource:inverter:02",
-                "state": "qualified",
-                "to": "resource:phase:01",
-                "basis_class": "configuration",
-                "basis": [
-                  {
-                    "owner": "helianthus.example",
-                    "kind": "evidence.synthetic",
-                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
-                    "contract": "helianthus.example.evidence/v1",
-                    "access": "public",
-                    "redaction": "none"
-                  }
-                ],
-                "origin": {
-                  "origin_id": "origin:operator:relation",
-                  "kind": "operator",
-                  "evidence": [
-                    {
-                      "owner": "helianthus.example",
-                      "kind": "evidence.synthetic",
-                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
-                      "contract": "helianthus.example.evidence/v1",
-                      "access": "public",
-                      "redaction": "none"
-                    }
-                  ]
-                },
-                "revision": "1"
-              },
               {
                 "definition": {
                   "id": "pv.relation.system_inverter",
@@ -16660,63 +16764,157 @@
                   ]
                 },
                 "revision": "1"
+              },
+              {
+                "definition": {
+                  "owner": {
+                    "kind": "core",
+                    "contract": "helianthus.semantic.kernel/v1"
+                  },
+                  "id": "relation.storage_coupling",
+                  "version": "1.0.0"
+                },
+                "from": "resource:inverter:01",
+                "to": "resource:storage-interface:01",
+                "state": "qualified",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:0e050625d6341b1346d805210a6fd28d734575c2248abd1a619e2265f0cbe0ad",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:storage-coupling",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:bb089f317fd36876e6047ef2bd10e8ecfa0596ab39d90962df35cc9945be945c",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              {
+                "definition": {
+                  "owner": {
+                    "kind": "core",
+                    "contract": "helianthus.semantic.kernel/v1"
+                  },
+                  "id": "relation.storage_coupling",
+                  "version": "1.0.0"
+                },
+                "from": "resource:inverter:02",
+                "to": "resource:storage-interface:01",
+                "state": "qualified",
+                "basis_class": "configuration",
+                "basis": [
+                  {
+                    "owner": "helianthus.example",
+                    "kind": "evidence.synthetic",
+                    "digest": "sha256:0e050625d6341b1346d805210a6fd28d734575c2248abd1a619e2265f0cbe0ad",
+                    "contract": "helianthus.example.evidence/v1",
+                    "access": "public",
+                    "redaction": "none"
+                  }
+                ],
+                "origin": {
+                  "origin_id": "origin:operator:storage-coupling",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:bb089f317fd36876e6047ef2bd10e8ecfa0596ab39d90962df35cc9945be945c",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
               }
             ],
-            "snapshot_id": "sha256:c3d18253e641062342c2572e848beaf98af67562bfd0a703f604659e4f4f6f8b"
+            "snapshot_id": "sha256:aa741ef8cd2f9b43efdb74bab53efbf02c847a44d5f8584316347a8474864c7b"
           }
         ]
       },
       "expect": {
         "assertions": [
-          "The shared phase appears once, at the smallest depth of the two paths."
+          "The shared storage interface appears once, at the smallest depth of the two paths."
         ],
         "read": {
-          "cut": {
-            "completeness": "complete",
-            "cut_id": "sha256:7cac86b4767f488aa0e4ea99b93c45da237e36cf3b85980a0e25e3900ea4c73e",
-            "members": [
-              {
-                "asset_id": "asset:pv:01",
-                "snapshot_id": "sha256:c3d18253e641062342c2572e848beaf98af67562bfd0a703f604659e4f4f6f8b"
-              }
-            ],
-            "not_included": []
-          },
+          "cut_id": "sha256:a4b08e55ab98bd52043d107ff752612e449f97e01d01a8e51658fccc3b05e5f0",
+          "completeness": "complete",
+          "members": [
+            {
+              "asset_id": "asset:pv:01",
+              "snapshot_id": "sha256:aa741ef8cd2f9b43efdb74bab53efbf02c847a44d5f8584316347a8474864c7b"
+            }
+          ],
+          "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
           "entry": {
             "kind": "resource",
-            "resource_id": "resource:pv-system:01"
+            "resource": "resource:pv-system:01"
           },
           "resources": [
             {
+              "resource_id": "resource:pv-system:01",
+              "kind": "resource.pv_system",
               "asset_id": "asset:pv:01",
               "depth": 0,
-              "kind": "resource.pv_system",
-              "resource_id": "resource:pv-system:01"
+              "planes": [
+                "physical",
+                "energy",
+                "control"
+              ]
             },
             {
+              "resource_id": "resource:inverter:01",
+              "kind": "resource.inverter",
               "asset_id": "asset:pv:01",
               "depth": 1,
-              "kind": "resource.inverter",
-              "resource_id": "resource:inverter:01"
+              "planes": [
+                "physical",
+                "energy",
+                "control"
+              ]
             },
             {
+              "resource_id": "resource:inverter:02",
+              "kind": "resource.inverter",
               "asset_id": "asset:pv:01",
               "depth": 1,
-              "kind": "resource.inverter",
-              "resource_id": "resource:inverter:02"
+              "planes": [
+                "physical",
+                "energy",
+                "control"
+              ]
             },
             {
+              "resource_id": "resource:storage-interface:01",
+              "kind": "resource.storage_interface",
               "asset_id": "asset:pv:01",
               "depth": 2,
-              "kind": "resource.phase",
-              "resource_id": "resource:phase:01"
+              "planes": [
+                "physical",
+                "energy"
+              ]
             }
           ],
           "relations": [
             {
-              "coherence": "coherent",
+              "asset_id": "asset:pv:01",
               "definition": {
-                "id": "pv.relation.inverter_phase",
                 "owner": {
                   "kind": "pack",
                   "pack": {
@@ -16724,86 +16922,67 @@
                     "version": "1.0.0"
                   }
                 },
+                "id": "pv.relation.system_inverter",
+                "version": "1.0.0"
+              },
+              "from": "resource:pv-system:01",
+              "to": "resource:inverter:01",
+              "state": "qualified",
+              "coherence": "coherent"
+            },
+            {
+              "asset_id": "asset:pv:01",
+              "definition": {
+                "owner": {
+                  "kind": "pack",
+                  "pack": {
+                    "id": "helianthus.pack.pv",
+                    "version": "1.0.0"
+                  }
+                },
+                "id": "pv.relation.system_inverter",
+                "version": "1.0.0"
+              },
+              "from": "resource:pv-system:01",
+              "to": "resource:inverter:02",
+              "state": "qualified",
+              "coherence": "coherent"
+            },
+            {
+              "asset_id": "asset:pv:01",
+              "definition": {
+                "owner": {
+                  "kind": "core",
+                  "contract": "helianthus.semantic.kernel/v1"
+                },
+                "id": "relation.storage_coupling",
                 "version": "1.0.0"
               },
               "from": "resource:inverter:01",
-              "in_plane": true,
+              "to": "resource:storage-interface:01",
               "state": "qualified",
-              "to": "resource:phase:01"
+              "coherence": "coherent"
             },
             {
-              "coherence": "coherent",
+              "asset_id": "asset:pv:01",
               "definition": {
-                "id": "pv.relation.inverter_phase",
                 "owner": {
-                  "kind": "pack",
-                  "pack": {
-                    "id": "helianthus.pack.pv",
-                    "version": "1.0.0"
-                  }
+                  "kind": "core",
+                  "contract": "helianthus.semantic.kernel/v1"
                 },
+                "id": "relation.storage_coupling",
                 "version": "1.0.0"
               },
               "from": "resource:inverter:02",
-              "in_plane": true,
+              "to": "resource:storage-interface:01",
               "state": "qualified",
-              "to": "resource:phase:01"
-            },
-            {
-              "coherence": "coherent",
-              "definition": {
-                "id": "pv.relation.system_inverter",
-                "owner": {
-                  "kind": "pack",
-                  "pack": {
-                    "id": "helianthus.pack.pv",
-                    "version": "1.0.0"
-                  }
-                },
-                "version": "1.0.0"
-              },
-              "from": "resource:pv-system:01",
-              "in_plane": true,
-              "state": "qualified",
-              "to": "resource:inverter:01"
-            },
-            {
-              "coherence": "coherent",
-              "definition": {
-                "id": "pv.relation.system_inverter",
-                "owner": {
-                  "kind": "pack",
-                  "pack": {
-                    "id": "helianthus.pack.pv",
-                    "version": "1.0.0"
-                  }
-                },
-                "version": "1.0.0"
-              },
-              "from": "resource:pv-system:01",
-              "in_plane": true,
-              "state": "qualified",
-              "to": "resource:inverter:02"
+              "coherence": "coherent"
             }
           ]
         },
         "result": "accept"
       },
       "definitions": [
-        {
-          "disposition": "member",
-          "ref": {
-            "id": "pv.relation.inverter_phase",
-            "owner": {
-              "kind": "pack",
-              "pack": {
-                "id": "helianthus.pack.pv",
-                "version": "1.0.0"
-              }
-            },
-            "version": "1.0.0"
-          }
-        },
         {
           "disposition": "member",
           "ref": {
@@ -16825,6 +17004,17 @@
               "kind": "core",
               "contract": "helianthus.semantic.kernel/v1"
             },
+            "id": "relation.storage_coupling",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "disposition": "member",
+          "ref": {
+            "owner": {
+              "kind": "core",
+              "contract": "helianthus.semantic.kernel/v1"
+            },
             "id": "resource.inverter",
             "version": "1.0.0"
           }
@@ -16836,7 +17026,7 @@
               "kind": "core",
               "contract": "helianthus.semantic.kernel/v1"
             },
-            "id": "resource.phase",
+            "id": "resource.pv_system",
             "version": "1.0.0"
           }
         },
@@ -16847,7 +17037,7 @@
               "kind": "core",
               "contract": "helianthus.semantic.kernel/v1"
             },
-            "id": "resource.pv_system",
+            "id": "resource.storage_interface",
             "version": "1.0.0"
           }
         }
@@ -16869,7 +17059,7 @@
           "direction": "outgoing",
           "entry": {
             "kind": "resource",
-            "resource_id": "resource:pv-system:01"
+            "resource": "resource:pv-system:01"
           },
           "planes": [
             "energy"
@@ -17106,40 +17296,47 @@
           "The frontier holds the inverter with depth_limit and one instance not followed."
         ],
         "read": {
-          "cut": {
-            "completeness": "complete",
-            "cut_id": "sha256:6a333279ea7ca95b24fc9768fa8987399606d331fd02b1c1c6c4817f06e9d8ec",
-            "members": [
-              {
-                "asset_id": "asset:pv:01",
-                "snapshot_id": "sha256:12b63ccdc526557febebe164b548dde0f6be80af413ccc27bba801c6375e13e4"
-              }
-            ],
-            "not_included": []
-          },
+          "cut_id": "sha256:6a333279ea7ca95b24fc9768fa8987399606d331fd02b1c1c6c4817f06e9d8ec",
+          "completeness": "complete",
+          "members": [
+            {
+              "asset_id": "asset:pv:01",
+              "snapshot_id": "sha256:12b63ccdc526557febebe164b548dde0f6be80af413ccc27bba801c6375e13e4"
+            }
+          ],
+          "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
           "entry": {
             "kind": "resource",
-            "resource_id": "resource:pv-system:01"
+            "resource": "resource:pv-system:01"
           },
           "resources": [
             {
+              "resource_id": "resource:pv-system:01",
+              "kind": "resource.pv_system",
               "asset_id": "asset:pv:01",
               "depth": 0,
-              "kind": "resource.pv_system",
-              "resource_id": "resource:pv-system:01"
+              "planes": [
+                "physical",
+                "energy",
+                "control"
+              ]
             },
             {
+              "resource_id": "resource:inverter:01",
+              "kind": "resource.inverter",
               "asset_id": "asset:pv:01",
               "depth": 1,
-              "kind": "resource.inverter",
-              "resource_id": "resource:inverter:01"
+              "planes": [
+                "physical",
+                "energy",
+                "control"
+              ]
             }
           ],
           "relations": [
             {
-              "coherence": "coherent",
+              "asset_id": "asset:pv:01",
               "definition": {
-                "id": "pv.relation.system_inverter",
                 "owner": {
                   "kind": "pack",
                   "pack": {
@@ -17147,21 +17344,20 @@
                     "version": "1.0.0"
                   }
                 },
+                "id": "pv.relation.system_inverter",
                 "version": "1.0.0"
               },
               "from": "resource:pv-system:01",
-              "in_plane": true,
+              "to": "resource:inverter:01",
               "state": "qualified",
-              "to": "resource:inverter:01"
+              "coherence": "coherent"
             }
           ],
           "frontier": [
             {
-              "kind": "depth_limit",
-              "not_followed": 1,
-              "subject": {
-                "resource_id": "resource:inverter:01"
-              }
+              "resource_id": "resource:inverter:01",
+              "reason": "depth_limit",
+              "not_followed": 1
             }
           ]
         },
@@ -91364,7 +91560,7 @@
           "direction": "outgoing",
           "entry": {
             "kind": "resource",
-            "resource_id": "resource:pv-system:01"
+            "resource": "resource:pv-system:01"
           },
           "planes": [
             "diagnostic"
@@ -92268,44 +92464,143 @@
           "lens": "lens.equipment_composition",
           "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
           "cut": {
-            "completeness": "complete",
             "cut_id": "sha256:c90bf71cf944ad66798884195099f5ac8b1ac98e2f6174f17d0cedc4833a0641",
+            "completeness": "complete",
             "members": [
               {
                 "asset_id": "asset:pv:01",
                 "snapshot_id": "sha256:2d73a21d352976fe60bf63bc769e8a00c753193b656e84d04037ec50ab3d6328"
               }
-            ],
-            "not_included": []
+            ]
           },
           "entry": {
-            "kind": "lens_roots"
+            "kind": "lens_roots",
+            "lens": "lens.equipment_composition"
           },
           "resources": [
             {
-              "asset_id": "asset:pv:01",
+              "resource": {
+                "resource_id": "resource:inverter:01",
+                "kind": "resource.inverter",
+                "anchor": {
+                  "class": "equipment",
+                  "basis": "operator_slot",
+                  "slot": "resource:inverter:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:76ce0a3b2213406db9013305a542018a7243ab90dcdf59c0adeb93f6ed4b986a",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f469c435d60162c1ed1a8ed0ad2bb1494a351f148a8f6b1f67bb70393c77ae52",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
               "depth": 0,
-              "kind": "resource.inverter",
-              "resource_id": "resource:inverter:01",
+              "asset_id": "asset:pv:01",
               "planes": [
                 "physical",
                 "diagnostic"
               ]
             },
             {
-              "asset_id": "asset:pv:01",
+              "resource": {
+                "resource_id": "resource:input:01",
+                "kind": "resource.dc_input",
+                "anchor": {
+                  "class": "component",
+                  "basis": "operator_slot",
+                  "slot": "resource:input:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f7897b95c8d0e3ee41ea06be7b1c9695ca5a7d7609d2bc306bd47efb7b461ca0",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:input:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:435787faf2300a5cf8326c937250429a17563ae36e56040e578be4f7350a5327",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
               "depth": 1,
-              "kind": "resource.dc_input",
-              "resource_id": "resource:input:01",
+              "asset_id": "asset:pv:01",
               "planes": [
                 "physical"
               ]
             },
             {
-              "asset_id": "asset:pv:01",
+              "resource": {
+                "resource_id": "resource:input:02",
+                "kind": "resource.dc_input",
+                "anchor": {
+                  "class": "component",
+                  "basis": "operator_slot",
+                  "slot": "resource:input:02",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:da2fdc3e59f562b0de5718bfcd902aba43613ce6d346c3bd2128e3ae20715413",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:input:02",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:1c0b5611b7aa143d77885340dc24badd5b5fdfd7eeafcb57d73809d1a56ccb4b",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
               "depth": 1,
-              "kind": "resource.dc_input",
-              "resource_id": "resource:input:02",
+              "asset_id": "asset:pv:01",
               "planes": [
                 "physical"
               ]
@@ -92313,9 +92608,8 @@
           ],
           "relations": [
             {
-              "coherence": "coherent",
+              "asset_id": "asset:pv:01",
               "definition": {
-                "id": "pv.relation.inverter_input",
                 "owner": {
                   "kind": "pack",
                   "pack": {
@@ -92323,17 +92617,20 @@
                     "version": "1.0.0"
                   }
                 },
+                "id": "pv.relation.inverter_input",
                 "version": "1.0.0"
               },
               "from": "resource:inverter:01",
-              "in_plane": true,
+              "to": "resource:input:01",
               "state": "qualified",
-              "to": "resource:input:01"
+              "coherence": "coherent",
+              "in_plane": true,
+              "core_type": "contains",
+              "orientation": "as_core"
             },
             {
-              "coherence": "coherent",
+              "asset_id": "asset:pv:01",
               "definition": {
-                "id": "pv.relation.inverter_input",
                 "owner": {
                   "kind": "pack",
                   "pack": {
@@ -92341,20 +92638,51 @@
                     "version": "1.0.0"
                   }
                 },
+                "id": "pv.relation.inverter_input",
                 "version": "1.0.0"
               },
               "from": "resource:inverter:01",
-              "in_plane": true,
+              "to": "resource:input:02",
               "state": "qualified",
-              "to": "resource:input:02"
+              "coherence": "coherent",
+              "in_plane": true,
+              "core_type": "contains",
+              "orientation": "as_core"
             }
           ],
           "facts": [
             {
+              "asset_id": "asset:pv:01",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.pv",
+                  "version": "1.0.0"
+                },
+                "id": "pv.status.fault",
+                "version": "1.0.0"
+              },
+              "key": {
+                "pack_id": "helianthus.pack.pv",
+                "pack_version": "1.0.0",
+                "fact_id": "pv.status.fault",
+                "dimensions": [
+                  {
+                    "id": "pv.dimension.inverter",
+                    "value": {
+                      "kind": "text",
+                      "text": "resource:inverter:01"
+                    }
+                  }
+                ]
+              },
+              "subject": "resource:inverter:01",
               "candidates": [
                 {
                   "candidate_id": "candidate:pv.status.fault:resource:inverter:01",
                   "key": {
+                    "pack_id": "helianthus.pack.pv",
+                    "pack_version": "1.0.0",
+                    "fact_id": "pv.status.fault",
                     "dimensions": [
                       {
                         "id": "pv.dimension.inverter",
@@ -92363,19 +92691,7 @@
                           "text": "resource:inverter:01"
                         }
                       }
-                    ],
-                    "fact_id": "pv.status.fault",
-                    "pack_id": "helianthus.pack.pv",
-                    "pack_version": "1.0.0"
-                  },
-                  "quality": {
-                    "availability": "available",
-                    "freshness": "fresh",
-                    "validity": "good",
-                    "assertion": "observed",
-                    "qualification": "qualified",
-                    "promotion": "promoted",
-                    "reasons": []
+                    ]
                   },
                   "value": {
                     "kind": "symbol",
@@ -92384,6 +92700,15 @@
                       "token": "clear",
                       "known": true
                     }
+                  },
+                  "quality": {
+                    "assertion": "observed",
+                    "qualification": "qualified",
+                    "promotion": "promoted",
+                    "validity": "good",
+                    "availability": "available",
+                    "freshness": "fresh",
+                    "reasons": []
                   },
                   "times": {
                     "received_at": {
@@ -92445,7 +92770,33 @@
                   "revision": "1"
                 }
               ],
+              "conflicts": [],
+              "revision": "1",
+              "evaluation": [
+                {
+                  "candidate_id": "candidate:pv.status.fault:resource:inverter:01",
+                  "candidate_revision": "1",
+                  "freshness": "fresh",
+                  "effective_availability": "available"
+                }
+              ],
+              "aggregation": "not_applicable",
+              "direction": "not_applicable"
+            },
+            {
+              "asset_id": "asset:pv:01",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.pv",
+                  "version": "1.0.0"
+                },
+                "id": "pv.status.operating",
+                "version": "1.0.0"
+              },
               "key": {
+                "pack_id": "helianthus.pack.pv",
+                "pack_version": "1.0.0",
+                "fact_id": "pv.status.operating",
                 "dimensions": [
                   {
                     "id": "pv.dimension.inverter",
@@ -92454,20 +92805,16 @@
                       "text": "resource:inverter:01"
                     }
                   }
-                ],
-                "fact_id": "pv.status.fault",
-                "pack_id": "helianthus.pack.pv",
-                "pack_version": "1.0.0"
+                ]
               },
-              "asset_id": "asset:pv:01",
-              "conflicts": [],
-              "revision": "1"
-            },
-            {
+              "subject": "resource:inverter:01",
               "candidates": [
                 {
                   "candidate_id": "candidate:pv.status.operating:resource:inverter:01",
                   "key": {
+                    "pack_id": "helianthus.pack.pv",
+                    "pack_version": "1.0.0",
+                    "fact_id": "pv.status.operating",
                     "dimensions": [
                       {
                         "id": "pv.dimension.inverter",
@@ -92476,19 +92823,7 @@
                           "text": "resource:inverter:01"
                         }
                       }
-                    ],
-                    "fact_id": "pv.status.operating",
-                    "pack_id": "helianthus.pack.pv",
-                    "pack_version": "1.0.0"
-                  },
-                  "quality": {
-                    "availability": "available",
-                    "freshness": "fresh",
-                    "validity": "good",
-                    "assertion": "observed",
-                    "qualification": "qualified",
-                    "promotion": "promoted",
-                    "reasons": []
+                    ]
                   },
                   "value": {
                     "kind": "symbol",
@@ -92497,6 +92832,15 @@
                       "token": "generating",
                       "known": true
                     }
+                  },
+                  "quality": {
+                    "assertion": "observed",
+                    "qualification": "qualified",
+                    "promotion": "promoted",
+                    "validity": "good",
+                    "availability": "available",
+                    "freshness": "fresh",
+                    "reasons": []
                   },
                   "times": {
                     "received_at": {
@@ -92558,23 +92902,18 @@
                   "revision": "1"
                 }
               ],
-              "key": {
-                "dimensions": [
-                  {
-                    "id": "pv.dimension.inverter",
-                    "value": {
-                      "kind": "text",
-                      "text": "resource:inverter:01"
-                    }
-                  }
-                ],
-                "fact_id": "pv.status.operating",
-                "pack_id": "helianthus.pack.pv",
-                "pack_version": "1.0.0"
-              },
-              "asset_id": "asset:pv:01",
               "conflicts": [],
-              "revision": "1"
+              "revision": "1",
+              "evaluation": [
+                {
+                  "candidate_id": "candidate:pv.status.operating:resource:inverter:01",
+                  "candidate_revision": "1",
+                  "freshness": "fresh",
+                  "effective_availability": "available"
+                }
+              ],
+              "aggregation": "not_applicable",
+              "direction": "not_applicable"
             }
           ]
         },
@@ -92990,34 +93329,100 @@
           "lens": "lens.equipment_composition",
           "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
           "cut": {
-            "completeness": "complete",
             "cut_id": "sha256:b5a244354f5dc2dc424360ba8a246e5af5c39f7909e4c87a79b6db9ad666dcd9",
+            "completeness": "complete",
             "members": [
               {
                 "asset_id": "asset:pv:01",
                 "snapshot_id": "sha256:e656e9200e0f36109883ae8ddd34951629612ff580adf0355f2d38ecf67dbca0"
               }
-            ],
-            "not_included": []
+            ]
           },
           "entry": {
-            "kind": "lens_roots"
+            "kind": "lens_roots",
+            "lens": "lens.equipment_composition"
           },
           "resources": [
             {
-              "asset_id": "asset:pv:01",
+              "resource": {
+                "resource_id": "resource:inverter:01",
+                "kind": "resource.inverter",
+                "anchor": {
+                  "class": "equipment",
+                  "basis": "operator_slot",
+                  "slot": "resource:inverter:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:76ce0a3b2213406db9013305a542018a7243ab90dcdf59c0adeb93f6ed4b986a",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:inverter:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f469c435d60162c1ed1a8ed0ad2bb1494a351f148a8f6b1f67bb70393c77ae52",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
               "depth": 0,
-              "kind": "resource.inverter",
-              "resource_id": "resource:inverter:01",
+              "asset_id": "asset:pv:01",
               "planes": [
                 "physical"
               ]
             },
             {
-              "asset_id": "asset:pv:01",
+              "resource": {
+                "resource_id": "resource:input:01",
+                "kind": "resource.dc_input",
+                "anchor": {
+                  "class": "component",
+                  "basis": "operator_slot",
+                  "slot": "resource:input:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:f7897b95c8d0e3ee41ea06be7b1c9695ca5a7d7609d2bc306bd47efb7b461ca0",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:input:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:435787faf2300a5cf8326c937250429a17563ae36e56040e578be4f7350a5327",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
               "depth": 1,
-              "kind": "resource.dc_input",
-              "resource_id": "resource:input:01",
+              "asset_id": "asset:pv:01",
               "planes": [
                 "physical"
               ]
@@ -93025,9 +93430,8 @@
           ],
           "relations": [
             {
-              "coherence": "coherent",
+              "asset_id": "asset:pv:01",
               "definition": {
-                "id": "pv.relation.inverter_input",
                 "owner": {
                   "kind": "pack",
                   "pack": {
@@ -93035,35 +93439,20 @@
                     "version": "1.0.0"
                   }
                 },
+                "id": "pv.relation.inverter_input",
                 "version": "1.0.0"
               },
               "from": "resource:inverter:01",
-              "in_plane": true,
+              "to": "resource:input:01",
               "state": "qualified",
-              "to": "resource:input:01"
-            },
-            {
               "coherence": "coherent",
-              "definition": {
-                "id": "pv.relation.inverter_input",
-                "owner": {
-                  "kind": "pack",
-                  "pack": {
-                    "id": "helianthus.pack.pv",
-                    "version": "1.0.0"
-                  }
-                },
-                "version": "1.0.0"
-              },
-              "from": "resource:inverter:01",
-              "in_plane": false,
-              "state": "candidate",
-              "to": "resource:input:02"
+              "in_plane": true,
+              "core_type": "contains",
+              "orientation": "as_core"
             },
             {
-              "coherence": "conflict",
+              "asset_id": "asset:pv:01",
               "definition": {
-                "id": "pv.relation.inverter_phase",
                 "owner": {
                   "kind": "pack",
                   "pack": {
@@ -93071,12 +93460,37 @@
                     "version": "1.0.0"
                   }
                 },
+                "id": "pv.relation.inverter_input",
                 "version": "1.0.0"
               },
               "from": "resource:inverter:01",
+              "to": "resource:input:02",
+              "state": "candidate",
+              "coherence": "coherent",
               "in_plane": false,
+              "core_type": "contains",
+              "orientation": "as_core"
+            },
+            {
+              "asset_id": "asset:pv:01",
+              "definition": {
+                "owner": {
+                  "kind": "pack",
+                  "pack": {
+                    "id": "helianthus.pack.pv",
+                    "version": "1.0.0"
+                  }
+                },
+                "id": "pv.relation.inverter_phase",
+                "version": "1.0.0"
+              },
+              "from": "resource:inverter:01",
+              "to": "resource:phase:01",
               "state": "conflict",
-              "to": "resource:phase:01"
+              "coherence": "conflict",
+              "in_plane": false,
+              "core_type": "contains",
+              "orientation": "as_core"
             }
           ]
         },
@@ -95008,224 +95422,78 @@
       ],
       "prior_state": "catalog-registered-for-cut-assembly",
       "input": {
-        "request": {
-          "entry": {
-            "kind": "lens_roots"
-          },
-          "fact": {
-            "id": "pv.ac.power_factor",
-            "owner": {
-              "kind": "pack",
-              "pack": {
-                "id": "helianthus.pack.pv",
-                "version": "1.0.0"
-              }
-            },
-            "version": "1.0.0"
-          },
+        "lens_result": {
+          "contract": "helianthus.semantic.lens-result/v1",
           "lens": "lens.energy_flow",
-          "scope": "resource:pv-system:01"
-        },
-        "snapshots": [
-          {
-            "contract": "helianthus.semantic.kernel/v1",
-            "asset_id": "asset:pv:01",
-            "revisions": {
-              "semantic": "1",
-              "identity": "1",
-              "facts": "1",
-              "services": "1",
-              "capabilities": "1",
-              "structure": "1"
-            },
-            "evaluated_at": {
-              "unix_nanoseconds": "1000000000000",
-              "clock_id": "clock.utc",
-              "uncertainty_ns": "0"
-            },
-            "evaluate_monotonic": {
-              "clock_epoch_id": "clock-epoch:publication",
-              "nanoseconds": "1000"
-            },
-            "sources": [
+          "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
+          "cut": {
+            "cut_id": "sha256:8cc416bf93e453de1b13e14422cca19609a10b5fd109a8bd070ecd877af32c69",
+            "completeness": "complete",
+            "members": [
               {
-                "source_id": "source:asset:pv:01",
-                "source_epoch_id": "epoch:asset:pv:01",
-                "protocol_id": "protocol.synthetic.vector",
-                "profile_id": "profile.synthetic.vector",
-                "profile_version": "1",
-                "registry_evidence": {
-                  "owner": "helianthus.example",
-                  "kind": "evidence.synthetic",
-                  "digest": "sha256:5d14fcb1564524408ea11779b682c291a796166d54090fc5678794d4482f8e84",
-                  "contract": "helianthus.example.evidence/v1",
-                  "access": "public",
-                  "redaction": "none"
-                },
-                "started_at": {
-                  "unix_nanoseconds": "1000000000000",
-                  "clock_id": "clock.utc",
-                  "uncertainty_ns": "0"
-                },
-                "state": "current",
-                "revision": "1"
-              }
-            ],
-            "bindings": [
-              {
-                "binding_id": "binding:asset:pv:01",
                 "asset_id": "asset:pv:01",
-                "source_id": "source:asset:pv:01",
-                "source_epoch_id": "epoch:asset:pv:01",
-                "driver_generation": "1",
-                "native_resource": {
-                  "owner": "helianthus.example",
-                  "kind": "evidence.synthetic",
-                  "digest": "sha256:0c2b40172eed64f1e6e549bd268ffda5d7a60d5bfcd28399e2aa11a9e282d94d",
-                  "contract": "helianthus.example.evidence/v1",
-                  "access": "public",
-                  "redaction": "none"
-                },
-                "state": "current",
-                "revision": "1"
-              }
-            ],
-            "identity_links": [],
-            "facts": [
+                "snapshot_id": "sha256:5b910d94d5e3065c56c0f0cc7e60a5b6c4cce098ad6c4139e789eca7b52ba41b"
+              },
               {
-                "candidates": [
-                  {
-                    "candidate_id": "candidate:pv.ac.power_factor:resource:inverter:01",
-                    "key": {
-                      "dimensions": [
-                        {
-                          "id": "pv.dimension.inverter",
-                          "value": {
-                            "kind": "text",
-                            "text": "resource:inverter:01"
-                          }
-                        }
-                      ],
-                      "fact_id": "pv.ac.power_factor",
-                      "pack_id": "helianthus.pack.pv",
-                      "pack_version": "1.0.0"
-                    },
-                    "quality": {
-                      "availability": "available",
-                      "freshness": "fresh",
-                      "validity": "good",
-                      "assertion": "observed",
-                      "qualification": "qualified",
-                      "promotion": "promoted",
-                      "reasons": []
-                    },
-                    "value": {
-                      "kind": "quantity",
-                      "quantity": {
-                        "number": {
-                          "coefficient": "94",
-                          "exponent10": 0
-                        },
-                        "unit": "unit.ratio"
-                      }
-                    },
-                    "times": {
-                      "received_at": {
-                        "unix_nanoseconds": "1000000000000",
-                        "clock_id": "clock.utc",
-                        "uncertainty_ns": "0"
-                      },
-                      "receipt_monotonic": {
-                        "clock_epoch_id": "clock-epoch:publication",
-                        "nanoseconds": "1000"
-                      },
-                      "evaluated_at": {
-                        "unix_nanoseconds": "1000000000000",
-                        "clock_id": "clock.utc",
-                        "uncertainty_ns": "0"
-                      },
-                      "evaluate_monotonic": {
-                        "clock_epoch_id": "clock-epoch:publication",
-                        "nanoseconds": "1000"
-                      }
-                    },
-                    "freshness_policy": {
-                      "policy_id": "policy:synthetic",
-                      "version": "1.0.0",
-                      "fresh_for_ns": "30000000000",
-                      "retain_for_ns": "120000000000",
-                      "max_wall_uncertainty_ns": "1000000"
-                    },
-                    "binding_id": "binding:asset:pv:01",
-                    "source_epoch_id": "epoch:asset:pv:01",
-                    "driver_generation": "1",
-                    "origin": {
-                      "origin_id": "origin:native:candidate:pv.ac.power_factor:resource:inverter:01",
-                      "kind": "native_observation",
-                      "source_id": "source:asset:pv:01",
-                      "source_epoch_id": "epoch:asset:pv:01",
-                      "binding_id": "binding:asset:pv:01",
-                      "evidence": [
-                        {
-                          "owner": "helianthus.example",
-                          "kind": "evidence.synthetic",
-                          "digest": "sha256:f86967a8b713211af6d53b1a0b3148f52cb849681adb2c4960651d7640d1a8c3",
-                          "contract": "helianthus.example.evidence/v1",
-                          "access": "public",
-                          "redaction": "none"
-                        }
-                      ]
-                    },
-                    "evidence": [
-                      {
-                        "owner": "helianthus.example",
-                        "kind": "evidence.synthetic",
-                        "digest": "sha256:ff6e02f939dab926e919392d892b806aa0298f711744ff11cf7c0fc9a3378d42",
-                        "contract": "helianthus.example.evidence/v1",
-                        "access": "public",
-                        "redaction": "none"
-                      }
-                    ],
-                    "revision": "1"
-                  }
-                ],
-                "key": {
-                  "dimensions": [
-                    {
-                      "id": "pv.dimension.inverter",
-                      "value": {
-                        "kind": "text",
-                        "text": "resource:inverter:01"
-                      }
-                    }
-                  ],
-                  "fact_id": "pv.ac.power_factor",
-                  "pack_id": "helianthus.pack.pv",
-                  "pack_version": "1.0.0"
-                },
-                "asset_id": "asset:pv:01",
-                "conflicts": [],
-                "revision": "1"
+                "asset_id": "asset:pv:02",
+                "snapshot_id": "sha256:8c784a6a017bc0c8a45bc6b5c74e9369f9915559cf7ef2a0e6a93c4f309fe1a8"
               }
-            ],
-            "services": [],
-            "capabilities": [],
-            "fences": [],
-            "cursors": [
-              {
-                "source_id": "source:asset:pv:01",
-                "source_epoch_id": "epoch:asset:pv:01",
-                "driver_generation": "1",
-                "last_sequence": "1",
-                "last_batch_digest": "sha256:b00a18043d4ca283d2a14ee3dc5db682fd9968e529952b28c94ed3ecbfddedaf",
-                "fenced": false
-              }
-            ],
-            "resources": [
-              {
+            ]
+          },
+          "entry": {
+            "kind": "lens_roots",
+            "lens": "lens.energy_flow"
+          },
+          "resources": [
+            {
+              "resource": {
+                "resource_id": "resource:pv-system:01",
+                "kind": "resource.pv_system",
                 "anchor": {
+                  "class": "function",
                   "basis": "operator_slot",
+                  "slot": "resource:pv-system:01",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:430795bfa017c1266886fc06a3d7f8ee5ba6ab581ca4ec1b025758a02ee3bbf6",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:resource:pv-system:01",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:13745c79707c5701affb1c398651aed409f4f17c57e7aa85f7204d6b04121198",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
+              "depth": 0,
+              "asset_id": "asset:pv:01",
+              "planes": [
+                "energy"
+              ]
+            },
+            {
+              "resource": {
+                "resource_id": "resource:inverter:01",
+                "kind": "resource.inverter",
+                "anchor": {
                   "class": "equipment",
+                  "basis": "operator_slot",
                   "slot": "resource:inverter:01",
                   "evidence": [
                     {
@@ -95238,8 +95506,6 @@
                     }
                   ]
                 },
-                "kind": "resource.inverter",
-                "resource_id": "resource:inverter:01",
                 "state": "current",
                 "origin": {
                   "origin_id": "origin:operator:resource:inverter:01",
@@ -95257,329 +95523,19 @@
                 },
                 "revision": "1"
               },
-              {
+              "depth": 1,
+              "asset_id": "asset:pv:01",
+              "planes": [
+                "energy"
+              ]
+            },
+            {
+              "resource": {
+                "resource_id": "resource:inverter:02",
+                "kind": "resource.inverter",
                 "anchor": {
-                  "basis": "operator_slot",
-                  "class": "function",
-                  "slot": "resource:pv-system:01",
-                  "evidence": [
-                    {
-                      "owner": "helianthus.example",
-                      "kind": "evidence.synthetic",
-                      "digest": "sha256:430795bfa017c1266886fc06a3d7f8ee5ba6ab581ca4ec1b025758a02ee3bbf6",
-                      "contract": "helianthus.example.evidence/v1",
-                      "access": "public",
-                      "redaction": "none"
-                    }
-                  ]
-                },
-                "kind": "resource.pv_system",
-                "resource_id": "resource:pv-system:01",
-                "state": "current",
-                "origin": {
-                  "origin_id": "origin:operator:resource:pv-system:01",
-                  "kind": "operator",
-                  "evidence": [
-                    {
-                      "owner": "helianthus.example",
-                      "kind": "evidence.synthetic",
-                      "digest": "sha256:13745c79707c5701affb1c398651aed409f4f17c57e7aa85f7204d6b04121198",
-                      "contract": "helianthus.example.evidence/v1",
-                      "access": "public",
-                      "redaction": "none"
-                    }
-                  ]
-                },
-                "revision": "1"
-              }
-            ],
-            "relations": [
-              {
-                "definition": {
-                  "id": "pv.relation.system_inverter",
-                  "owner": {
-                    "kind": "pack",
-                    "pack": {
-                      "id": "helianthus.pack.pv",
-                      "version": "1.0.0"
-                    }
-                  },
-                  "version": "1.0.0"
-                },
-                "from": "resource:pv-system:01",
-                "state": "qualified",
-                "to": "resource:inverter:01",
-                "basis_class": "configuration",
-                "basis": [
-                  {
-                    "owner": "helianthus.example",
-                    "kind": "evidence.synthetic",
-                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
-                    "contract": "helianthus.example.evidence/v1",
-                    "access": "public",
-                    "redaction": "none"
-                  }
-                ],
-                "origin": {
-                  "origin_id": "origin:operator:relation",
-                  "kind": "operator",
-                  "evidence": [
-                    {
-                      "owner": "helianthus.example",
-                      "kind": "evidence.synthetic",
-                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
-                      "contract": "helianthus.example.evidence/v1",
-                      "access": "public",
-                      "redaction": "none"
-                    }
-                  ]
-                },
-                "revision": "1"
-              },
-              {
-                "definition": {
-                  "id": "pv.relation.system_inverter",
-                  "owner": {
-                    "kind": "pack",
-                    "pack": {
-                      "id": "helianthus.pack.pv",
-                      "version": "1.0.0"
-                    }
-                  },
-                  "version": "1.0.0"
-                },
-                "from": "resource:pv-system:01",
-                "state": "qualified",
-                "to": "resource:inverter:02",
-                "basis_class": "configuration",
-                "basis": [
-                  {
-                    "owner": "helianthus.example",
-                    "kind": "evidence.synthetic",
-                    "digest": "sha256:b333d8f31570361e100087087a91e11311c250617881ff03f59eadb4adac418c",
-                    "contract": "helianthus.example.evidence/v1",
-                    "access": "public",
-                    "redaction": "none"
-                  }
-                ],
-                "origin": {
-                  "origin_id": "origin:operator:relation",
-                  "kind": "operator",
-                  "evidence": [
-                    {
-                      "owner": "helianthus.example",
-                      "kind": "evidence.synthetic",
-                      "digest": "sha256:5ffb0bd649635eacc445c6bc21781758a2192bd4f675c95841b95c5012d0d6ea",
-                      "contract": "helianthus.example.evidence/v1",
-                      "access": "public",
-                      "redaction": "none"
-                    }
-                  ]
-                },
-                "revision": "1"
-              }
-            ],
-            "snapshot_id": "sha256:5b910d94d5e3065c56c0f0cc7e60a5b6c4cce098ad6c4139e789eca7b52ba41b"
-          },
-          {
-            "contract": "helianthus.semantic.kernel/v1",
-            "asset_id": "asset:pv:02",
-            "revisions": {
-              "semantic": "1",
-              "identity": "1",
-              "facts": "1",
-              "services": "1",
-              "capabilities": "1",
-              "structure": "1"
-            },
-            "evaluated_at": {
-              "unix_nanoseconds": "1000000000000",
-              "clock_id": "clock.utc",
-              "uncertainty_ns": "0"
-            },
-            "evaluate_monotonic": {
-              "clock_epoch_id": "clock-epoch:publication",
-              "nanoseconds": "1000"
-            },
-            "sources": [
-              {
-                "source_id": "source:asset:pv:02",
-                "source_epoch_id": "epoch:asset:pv:02",
-                "protocol_id": "protocol.synthetic.vector",
-                "profile_id": "profile.synthetic.vector",
-                "profile_version": "1",
-                "registry_evidence": {
-                  "owner": "helianthus.example",
-                  "kind": "evidence.synthetic",
-                  "digest": "sha256:c15f9da3e9876cd23fa2f6d82856943713f22d4ac9c64b9f65900293ea7a5707",
-                  "contract": "helianthus.example.evidence/v1",
-                  "access": "public",
-                  "redaction": "none"
-                },
-                "started_at": {
-                  "unix_nanoseconds": "1000000000000",
-                  "clock_id": "clock.utc",
-                  "uncertainty_ns": "0"
-                },
-                "state": "current",
-                "revision": "1"
-              }
-            ],
-            "bindings": [
-              {
-                "binding_id": "binding:asset:pv:02",
-                "asset_id": "asset:pv:02",
-                "source_id": "source:asset:pv:02",
-                "source_epoch_id": "epoch:asset:pv:02",
-                "driver_generation": "1",
-                "native_resource": {
-                  "owner": "helianthus.example",
-                  "kind": "evidence.synthetic",
-                  "digest": "sha256:add8e71709e52245b203335965c62a466d22164aaff48be8e282309d23378d27",
-                  "contract": "helianthus.example.evidence/v1",
-                  "access": "public",
-                  "redaction": "none"
-                },
-                "state": "current",
-                "revision": "1"
-              }
-            ],
-            "identity_links": [],
-            "facts": [
-              {
-                "candidates": [
-                  {
-                    "candidate_id": "candidate:pv.ac.power_factor:resource:inverter:02",
-                    "key": {
-                      "dimensions": [
-                        {
-                          "id": "pv.dimension.inverter",
-                          "value": {
-                            "kind": "text",
-                            "text": "resource:inverter:02"
-                          }
-                        }
-                      ],
-                      "fact_id": "pv.ac.power_factor",
-                      "pack_id": "helianthus.pack.pv",
-                      "pack_version": "1.0.0"
-                    },
-                    "quality": {
-                      "availability": "available",
-                      "freshness": "fresh",
-                      "validity": "good",
-                      "assertion": "observed",
-                      "qualification": "qualified",
-                      "promotion": "promoted",
-                      "reasons": []
-                    },
-                    "value": {
-                      "kind": "quantity",
-                      "quantity": {
-                        "number": {
-                          "coefficient": "91",
-                          "exponent10": 0
-                        },
-                        "unit": "unit.ratio"
-                      }
-                    },
-                    "times": {
-                      "received_at": {
-                        "unix_nanoseconds": "1000000000000",
-                        "clock_id": "clock.utc",
-                        "uncertainty_ns": "0"
-                      },
-                      "receipt_monotonic": {
-                        "clock_epoch_id": "clock-epoch:publication",
-                        "nanoseconds": "1000"
-                      },
-                      "evaluated_at": {
-                        "unix_nanoseconds": "1000000000000",
-                        "clock_id": "clock.utc",
-                        "uncertainty_ns": "0"
-                      },
-                      "evaluate_monotonic": {
-                        "clock_epoch_id": "clock-epoch:publication",
-                        "nanoseconds": "1000"
-                      }
-                    },
-                    "freshness_policy": {
-                      "policy_id": "policy:synthetic",
-                      "version": "1.0.0",
-                      "fresh_for_ns": "30000000000",
-                      "retain_for_ns": "120000000000",
-                      "max_wall_uncertainty_ns": "1000000"
-                    },
-                    "binding_id": "binding:asset:pv:02",
-                    "source_epoch_id": "epoch:asset:pv:02",
-                    "driver_generation": "1",
-                    "origin": {
-                      "origin_id": "origin:native:candidate:pv.ac.power_factor:resource:inverter:02",
-                      "kind": "native_observation",
-                      "source_id": "source:asset:pv:02",
-                      "source_epoch_id": "epoch:asset:pv:02",
-                      "binding_id": "binding:asset:pv:02",
-                      "evidence": [
-                        {
-                          "owner": "helianthus.example",
-                          "kind": "evidence.synthetic",
-                          "digest": "sha256:dbeb0b4874e6eb411b5fde66bb15da25c08d5b491395bd5700c5fa8d940d48a4",
-                          "contract": "helianthus.example.evidence/v1",
-                          "access": "public",
-                          "redaction": "none"
-                        }
-                      ]
-                    },
-                    "evidence": [
-                      {
-                        "owner": "helianthus.example",
-                        "kind": "evidence.synthetic",
-                        "digest": "sha256:c230b1e989629f73ecc4364d7b670f9106034ed31a63e4247d3fb1b801cdd938",
-                        "contract": "helianthus.example.evidence/v1",
-                        "access": "public",
-                        "redaction": "none"
-                      }
-                    ],
-                    "revision": "1"
-                  }
-                ],
-                "key": {
-                  "dimensions": [
-                    {
-                      "id": "pv.dimension.inverter",
-                      "value": {
-                        "kind": "text",
-                        "text": "resource:inverter:02"
-                      }
-                    }
-                  ],
-                  "fact_id": "pv.ac.power_factor",
-                  "pack_id": "helianthus.pack.pv",
-                  "pack_version": "1.0.0"
-                },
-                "asset_id": "asset:pv:02",
-                "conflicts": [],
-                "revision": "1"
-              }
-            ],
-            "services": [],
-            "capabilities": [],
-            "fences": [],
-            "cursors": [
-              {
-                "source_id": "source:asset:pv:02",
-                "source_epoch_id": "epoch:asset:pv:02",
-                "driver_generation": "1",
-                "last_sequence": "1",
-                "last_batch_digest": "sha256:199b6375999fcb9630741b410e18ab8561b40e51708a58fea49a7d37c53d2290",
-                "fenced": false
-              }
-            ],
-            "resources": [
-              {
-                "anchor": {
-                  "basis": "operator_slot",
                   "class": "equipment",
+                  "basis": "operator_slot",
                   "slot": "resource:inverter:02",
                   "evidence": [
                     {
@@ -95592,8 +95548,6 @@
                     }
                   ]
                 },
-                "kind": "resource.inverter",
-                "resource_id": "resource:inverter:02",
                 "state": "current",
                 "origin": {
                   "origin_id": "origin:operator:resource:inverter:02",
@@ -95610,35 +95564,368 @@
                   ]
                 },
                 "revision": "1"
+              },
+              "depth": 1,
+              "asset_id": "asset:pv:02",
+              "planes": [
+                "energy"
+              ]
+            }
+          ],
+          "relations": [
+            {
+              "asset_id": "asset:pv:01",
+              "definition": {
+                "owner": {
+                  "kind": "pack",
+                  "pack": {
+                    "id": "helianthus.pack.pv",
+                    "version": "1.0.0"
+                  }
+                },
+                "id": "pv.relation.system_inverter",
+                "version": "1.0.0"
+              },
+              "from": "resource:pv-system:01",
+              "to": "resource:inverter:01",
+              "state": "qualified",
+              "coherence": "coherent",
+              "in_plane": true,
+              "core_type": "groups",
+              "orientation": "as_core"
+            },
+            {
+              "asset_id": "asset:pv:01",
+              "definition": {
+                "owner": {
+                  "kind": "pack",
+                  "pack": {
+                    "id": "helianthus.pack.pv",
+                    "version": "1.0.0"
+                  }
+                },
+                "id": "pv.relation.system_inverter",
+                "version": "1.0.0"
+              },
+              "from": "resource:pv-system:01",
+              "to": "resource:inverter:02",
+              "state": "qualified",
+              "coherence": "coherent",
+              "in_plane": true,
+              "core_type": "groups",
+              "orientation": "as_core"
+            }
+          ],
+          "facts": [
+            {
+              "asset_id": "asset:pv:01",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.pv",
+                  "version": "1.0.0"
+                },
+                "id": "pv.ac.power_factor",
+                "version": "1.0.0"
+              },
+              "key": {
+                "pack_id": "helianthus.pack.pv",
+                "pack_version": "1.0.0",
+                "fact_id": "pv.ac.power_factor",
+                "dimensions": [
+                  {
+                    "id": "pv.dimension.inverter",
+                    "value": {
+                      "kind": "text",
+                      "text": "resource:inverter:01"
+                    }
+                  }
+                ]
+              },
+              "subject": "resource:inverter:01",
+              "candidates": [
+                {
+                  "candidate_id": "candidate:pv.ac.power_factor:resource:inverter:01",
+                  "key": {
+                    "pack_id": "helianthus.pack.pv",
+                    "pack_version": "1.0.0",
+                    "fact_id": "pv.ac.power_factor",
+                    "dimensions": [
+                      {
+                        "id": "pv.dimension.inverter",
+                        "value": {
+                          "kind": "text",
+                          "text": "resource:inverter:01"
+                        }
+                      }
+                    ]
+                  },
+                  "value": {
+                    "kind": "quantity",
+                    "quantity": {
+                      "number": {
+                        "coefficient": "94",
+                        "exponent10": 0
+                      },
+                      "unit": "unit.ratio"
+                    }
+                  },
+                  "quality": {
+                    "assertion": "observed",
+                    "qualification": "qualified",
+                    "promotion": "promoted",
+                    "validity": "good",
+                    "availability": "available",
+                    "freshness": "fresh",
+                    "reasons": []
+                  },
+                  "times": {
+                    "received_at": {
+                      "unix_nanoseconds": "1000000000000",
+                      "clock_id": "clock.utc",
+                      "uncertainty_ns": "0"
+                    },
+                    "receipt_monotonic": {
+                      "clock_epoch_id": "clock-epoch:publication",
+                      "nanoseconds": "1000"
+                    },
+                    "evaluated_at": {
+                      "unix_nanoseconds": "1000000000000",
+                      "clock_id": "clock.utc",
+                      "uncertainty_ns": "0"
+                    },
+                    "evaluate_monotonic": {
+                      "clock_epoch_id": "clock-epoch:publication",
+                      "nanoseconds": "1000"
+                    }
+                  },
+                  "freshness_policy": {
+                    "policy_id": "policy:synthetic",
+                    "version": "1.0.0",
+                    "fresh_for_ns": "30000000000",
+                    "retain_for_ns": "120000000000",
+                    "max_wall_uncertainty_ns": "1000000"
+                  },
+                  "binding_id": "binding:asset:pv:01",
+                  "source_epoch_id": "epoch:asset:pv:01",
+                  "driver_generation": "1",
+                  "origin": {
+                    "origin_id": "origin:native:candidate:pv.ac.power_factor:resource:inverter:01",
+                    "kind": "native_observation",
+                    "source_id": "source:asset:pv:01",
+                    "source_epoch_id": "epoch:asset:pv:01",
+                    "binding_id": "binding:asset:pv:01",
+                    "evidence": [
+                      {
+                        "owner": "helianthus.example",
+                        "kind": "evidence.synthetic",
+                        "digest": "sha256:f86967a8b713211af6d53b1a0b3148f52cb849681adb2c4960651d7640d1a8c3",
+                        "contract": "helianthus.example.evidence/v1",
+                        "access": "public",
+                        "redaction": "none"
+                      }
+                    ]
+                  },
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:ff6e02f939dab926e919392d892b806aa0298f711744ff11cf7c0fc9a3378d42",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ],
+                  "revision": "1"
+                }
+              ],
+              "conflicts": [],
+              "revision": "1",
+              "evaluation": [
+                {
+                  "candidate_id": "candidate:pv.ac.power_factor:resource:inverter:01",
+                  "candidate_revision": "1",
+                  "freshness": "fresh",
+                  "effective_availability": "available"
+                }
+              ],
+              "aggregation": "member",
+              "direction": "signed",
+              "sign_reference": {
+                "relation": {
+                  "owner": {
+                    "kind": "core",
+                    "contract": "helianthus.semantic.kernel/v1"
+                  },
+                  "id": "relation.electrical_supply",
+                  "version": "1.0.0"
+                }
               }
-            ],
-            "snapshot_id": "sha256:8c784a6a017bc0c8a45bc6b5c74e9369f9915559cf7ef2a0e6a93c4f309fe1a8"
-          }
-        ]
+            },
+            {
+              "asset_id": "asset:pv:02",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.pv",
+                  "version": "1.0.0"
+                },
+                "id": "pv.ac.power_factor",
+                "version": "1.0.0"
+              },
+              "key": {
+                "pack_id": "helianthus.pack.pv",
+                "pack_version": "1.0.0",
+                "fact_id": "pv.ac.power_factor",
+                "dimensions": [
+                  {
+                    "id": "pv.dimension.inverter",
+                    "value": {
+                      "kind": "text",
+                      "text": "resource:inverter:02"
+                    }
+                  }
+                ]
+              },
+              "subject": "resource:inverter:02",
+              "candidates": [
+                {
+                  "candidate_id": "candidate:pv.ac.power_factor:resource:inverter:02",
+                  "key": {
+                    "pack_id": "helianthus.pack.pv",
+                    "pack_version": "1.0.0",
+                    "fact_id": "pv.ac.power_factor",
+                    "dimensions": [
+                      {
+                        "id": "pv.dimension.inverter",
+                        "value": {
+                          "kind": "text",
+                          "text": "resource:inverter:02"
+                        }
+                      }
+                    ]
+                  },
+                  "value": {
+                    "kind": "quantity",
+                    "quantity": {
+                      "number": {
+                        "coefficient": "91",
+                        "exponent10": 0
+                      },
+                      "unit": "unit.ratio"
+                    }
+                  },
+                  "quality": {
+                    "assertion": "observed",
+                    "qualification": "qualified",
+                    "promotion": "promoted",
+                    "validity": "good",
+                    "availability": "available",
+                    "freshness": "fresh",
+                    "reasons": []
+                  },
+                  "times": {
+                    "received_at": {
+                      "unix_nanoseconds": "1000000000000",
+                      "clock_id": "clock.utc",
+                      "uncertainty_ns": "0"
+                    },
+                    "receipt_monotonic": {
+                      "clock_epoch_id": "clock-epoch:publication",
+                      "nanoseconds": "1000"
+                    },
+                    "evaluated_at": {
+                      "unix_nanoseconds": "1000000000000",
+                      "clock_id": "clock.utc",
+                      "uncertainty_ns": "0"
+                    },
+                    "evaluate_monotonic": {
+                      "clock_epoch_id": "clock-epoch:publication",
+                      "nanoseconds": "1000"
+                    }
+                  },
+                  "freshness_policy": {
+                    "policy_id": "policy:synthetic",
+                    "version": "1.0.0",
+                    "fresh_for_ns": "30000000000",
+                    "retain_for_ns": "120000000000",
+                    "max_wall_uncertainty_ns": "1000000"
+                  },
+                  "binding_id": "binding:asset:pv:02",
+                  "source_epoch_id": "epoch:asset:pv:02",
+                  "driver_generation": "1",
+                  "origin": {
+                    "origin_id": "origin:native:candidate:pv.ac.power_factor:resource:inverter:02",
+                    "kind": "native_observation",
+                    "source_id": "source:asset:pv:02",
+                    "source_epoch_id": "epoch:asset:pv:02",
+                    "binding_id": "binding:asset:pv:02",
+                    "evidence": [
+                      {
+                        "owner": "helianthus.example",
+                        "kind": "evidence.synthetic",
+                        "digest": "sha256:dbeb0b4874e6eb411b5fde66bb15da25c08d5b491395bd5700c5fa8d940d48a4",
+                        "contract": "helianthus.example.evidence/v1",
+                        "access": "public",
+                        "redaction": "none"
+                      }
+                    ]
+                  },
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:c230b1e989629f73ecc4364d7b670f9106034ed31a63e4247d3fb1b801cdd938",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ],
+                  "revision": "1"
+                }
+              ],
+              "conflicts": [],
+              "revision": "1",
+              "evaluation": [
+                {
+                  "candidate_id": "candidate:pv.ac.power_factor:resource:inverter:02",
+                  "candidate_revision": "1",
+                  "freshness": "fresh",
+                  "effective_availability": "available"
+                }
+              ],
+              "aggregation": "member",
+              "direction": "signed",
+              "sign_reference": {
+                "relation": {
+                  "owner": {
+                    "kind": "core",
+                    "contract": "helianthus.semantic.kernel/v1"
+                  },
+                  "id": "relation.storage_coupling",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          ]
+        },
+        "request": {
+          "fact": {
+            "pack": {
+              "id": "helianthus.pack.pv",
+              "version": "1.0.0"
+            },
+            "id": "pv.ac.power_factor",
+            "version": "1.0.0"
+          },
+          "scope": "resource:pv-system:01"
+        }
       },
       "expect": {
         "assertions": [
           "The sum is withheld with reason mixed_sign_reference."
         ],
         "read": {
-          "withheld": "mixed_sign_reference",
-          "cut": {
-            "completeness": "complete",
-            "cut_id": "sha256:8cc416bf93e453de1b13e14422cca19609a10b5fd109a8bd070ecd877af32c69",
-            "members": [
-              {
-                "asset_id": "asset:pv:01",
-                "snapshot_id": "sha256:5b910d94d5e3065c56c0f0cc7e60a5b6c4cce098ad6c4139e789eca7b52ba41b"
-              },
-              {
-                "asset_id": "asset:pv:02",
-                "snapshot_id": "sha256:8c784a6a017bc0c8a45bc6b5c74e9369f9915559cf7ef2a0e6a93c4f309fe1a8"
-              }
-            ],
-            "not_included": []
-          },
-          "fact": "pv.ac.power_factor",
-          "scope": "resource:pv-system:01"
+          "withheld": true,
+          "reason": "mixed_sign_reference"
         },
         "result": "accept"
       },
@@ -95706,9 +95993,31 @@
             "id": "resource.pv_system",
             "version": "1.0.0"
           }
+        },
+        {
+          "ref": {
+            "owner": {
+              "kind": "core",
+              "contract": "helianthus.semantic.kernel/v1"
+            },
+            "id": "relation.electrical_supply",
+            "version": "1.0.0"
+          },
+          "disposition": "member"
+        },
+        {
+          "ref": {
+            "owner": {
+              "kind": "core",
+              "contract": "helianthus.semantic.kernel/v1"
+            },
+            "id": "relation.storage_coupling",
+            "version": "1.0.0"
+          },
+          "disposition": "member"
         }
       ],
-      "criterion": "SUM-5: signed facts under native_convention on two assets withhold the sum."
+      "criterion": "SUM-5: two usable member facts with distinct supplies sign references withhold the sum."
     },
     {
       "id": "G-POS-TGT-1",
@@ -95723,7 +96032,7 @@
         "request": {
           "lens": "lens.equipment_composition",
           "report": {
-            "contract": "helianthus.semantic.kernel/v1",
+            "contract": "helianthus.semantic.projection/v1",
             "manifest": {
               "target_id": "target:consumer",
               "target_version": "1.0.0",
@@ -95782,6 +96091,9 @@
                 ]
               }
             ]
+          },
+          "entry": {
+            "kind": "lens_roots"
           }
         },
         "snapshots": [
@@ -95938,78 +96250,65 @@
           "The report is accepted for the cited resources and the coherent relation key."
         ],
         "read": {
-          "cut": {
-            "completeness": "complete",
-            "cut_id": "sha256:86370fc807f91001f712805200ca71fd707bf148d730ac695b684d7d01387aaf",
-            "members": [
+          "contract": "helianthus.semantic.projection/v1",
+          "manifest": {
+            "target_id": "target:consumer",
+            "target_version": "1.0.0",
+            "kernel_version": "helianthus.semantic.kernel/v1",
+            "pack_versions": [
               {
-                "asset_id": "asset:pv:01",
-                "snapshot_id": "sha256:8259ce8f6f99bcbe340f8b602d7d870f1c7e0032ae912286e2d5cbcdb87e15d8"
+                "id": "helianthus.pack.pv",
+                "version": "1.0.0"
               }
             ],
-            "not_included": []
+            "mapping_revision": "1",
+            "lens": "lens.equipment_composition"
           },
-          "report": {
-            "contract": "helianthus.semantic.kernel/v1",
-            "manifest": {
-              "target_id": "target:consumer",
-              "target_version": "1.0.0",
-              "kernel_version": "helianthus.semantic.kernel/v1",
-              "pack_versions": [
-                {
-                  "id": "helianthus.pack.pv",
-                  "version": "1.0.0"
-                }
+          "snapshot_id": "sha256:8259ce8f6f99bcbe340f8b602d7d870f1c7e0032ae912286e2d5cbcdb87e15d8",
+          "revisions": {
+            "semantic": "1",
+            "identity": "1",
+            "facts": "1",
+            "services": "1",
+            "capabilities": "1",
+            "structure": "1"
+          },
+          "requested": [
+            {
+              "item_id": "pv.relation.inverter_input",
+              "kind": "relation"
+            }
+          ],
+          "dispositions": [
+            {
+              "kind": "relation",
+              "item_id": "pv.relation.inverter_input",
+              "outcome": "exact",
+              "source_keys": [],
+              "loss": [],
+              "resources": [
+                "resource:input:01",
+                "resource:inverter:01"
               ],
-              "mapping_revision": "1",
-              "lens": "lens.equipment_composition"
-            },
-            "snapshot_id": "sha256:8259ce8f6f99bcbe340f8b602d7d870f1c7e0032ae912286e2d5cbcdb87e15d8",
-            "revisions": {
-              "semantic": "1",
-              "identity": "1",
-              "facts": "1",
-              "services": "1",
-              "capabilities": "1",
-              "structure": "1"
-            },
-            "requested": [
-              {
-                "item_id": "pv.relation.inverter_input",
-                "kind": "relation"
-              }
-            ],
-            "dispositions": [
-              {
-                "kind": "relation",
-                "item_id": "pv.relation.inverter_input",
-                "outcome": "exact",
-                "source_keys": [],
-                "loss": [],
-                "resources": [
-                  "resource:input:01",
-                  "resource:inverter:01"
-                ],
-                "relations": [
-                  {
-                    "definition": {
-                      "id": "pv.relation.inverter_input",
-                      "owner": {
-                        "kind": "pack",
-                        "pack": {
-                          "id": "helianthus.pack.pv",
-                          "version": "1.0.0"
-                        }
-                      },
-                      "version": "1.0.0"
+              "relations": [
+                {
+                  "definition": {
+                    "id": "pv.relation.inverter_input",
+                    "owner": {
+                      "kind": "pack",
+                      "pack": {
+                        "id": "helianthus.pack.pv",
+                        "version": "1.0.0"
+                      }
                     },
-                    "from": "resource:inverter:01",
-                    "to": "resource:input:01"
-                  }
-                ]
-              }
-            ]
-          }
+                    "version": "1.0.0"
+                  },
+                  "from": "resource:inverter:01",
+                  "to": "resource:input:01"
+                }
+              ]
+            }
+          ]
         },
         "result": "accept"
       },
@@ -96066,7 +96365,7 @@
         "request": {
           "lens": "lens.equipment_composition",
           "report": {
-            "contract": "helianthus.semantic.kernel/v1",
+            "contract": "helianthus.semantic.projection/v1",
             "manifest": {
               "target_id": "target:consumer",
               "target_version": "1.0.0",
@@ -96102,10 +96401,6 @@
                 "outcome": "exact",
                 "source_keys": [],
                 "loss": [],
-                "resources": [
-                  "resource:input:01",
-                  "resource:inverter:01"
-                ],
                 "relations": [
                   {
                     "definition": {
@@ -96125,6 +96420,9 @@
                 ]
               }
             ]
+          },
+          "entry": {
+            "kind": "lens_roots"
           }
         },
         "snapshots": [
@@ -96872,7 +97170,7 @@
                 },
                 "from": "resource:circuit:01",
                 "to": "resource:room:01",
-                "state": "qualified",
+                "state": "conflict",
                 "basis_class": "configuration",
                 "basis": [
                   {
@@ -96956,7 +97254,7 @@
                 },
                 "from": "resource:zone:01",
                 "to": "resource:room:01",
-                "state": "qualified",
+                "state": "conflict",
                 "basis_class": "configuration",
                 "basis": [
                   {
@@ -96985,25 +97283,24 @@
                 }
               }
             ],
-            "snapshot_id": "sha256:05f1aa1e5d12f2c35c37de2bb76e95f7c3af7b8b3cf95539b36bb7e348c6ad15"
+            "snapshot_id": "sha256:9bd57adb76a3ca32d4e74ad1be2a43472b6d935d1be3255194bb9f5f380113ed"
           }
         ]
       },
       "expect": {
         "result": "accept",
         "assertions": [
-          "The source room resource:room:01 is in physical, energy and control.",
-          "thermal.relation.circuit_zone and thermal.relation.zone_room form the circuit to zone to room chain.",
-          "thermal.relation.circuit_room is the circuit to room chain.",
-          "thermal.room.measurement_air_temperature and thermal.room.mode_zone stay on thermal.dimension.room."
+          "relation_conflict",
+          "relation_in_no_plane",
+          "relation_coherent"
         ],
         "cut": {
-          "cut_id": "sha256:756e0edf0fc98624a2942f5efc9f0991cfd7d784b896a98778c729cd95d80c14",
+          "cut_id": "sha256:16b8b85dbbcfab3158c05303d2296dbeda1b3a245f865ced4af949ca9f1c5f3f",
           "completeness": "complete",
           "members": [
             {
               "asset_id": "asset:thermal:room:01",
-              "snapshot_id": "sha256:05f1aa1e5d12f2c35c37de2bb76e95f7c3af7b8b3cf95539b36bb7e348c6ad15"
+              "snapshot_id": "sha256:9bd57adb76a3ca32d4e74ad1be2a43472b6d935d1be3255194bb9f5f380113ed"
             }
           ],
           "excluded_members": [],
@@ -97024,8 +97321,8 @@
               },
               "from": "resource:circuit:01",
               "to": "resource:room:01",
-              "state": "qualified",
-              "coherence": "coherent"
+              "state": "conflict",
+              "coherence": "conflict"
             },
             {
               "asset_id": "asset:thermal:room:01",
@@ -97060,8 +97357,8 @@
               },
               "from": "resource:zone:01",
               "to": "resource:room:01",
-              "state": "qualified",
-              "coherence": "coherent"
+              "state": "conflict",
+              "coherence": "conflict"
             }
           ],
           "plane_membership": [
@@ -97074,7 +97371,6 @@
             {
               "resource_id": "resource:room:01",
               "planes": [
-                "physical",
                 "energy",
                 "control"
               ]
@@ -97233,7 +97529,7 @@
           "disposition": "member"
         }
       ],
-      "criterion": "A source room keeps its air temperature and mode on thermal.dimension.room. Both containment chains are qualified: circuit to zone to room, and circuit to room. The room is in physical, energy and control. The circuit and the zone stay in physical. thermal.relation.fluid_supply is not a parent in either chain."
+      "criterion": "The room keeps its air temperature and mode on thermal.dimension.room. Direct circuit containment and containment through the zone are alternatives. The two incoming contains instances conflict when both are present. Circuit-to-zone containment remains coherent. The room is in energy and control, while the circuit and zone remain in physical."
     },
     {
       "id": "G-POS-COORDINATION-1",
@@ -97337,8 +97633,6 @@
             "origin": {
               "origin_id": "origin:operator:storage-coupling",
               "kind": "operator",
-              "source_id": "source:configuration:energy:01",
-              "source_epoch_id": "source-epoch:configuration:energy:01",
               "evidence": [
                 {
                   "owner": "helianthus.example",
@@ -97533,8 +97827,6 @@
             "origin": {
               "origin_id": "origin:operator:storage-coupling",
               "kind": "operator",
-              "source_id": "source:configuration:energy:01",
-              "source_epoch_id": "source-epoch:configuration:energy:01",
               "evidence": [
                 {
                   "owner": "helianthus.example",
@@ -97636,8 +97928,6 @@
             "origin": {
               "origin_id": "origin:operator:storage-coupling",
               "kind": "operator",
-              "source_id": "source:configuration:energy:01",
-              "source_epoch_id": "source-epoch:configuration:energy:01",
               "evidence": [
                 {
                   "owner": "helianthus.example",
@@ -97739,8 +98029,6 @@
             "origin": {
               "origin_id": "origin:operator:storage-coupling",
               "kind": "operator",
-              "source_id": "source:configuration:energy:01",
-              "source_epoch_id": "source-epoch:configuration:energy:01",
               "evidence": [
                 {
                   "owner": "helianthus.example",
@@ -97814,7 +98102,7 @@
         "snapshots": [
           {
             "contract": "helianthus.semantic.kernel/v1",
-            "snapshot_id": "sha256:900987860aca866449ad0ed6a0c89f396a1ec0d14e319294046a950ff426e21a",
+            "snapshot_id": "sha256:e0cc08b24231eaadcf5f750dc92c1c930ebd9ca5b85b0554b8299ce517e9d890",
             "asset_id": "asset:energy:01",
             "revisions": {
               "semantic": "2",
@@ -97860,7 +98148,6 @@
             "bindings": [],
             "identity_links": [],
             "facts": [],
-            "retained_observations": [],
             "services": [],
             "capabilities": [],
             "fences": [],
@@ -97897,8 +98184,6 @@
                 "origin": {
                   "origin_id": "origin:operator:inverter-1",
                   "kind": "operator",
-                  "source_id": "source:configuration:energy:01",
-                  "source_epoch_id": "source-epoch:configuration:energy:01",
                   "evidence": [
                     {
                       "owner": "helianthus.example",
@@ -97934,8 +98219,6 @@
                 "origin": {
                   "origin_id": "origin:operator:inverter-2",
                   "kind": "operator",
-                  "source_id": "source:configuration:energy:01",
-                  "source_epoch_id": "source-epoch:configuration:energy:01",
                   "evidence": [
                     {
                       "owner": "helianthus.example",
@@ -97972,8 +98255,6 @@
                 "origin": {
                   "origin_id": "origin:operator:interface-1",
                   "kind": "operator",
-                  "source_id": "source:configuration:energy:01",
-                  "source_epoch_id": "source-epoch:configuration:energy:01",
                   "evidence": [
                     {
                       "owner": "helianthus.example",
@@ -98015,8 +98296,6 @@
                 "origin": {
                   "origin_id": "origin:operator:storage-coupling",
                   "kind": "operator",
-                  "source_id": "source:configuration:energy:01",
-                  "source_epoch_id": "source-epoch:configuration:energy:01",
                   "evidence": [
                     {
                       "owner": "helianthus.example",
@@ -98036,7 +98315,7 @@
         "request": {
           "entry": {
             "kind": "resource",
-            "resource_id": "resource:inverter:01"
+            "resource": "resource:inverter:01"
           },
           "lens": "lens.energy_flow",
           "direction": "outgoing",
@@ -98061,50 +98340,109 @@
           "lens": "lens.energy_flow",
           "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
           "cut": {
+            "cut_id": "sha256:5a9ad31c84ce89044a69114342c72ae96539a292002035bdc4d3bd811311ac0d",
             "completeness": "complete",
-            "cut_id": "sha256:26640f4ae0db9b78cc2522332ffb242dc9bd7d7849c3d40c7bd6159d9ea01508",
             "members": [
               {
                 "asset_id": "asset:energy:01",
-                "snapshot_id": "sha256:900987860aca866449ad0ed6a0c89f396a1ec0d14e319294046a950ff426e21a"
+                "snapshot_id": "sha256:e0cc08b24231eaadcf5f750dc92c1c930ebd9ca5b85b0554b8299ce517e9d890"
               }
-            ],
-            "not_included": []
+            ]
           },
           "entry": {
             "kind": "resource",
-            "resource_id": "resource:inverter:01"
+            "resource": "resource:inverter:01"
           },
           "resources": [
             {
-              "asset_id": "asset:energy:01",
+              "resource": {
+                "resource_id": "resource:inverter:01",
+                "kind": "resource.inverter",
+                "anchor": {
+                  "class": "equipment",
+                  "basis": "operator_slot",
+                  "slot": "inverter-1",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:b31f07ac049a5d6b8b6a56a54d166d8541eb4d9900b5ea0d9831a497e74ae372",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:inverter-1",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:4d812204b184047ae68d70de4dafae685f403174be140cda59c68743e49755db",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
               "depth": 0,
-              "kind": "resource.inverter",
-              "resource_id": "resource:inverter:01",
+              "asset_id": "asset:energy:01",
               "planes": [
                 "energy"
               ]
             },
             {
-              "asset_id": "asset:energy:01",
+              "resource": {
+                "resource_id": "resource:storage-interface:01",
+                "kind": "resource.storage_interface",
+                "anchor": {
+                  "class": "component",
+                  "basis": "operator_slot",
+                  "parent": "resource:inverter:01",
+                  "slot": "interface-1",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:c9fd40553f1eedbcda7febdbeec2debee6775b4936f721833dde2f0244ddd058",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:interface-1",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:b29001180dbc3a108ceb8866ae9c07f2a5a9518a84939627346cbcf8ef6331c7",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
               "depth": 1,
-              "kind": "resource.storage_interface",
-              "resource_id": "resource:storage-interface:01",
+              "asset_id": "asset:energy:01",
               "planes": [
                 "energy"
               ]
             }
           ],
-          "findings": [
-            {
-              "kind": "anchor_parent_unresolved",
-              "subject": {
-                "resource_id": "resource:storage-interface:01"
-              }
-            }
-          ],
           "relations": [
             {
+              "asset_id": "asset:energy:01",
               "definition": {
                 "owner": {
                   "kind": "core",
@@ -98115,9 +98453,22 @@
               },
               "from": "resource:inverter:01",
               "to": "resource:storage-interface:01",
+              "state": "qualified",
               "coherence": "coherent",
               "in_plane": true,
-              "state": "qualified"
+              "core_type": "supplies",
+              "orientation": "as_core"
+            }
+          ],
+          "findings": [
+            {
+              "kind": "anchor_parent_unresolved",
+              "resources": [
+                {
+                  "asset_id": "asset:energy:01",
+                  "resource_id": "resource:storage-interface:01"
+                }
+              ]
             }
           ]
         }
@@ -98175,7 +98526,7 @@
         "snapshots": [
           {
             "contract": "helianthus.semantic.kernel/v1",
-            "snapshot_id": "sha256:7c033518dfdb6efa11827dbcd84254e9b1318564a9961f140ff744fffa1868fe",
+            "snapshot_id": "sha256:90ccf06dba3c78781b20ae70d7cae5a990533cd991b89d6c7b51dd47a07c8867",
             "asset_id": "asset:energy:01",
             "revisions": {
               "semantic": "1",
@@ -98221,7 +98572,6 @@
             "bindings": [],
             "identity_links": [],
             "facts": [],
-            "retained_observations": [],
             "services": [],
             "capabilities": [],
             "fences": [],
@@ -98258,8 +98608,6 @@
                 "origin": {
                   "origin_id": "origin:operator:inverter-1",
                   "kind": "operator",
-                  "source_id": "source:configuration:energy:01",
-                  "source_epoch_id": "source-epoch:configuration:energy:01",
                   "evidence": [
                     {
                       "owner": "helianthus.example",
@@ -98295,8 +98643,6 @@
                 "origin": {
                   "origin_id": "origin:operator:inverter-2",
                   "kind": "operator",
-                  "source_id": "source:configuration:energy:01",
-                  "source_epoch_id": "source-epoch:configuration:energy:01",
                   "evidence": [
                     {
                       "owner": "helianthus.example",
@@ -98333,8 +98679,6 @@
                 "origin": {
                   "origin_id": "origin:operator:interface-1",
                   "kind": "operator",
-                  "source_id": "source:configuration:energy:01",
-                  "source_epoch_id": "source-epoch:configuration:energy:01",
                   "evidence": [
                     {
                       "owner": "helianthus.example",
@@ -98354,7 +98698,7 @@
         "request": {
           "entry": {
             "kind": "resource",
-            "resource_id": "resource:inverter:01"
+            "resource": "resource:inverter:01"
           },
           "lens": "lens.energy_flow",
           "direction": "outgoing",
@@ -98379,27 +98723,58 @@
           "lens": "lens.energy_flow",
           "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
           "cut": {
+            "cut_id": "sha256:e29f7f546494d23a8ca0780d8adbc24947e6c5c2a6797a9b500d4ab000eb7b93",
             "completeness": "complete",
-            "cut_id": "sha256:48c081b9445058421026f21afb0479a4d743a429d893164cfd5b46d7a496e0a8",
             "members": [
               {
                 "asset_id": "asset:energy:01",
-                "snapshot_id": "sha256:7c033518dfdb6efa11827dbcd84254e9b1318564a9961f140ff744fffa1868fe"
+                "snapshot_id": "sha256:90ccf06dba3c78781b20ae70d7cae5a990533cd991b89d6c7b51dd47a07c8867"
               }
-            ],
-            "not_included": []
+            ]
           },
           "entry": {
             "kind": "resource",
-            "resource_id": "resource:inverter:01"
+            "resource": "resource:inverter:01"
           },
           "resources": [
             {
-              "asset_id": "asset:energy:01",
+              "resource": {
+                "resource_id": "resource:inverter:01",
+                "kind": "resource.inverter",
+                "anchor": {
+                  "class": "equipment",
+                  "basis": "operator_slot",
+                  "slot": "inverter-1",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:b31f07ac049a5d6b8b6a56a54d166d8541eb4d9900b5ea0d9831a497e74ae372",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:inverter-1",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:4d812204b184047ae68d70de4dafae685f403174be140cda59c68743e49755db",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
               "depth": 0,
-              "kind": "resource.inverter",
-              "resource_id": "resource:inverter:01",
-              "planes": []
+              "asset_id": "asset:energy:01"
             }
           ]
         }
@@ -98446,7 +98821,7 @@
         "snapshots": [
           {
             "contract": "helianthus.semantic.kernel/v1",
-            "snapshot_id": "sha256:04d5e835f479f39dd2b9a3bf3c72f08ea42521aa15953452942d6b2075391d14",
+            "snapshot_id": "sha256:7e8cc91595dcad2da6b3f80199bc4fcd13cea5807ce057019823f8e503e51038",
             "asset_id": "asset:energy:01",
             "revisions": {
               "semantic": "2",
@@ -98492,7 +98867,6 @@
             "bindings": [],
             "identity_links": [],
             "facts": [],
-            "retained_observations": [],
             "services": [],
             "capabilities": [],
             "fences": [],
@@ -98529,8 +98903,6 @@
                 "origin": {
                   "origin_id": "origin:operator:inverter-1",
                   "kind": "operator",
-                  "source_id": "source:configuration:energy:01",
-                  "source_epoch_id": "source-epoch:configuration:energy:01",
                   "evidence": [
                     {
                       "owner": "helianthus.example",
@@ -98566,8 +98938,6 @@
                 "origin": {
                   "origin_id": "origin:operator:inverter-2",
                   "kind": "operator",
-                  "source_id": "source:configuration:energy:01",
-                  "source_epoch_id": "source-epoch:configuration:energy:01",
                   "evidence": [
                     {
                       "owner": "helianthus.example",
@@ -98604,8 +98974,6 @@
                 "origin": {
                   "origin_id": "origin:operator:interface-1",
                   "kind": "operator",
-                  "source_id": "source:configuration:energy:01",
-                  "source_epoch_id": "source-epoch:configuration:energy:01",
                   "evidence": [
                     {
                       "owner": "helianthus.example",
@@ -98647,8 +99015,6 @@
                 "origin": {
                   "origin_id": "origin:operator:storage-coupling",
                   "kind": "operator",
-                  "source_id": "source:configuration:energy:01",
-                  "source_epoch_id": "source-epoch:configuration:energy:01",
                   "evidence": [
                     {
                       "owner": "helianthus.example",
@@ -98668,7 +99034,7 @@
         "request": {
           "entry": {
             "kind": "resource",
-            "resource_id": "resource:inverter:01"
+            "resource": "resource:inverter:01"
           },
           "lens": "lens.energy_flow",
           "direction": "outgoing",
@@ -98693,31 +99059,63 @@
           "lens": "lens.energy_flow",
           "catalog": "sha256:7f620b680a3057a58f5ea526546ea7801074fc6df2d876b17e8f05756c62a243",
           "cut": {
+            "cut_id": "sha256:06380fbbbeda5e3534b7cce4187334bb5cde4997b2b736e1a13f4c5fc49d52b5",
             "completeness": "complete",
-            "cut_id": "sha256:ee69ad08e22b3e3af8d965e10d3d0971f14db1ce1acacde17e74ad9dff5010e1",
             "members": [
               {
                 "asset_id": "asset:energy:01",
-                "snapshot_id": "sha256:04d5e835f479f39dd2b9a3bf3c72f08ea42521aa15953452942d6b2075391d14"
+                "snapshot_id": "sha256:7e8cc91595dcad2da6b3f80199bc4fcd13cea5807ce057019823f8e503e51038"
               }
-            ],
-            "not_included": []
+            ]
           },
           "entry": {
             "kind": "resource",
-            "resource_id": "resource:inverter:01"
+            "resource": "resource:inverter:01"
           },
           "resources": [
             {
-              "asset_id": "asset:energy:01",
+              "resource": {
+                "resource_id": "resource:inverter:01",
+                "kind": "resource.inverter",
+                "anchor": {
+                  "class": "equipment",
+                  "basis": "operator_slot",
+                  "slot": "inverter-1",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:b31f07ac049a5d6b8b6a56a54d166d8541eb4d9900b5ea0d9831a497e74ae372",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "state": "current",
+                "origin": {
+                  "origin_id": "origin:operator:inverter-1",
+                  "kind": "operator",
+                  "evidence": [
+                    {
+                      "owner": "helianthus.example",
+                      "kind": "evidence.synthetic",
+                      "digest": "sha256:4d812204b184047ae68d70de4dafae685f403174be140cda59c68743e49755db",
+                      "contract": "helianthus.example.evidence/v1",
+                      "access": "public",
+                      "redaction": "none"
+                    }
+                  ]
+                },
+                "revision": "1"
+              },
               "depth": 0,
-              "kind": "resource.inverter",
-              "resource_id": "resource:inverter:01",
-              "planes": []
+              "asset_id": "asset:energy:01"
             }
           ],
           "relations": [
             {
+              "asset_id": "asset:energy:01",
               "definition": {
                 "owner": {
                   "kind": "core",
@@ -98728,9 +99126,11 @@
               },
               "from": "resource:inverter:01",
               "to": "resource:storage-interface:01",
+              "state": "candidate",
               "coherence": "coherent",
               "in_plane": false,
-              "state": "candidate"
+              "core_type": "supplies",
+              "orientation": "as_core"
             }
           ]
         }
