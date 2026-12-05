@@ -64,9 +64,9 @@ with the B509 boiler ceiling.
 
 ## Managed contract for review
 
-For these two entries, the [companion factory test](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/issue/578-ej01/driver/ebus_factory_registry_test.go)
+For these two entries, the [companion factory test](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/ebus_factory_registry_test.go)
 checks registration as native methods on the boiler node across two bus
-instances. The [write inventory](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/issue/578-ej01/driver/vaillant/writes/testdata/pre_port_writes.json)
+instances. The [write inventory](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/writes/testdata/pre_port_writes.json)
 leaves the managed form unknown and supplies no typed argument. The
 missing operand is the requested absolute ceiling quantity for the
 identified boiler and service, with a canonical fact for the resulting
