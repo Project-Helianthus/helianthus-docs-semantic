@@ -37485,7 +37485,23 @@
             "id": "helianthus.pack.thermal",
             "version": "1.0.0"
           },
+          "id": "thermal.capability.set_heat_generator_dhw_charging_flow_temperature_maximum",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
           "id": "thermal.capability.set_heat_generator_flow_temperature",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.capability.set_heat_generator_heating_flow_temperature_maximum",
           "version": "1.0.0"
         },
         {
@@ -38445,7 +38461,23 @@
             "id": "helianthus.pack.thermal",
             "version": "1.0.0"
           },
+          "id": "thermal.effect.set_heat_generator_dhw_charging_flow_temperature_maximum",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
           "id": "thermal.effect.set_heat_generator_flow_temperature",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.effect.set_heat_generator_heating_flow_temperature_maximum",
           "version": "1.0.0"
         },
         {
@@ -39086,6 +39118,22 @@
             "version": "1.0.0"
           },
           "id": "thermal.limit.circuit_flow_temperature_minimum",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.limit.heat_generator_dhw_charging_flow_temperature_maximum",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.limit.heat_generator_heating_flow_temperature_maximum",
           "version": "1.0.0"
         },
         {
@@ -39981,7 +40029,23 @@
             "id": "helianthus.pack.thermal",
             "version": "1.0.0"
           },
+          "id": "thermal.operation.set_heat_generator_dhw_charging_flow_temperature_maximum",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
           "id": "thermal.operation.set_heat_generator_flow_temperature",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.operation.set_heat_generator_heating_flow_temperature_maximum",
           "version": "1.0.0"
         },
         {
@@ -43676,6 +43740,58 @@
               "version": "1.0.0"
             },
             "id": "thermal.dimension.circuit",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.limit.heat_generator_dhw_charging_flow_temperature_maximum",
+            "version": "1.0.0"
+          },
+          "canonical_unit": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "unit.kelvin",
+            "version": "1.0.0"
+          },
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.dimension.heat_generator",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.limit.heat_generator_heating_flow_temperature_maximum",
+            "version": "1.0.0"
+          },
+          "canonical_unit": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "unit.kelvin",
+            "version": "1.0.0"
+          },
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.dimension.heat_generator",
             "version": "1.0.0"
           }
         },
@@ -49526,7 +49642,43 @@
               "id": "helianthus.pack.thermal",
               "version": "1.0.0"
             },
+            "id": "thermal.capability.set_heat_generator_dhw_charging_flow_temperature_maximum",
+            "version": "1.0.0"
+          },
+          "service": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.service.heat_generator",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
             "id": "thermal.capability.set_heat_generator_flow_temperature",
+            "version": "1.0.0"
+          },
+          "service": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.service.heat_generator",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.capability.set_heat_generator_heating_flow_temperature_maximum",
             "version": "1.0.0"
           },
           "service": {
@@ -51664,6 +51816,48 @@
               "id": "helianthus.pack.thermal",
               "version": "1.0.0"
             },
+            "id": "thermal.operation.set_heat_generator_dhw_charging_flow_temperature_maximum",
+            "version": "1.0.0"
+          },
+          "capability": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.capability.set_heat_generator_dhw_charging_flow_temperature_maximum",
+            "version": "1.0.0"
+          },
+          "service": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.service.heat_generator",
+            "version": "1.0.0"
+          },
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.limit.heat_generator_dhw_charging_flow_temperature_maximum",
+            "version": "1.0.0"
+          },
+          "effect": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.effect.set_heat_generator_dhw_charging_flow_temperature_maximum",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
             "id": "thermal.operation.set_heat_generator_flow_temperature",
             "version": "1.0.0"
           },
@@ -51697,6 +51891,48 @@
               "version": "1.0.0"
             },
             "id": "thermal.effect.set_heat_generator_flow_temperature",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.operation.set_heat_generator_heating_flow_temperature_maximum",
+            "version": "1.0.0"
+          },
+          "capability": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.capability.set_heat_generator_heating_flow_temperature_maximum",
+            "version": "1.0.0"
+          },
+          "service": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.service.heat_generator",
+            "version": "1.0.0"
+          },
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.limit.heat_generator_heating_flow_temperature_maximum",
+            "version": "1.0.0"
+          },
+          "effect": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.effect.set_heat_generator_heating_flow_temperature_maximum",
             "version": "1.0.0"
           }
         },

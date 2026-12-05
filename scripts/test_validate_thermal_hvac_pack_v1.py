@@ -307,6 +307,8 @@ FIELD_TABLE = {
     "thermal.setpoint.circuit_fixed_flow_temperature": (CIRCUIT, 'unit.kelvin', None),
     "thermal.limit.circuit_flow_temperature_minimum": (CIRCUIT, 'unit.kelvin', None),
     "thermal.limit.circuit_flow_temperature_maximum": (CIRCUIT, 'unit.kelvin', None),
+    "thermal.limit.heat_generator_heating_flow_temperature_maximum": (GENERATOR, 'unit.kelvin', None),
+    "thermal.limit.heat_generator_dhw_charging_flow_temperature_maximum": (GENERATOR, 'unit.kelvin', None),
     "thermal.measurement.outdoor_air_temperature_average": (SYSTEM, 'unit.kelvin', None),
     "thermal.status.terminal_unit_power": (TERMINAL, None, None),
     "thermal.measurement.terminal_unit_air_temperature": (TERMINAL, 'unit.kelvin', None),

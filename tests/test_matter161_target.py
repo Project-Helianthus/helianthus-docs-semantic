@@ -1770,6 +1770,12 @@ class Matter161TargetTests(unittest.TestCase):
             | {
                 "evse.energy.station_lifetime_charged",
                 "evse.energy.station_lifetime_discharged",
+                "thermal.capability.set_heat_generator_dhw_charging_flow_temperature_maximum",
+                "thermal.capability.set_heat_generator_heating_flow_temperature_maximum",
+                "thermal.limit.heat_generator_dhw_charging_flow_temperature_maximum",
+                "thermal.limit.heat_generator_heating_flow_temperature_maximum",
+                "thermal.operation.set_heat_generator_dhw_charging_flow_temperature_maximum",
+                "thermal.operation.set_heat_generator_heating_flow_temperature_maximum",
                 "thermal.dhw.one_time_overrun",
                 "thermal.dhw.capability_start_one_time_overrun",
                 "thermal.dhw.capability_stop_one_time_overrun",

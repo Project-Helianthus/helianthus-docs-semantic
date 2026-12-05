@@ -381,9 +381,29 @@ for subject, direction, dimension in ADDRESSED_SETPOINT_SUBJECTS:
     CAPS.add(capability)
     OPS.add(operation)
     EFFECTS.add(effect)
+BOILER_CEILING_BOUNDS = {
+    "heating": ("293.15", "353.15"),
+    "dhw_charging": ("303.15", "338.15"),
+}
+BOILER_CEILING_EFFECTS = {}
+BOILER_CEILING_OPERATIONS = {}
+for setting in BOILER_CEILING_BOUNDS:
+    suffix = f"heat_generator_{setting}_flow_temperature_maximum"
+    fact = f"thermal.limit.{suffix}"
+    capability = f"thermal.capability.set_{suffix}"
+    operation = f"thermal.operation.set_{suffix}"
+    effect = f"thermal.effect.set_{suffix}"
+    FIELD_CONTRACT[fact] = ("heat_generator", ("unit.kelvin",))
+    BOILER_CEILING_OPERATIONS[operation] = (capability, fact, effect, (), "thermal.service.heat_generator")
+    BOILER_CEILING_EFFECTS[effect] = (operation, fact)
+    CAPS.add(capability)
+    OPS.add(operation)
+    EFFECTS.add(effect)
+BOILER_CEILING_FACTS = {fact_id for _, fact_id in BOILER_CEILING_EFFECTS.values()}
 FIELDS = set(FIELD_CONTRACT)
 QUALIFIERS = {'thermal.preset.built_in': ('thermal.dimension.preset',), 'thermal.preset.cooling_setpoint': ('thermal.dimension.preset',), 'thermal.preset.heating_setpoint': ('thermal.dimension.preset',), 'thermal.preset.name': ('thermal.dimension.preset',), 'thermal.preset.scenario': ('thermal.dimension.preset',), 'thermal.program.built_in': ('thermal.dimension.time_program',), 'thermal.program.entry_cooling_setpoint': ('thermal.dimension.program_entry', 'thermal.dimension.time_program'), 'thermal.program.entry_days': ('thermal.dimension.program_entry', 'thermal.dimension.time_program'), 'thermal.program.entry_end': ('thermal.dimension.program_entry', 'thermal.dimension.time_program'), 'thermal.program.entry_heating_setpoint': ('thermal.dimension.program_entry', 'thermal.dimension.time_program'), 'thermal.program.entry_preset': ('thermal.dimension.program_entry', 'thermal.dimension.time_program'), 'thermal.program.entry_start': ('thermal.dimension.program_entry', 'thermal.dimension.time_program'), 'thermal.program.entry_state': ('thermal.dimension.program_entry', 'thermal.dimension.time_program'), 'thermal.program.entry_system_mode': ('thermal.dimension.program_entry', 'thermal.dimension.time_program'), 'thermal.program.name': ('thermal.dimension.time_program',), 'thermal.program.preset': ('thermal.dimension.time_program',), 'thermal.program.system_mode': ('thermal.dimension.time_program',), 'thermal.suggestion.active': ('thermal.dimension.suggestion',), 'thermal.suggestion.effective_time': ('thermal.dimension.suggestion',), 'thermal.suggestion.expiration': ('thermal.dimension.suggestion',), 'thermal.suggestion.preset': ('thermal.dimension.suggestion',), 'thermal.water_tank.replacement_product_identifier': ('thermal.dimension.replacement_product',), 'thermal.energy.electrical_consumed': ('thermal.dimension.period', 'thermal.dimension.period_offset'), 'thermal.energy.solar_yield': ('thermal.dimension.period', 'thermal.dimension.period_offset'), 'thermal.filter.replacement_product_kind': ('thermal.dimension.replacement_product',), 'thermal.filter.replacement_product_identifier': ('thermal.dimension.replacement_product',), 'thermal.air.volume_fraction': ('thermal.dimension.statistic', 'thermal.dimension.substance'), 'thermal.air.mass_concentration': ('thermal.dimension.statistic', 'thermal.dimension.substance'), 'thermal.air.radon_concentration': ('thermal.dimension.statistic',), 'thermal.air.statistic_window': ('thermal.dimension.statistic', 'thermal.dimension.substance'), 'thermal.air.level': ('thermal.dimension.substance',), 'thermal.air.uncertainty': ('thermal.dimension.substance',), 'thermal.air.measurement_medium': ('thermal.dimension.substance',)}
 OPERATION_CONTRACT = {'thermal.operation.set_active_preset': ('thermal.capability.set_active_preset', 'thermal.preset.active_handle', 'thermal.effect.set_active_preset', (), 'thermal.service.zone'), 'thermal.operation.set_active_program': ('thermal.capability.set_active_program', 'thermal.program.active_handle', 'thermal.effect.set_active_program', (), 'thermal.service.function'), 'thermal.operation.set_control_sequence': ('thermal.capability.set_control_sequence', 'thermal.configuration.control_sequence', 'thermal.effect.set_control_sequence', (), 'thermal.service.zone'), 'thermal.operation.set_display_unit': ('thermal.capability.set_display_unit', 'thermal.configuration.display_unit', 'thermal.effect.set_display_unit', (), 'thermal.service.system'), 'thermal.operation.set_emergency_heat_delta': ('thermal.capability.set_emergency_heat_delta', 'thermal.configuration.emergency_heat_delta', 'thermal.effect.set_emergency_heat_delta', (), 'thermal.service.zone'), 'thermal.operation.set_hold': ('thermal.capability.set_hold', 'thermal.hold.state', 'thermal.effect.set_hold', ('thermal.hold.duration', 'thermal.hold.setpoint'), 'thermal.service.zone'), 'thermal.operation.set_keypad_lockout': ('thermal.capability.set_keypad_lockout', 'thermal.configuration.keypad_lockout', 'thermal.effect.set_keypad_lockout', (), 'thermal.service.system'), 'thermal.operation.set_maximum_cooling_setpoint': ('thermal.capability.set_maximum_cooling_setpoint', 'thermal.limit.maximum_cooling_setpoint', 'thermal.effect.set_maximum_cooling_setpoint', (), 'thermal.service.zone'), 'thermal.operation.set_maximum_heating_setpoint': ('thermal.capability.set_maximum_heating_setpoint', 'thermal.limit.maximum_heating_setpoint', 'thermal.effect.set_maximum_heating_setpoint', (), 'thermal.service.zone'), 'thermal.operation.set_minimum_cooling_setpoint': ('thermal.capability.set_minimum_cooling_setpoint', 'thermal.limit.minimum_cooling_setpoint', 'thermal.effect.set_minimum_cooling_setpoint', (), 'thermal.service.zone'), 'thermal.operation.set_minimum_heating_setpoint': ('thermal.capability.set_minimum_heating_setpoint', 'thermal.limit.minimum_heating_setpoint', 'thermal.effect.set_minimum_heating_setpoint', (), 'thermal.service.zone'), 'thermal.operation.set_occupied_cooling': ('thermal.capability.set_occupied_cooling', 'thermal.setpoint.occupied_cooling', 'thermal.effect.set_occupied_cooling', (), 'thermal.service.zone'), 'thermal.operation.set_occupied_heating': ('thermal.capability.set_occupied_heating', 'thermal.setpoint.occupied_heating', 'thermal.effect.set_occupied_heating', (), 'thermal.service.zone'), 'thermal.operation.set_preset': ('thermal.capability.set_preset', 'thermal.preset.heating_setpoint', 'thermal.effect.set_preset', ('thermal.preset.cooling_setpoint', 'thermal.preset.name', 'thermal.preset.scenario'), 'thermal.service.zone'), 'thermal.operation.set_program_entry': ('thermal.capability.set_program_entry', 'thermal.program.entry_start', 'thermal.effect.set_program_entry', ('thermal.program.entry_cooling_setpoint', 'thermal.program.entry_days', 'thermal.program.entry_end', 'thermal.program.entry_heating_setpoint', 'thermal.program.entry_preset', 'thermal.program.entry_state', 'thermal.program.entry_system_mode'), 'thermal.service.function'), 'thermal.operation.set_remote_sensing': ('thermal.capability.set_remote_sensing', 'thermal.configuration.remote_sensing', 'thermal.effect.set_remote_sensing', (), 'thermal.service.zone'), 'thermal.operation.set_schedule_programming': ('thermal.capability.set_schedule_programming', 'thermal.configuration.schedule_programming', 'thermal.effect.set_schedule_programming', (), 'thermal.service.system'), 'thermal.operation.set_suggestion': ('thermal.capability.set_suggestion', 'thermal.suggestion.active', 'thermal.effect.set_suggestion', ('thermal.suggestion.effective_time', 'thermal.suggestion.expiration', 'thermal.suggestion.preset'), 'thermal.service.zone'), 'thermal.operation.set_temperature_calibration': ('thermal.capability.set_temperature_calibration', 'thermal.calibration.temperature_offset', 'thermal.effect.set_temperature_calibration', (), 'thermal.service.zone'), 'thermal.operation.set_unoccupied_cooling': ('thermal.capability.set_unoccupied_cooling', 'thermal.setpoint.unoccupied_cooling', 'thermal.effect.set_unoccupied_cooling', (), 'thermal.service.zone'), 'thermal.operation.set_unoccupied_heating': ('thermal.capability.set_unoccupied_heating', 'thermal.setpoint.unoccupied_heating', 'thermal.effect.set_unoccupied_heating', (), 'thermal.service.zone'), 'thermal.operation.set_zone_cooling_mode': ('thermal.capability.set_zone_cooling_mode', 'thermal.mode.zone_cooling', 'thermal.effect.set_zone_cooling_mode', (), 'thermal.service.zone'), 'thermal.operation.set_zone_mode': ('thermal.capability.set_zone_mode', 'thermal.mode.zone', 'thermal.effect.set_zone_mode', (), 'thermal.service.zone'), 'thermal.operation.set_dhw_mode': ('thermal.capability.set_dhw_mode', 'thermal.mode.dhw', 'thermal.effect.set_dhw_mode', (), 'thermal.service.dhw'), 'thermal.operation.set_dhw_temperature': ('thermal.capability.set_dhw_temperature', 'thermal.setpoint.dhw_temperature_setpoint', 'thermal.effect.set_dhw_temperature', (), 'thermal.service.dhw'), 'thermal.operation.set_dhw_boost': ('thermal.capability.set_dhw_boost', 'thermal.dhw.boost_state', 'thermal.effect.set_dhw_boost', ('thermal.dhw.boost_duration', 'thermal.dhw.boost_one_shot', 'thermal.dhw.boost_emergency', 'thermal.dhw.boost_temporary_setpoint', 'thermal.dhw.boost_target_ratio', 'thermal.dhw.boost_target_reheat_ratio'), 'thermal.service.dhw'), 'thermal.operation.set_pump_running': ('thermal.capability.set_pump_running', 'thermal.status.pump_running', 'thermal.effect.set_pump_running', (), 'thermal.service.pump'), 'thermal.operation.set_pump_operation_mode': ('thermal.capability.set_pump_operation_mode', 'thermal.mode.pump_operation', 'thermal.effect.set_pump_operation_mode', (), 'thermal.service.pump'), 'thermal.operation.set_pump_control_mode': ('thermal.capability.set_pump_control_mode', 'thermal.mode.pump_control', 'thermal.effect.set_pump_control_mode', (), 'thermal.service.pump'), 'thermal.operation.set_pump_level': ('thermal.capability.set_pump_level', 'thermal.setpoint.pump_level', 'thermal.effect.set_pump_level', (), 'thermal.service.pump'), 'thermal.operation.set_valve_state': ('thermal.capability.set_valve_state', 'thermal.setpoint.valve_target_state', 'thermal.effect.set_valve_state', ('thermal.valve.open_duration', 'thermal.setpoint.valve_target_level'), 'thermal.service.valve'), 'thermal.operation.set_valve_level': ('thermal.capability.set_valve_level', 'thermal.setpoint.valve_target_level', 'thermal.effect.set_valve_level', (), 'thermal.service.valve'), 'thermal.operation.set_valve_default_open_duration': ('thermal.capability.set_valve_default_open_duration', 'thermal.configuration.valve_default_open_duration', 'thermal.effect.set_valve_default_open_duration', (), 'thermal.service.valve'), 'thermal.operation.set_valve_default_open_level': ('thermal.capability.set_valve_default_open_level', 'thermal.configuration.valve_default_open_level', 'thermal.effect.set_valve_default_open_level', (), 'thermal.service.valve'), 'thermal.operation.suppress_detector_alarm': ('thermal.capability.suppress_detector_alarm', 'thermal.detector.alarms_suppressed', 'thermal.effect.suppress_detector_alarm', (), 'thermal.service.detector'), 'thermal.operation.enable_detector_alarm': ('thermal.capability.enable_detector_alarm', 'thermal.detector.alarms_enabled', 'thermal.effect.enable_detector_alarm', (), 'thermal.service.detector'), 'thermal.operation.set_detector_sensitivity': ('thermal.capability.set_detector_sensitivity', 'thermal.detector.sensitivity_level', 'thermal.effect.set_detector_sensitivity', (), 'thermal.service.detector'), 'thermal.operation.reset_water_tank': ('thermal.capability.reset_water_tank', 'thermal.water_tank.change_indication', 'thermal.effect.reset_water_tank', (), 'thermal.service.water_tank'), 'thermal.operation.set_heat_generator_flow_temperature': ('thermal.capability.set_heat_generator_flow_temperature', 'thermal.setpoint.heat_generator_flow_temperature', 'thermal.effect.set_heat_generator_flow_temperature', (), 'thermal.service.heat_generator'), 'thermal.operation.set_circuit_fixed_flow_temperature': ('thermal.capability.set_circuit_fixed_flow_temperature', 'thermal.setpoint.circuit_fixed_flow_temperature', 'thermal.effect.set_circuit_fixed_flow_temperature', (), 'thermal.service.circuit'), 'thermal.operation.set_circuit_flow_temperature_minimum': ('thermal.capability.set_circuit_flow_temperature_minimum', 'thermal.limit.circuit_flow_temperature_minimum', 'thermal.effect.set_circuit_flow_temperature_minimum', (), 'thermal.service.circuit'), 'thermal.operation.set_circuit_flow_temperature_maximum': ('thermal.capability.set_circuit_flow_temperature_maximum', 'thermal.limit.circuit_flow_temperature_maximum', 'thermal.effect.set_circuit_flow_temperature_maximum', (), 'thermal.service.circuit'), 'thermal.operation.set_overrun_hvac_system_off': ('thermal.capability.set_overrun_hvac_system_off', 'thermal.overrun.hvac_system_off', 'thermal.effect.set_overrun_hvac_system_off', (), 'thermal.service.system'), 'thermal.operation.set_overrun_one_day_at_home': ('thermal.capability.set_overrun_one_day_at_home', 'thermal.overrun.one_day_at_home', 'thermal.effect.set_overrun_one_day_at_home', (), 'thermal.service.system'), 'thermal.operation.set_overrun_one_day_away': ('thermal.capability.set_overrun_one_day_away', 'thermal.overrun.one_day_away', 'thermal.effect.set_overrun_one_day_away', (), 'thermal.service.system'), 'thermal.operation.set_overrun_one_time_dhw': ('thermal.capability.set_overrun_one_time_dhw', 'thermal.overrun.one_time_dhw', 'thermal.effect.set_overrun_one_time_dhw', (), 'thermal.service.system'), 'thermal.operation.set_overrun_one_time_ventilation': ('thermal.capability.set_overrun_one_time_ventilation', 'thermal.overrun.one_time_ventilation', 'thermal.effect.set_overrun_one_time_ventilation', (), 'thermal.service.system'), 'thermal.operation.set_overrun_party': ('thermal.capability.set_overrun_party', 'thermal.overrun.party', 'thermal.effect.set_overrun_party', (), 'thermal.service.system'), 'thermal.operation.set_overrun_sg_ready_condition_1': ('thermal.capability.set_overrun_sg_ready_condition_1', 'thermal.overrun.sg_ready_condition_1', 'thermal.effect.set_overrun_sg_ready_condition_1', (), 'thermal.service.system'), 'thermal.operation.set_overrun_sg_ready_condition_3': ('thermal.capability.set_overrun_sg_ready_condition_3', 'thermal.overrun.sg_ready_condition_3', 'thermal.effect.set_overrun_sg_ready_condition_3', (), 'thermal.service.system'), 'thermal.operation.set_overrun_sg_ready_condition_4': ('thermal.capability.set_overrun_sg_ready_condition_4', 'thermal.overrun.sg_ready_condition_4', 'thermal.effect.set_overrun_sg_ready_condition_4', (), 'thermal.service.system'), 'thermal.operation.set_overrun_valve_kick': ('thermal.capability.set_overrun_valve_kick', 'thermal.overrun.valve_kick', 'thermal.effect.set_overrun_valve_kick', (), 'thermal.service.system'), 'thermal.operation.set_terminal_unit_power': ('thermal.capability.set_terminal_unit_power', 'thermal.status.terminal_unit_power', 'thermal.effect.set_terminal_unit_power', (), 'thermal.service.terminal_unit'), 'thermal.operation.set_terminal_unit_mode': ('thermal.capability.set_terminal_unit_mode', 'thermal.mode.terminal_unit', 'thermal.effect.set_terminal_unit_mode', (), 'thermal.service.terminal_unit'), 'thermal.operation.set_terminal_unit_heating': ('thermal.capability.set_terminal_unit_heating', 'thermal.setpoint.terminal_unit_heating', 'thermal.effect.set_terminal_unit_heating', (), 'thermal.service.terminal_unit'), 'thermal.operation.set_terminal_unit_cooling': ('thermal.capability.set_terminal_unit_cooling', 'thermal.setpoint.terminal_unit_cooling', 'thermal.effect.set_terminal_unit_cooling', (), 'thermal.service.terminal_unit'), 'thermal.operation.set_louver_position': ('thermal.capability.set_louver_position', 'thermal.measurement.louver_position', 'thermal.effect.set_louver_position', (), 'thermal.service.terminal_unit'), 'thermal.operation.set_fan_mode': ('thermal.capability.set_fan_mode', 'thermal.fan.mode', 'thermal.effect.set_fan_mode', (), 'thermal.service.fan'), 'thermal.operation.set_fan_speed': ('thermal.capability.set_fan_speed', 'thermal.fan.speed_setting', 'thermal.effect.set_fan_speed', (), 'thermal.service.fan'), 'thermal.operation.set_fan_step': ('thermal.capability.set_fan_step', 'thermal.fan.speed_step_setting', 'thermal.effect.set_fan_step', (), 'thermal.service.fan'), 'thermal.operation.set_fan_rock': ('thermal.capability.set_fan_rock', 'thermal.fan.rock_setting', 'thermal.effect.set_fan_rock', (), 'thermal.service.fan'), 'thermal.operation.set_fan_wind': ('thermal.capability.set_fan_wind', 'thermal.fan.wind_setting', 'thermal.effect.set_fan_wind', (), 'thermal.service.fan'), 'thermal.operation.set_fan_airflow_direction': ('thermal.capability.set_fan_airflow_direction', 'thermal.fan.airflow_direction', 'thermal.effect.set_fan_airflow_direction', (), 'thermal.service.fan'), 'thermal.operation.set_ventilation_mode': ('thermal.capability.set_ventilation_mode', 'thermal.mode.ventilation', 'thermal.effect.set_ventilation_mode', (), 'thermal.service.ventilation'), 'thermal.operation.set_ventilation_level': ('thermal.capability.set_ventilation_level', 'thermal.demand.level', 'thermal.effect.set_ventilation_level', (), 'thermal.service.ventilation'), 'thermal.operation.reset_filter': ('thermal.capability.reset_filter', 'thermal.filter.change_indication', 'thermal.effect.reset_filter', (), 'thermal.service.air_filter'), 'thermal.operation.set_filter_last_changed': ('thermal.capability.set_filter_last_changed', 'thermal.filter.last_changed', 'thermal.effect.set_filter_last_changed', (), 'thermal.service.air_filter')}
+OPERATION_CONTRACT.update(BOILER_CEILING_OPERATIONS)
 EVENT_CONTRACT = {'thermal.event.active_preset_changed': ('thermal.service.zone', 'thermal.preset.active_handle', ()), 'thermal.event.active_program_changed': ('thermal.service.function', 'thermal.program.active_handle', ()), 'thermal.event.local_temperature_changed': ('thermal.service.zone', 'thermal.measurement.air_temperature', ()), 'thermal.event.occupancy_changed': ('thermal.service.zone', 'thermal.status.occupancy', ()), 'thermal.event.running_mode_changed': ('thermal.service.zone', 'thermal.action.zone_state', ()), 'thermal.event.running_state_changed': ('thermal.service.zone', 'thermal.status.zone_running_state', ()), 'thermal.event.setpoint_changed': ('thermal.service.zone', 'thermal.setpoint.occupied_heating', ('thermal.setpoint.change_amount', 'thermal.setpoint.change_source')), 'thermal.event.system_mode_changed': ('thermal.service.system', 'thermal.mode.system', ()), 'thermal.event.valve_state_changed': ('thermal.service.valve', 'thermal.status.valve_state', ('thermal.measurement.valve_level',)), 'thermal.event.valve_fault': ('thermal.service.valve', 'thermal.status.valve_faults', ()), 'thermal.event.leak_changed': ('thermal.service.detector', 'thermal.status.leak', ()), 'thermal.event.freeze_changed': ('thermal.service.detector', 'thermal.status.freeze', ()), 'thermal.event.detector_alarms_changed': ('thermal.service.detector', 'thermal.detector.alarms_active', ('thermal.detector.alarms_suppressed',)), 'thermal.event.detector_sensor_fault': ('thermal.service.detector', 'thermal.detector.sensor_fault', ()), 'thermal.event.maintenance_due': ('thermal.service.system', 'thermal.status.maintenance', (), 'entered', 'derived', ('thermal.status.maintenance.due',))}
 QUALIFIER_CONTRACT = {'thermal.dimension.preset': ('text', None, None), 'thermal.dimension.program_entry': ('quantity', 'unit.one', None), 'thermal.dimension.suggestion': ('quantity', 'unit.one', None), 'thermal.dimension.time_program': ('text', None, None), 'thermal.dimension.replacement_product': ('quantity', 'unit.one', None), 'thermal.dimension.period': ('symbol', None, ('day', 'month', 'year')), 'thermal.dimension.period_offset': ('quantity', 'unit.one', None), 'thermal.dimension.substance': ('symbol', None, ('carbon_dioxide', 'carbon_monoxide', 'formaldehyde', 'nitrogen_dioxide', 'ozone', 'pm1', 'pm10', 'pm2_5', 'radon', 'volatile_organic_compounds')), 'thermal.dimension.statistic': ('symbol', None, ('average', 'measured', 'peak'))}
 # Relation -> (from subjects, to subjects, cardinality), table A4 of the accepted placement.
@@ -680,6 +700,9 @@ def validate_addressed_setpoint_shape(field):
 
 
 def validate_explicit_field_shape(field):
+    if (field["id"] in BOILER_CEILING_FACTS
+            and (field["kind"] != "quantity" or not field["optional"])):
+        raise ValueError("boiler ceiling must be an optional quantity")
     if field["id"] == "thermal.dhw.one_time_overrun" and (field["kind"] != "symbol" or not field["optional"]):
         raise ValueError("one-time DHW overrun requires an optional symbol")
     if field["id"] in {"thermal.room.mode_zone_supported", "thermal.room.mode_zone_cooling_supported"}:
@@ -775,6 +798,21 @@ def validate_portal(portal, services, operations, fields):
     exact(read_fields, FIELDS, "read descriptor field coverage")
 
 
+def validate_effects(effects):
+    for item in effects:
+        if item.get("operation") not in OPS or item.get("fact") not in FIELDS or item.get("operator") != "equal":
+            raise ValueError("effect dangling reference")
+        ceiling = BOILER_CEILING_EFFECTS.get(item["id"])
+        if ceiling is not None and ((item["operation"], item["fact"]) != ceiling or "expected_symbol" in item):
+            raise ValueError("boiler ceiling effect must confirm its own quantity fact")
+        overrun = DHW_OVERRUN_EFFECTS.get(item["id"])
+        if overrun is not None and (item["operation"], item["fact"], item.get("expected_symbol")) != overrun:
+            raise ValueError("one-time DHW overrun readback differs")
+        addressed = ADDRESSED_SETPOINT_EFFECTS.get(item["id"])
+        if addressed is not None and (item["operation"], item["fact"]) != addressed:
+            raise ValueError("addressed setpoint effect must confirm the addressed value")
+
+
 def validate_defs(catalog):
     definitions = catalog.get("definitions", {})
     fields = definitions.get("fields")
@@ -798,15 +836,7 @@ def validate_defs(catalog):
     validate_relations(definitions.get("relations"))
     validate_capabilities(caps, SERVICES)
     validate_operations(ops, caps, EFFECTS, fields)
-    for item in effects:
-        if item.get("operation") not in OPS or item.get("fact") not in FIELDS or item.get("operator") != "equal":
-            raise ValueError("effect dangling reference")
-        overrun = DHW_OVERRUN_EFFECTS.get(item["id"])
-        if overrun is not None and (item["operation"], item["fact"], item.get("expected_symbol")) != overrun:
-            raise ValueError("one-time DHW overrun readback differs")
-        addressed = ADDRESSED_SETPOINT_EFFECTS.get(item["id"])
-        if addressed is not None and (item["operation"], item["fact"]) != addressed:
-            raise ValueError("addressed setpoint effect must confirm the addressed value")
+    validate_effects(effects)
     events = definitions.get("events")
     exact(refs(events, "events"), set(EVENT_CONTRACT), "event catalog")
     validate_events(events)
@@ -997,12 +1027,57 @@ def validate_direct_room_setpoint_vectors(group):
     check_direct_room_setpoint_cases(group.get("cases"), fixture)
 
 
+def boiler_ceiling_outcome(case, route, minimum, maximum, offset, step, write_sequence):
+    requested = setpoint_decimal(case.get("requested_kelvin"), case["id"])
+    ticks = (requested - offset) / step
+    if case.get("qualified_binding", True) is not True or not minimum <= requested <= maximum:
+        return "rejected"
+    if ticks.denominator != 1:
+        return "rejected"
+    readback = case.get("readback")
+    if readback is None or any(readback.get(key) != value for key, value in route.items()):
+        return "acknowledged_unverified"
+    if (readback.get("source_qualified") is not True or readback.get("write_correlated") is not True
+            or readback["observation_sequence"] <= write_sequence or readback.get("encoded_value") is None):
+        return "acknowledged_unverified"
+    return "applied" if readback.get("encoded_value") == ticks else "conflict"
+
+
+def validate_boiler_ceiling_vectors(group):
+    label = "boiler flow ceiling vectors"
+    if not isinstance(group, dict):
+        raise ValueError(f"{label} must be present")
+    offset = setpoint_decimal(group.get("kelvin_offset"), label)
+    step = setpoint_decimal(group.get("celsius_step"), label)
+    exact((offset, step), (Fraction("273.15"), Fraction(1, 16)), f"{label} grid")
+    exact(set(group["settings"]), set(BOILER_CEILING_BOUNDS), f"{label} settings")
+    route_keys = ("owner", "selector", "source_epoch", "generation", "semantic_revision", "binding_revision")
+    witnesses = {
+        "LOWER", "UPPER", "MATCH", "BELOW", "ABOVE", "OFF-GRID", "NO-QUALIFICATION",
+        "MISSING", "UNAVAILABLE", "CONTRADICTS", "WRONG-SETTING", "WRONG-SOURCE-QUALIFIED",
+        "WRONG-WRITE-CORRELATED", "WRONG-OBSERVATION-SEQUENCE",
+        *(f"WRONG-{key.upper().replace('_', '-')}" for key in route_keys),
+    }
+    for number, (setting, bounds) in enumerate(BOILER_CEILING_BOUNDS.items(), 1):
+        fixture = group["settings"][setting]
+        exact((fixture["minimum"], fixture["maximum"]), bounds, f"{label} {setting} bounds")
+        minimum, maximum = map(Fraction, bounds)
+        route = {key: fixture[key] for key in route_keys}
+        route["setting"] = setting
+        exact(sorted(case["id"] for case in fixture["cases"]),
+              sorted(f"TH-BOILER-{number}-{name}" for name in witnesses), f"{label} {setting} witnesses")
+        for case in fixture["cases"]:
+            actual = boiler_ceiling_outcome(case, route, minimum, maximum, offset, step, group["write_sequence"])
+            exact(actual, case.get("expect"), f"{case['id']} outcome")
+
+
 def validate_document(document):
     if (document.get("contract") != "helianthus.semantic.pack.thermal.acceptance/v1"
             or document.get("pack_contract") != "helianthus.pack.thermal/v1"):
         raise ValueError("contract ID")
     validate_catalog(document.get("catalog"))
     validate_direct_room_setpoint_vectors(document.get("direct_room_setpoint_vectors"))
+    validate_boiler_ceiling_vectors(document.get("boiler_flow_ceiling_vectors"))
     vectors = document.get("vectors", [])
     polarities = {vector.get("polarity") for vector in vectors}
     if not {"positive", "negative"} <= polarities:
