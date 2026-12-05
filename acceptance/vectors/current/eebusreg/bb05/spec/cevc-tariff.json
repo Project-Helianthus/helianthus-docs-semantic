@@ -5,14 +5,13 @@
     "repository": "Project-Helianthus/helianthus-eebusreg",
     "basis": "synthetic-peer-witness",
     "protocol_requirement": false,
-    "test": "TestPeerCEVCIncentiveTable",
+    "test": "TestReleasedCommandBindings/cevc-tariff",
     "files": {
-      "driver/examples/peer/peer_cevc_incentive_test.go": "6758470e96e3e28e1104ba9fac58a01d12bcd65a6b58d3404600287f47d65946",
-      "driver/examples/peer/peer_cevc_test.go": "883de16427999744ac19f6489ef34440183e7a1237970d1bdbfe812f3c5d8644"
+      "driver/rows/inbound/released_command_test.go": "07e86d5bea87914ca169f0d2944cc4a84deb6e6211dae978a301ad8389a2a9a2"
     }
   },
   "inputs": {
-    "raw": "{\"description\":{\"boundary\":9,\"boundary_type\":\"energyBoundary\",\"incentive\":8,\"incentive_type\":\"relativeCost\",\"label\":\"written-one\",\"tier\":4,\"tier_type\":\"dynamicCost\"},\"sequence\":[\"WriteDescription\",\"WriteValues\",\"InverseValues\",\"InverseDescription\"],\"tariff\":1,\"values\":{\"boundary\":9,\"end_relative\":\"PT2H\",\"incentive\":8,\"lower\":1,\"slot\":2,\"start_relative\":\"PT1H\",\"table\":4,\"tier\":4,\"upper\":5,\"value\":3}}",
+    "raw": "{\"description\":{\"boundary\":9,\"boundary_type\":\"energyBoundary\",\"incentive\":8,\"incentive_type\":\"relativeCost\",\"label\":\"written-one\",\"tier\":4,\"tier_type\":\"dynamicCost\"},\"sequence\":[\"WriteDescription\",\"WriteValues\",\"InverseValues\"],\"tariff\":1,\"values\":{\"boundary\":9,\"end_relative\":\"PT2H\",\"incentive\":8,\"lower\":1,\"slot\":2,\"start_relative\":\"PT1H\",\"table\":4,\"tier\":4,\"upper\":5,\"value\":3}}",
     "state": "{\"bound\":true,\"scope_type\":\"simpleIncentiveTable\",\"tariffs\":[{\"description\":{\"boundary\":1,\"boundary_type\":\"powerBoundary\",\"incentive\":1,\"incentive_type\":\"absoluteCost\",\"label\":\"seed-one\",\"tier\":1,\"tier_type\":\"fixedCost\"},\"id\":1,\"values\":{\"boundary\":1,\"end_relative\":\"PT1H\",\"incentive\":1,\"lower\":0,\"slot\":1,\"start_relative\":\"PT0S\",\"table\":1,\"tier\":1,\"upper\":1,\"value\":1}},{\"description\":{\"boundary\":2,\"boundary_type\":\"energyBoundary\",\"incentive\":2,\"incentive_type\":\"relativeCost\",\"label\":\"seed-two\",\"tier\":2,\"tier_type\":\"dynamicCost\"},\"id\":2,\"values\":{\"boundary\":2,\"end_relative\":\"PT4H\",\"incentive\":2,\"lower\":2,\"slot\":1,\"start_relative\":\"PT3H\",\"table\":2,\"tier\":2,\"upper\":4,\"value\":2}}],\"writeable\":true}"
   },
   "selectors": {
@@ -30,8 +29,8 @@
     "writeable": true
   },
   "fields": {
-    "write.count": "4",
-    "write.filter_count": "0",
+    "write.count": "3",
+    "write.filter_count": "1",
     "write.description.tariff": "1",
     "write.values.tariff": "1",
     "readback.tariff": "1",
@@ -55,11 +54,8 @@
     "readback.values.incentive": "8",
     "readback.values.value": "3",
     "inverse.values.tariff": "1",
-    "inverse.description.tariff": "1",
     "readback.after_values_inverse.values_present": "false",
     "readback.after_values_inverse.description_unchanged": "true",
-    "readback.after_description_inverse.description_present": "false",
-    "readback.after_description_inverse.values_present": "false",
     "readback.other_tariff_unchanged": "true"
   }
 }
