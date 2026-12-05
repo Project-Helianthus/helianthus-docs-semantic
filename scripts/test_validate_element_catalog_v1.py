@@ -165,8 +165,11 @@ OUTSIDE_LENS_PLANE = {
 }
 SCHEME_ADMISSION = {"arm": "public_registry", "evidence": ["https://example.org/registries/synthetic"]}
 THERMAL_PAGE = "api/v1/packs/thermal-hvac-v1.md"
+BOILER_MAPPING = "api/v1/mappings/ebus-boiler-flow-temperature-limits.md"
+BOILER_ISSUE = "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/418"
 THIS_REPO_PAGES = {
     "api/v1/kernel.md",
+    BOILER_MAPPING,
     "api/v1/packs/energy-management-v1.md",
     "api/v1/packs/equipment-v1.md",
     "api/v1/packs/evse-v1.md",
@@ -331,7 +334,7 @@ class CommittedCatalog(unittest.TestCase):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             self.assertEqual(validator.main(), 0)
-        self.assertTrue(output.getvalue().startswith("PASS: element catalog CAT-1..CAT-9: 2078 entries"))
+        self.assertTrue(output.getvalue().startswith("PASS: element catalog CAT-1..CAT-9: 2086 entries"))
 
     def test_same_repository_pages_are_relative_paths(self):
         relative = []
@@ -372,6 +375,38 @@ class CommittedCatalog(unittest.TestCase):
         for ident in HYDRAULIC_MEMBERS:
             evidence = entry_of(CATALOG, ident)["admission"]["evidence"]
             self.assertEqual(evidence, [THERMAL_PAGE], ident)
+
+    def test_boiler_ceilings_have_distinct_heat_generator_routes(self):
+        service = entry_of(CATALOG, "thermal.service.heat_generator")
+        dimension = service["attributes"]["fact_key_dimension"]
+        for setting in ("heating", "dhw_charging"):
+            with self.subTest(setting=setting):
+                suffix = f"heat_generator_{setting}_flow_temperature_maximum"
+                fact = entry_of(CATALOG, f"thermal.limit.{suffix}")
+                capability = entry_of(CATALOG, f"thermal.capability.set_{suffix}")
+                operation = entry_of(CATALOG, f"thermal.operation.set_{suffix}")
+                effect = entry_of(CATALOG, f"thermal.effect.set_{suffix}")
+                for entry in (fact, capability, operation, effect):
+                    self.assertEqual(entry["disposition"], "member")
+                    self.assertEqual(entry["planes"], ["control"])
+                    self.assertEqual(entry["admission"], {
+                        "arm": "two_vendors",
+                        "evidence": [THERMAL_PAGE, BOILER_MAPPING, BOILER_ISSUE],
+                        "research_report": BOILER_ISSUE,
+                    })
+                self.assertEqual(fact["attributes"]["value_kind"], "quantity")
+                self.assertEqual(fact["attributes"]["subject"], {
+                    "status": "resolved",
+                    "dimension": dimension,
+                    "kind": "resource.heat_generator",
+                })
+                self.assertEqual(capability["attributes"], {"service": service["ref"], "operation": operation["ref"]})
+                self.assertEqual(operation["attributes"], {
+                    "capability": capability["ref"],
+                    "argument": fact["ref"],
+                    "effect_rule": effect["ref"],
+                })
+                self.assertEqual(effect["attributes"], {"operation": operation["ref"], "fact": fact["ref"]})
 
     def test_yield_and_ratio_evidence_matches_the_sibling(self):
         generated = entry_of(CATALOG, "pv.energy.generated")["admission"]["evidence"]
@@ -587,7 +622,7 @@ class CommittedCatalog(unittest.TestCase):
 
     def test_reference_set_counts(self):
         kinds = list(INPUTS.pack_kinds.values())
-        self.assertEqual(len(kinds), 1995)
+        self.assertEqual(len(kinds), 2003)
         self.assertEqual(kinds.count("relation"), 40)
         self.assertEqual(kinds.count("presentation"), 56)
         self.assertEqual(kinds.count("dimension"), 101)

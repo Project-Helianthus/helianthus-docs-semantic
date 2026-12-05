@@ -600,6 +600,80 @@ The generic `thermal.operation.set_dhw_boost` carries a binary boost state
 with optional parameters. Neither qualifies a circuit one-time loading
 operation by itself.
 
+### Boiler flow-temperature ceilings
+
+The [element catalog](../element-catalog-v1.json) admits these additive
+definitions under the two-vendor arm of the
+[graph change rule](../graph.md#105-change-rule-and-admission).
+Vaillant and WOLF (HG08) corroborate the space-heating ceiling. Vaillant and
+the original Centrometal PelTec/PelTec-lambda family in documented
+configuration 5 corroborate the absolute boiler-water ceiling for DHW
+storage charging. The Centrometal evidence establishes the setting role only.
+[Matched evidence for both settings](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/418#issuecomment-7439064097)
+
+Each boiler can have two independent configuration facts on
+`thermal.dimension.heat_generator`, exposed through
+`thermal.portal.read.heat_generator`. Both are optional absolute quantities
+in `unit.kelvin`. They cap the boiler's flow target during the associated
+service. Space heating and DHW storage charging can have different ceilings.
+
+| Applies during | Ceiling fact and sole argument | Capability | Operation | Effect |
+| --- | --- | --- | --- | --- |
+| Space heating | `thermal.limit.heat_generator_heating_flow_temperature_maximum` | `thermal.capability.set_heat_generator_heating_flow_temperature_maximum` | `thermal.operation.set_heat_generator_heating_flow_temperature_maximum` | `thermal.effect.set_heat_generator_heating_flow_temperature_maximum` |
+| DHW storage charging | `thermal.limit.heat_generator_dhw_charging_flow_temperature_maximum` | `thermal.capability.set_heat_generator_dhw_charging_flow_temperature_maximum` | `thermal.operation.set_heat_generator_dhw_charging_flow_temperature_maximum` | `thermal.effect.set_heat_generator_dhw_charging_flow_temperature_maximum` |
+
+Both capabilities belong to `thermal.service.heat_generator`. Each setter
+takes exactly one kelvin quantity. The admitted capability instance identifies
+the boiler and its qualified setting route. Each effect compares only its
+own ceiling fact with the requested value. The active generator target,
+observed flow temperature, circuit maximum, controller system DHW flow
+ceiling, requested DHW temperature and bounds on keyed DHW setpoint records
+retain their separate definitions and owners.
+
+For the [candidate eBUS binding](../mappings/ebus-boiler-flow-temperature-limits.md),
+the existing native writer enforces these inclusive input domains when the
+corresponding device setting is applicable.
+
+| Boiler setting | Celsius input | Absolute kelvin input |
+| --- | --- | --- |
+| Space heating | 20–80 °C | 293.15–353.15 K |
+| DHW storage charging | 30–65 °C | 303.15–338.15 K |
+
+The signed little-endian DATA2c value is in sixteenths of a degree Celsius.
+Decode a valid signed value `n` as exactly `273.15 + n/16` K. Preserve the
+unavailable sentinel as unavailable. Managed admission requires the requested
+kelvin value `K` to fall within the qualified setting's input domain and
+`(K − 273.15) × 16` to be an integer. Reject off-grid requests before
+dispatch. For example, 328.2125 K is representable and 328.25 K is off-grid.
+The existing native writer checks
+the Celsius range and then truncates to the wire grid. For example, a native
+request of 55.1 °C becomes 55.0625 °C (328.2125 K). The writer's
+bounds constrain writes. A qualified read can report a decodable ceiling
+outside that input domain.
+
+The ownership decision distinguishes the two setting roles and records
+proven writer bounds. Applicability remains device-specific. A fallback
+heating selector requires its own qualification and remains distinct in
+source evidence. A matching value or a family identifier alone cannot qualify
+the owner or the selector. A qualified observation establishing a different
+owner, role or grid invalidates the corresponding binding.
+
+Use the [driver Session contract](../driver-contract.md) for admission,
+authority, source epoch, current generation, semantic revision and route
+fences. The definitions alone convey no control authority. Dispatch requires
+a current qualified active capability and the exact admitted route. Keep
+delivery, acknowledgement and readback as separate evidence. After accepted
+acknowledgement, only a fresh later observation correlated to the write, from
+the same qualified boiler, setting and selected native register, can
+establish the effect. The readback must match the admitted source epoch,
+driver generation, semantic revision and binding revision. Compare the
+encoded value exactly.
+Missing or ineligible readback leaves the effect unverified. Eligible
+contradictory readback records a conflict. Retain any last-known-good
+observation with its original provenance and age. Indeterminate handoff
+forbids retry. Managed invocation requires both the typed implementation and
+the device-qualified driver binding.
+
 ## Lifecycle and qualification
 
 Source epoch, driver generation, semantic revision, qualification, activation,
