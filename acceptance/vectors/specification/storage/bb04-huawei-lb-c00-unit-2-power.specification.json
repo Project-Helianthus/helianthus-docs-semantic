@@ -16,7 +16,7 @@
   "fields": {
     "native.value": "1500",
     "native.unit": "W",
-    "native.contract_direction": "unknown"
+    "native.contract_direction": "positive:charging,negative:discharging"
   },
   "contract_version": "v1",
   "signature": {
