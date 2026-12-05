@@ -11630,7 +11630,7 @@
     },
     {
       "path": "current/eebusreg/bb05/spec/cevc-tariff.json",
-      "sha256": "956e426bb6162dd1410a155d7642d45b3ca71a0c06b3ffed94fd607f890e1684",
+      "sha256": "fa75867ad83fbe74cecf1192a21c67ddad95b67aeadc61de1edd0539387d1049",
       "origin": "specification",
       "reference": "current",
       "role": "input",
@@ -11639,7 +11639,7 @@
     },
     {
       "path": "current/eebusreg/bb05/spec/cevc-time-series.json",
-      "sha256": "a438647041a42f20825d983b56a43c95339c40f4e8d5803218c508a6912e598b",
+      "sha256": "417c2b49a54d7dd4908f1195cbb06ea951c33692c5ed8fa9c2ac477fff8ba6b9",
       "origin": "specification",
       "reference": "current",
       "role": "input",

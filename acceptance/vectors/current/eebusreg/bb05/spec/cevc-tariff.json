@@ -5,9 +5,31 @@
     "repository": "Project-Helianthus/helianthus-eebusreg",
     "basis": "synthetic-peer-witness",
     "protocol_requirement": false,
-    "test": "TestReleasedCommandBindings/cevc-tariff",
+    "test": "TestPeerCEVCIncentiveTable",
     "files": {
-      "driver/rows/inbound/released_command_test.go": "07e86d5bea87914ca169f0d2944cc4a84deb6e6211dae978a301ad8389a2a9a2"
+      "driver/examples/peer/peer_cevc_incentive_test.go": "6758470e96e3e28e1104ba9fac58a01d12bcd65a6b58d3404600287f47d65946",
+      "driver/examples/peer/peer_cevc_test.go": "883de16427999744ac19f6489ef34440183e7a1237970d1bdbfe812f3c5d8644"
+    },
+    "exemplar_scope": "Synthetic seed, description and values writes, and readback of the written values and description. The values-deletion checkpoint corroborates the resulting readback only.",
+    "contract": {
+      "issue": "https://github.com/Project-Helianthus/helianthus-eebusreg/issues/229",
+      "acceptance_item": "4(d)",
+      "document": "EEBus UC TS - Coordinated EV Charging",
+      "version": "1.0.1",
+      "tables": [
+        18,
+        30,
+        32
+      ],
+      "scenario": 3,
+      "native_contract": "https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-remote-sources-v1.md",
+      "assertions": "Select by tariffId, write the description and values, then delete only the selected incentiveTableData values with one keyed partial delete filter. The written description and other tariff remain."
+    },
+    "destination_verification": {
+      "test": "TestReleasedCommandBindings/cevc-tariff",
+      "files": {
+        "driver/rows/inbound/released_command_test.go": "07e86d5bea87914ca169f0d2944cc4a84deb6e6211dae978a301ad8389a2a9a2"
+      }
     }
   },
   "inputs": {

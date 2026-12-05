@@ -5,10 +5,32 @@
     "repository": "Project-Helianthus/helianthus-eebusreg",
     "basis": "synthetic-peer-witness",
     "protocol_requirement": false,
-    "test": "TestReleasedCommandBindings/cevc-time-series",
-    "inverse_scope": "selected-series-slot",
+    "test": "TestPeerCEVCTimeSeriesLimit",
     "files": {
-      "driver/rows/inbound/released_command_test.go": "07e86d5bea87914ca169f0d2944cc4a84deb6e6211dae978a301ad8389a2a9a2"
+      "driver/examples/peer/peer_cevc_series_test.go": "c49114b6863a3fea57d2a0739bd82b5c3eea7ed5dd5bc768f8cdce57d438af7d",
+      "driver/examples/peer/peer_cevc_test.go": "883de16427999744ac19f6489ef34440183e7a1237970d1bdbfe812f3c5d8644"
+    },
+    "inverse_scope": "selected-series-slot",
+    "exemplar_scope": "Synthetic seed, partial write of the selected slot, and post-write readback of its values and preserved sibling.",
+    "contract": {
+      "issue": "https://github.com/Project-Helianthus/helianthus-eebusreg/issues/229",
+      "acceptance_item": "4(c)",
+      "document": "EEBus UC TS - Coordinated EV Charging",
+      "version": "1.0.1",
+      "tables": [
+        18,
+        30,
+        32
+      ],
+      "scenario": 2,
+      "native_contract": "https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-remote-sources-v1.md",
+      "assertions": "Select timeSeriesListData by timeSeriesId and timeSeriesSlotId. The keyed partial delete marks the slot element and removes only that slot, preserving its sibling and other series."
+    },
+    "destination_verification": {
+      "test": "TestReleasedCommandBindings/cevc-time-series",
+      "files": {
+        "driver/rows/inbound/released_command_test.go": "07e86d5bea87914ca169f0d2944cc4a84deb6e6211dae978a301ad8389a2a9a2"
+      }
     }
   },
   "inputs": {
