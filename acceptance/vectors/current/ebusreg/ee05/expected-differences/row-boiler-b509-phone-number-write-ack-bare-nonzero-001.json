@@ -1,0 +1,9 @@
+{
+  "case": "boiler_b509_phone_number.write.ack_bare_nonzero",
+  "field": "request",
+  "old_present": true,
+  "old": "\"7108b5090e8104012345\"",
+  "new": "\"7108b5090e8104012345ffffffffff\"",
+  "source": "https://github.com/Project-Helianthus/helianthus-gateway/blob/37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa/cmd/gateway/semantic_vaillant_boiler_config.go#L146-L171 and helianthus-ebusreg #634",
+  "approval": "orchestrator, delegated decision of 2026-12-06"
+}

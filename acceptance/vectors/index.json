@@ -17775,6 +17775,806 @@
       "recorder": "TestEbusWholeSessionReplay",
       "case": "vaillant-poller-full-site",
       "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-119.json",
+      "sha256": "7ea628136c77ca6af7c820cefa5aa0b5e7b505125be723e6e9afbcc2943142e9",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-120.json",
+      "sha256": "9c07dbf1c7a1e45a06fa26f05cd5a5c47159be0ece517c5c70bb329b0429e375",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-121.json",
+      "sha256": "efbad52461ad03cd3cf566bf77f060e904bb3a4fa29149702085512d64d5c4e5",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-122.json",
+      "sha256": "ba220079bc68a7ceabf815c9f4107d4f746aeaba0e83aba366c1d4444ea39aaa",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-123.json",
+      "sha256": "65b2fcd3839020e64760e68dd528fe64d4fc216855b37efad7f714163f581a0c",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-124.json",
+      "sha256": "22f6c09de883644f4d3d090a63e33e2d7ea835c25975f13546ffcff3cbd46303",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-125.json",
+      "sha256": "877b1a8fe755fd416a55f3ec8bd8056b3b04ab545ee3a2c2c53395d6db4d21ca",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-126.json",
+      "sha256": "a4e117d9eec9ec9553a5948427e45a8dd6c47c8a86422f4fb280aaaade933e89",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-127.json",
+      "sha256": "5973887e0b1c6d2efc76072641181fc38b5b4440d128bc6fb3e6b301bd273369",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-128.json",
+      "sha256": "700429923983dec39a2d933d21a5c12b6ffbca92114984a662d54c5a0bc9b904",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-129.json",
+      "sha256": "bf1d27950822a48cf09fe1da798c6629842c8f56096a92d3bbe710c305baf58d",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-130.json",
+      "sha256": "64f2e9e6865a182571346aa8a0df421b0e221428ab799e3459fc09876a2dbb92",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-131.json",
+      "sha256": "b5c9d23b1a1dfd50395b6d2b99cdff08fa3e7467a838f29e647fd9c2eaa564b4",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-132.json",
+      "sha256": "06088ea41b52cc9421ad48aa1f15b547d74b872be2d65cb4272c1bf2b89f17df",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-133.json",
+      "sha256": "24274bac43dea8b4f116e8358c7c59469ae298e42c09a8cfd522094695a771a5",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-134.json",
+      "sha256": "975db45039d05274ed0865b3ded0822fc15b50902005d4c62c8a0768afdd243d",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-135.json",
+      "sha256": "e60b560258abd9cf7166d9c972b16f230ad6460915d406d2a1f64dfc51b39248",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-136.json",
+      "sha256": "18d96b86d869f2a63ed2eb02cbf954d5dd4b9d966aa220aeb98d65a829e3f4fe",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-137.json",
+      "sha256": "e93e3277d7283fd53ee5e63bc9eb877f24a63b63461e50c5225373724215cec9",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-138.json",
+      "sha256": "9fb1a3ec5269da70c58b723e71e7034be5f1b665d4801875186c56054d934693",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-139.json",
+      "sha256": "b0999f09de5a6b7ddabe3920d5a177332fce5fcfeeda8e63275ea49f00b52141",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-140.json",
+      "sha256": "490c9733b6dce3f56b21a63c025a2bf41f534fb7c07b2381dbffe6b5aea52f02",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-141.json",
+      "sha256": "82b0371c3e45cc0a2c94a466f5ba53930280cc02c1fa13fd744589b7be2db498",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-142.json",
+      "sha256": "35e847252250cc9095268fe205705449df0eeac37763c33b2f42c4c9fd665cab",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-143.json",
+      "sha256": "e924705b1e559eca2b30b3f2c18abd4d1e0ca0c9201810c7841f505afb2aeddf",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-144.json",
+      "sha256": "e61ee7153340bf7dd1024efb10f0192ce2c13115e3e1e2be06593a39aa78b8d4",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-145.json",
+      "sha256": "18cc843f51debff25018d3f7e86a42ababd9949aa60f38218378d482bc515d2d",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-146.json",
+      "sha256": "d109d1207a4cbc844f30e037304dede79f4d047c3ac50a8d2fb17632b5964f3d",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-147.json",
+      "sha256": "e0e3a8701de10c2fb0701b7830e27f18bea4f9bc8f244f8d0b2607cf4d41ada9",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-148.json",
+      "sha256": "0a66f4319cf2881e44fd4ca5bf0723afc0dc85db10d881b831b325bd7c696c68",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-149.json",
+      "sha256": "cd6571f85cb1cd701e70fdeec170476edeaf0ac5fb0a0884b70f7d935e6d24a1",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-150.json",
+      "sha256": "fe63cee6d4f55a6953d8f9afdd13ac97dd97b66d8bcbdddeb7868ca46bb7d94f",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-151.json",
+      "sha256": "7b8ba36ffdbe7c9bf74486960c617e354f64bf5df836415853d4352ea5642028",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-152.json",
+      "sha256": "1cbb6e9314b6dea181bf7d0b89850cfcb5a2c9ff3137c3d49ae55ee080ed8343",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-153.json",
+      "sha256": "601a99a4cbc23b25e47fa708dc47b58b5cd4ee03a31634ed8f19e77ae017243d",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-154.json",
+      "sha256": "5a06864acaf3eef70e09c802707d8800030df2c6f72ec8805aa344ce33fe2756",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-155.json",
+      "sha256": "64da8241026496ddb7e280d61b5ff505c4a196abbad49ccd8da3d5bb5dca1645",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-156.json",
+      "sha256": "21a4f019635df7b1d3b291414b97960f739d6c6d873ebbbd105ac6582b70cd77",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-157.json",
+      "sha256": "bb7423fff6c15a25458d13c29b49991e014e6baff6d35ce879c206c1ea1d12a1",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-158.json",
+      "sha256": "bde5453b46b3bebded828ae9c5233de83435d7b57de3863927ce897ef644bdab",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-159.json",
+      "sha256": "e2564e63356fe331e533100323fa60362ad231fd5c354adfd79f9ca4044f58b5",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-160.json",
+      "sha256": "3d7dbb821f7fae98b115880c3a46df29ad2237d22677fdee22478976ad76e7fd",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-161.json",
+      "sha256": "5fcfb4e6dfffe9af2e4e164bcebfa588ae5b5d6720864359d2cd17cec89d10ad",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-162.json",
+      "sha256": "d3c54d5bffcc36d8f6db735765e73ed068ac65a660363ee5626c1f3900bdd838",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-163.json",
+      "sha256": "7b730718308f3ae96e22e946c862f0057072ac03865b46fd71ca5daa8cf4a0f7",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-164.json",
+      "sha256": "bea3a8fe7b1d1c79c25014ac8d92bea052abde670a5804974c9c5ca2a7348072",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-165.json",
+      "sha256": "17644228ff00829002f3d3c8ec47c6431196aa46800b6b4f521895845642c113",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-166.json",
+      "sha256": "23d5d7e169b60c89951a097250c3ba32eb970d042e64ea54a56e18fff13a3465",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-167.json",
+      "sha256": "5fb0765eac9a6df91c227762c90ae7042f26470b131f52873c6b4a3713ca6246",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/cache-hydrated-partial-reads-168.json",
+      "sha256": "d08eb7d3ba16ed94e50c7ae5c1b93c6704ab1cde96c14072a6990bed5464d60c",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-cache-hydrated-partial-reads",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-100.json",
+      "sha256": "f35c1bb67dffc2671ecba75c914690a636189c47764c0c7b4e6434f16c7f4685",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-101.json",
+      "sha256": "da18ac10ce8d84c743c97e7877d3467a1dcdfef32fabbb197c01642ec1e54207",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-102.json",
+      "sha256": "891fc76e3e22aefd9dd6eb5b3ca31db8bf95f71ae998bd13506c72e0897ed9dd",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-103.json",
+      "sha256": "afc189504635ca1c0bab387253c09c3df3a84f1f7311766ed6c41b3d853d2120",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-104.json",
+      "sha256": "0532b7688e5d594d960f0264eaeed764314f5c4633acd2130b7ed7f9fb95c0f1",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-105.json",
+      "sha256": "49a1b7eeedb46dcfffb18e6f18e60cff3aa936b939deffde278aa37958734bdd",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-106.json",
+      "sha256": "c01aacb134e51cfc0e58e1d387e5c00ada13bc2b6648db83bd25ffcc15d9ec80",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-107.json",
+      "sha256": "26c1077920eb0ba21398055c345e7a7461958ba73cbddf55698396a0d2cfec22",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-108.json",
+      "sha256": "d979dad51b64ffadf9c14c815f7ce3d617df1d6af448721da72c3e819f686fce",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-109.json",
+      "sha256": "7d4684f475333ee847150343a8c7d6da47a4ce7a03cb4cfb25e930281589370d",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-110.json",
+      "sha256": "fa7423cc65b442bd9755e7ac4c4f6427e85457503e75a826b6b60beb79a890d5",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-111.json",
+      "sha256": "82d9bb834434779e451a5b13b4b49918192530ec30ebb64da89a3991aaeed648",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-112.json",
+      "sha256": "988f42bec4b8f00aad62a3ec5f6bf101fc155e4a28ad5e193f71a12ab2cb041d",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-113.json",
+      "sha256": "dcc00a557d91c0ea2dca90b0b9b7e8a5ef7ca1e25faa3d54961db6f5a218bda5",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-114.json",
+      "sha256": "8b69e390ac008840069fcb935b58762a19e606e24d6290f4980899f95601a862",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-115.json",
+      "sha256": "2f379088b4c900021ace99b2ec896917a7e66dc113995b09ca31d474cd7d4648",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-116.json",
+      "sha256": "426215fd80d204ffb0b78c096a16448037e42dd9ccdc643b69c1d047f16de186",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-117.json",
+      "sha256": "eaf6433fe8ca6e14bc82f43d954f7259d3b52374ae6c79729122031cf21a071f",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-118.json",
+      "sha256": "1e981639c3aa693e596900c80b792f36e69b0a7bd9487fc499b26c4cc1b4dd77",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-119.json",
+      "sha256": "25e4f46ac179cff4fa0211332ecb4d54cec11054111a1aebd4c7646566ef8665",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-120.json",
+      "sha256": "8b55a399c28e5eb45c1c877a7a688d2a8acb08c0efbbc481d3caf450e94d87c6",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-121.json",
+      "sha256": "08149983a49f0647785daa99ef2e78c393ccff18599ba61b58bcb82c6859badc",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-122.json",
+      "sha256": "154ea2c708137640e42923ae42b5d5e3c1d083880767ab57e71f0f171472b66d",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-123.json",
+      "sha256": "5667e598772d92f28fcbf8425f220edd4a5906d488b02faa4b6fcf078dbd189a",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-124.json",
+      "sha256": "b90ed5b075fb1d715119f43ef7586aa57b7cf12bfbd78f943f7df1a93ce96583",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-125.json",
+      "sha256": "69cd648b1147d452571d8a5126ce9daef0f524c1b509852025dbadabe06abccd",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-126.json",
+      "sha256": "5a122f8dfd2ef68565ad9fa837aa96718676168894bdbbe72ba3ce83019b7325",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-130.json",
+      "sha256": "28b0c9df4560abb2bc9967356abd31ce8a3b401cfdb902842ad87157716f6e81",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/full-site-132.json",
+      "sha256": "4798e5e8c9a8a680592e4396b61e9704f1e78094cca0acc2947e1385d2b42a1b",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusWholeSessionReplay",
+      "case": "vaillant-poller-full-site",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/ebusreg/ee05/expected-differences/row-boiler-b509-phone-number-write-ack-bare-nonzero-001.json",
+      "sha256": "7e678f7ab64dfa42cada9b300c3d607b01f56e89382618cc0d919c28773c2901",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestEbusRowOldPath",
+      "case": "boiler_b509_phone_number.write.ack_bare_nonzero",
+      "kind": "expected-difference"
     }
   ]
 }
