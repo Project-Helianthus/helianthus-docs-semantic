@@ -1326,6 +1326,106 @@
       "kind": "donor-output"
     },
     {
+      "path": "current/modbusreg/bb04/expected-differences/bb04-growatt-prior-diagnostic-incomplete.json",
+      "sha256": "b71aea04f401b724ea7fd3b006f4c6247059297d53aef10131eda1604b0f1e45",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestGrowattNativePriorComparison",
+      "case": "bb04-growatt-prior-diagnostic-incomplete",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/modbusreg/bb04/expected-differences/bb04-growatt-prior-diagnostic-minimum.json",
+      "sha256": "187679e597e45977ea9c3c9a7faddb80ffaeac558f78a8f0d33fd3dfa1153706",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestGrowattNativePriorComparison",
+      "case": "bb04-growatt-prior-diagnostic-minimum",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/modbusreg/bb04/expected-differences/bb04-growatt-prior-opaque-extension-protection.json",
+      "sha256": "b45cf3c0a08530a0ed812d7ad6a8e778726f1940bf11359c3be18616d74cd7e6",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestGrowattNativePriorComparison",
+      "case": "bb04-growatt-prior-opaque-extension-protection",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/modbusreg/bb04/expected-differences/bb04-growatt-prior-opaque-warning-warning.json",
+      "sha256": "e93a22b0610bf73d215edecb374ed179c88d6d61279ea7df8aaac2b2b794e8c3",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestGrowattNativePriorComparison",
+      "case": "bb04-growatt-prior-opaque-warning-warning",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/modbusreg/bb04/expected-differences/bb04-growatt-prior-other-named-warning.json",
+      "sha256": "940f59ba955e24686ba8841872473bc26bc805d12cce894e274e56b91ee2fe16",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestGrowattNativePriorComparison",
+      "case": "bb04-growatt-prior-other-named-warning",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/modbusreg/bb04/expected-differences/bb04-growatt-prior-protection-only-protection.json",
+      "sha256": "953923ff2026efdb30f7b2e62cd888fefb94a2116646d75fdc89689c441fc9bb",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestGrowattNativePriorComparison",
+      "case": "bb04-growatt-prior-protection-only-protection",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/modbusreg/bb04/expected-differences/bb04-growatt-prior-simultaneous-warning.json",
+      "sha256": "b305f3984681ce11ef2e3a68f2d91a982a8201f8a0f321a4a3f7bfc83eb1267b",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestGrowattNativePriorComparison",
+      "case": "bb04-growatt-prior-simultaneous-warning",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/modbusreg/bb04/expected-differences/bb04-growatt-prior-ternary-warning.json",
+      "sha256": "2e48559f0cf5a90009105d4aa1f26fca3d256bd4d3c2e9ec78b406327b6e266d",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestGrowattNativePriorComparison",
+      "case": "bb04-growatt-prior-ternary-warning",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/modbusreg/bb04/expected-differences/bb04-growatt-prior-unqualified-chemistry-warning.json",
+      "sha256": "155e4342c9a25b4e4445a2f29495c30633822f1c362f7028e4cc2041aaecdc0e",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestGrowattNativePriorComparison",
+      "case": "bb04-growatt-prior-unqualified-chemistry-warning",
+      "kind": "expected-difference"
+    },
+    {
+      "path": "current/modbusreg/bb04/expected-differences/bb04-growatt-prior-warning-only-warning.json",
+      "sha256": "4957523b5df00ab2df19697f47041c237d0e576dd832d32629bed66edb7eb52d",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "input",
+      "recorder": "TestGrowattNativePriorComparison",
+      "case": "bb04-growatt-prior-warning-only-warning",
+      "kind": "expected-difference"
+    },
+    {
       "path": "current/modbusreg/sunspec/ss02/sunspec-103-sf-minus11.native.json",
       "sha256": "38654b82dddd07a85f0c423ae63850e4b72d6402962b4d880ef0e37158220d12",
       "origin": "recorded-current",
