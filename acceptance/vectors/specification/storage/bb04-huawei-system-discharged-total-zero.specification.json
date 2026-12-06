@@ -2,7 +2,7 @@
   "case": "bb04-huawei-system-discharged-total-zero",
   "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/huawei/monitoring-readonly-v1.md#battery-groups",
   "inputs": {
-    "raw": "00000000",
+    "raw": "00000000000000000000000000000000",
     "qualifiers": "qualified",
     "clock": "clock.synthetic",
     "state": "observed"
@@ -14,8 +14,9 @@
     "word_count": 2
   },
   "fields": {
-    "native.value": "0",
-    "native.unit": "kWh"
+    "native.value": null,
+    "native.unit": "kWh",
+    "semantic.absence": "sentinel"
   },
   "contract_version": "v1",
   "signature": {
@@ -39,8 +40,8 @@
     "role": "pack",
     "evidence_grade": "Hypothesis",
     "group_start_and_count": [
-      37782,
-      2
+      37780,
+      8
     ],
     "receipt": {
       "cycle": 4,

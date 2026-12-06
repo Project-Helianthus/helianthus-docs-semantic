@@ -2,7 +2,7 @@
   "case": "bb04-huawei-zero-rated-capacity",
   "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/huawei/monitoring-readonly-v1.md#battery-groups",
   "inputs": {
-    "raw": "00000000",
+    "raw": "000000000000",
     "qualifiers": "qualified",
     "clock": "clock.synthetic",
     "state": "observed"
@@ -41,7 +41,7 @@
     "evidence_grade": "Hypothesis",
     "group_start_and_count": [
       37758,
-      2
+      3
     ],
     "receipt": {
       "cycle": 4,

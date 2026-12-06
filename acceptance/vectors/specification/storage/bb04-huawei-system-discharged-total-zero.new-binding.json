@@ -1,9 +1,0 @@
-{
-  "case": "bb04-huawei-system-discharged-total-zero",
-  "key": "storage.energy.discharged",
-  "subject": "resource:synthetic-system-pack",
-  "value": "0",
-  "dimension": "storage.dimension.pack",
-  "unit": "unit.joule",
-  "contract": "../../../../api/v1/packs/storage-bms-contract-tables.json"
-}

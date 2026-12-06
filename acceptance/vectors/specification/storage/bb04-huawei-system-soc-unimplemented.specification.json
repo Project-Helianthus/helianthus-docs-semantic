@@ -2,7 +2,7 @@
   "case": "bb04-huawei-system-soc-unimplemented",
   "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/huawei/monitoring-readonly-v1.md#battery-groups",
   "inputs": {
-    "raw": "ffff",
+    "raw": "00000000ffff",
     "qualifiers": "qualified",
     "clock": "clock.synthetic",
     "state": "observed"
@@ -14,9 +14,9 @@
     "word_count": 1
   },
   "fields": {
-    "native.value": null,
+    "native.value": "6553.5",
     "native.unit": "%",
-    "semantic.absence": "not-implemented"
+    "semantic.absence": "outside_domain"
   },
   "contract_version": "v1",
   "signature": {
@@ -40,8 +40,8 @@
     "role": "pack",
     "evidence_grade": "Hypothesis",
     "group_start_and_count": [
-      37760,
-      1
+      37758,
+      3
     ],
     "receipt": {
       "cycle": 4,
