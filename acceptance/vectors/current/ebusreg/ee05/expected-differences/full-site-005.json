@@ -1,0 +1,9 @@
+{
+  "case": "vaillant-poller-full-site",
+  "field": "acquisitions.step.write_system_config.frame.1a4b5dcad0291f29fe769e2d2b8f94e6ce25e6224a0ed451ab00df54dde253b0",
+  "old_present": false,
+  "old": null,
+  "new": "{\"data_hex\":\"020000000e00\",\"primary\":181,\"reply_hex\":\"0100000e003c00\",\"secondary\":36,\"source\":240,\"step\":\"write_system_config\",\"target\":21,\"via\":\"poller-send\"}",
+  "source": "https://github.com/Project-Helianthus/helianthus-ebusreg/issues/580#issuecomment-7450272718 and helianthus-ebusreg #625",
+  "approval": "orchestrator, delegated decision of 2026-12-06"
+}

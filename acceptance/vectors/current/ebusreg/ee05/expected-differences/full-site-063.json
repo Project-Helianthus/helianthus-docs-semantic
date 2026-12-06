@@ -1,0 +1,9 @@
+{
+  "case": "vaillant-poller-full-site",
+  "field": "public_outputs.step.startup_discovery.0.mcp.M8SemanticRegistryState.State.Leaves.-7e31626f696c65727e3153746174657e31466c6f7754656d706572617475726543",
+  "old_present": false,
+  "old": null,
+  "new": "{\"Path\":\"/boiler/State/FlowTemperatureC\",\"PromotionState\":\"PROMOTED\",\"Source\":\"ebus\"}",
+  "source": "https://github.com/Project-Helianthus/helianthus-ebusreg/issues/580#issuecomment-7451240402 and helianthus-ebusreg #599",
+  "approval": "orchestrator, delegated decision of 2026-12-06"
+}
