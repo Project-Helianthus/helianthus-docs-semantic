@@ -333,6 +333,7 @@ The case `*` covers every case.
 A vector for one case does not cover another.
 Output fields are whole lines of the form `field=value`.
 For an approval with JSON values other than strings, encode the present values on those lines as JSON, including quotes around any string side of the change.
+When a receipt removes a string field with `new: null`, the old line uses the original string and the new output omits that field occurrence.
 Each occurrence of a repeated field is compared on its own, so a later copy does not replace an earlier one.
 Every added, removed or changed field must be named by an approved vector that covers the result case, with that field's old presence, old value and new value, and every other output line must be identical.
 An approved `execution_status` vector does not account for any other output change.

@@ -2165,6 +2165,9 @@ def _difference_matches(diff: dict[str, Any], change: dict[str, Any]) -> bool:
     if old_present != change["old_present"]:
         return False
     old, new = change["old"], change["new"]
+    approved_old = diff.get("old")
+    if new is None and isinstance(approved_old, str):
+        return diff.get("new") is None and old == approved_old
     if _structured_difference(diff):
         try:
             old = json.loads(old) if old is not None else None

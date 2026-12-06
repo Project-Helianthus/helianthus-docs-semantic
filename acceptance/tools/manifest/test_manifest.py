@@ -5762,6 +5762,7 @@ class TestManifestCaseOutput:
         (["2", "first"], ["3", "first"], '["2", "first"]', '["3", "first"]', '[3, "first"]'),
         ("2", 3, '"2"', "3", '"3"'),
         (2, "3", "2", '"3"', "3"),
+        ("red", None, '"red"', "null", '"null"'),
     ])
     def test_receipt_matches_structured_approval(
         self, tmp_path, monkeypatch, old, new, old_text, new_text, wrong_type,
@@ -5796,6 +5797,38 @@ class TestManifestCaseOutput:
         rejected = {**result, "new_output": f"value={wrong_type}"}
         assert manifestlib.receipt(path, rejected, checkouts) == 1
         assert path.read_bytes() == before
+
+    def test_receipt_preserves_string_field_removal(self, tmp_path, monkeypatch):
+        monkeypatch.syspath_prepend(str(TOOL))
+        import manifestlib
+
+        difference = {"case": "sample", "field": "value", "old_present": True, "old": "red", "new": None}
+        vector = {**difference, "source": "synthetic output record", "approval": "approved removal"}
+        manifest = {
+            "donor": {"repository": "donor", "sha": "prior"},
+            "destinations": [{"kind": "case", "repository": "destination", "path": "witness_test.go"}],
+            "expected_differences": [{**vector, "reference": {"projection": vector}}],
+        }
+        result = {
+            "repository": "destination", "kind": "row", "case": "sample", "commit": "destination",
+            "tested_donor_sha": "prior", "tested_destination_commit": "destination",
+            "old_status": 0, "new_status": 0, "old_output": "value=red", "new_output": "",
+            "differences": [difference],
+        }
+        monkeypatch.setattr(manifestlib, "_reload_reference", lambda _tool, ref: (ref["projection"], None))
+        monkeypatch.setattr(manifestlib.gitstore, "path_exists", lambda *_args: True)
+        path = tmp_path / "receipt.json"
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        checkouts = {"destination": tmp_path}
+
+        assert manifestlib.receipt(path, result, checkouts) == 0
+        recorded = json.loads(path.read_text(encoding="utf-8"))
+        assert recorded["receipts"][0]["outcome"] == "approved-difference"
+        assert manifestlib._receipt_ok(recorded["receipts"][0], recorded)
+        before = path.read_bytes()
+        for rejected in ({**result, "old_output": "value=blue"}, {**result, "new_output": "value=null"}):
+            assert manifestlib.receipt(path, rejected, checkouts) == 1
+            assert path.read_bytes() == before
 
     def test_local_move_rejects_witness_file_excluded_from_test_build(self, tmp_path, monkeypatch):
         raw = '{"selector":"red"}'
