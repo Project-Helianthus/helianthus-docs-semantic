@@ -185,6 +185,7 @@ Any other kind is rejected. The error names that kind. `generate` writes no mani
 `exemplar` is `repository`, `path` and the full `revision` of the row that matched.
 A donor-backed row names the old symbol and the BOM entry.
 A specification-only row, including a register acquisition and a command witness, has an empty old symbol, an empty BOM entry and no donor output.
+A specification expectation with empty selectors and no mapping row can bind directly through its own rows and their destination tests. This gives each binding a destination of kind `case` and uses the specification witness format. The expectation, its row bindings and its reference projections all have empty selectors. A specification case with selectors requires a signed mapping row. When a mapping row lists a case, its binding uses that mapping alone.
 A binding row based on prior native behavior names three references and no donor output: donor native fields, the new-binding expectation (`key`, `subject`, `value`) and the caller template.
 A genuinely new binding uses the same `binding` row kind with two independent references. A `specification` reference pins the native fields and a `new-binding` reference pins the key, subject and exact value. Leave the old symbol and BOM entry empty. If the invocation uses a caller template, include its separate `caller-template` reference. An invocation that reports `MANIFEST_META` without that reference fails.
 
@@ -212,12 +213,15 @@ An approved difference has `case`, `field`, `old_present`, `old`, `new`, `source
 `old_present: false` is a frozen old absence with the approved new value.
 An absence whose field is already pinned by a reference for that case is rejected and does not replace that pin.
 The same case and field, the same source and approval, and the same old and new values must be in the referenced object.
+When the present `old` value or the `new` value is a JSON value other than a string, `compare` and `receipt` compare both values as canonical JSON. Object member order does not affect a match. Array order and JSON types must match, so `3` and `"3"` are distinct. Use a JSON payload in the witness's `MANIFEST_FIELD` line for these approvals. All-string approvals keep their existing comparison format.
 
 ## Local move cases
 
 Use an expectation with `kind: "local-move"` to compare a symbol move within one repository. Supply the symbol and its destination through `symbol_moves`. Bind each case to its `row`, `assertion` and destination test through the expectation's `rows`. The test path is sealed in the same repository as the move. These cases are direct comparisons of moved behavior and require no mapping pattern or BOM entry.
 
-The case references the existing `donor-output` record with its exact `case`, `source_key` object, `fields` object and integer `status`. Generation supplies the compact JSON source key as `inputs.raw` when it is omitted. The destination witness reports the key it actually used as `MANIFEST_INPUT raw=<key>` and the matching case, row and assertion as `MANIFEST_RESULT`. A local move uses a JSON payload for each `MANIFEST_FIELD` line so strings with spaces, numbers and nulls retain their types.
+Use `kind: "retained"` to compare behavior that stays in the donor repository. Use the same row bindings and sealed case destination as for a local move. The retained case needs no symbol destination and uses the same witness and approved-difference rules.
+
+Both kinds reference a single existing `donor-output` record with its exact `case`, `source_key` object, `fields` object and integer `status`. Generation supplies the compact JSON source key as `inputs.raw` when it is omitted. The destination witness reports the key it actually used as `MANIFEST_INPUT raw=<key>` and the matching case, row and assertion as `MANIFEST_RESULT`. Use a JSON payload for each `MANIFEST_FIELD` line so strings with spaces, numbers and nulls retain their types.
 `compare` canonicalizes the reported JSON source key before comparing it and requires the recorded test file to participate in the Go test build.
 
 ```
@@ -328,6 +332,7 @@ That vector covers only its own case.
 The case `*` covers every case.
 A vector for one case does not cover another.
 Output fields are whole lines of the form `field=value`.
+For an approval with JSON values other than strings, encode the present values on those lines as JSON, including quotes around any string side of the change.
 Each occurrence of a repeated field is compared on its own, so a later copy does not replace an earlier one.
 Every added, removed or changed field must be named by an approved vector that covers the result case, with that field's old presence, old value and new value, and every other output line must be identical.
 An approved `execution_status` vector does not account for any other output change.

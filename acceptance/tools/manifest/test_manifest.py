@@ -389,6 +389,7 @@ class Repo:
                 "case": f"local-{key}", "source_key": {"selector": key},
                 "fields": fields, "status": 0,
             })
+        self.write_json("vec/direct-specification.json", {"fields": {"outcome": "refused"}})
         self.write_json("vec/modbus.json", {"fields": {"register": "holding", "value": "1"}, "inputs": {}, "selectors": selector_map(modbus, MODBUS)})
         self.write_json("vec/scalar.json", {"fields": {"completion": "no-completion"}, "inputs": {}, "selectors": selector_map(scalar, SCALAR)})
         self.write_json("vec/scalar-kept.json", {"fields": {"completion": "done"}, "inputs": {}, "selectors": selector_map(scalar, SCALAR)})
@@ -917,6 +918,117 @@ func TestProjection(t *testing.T) {
             self.repo.generate({**spec, "row": "wrong-prior", "expectations": [{**cases[0], "case": "other"}]}),
             "donor-output: case=other",
         )
+
+    def test_retained_compares_without_a_symbol_move(self) -> None:
+        row = "retained-projection"
+        test_path = "dest/retained_projection_test.go"
+        destination = {"repository": "gateway", "path": test_path, "test": "TestRetainedProjection"}
+        bound = {"row": "projection", "assertion": "row-output", "destination": destination}
+        expectation = {
+            "case": "local-blue", "kind": "retained", "rows": [bound],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        spec = self.repo.base(row, expectations=[expectation])
+        self.assert_ok(self.repo.generate(spec))
+        manifest = self.repo.manifest(row)
+        self.assertEqual(manifest["symbols"], [])
+        self.assertEqual(manifest["destinations"], [{
+            "kind": "case", "case": "local-blue", "row": "projection", "assertion": "row-output",
+            **destination,
+        }])
+        self.assertEqual(manifest["paths"][0]["paths"], [test_path])
+        self.assert_ok(self.repo.check(row))
+
+        dest = self.repo.private_dest()
+        projection = LOCAL_PROJECTION.replace("package local", "package dest")
+        witness = r'''package dest
+
+import ("fmt"; "testing")
+
+func TestRetainedProjection(t *testing.T) {
+    key := "blue"
+    note, value := Moved(key)
+    fmt.Println("MANIFEST_RESULT case=local-blue row=projection assertion=row-output")
+    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\n", "selector", key)
+    fmt.Printf("MANIFEST_FIELD {\"field\":\"note\",\"expected\":\"prior blue row\",\"observed\":%q}\n", note)
+    fmt.Printf("MANIFEST_FIELD {\"field\":\"value\",\"expected\":2,\"observed\":%d}\n", value)
+}
+'''
+        plant(dest, Path(test_path).name, witness)
+        plant(dest, "projection.go", projection)
+        compared = self.repo.compare(row, dest)
+        self.assert_ok(compared)
+        self.assertIn("case=local-blue row=projection result=pass", compared.stdout)
+        plant(dest, "projection.go", projection.replace('return "prior blue row", 2', 'return "prior blue row", 3'))
+        self.assert_fail(self.repo.compare(row, dest), "field=value expected=2 observed=3", "result=fail")
+
+        for field, value, problem in (
+            ("kind", "assertion", "missing-destination"),
+            ("case", "other-case", "missing-destination"),
+            ("row", "other-row", "missing-destination"),
+            ("assertion", "other-assertion", "missing-destination"),
+            ("repository", "other-repository", "invalid-destination"),
+            ("path", "dest/unsealed_test.go", "invalid-destination"),
+            ("test", "", "invalid-destination"),
+        ):
+            with self.subTest(destination_field=field):
+                manifest = self.repo.manifest(row)
+                manifest["destinations"][0][field] = value
+                changed_path = self.repo.manifest_path(row).with_name("changed-retained.json")
+                changed_path.write_text(json.dumps(manifest), encoding="utf-8")
+                self.assert_fail(self.repo.check(row, manifest=changed_path), problem)
+                self.assert_fail(self.repo.compare(row, dest, manifest=changed_path), problem)
+
+        local = {**spec, "row": "local-without-symbol", "expectations": [{**expectation, "kind": "local-move"}]}
+        self.assert_fail(self.repo.generate(local), "missing-local-move case=local-blue")
+
+    def test_specification_with_empty_selectors_binds_without_a_mapping_row(self) -> None:
+        row = "direct-specification"
+        bound = self.repo.bound("refusal", "refused-read", "TestEcho")
+        reference = self.repo.ref("specification", "vec/direct-specification.json")
+        expectation = self.repo.expectation("refusal", "specification", [bound], {}, [reference])
+        expected_destination = {
+            "kind": "case", "case": "refusal", "row": "refusal", "assertion": "refused-read",
+            **bound["destination"],
+        }
+        spec = self.repo.base(row, expectations=[expectation])
+        self.assert_ok(self.repo.generate(spec))
+        self.assertEqual(self.repo.manifest(row)["destinations"], [expected_destination])
+        self.assert_ok(self.repo.check(row))
+        compared = self.repo.compare(row, self.repo.dest)
+        self.assert_ok(compared)
+        self.assertIn("case=refusal row=refusal result=pass", compared.stdout)
+        self.assertIn("field=outcome expected=refused observed=refused", compared.stdout)
+
+        manifest = self.repo.manifest(row)
+        manifest["destinations"] = []
+        changed_path = self.repo.manifest_path(row).with_name("changed-direct-specification.json")
+        changed_path.write_text(json.dumps(manifest), encoding="utf-8")
+        self.assert_fail(self.repo.check(row, manifest=changed_path), "missing-destination case=refusal")
+        self.assert_fail(self.repo.compare(row, self.repo.dest, manifest=changed_path), "missing-destination case=refusal")
+
+        selector = {"command": SCALAR["command"]}
+        for suffix, selected in (
+            ("expectation", {**expectation, "selectors": selector}),
+            ("binding", {**expectation, "rows": [{**bound, "selectors": selector}]}),
+            ("reference", {**expectation, "references": [self.repo.ref("specification", "vec/meas.json")]}),
+        ):
+            with self.subTest(selectors=suffix):
+                unmatched = f"{row}-{suffix}"
+                self.assert_ok(self.repo.generate({**spec, "row": unmatched, "expectations": [selected]}))
+                self.assertEqual(self.repo.manifest(unmatched)["destinations"], [])
+
+        mapped = f"{row}-mapped"
+        pattern = self.repo.pattern(
+            "refusal", "specification", ["refusal"], "refused-read", self.repo.sig["scalar_rows.go"],
+            EXEMPLARS["scalar_rows.go"], {},
+        )
+        self.assert_ok(self.repo.generate({**spec, "row": mapped, "mapping_rows": [pattern]}))
+        self.assertEqual(self.repo.manifest(mapped)["destinations"], [expected_destination])
+        self.assert_ok(self.repo.check(mapped))
+        compared = self.repo.compare(mapped, self.repo.dest)
+        self.assert_ok(compared)
+        self.assertEqual(compared.stdout.count("case=refusal row=refusal result=pass"), 1)
 
     def test_same_repository_retained_test_reaches_move_through_typed_loader(self) -> None:
         repo, spec = self.constrained_donor("local-loader-")
@@ -5578,6 +5690,112 @@ class TestManifestCaseOutput:
         ):
             rejected = self.run_case(tmp_path, monkeypatch, expectation, wrong, difference=difference)
             assert rejected[0].endswith("result=fail"), rejected
+
+    @pytest.mark.parametrize("kind", ["local-move", "retained", "specification", "donor-backed"])
+    def test_compare_matches_structured_approval(self, tmp_path, monkeypatch, kind):
+        raw = '{"selector":"blue"}'
+        old = {"count": "2", "labels": ["first", "second"]}
+        new = {"count": "3", "labels": ["first", "second"]}
+        expectation = {**self.local_move(raw), "kind": kind}
+        expectation["references"][0]["projection"]["fields"] = {"value": old}
+        if kind == "specification":
+            expectation["references"][0]["role"] = "specification"
+        difference = {
+            "case": "sample", "field": "value", "old_present": True, "old": old, "new": new,
+            "source": "synthetic output record", "approval": "approved transition",
+        }
+
+        def compare_value(observed, approval=difference):
+            payload = json.dumps({"field": "value", "expected": old, "observed": observed})
+            diagnostics = (
+                "MANIFEST_INPUT " + json.dumps({"raw": raw, "qualifiers": "", "clock": "", "state": ""}) + "\n"
+                if kind == "specification" else f"MANIFEST_INPUT raw={raw}\n"
+            )
+            return self.run_case(
+                tmp_path, monkeypatch, expectation, diagnostics + f"MANIFEST_FIELD {payload}", difference=approval,
+            )
+
+        reordered = {"labels": ["first", "second"], "count": "3"}
+        matched = compare_value(reordered)
+        assert matched[0].endswith("result=pass"), matched
+        for wrong in (
+            {**new, "count": "4"},
+            {**new, "count": 3},
+            {**new, "labels": ["second", "first"]},
+        ):
+            rejected = compare_value(wrong)
+            assert rejected[0].endswith("result=fail"), rejected
+        missing = compare_value(reordered, None)
+        assert missing[0].endswith("result=fail"), missing
+        for field, wrong in (
+            ("case", "other-case"),
+            ("field", "other-field"),
+            ("old_present", False),
+            ("old", {**old, "count": 2}),
+            ("new", {**new, "count": 3}),
+        ):
+            rejected = compare_value(reordered, {**difference, field: wrong})
+            assert rejected[0].endswith("result=fail"), rejected
+
+    def test_compare_pins_old_value_from_structured_approval(self, tmp_path, monkeypatch):
+        raw = '{"selector":"blue"}'
+        expectation = self.local_move(raw)
+        difference = {
+            "case": "sample", "field": "ordered", "old_present": True, "old": ["2"], "new": ["3"],
+            "source": "synthetic output record", "approval": "approved transition",
+        }
+        diagnostics = (
+            f"MANIFEST_INPUT raw={raw}\n"
+            'MANIFEST_FIELD {"field":"value","expected":2,"observed":2}\n'
+            'MANIFEST_FIELD {"field":"ordered","expected":["2"],"observed":["3"]}'
+        )
+        matched = self.run_case(tmp_path, monkeypatch, expectation, diagnostics, difference=difference)
+        assert matched[0].endswith("result=pass"), matched
+        wrong = diagnostics.replace('"expected":["2"]', '"expected":[2]')
+        rejected = self.run_case(tmp_path, monkeypatch, expectation, wrong, difference=difference)
+        assert rejected[0].endswith("result=fail"), rejected
+
+    @pytest.mark.parametrize(("old", "new", "old_text", "new_text", "wrong_type"), [
+        ({"count": "2", "labels": ["first", "second"]}, {"count": "3", "labels": ["first", "second"]},
+         '{"labels":["first","second"], "count":"2"}', '{"labels":["first","second"], "count":"3"}',
+         '{"labels":["first","second"], "count":3}'),
+        (["2", "first"], ["3", "first"], '["2", "first"]', '["3", "first"]', '[3, "first"]'),
+        ("2", 3, '"2"', "3", '"3"'),
+        (2, "3", "2", '"3"', "3"),
+    ])
+    def test_receipt_matches_structured_approval(
+        self, tmp_path, monkeypatch, old, new, old_text, new_text, wrong_type,
+    ):
+        monkeypatch.syspath_prepend(str(TOOL))
+        import manifestlib
+
+        difference = {"case": "sample", "field": "value", "old_present": True, "old": old, "new": new}
+        vector = {**difference, "source": "synthetic output record", "approval": "approved transition"}
+        manifest = {
+            "donor": {"repository": "donor", "sha": "prior"},
+            "destinations": [{"kind": "case", "repository": "destination", "path": "witness_test.go"}],
+            "expected_differences": [{**vector, "reference": {"projection": vector}}],
+        }
+        result = {
+            "repository": "destination", "kind": "row", "case": "sample", "commit": "destination",
+            "tested_donor_sha": "prior", "tested_destination_commit": "destination",
+            "old_status": 0, "new_status": 0, "old_output": f"value={old_text}",
+            "new_output": f"value={new_text}", "differences": [difference],
+        }
+        monkeypatch.setattr(manifestlib, "_reload_reference", lambda _tool, ref: (ref["projection"], None))
+        monkeypatch.setattr(manifestlib.gitstore, "path_exists", lambda *_args: True)
+        path = tmp_path / "receipt.json"
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        checkouts = {"destination": tmp_path}
+
+        assert manifestlib.receipt(path, result, checkouts) == 0
+        recorded = json.loads(path.read_text(encoding="utf-8"))
+        assert recorded["receipts"][0]["outcome"] == "approved-difference"
+        assert manifestlib._receipt_ok(recorded["receipts"][0], recorded)
+        before = path.read_bytes()
+        rejected = {**result, "new_output": f"value={wrong_type}"}
+        assert manifestlib.receipt(path, rejected, checkouts) == 1
+        assert path.read_bytes() == before
 
     def test_local_move_rejects_witness_file_excluded_from_test_build(self, tmp_path, monkeypatch):
         raw = '{"selector":"red"}'
