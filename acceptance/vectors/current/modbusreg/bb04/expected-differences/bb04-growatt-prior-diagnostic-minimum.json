@@ -1,0 +1,972 @@
+{
+    "case": "bb04-growatt-prior-diagnostic-minimum",
+    "field": "native.status_words",
+    "old_present": true,
+    "old": {
+      "Conditions": null,
+      "Flags": [
+        {
+          "Offset": 31,
+          "Bit": 14,
+          "Name": "reserved",
+          "Set": false
+        },
+        {
+          "Offset": 31,
+          "Bit": 15,
+          "Name": "reserved",
+          "Set": false
+        },
+        {
+          "Offset": 19,
+          "Bit": 2,
+          "Name": "error_byte_valid",
+          "Set": true
+        },
+        {
+          "Offset": 265,
+          "Bit": 0,
+          "Name": "cell_balance",
+          "Set": true
+        },
+        {
+          "Offset": 265,
+          "Bit": 1,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 2,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 3,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 4,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 5,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 6,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 7,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 8,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 9,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 10,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 11,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 12,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 13,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 14,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 15,
+          "Name": "cell_balance",
+          "Set": true
+        }
+      ],
+      "BatteryID": 3,
+      "BatteryIDOK": true,
+      "ExtensionWords": [
+        {
+          "Offset": 256,
+          "Name": "continuous_charge_time",
+          "Unit": "s",
+          "Scale": 1,
+          "Raw": 100,
+          "Value": 100
+        },
+        {
+          "Offset": 257,
+          "Name": "current_cycle_charge_capacity",
+          "Unit": "Ah",
+          "Scale": 0.1,
+          "Raw": 123,
+          "Value": 12.3
+        },
+        {
+          "Offset": 258,
+          "Name": "average_cell_voltage",
+          "Unit": "mV",
+          "Scale": 1,
+          "Raw": 3300,
+          "Value": 3300
+        },
+        {
+          "Offset": 260,
+          "Name": "floating_pack_voltage",
+          "Unit": "V",
+          "Scale": 0.1,
+          "Raw": 512,
+          "Value": 51.2
+        },
+        {
+          "Offset": 261,
+          "Name": "cumulative_charge_capacity",
+          "Unit": "Ah",
+          "Scale": 0.1,
+          "Raw": 5,
+          "Value": 0.5
+        },
+        {
+          "Offset": 262,
+          "Name": "cumulative_discharge_capacity",
+          "Unit": "Ah",
+          "Scale": 0.1,
+          "Raw": 6,
+          "Value": 0.6
+        }
+      ],
+      "RawBits": null,
+      "RawWords": [
+        {
+          "Offset": 13,
+          "Name": "",
+          "Word": 516
+        },
+        {
+          "Offset": 14,
+          "Name": "",
+          "Word": 769
+        },
+        {
+          "Offset": 15,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 16,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 17,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 18,
+          "Name": "",
+          "Word": 128
+        },
+        {
+          "Offset": 19,
+          "Name": "",
+          "Word": 4
+        },
+        {
+          "Offset": 20,
+          "Name": "",
+          "Word": 33025
+        },
+        {
+          "Offset": 21,
+          "Name": "",
+          "Word": 75
+        },
+        {
+          "Offset": 22,
+          "Name": "",
+          "Word": 5200
+        },
+        {
+          "Offset": 23,
+          "Name": "",
+          "Word": 65436
+        },
+        {
+          "Offset": 24,
+          "Name": "",
+          "Word": 25
+        },
+        {
+          "Offset": 25,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 26,
+          "Name": "",
+          "Word": 3200
+        },
+        {
+          "Offset": 27,
+          "Name": "",
+          "Word": 5000
+        },
+        {
+          "Offset": 28,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 29,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 30,
+          "Name": "",
+          "Word": 110
+        },
+        {
+          "Offset": 31,
+          "Name": "",
+          "Word": 768
+        },
+        {
+          "Offset": 32,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 33,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 34,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 35,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 36,
+          "Name": "",
+          "Word": 32799
+        },
+        {
+          "Offset": 37,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 38,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 39,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 40,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 41,
+          "Name": "",
+          "Word": 32
+        },
+        {
+          "Offset": 259,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 263,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 264,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 265,
+          "Name": "cell_balance",
+          "Word": 32769
+        },
+        {
+          "Offset": 266,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 267,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 269,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 270,
+          "Name": "",
+          "Word": 0
+        }
+      ]
+    },
+    "new": {
+      "Conditions": [
+        {
+          "Offset": 34,
+          "Bit": 0,
+          "Name": "cell_overvoltage_warning",
+          "Set": false
+        },
+        {
+          "Offset": 34,
+          "Bit": 1,
+          "Name": "cell_undervoltage_warning",
+          "Set": false
+        },
+        {
+          "Offset": 34,
+          "Bit": 2,
+          "Name": "pack_overvoltage_warning",
+          "Set": false
+        },
+        {
+          "Offset": 34,
+          "Bit": 3,
+          "Name": "pack_undervoltage_warning",
+          "Set": false
+        },
+        {
+          "Offset": 34,
+          "Bit": 4,
+          "Name": "discharge_overcurrent_warning",
+          "Set": false
+        },
+        {
+          "Offset": 34,
+          "Bit": 5,
+          "Name": "charge_overcurrent_warning",
+          "Set": false
+        },
+        {
+          "Offset": 34,
+          "Bit": 6,
+          "Name": "discharge_overtemperature_warning",
+          "Set": false
+        },
+        {
+          "Offset": 34,
+          "Bit": 7,
+          "Name": "discharge_undertemperature_warning",
+          "Set": false
+        },
+        {
+          "Offset": 34,
+          "Bit": 8,
+          "Name": "charge_overtemperature_warning",
+          "Set": false
+        },
+        {
+          "Offset": 34,
+          "Bit": 9,
+          "Name": "charge_undertemperature_warning",
+          "Set": false
+        },
+        {
+          "Offset": 34,
+          "Bit": 10,
+          "Name": "mosfet_overtemperature_warning",
+          "Set": false
+        },
+        {
+          "Offset": 34,
+          "Bit": 11,
+          "Name": "ambient_overtemperature_warning",
+          "Set": false
+        },
+        {
+          "Offset": 34,
+          "Bit": 12,
+          "Name": "ambient_undertemperature_warning",
+          "Set": false
+        },
+        {
+          "Offset": 34,
+          "Bit": 13,
+          "Name": "low_pack_voltage_shutdown_warning",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 0,
+          "Name": "external_can_communication_fault",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 1,
+          "Name": "internal_can_communication_fault",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 2,
+          "Name": "low_state_of_charge_level_one_fault",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 3,
+          "Name": "low_state_of_charge_level_two_fault",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 4,
+          "Name": "short_circuit_fault",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 5,
+          "Name": "precharge_fault",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 6,
+          "Name": "external_rs485_communication_fault",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 7,
+          "Name": "internal_serial_communication_fault",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 8,
+          "Name": "leakage_current_fault",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 9,
+          "Name": "frontend_chip_fault",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 10,
+          "Name": "main_power_supply_fault",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 11,
+          "Name": "sensor_power_supply_fault",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 12,
+          "Name": "eeprom_fault",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 13,
+          "Name": "real_time_clock_fault",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 14,
+          "Name": "cell_missing_fault",
+          "Set": false
+        },
+        {
+          "Offset": 263,
+          "Bit": 15,
+          "Name": "temperature_sample_missing_fault",
+          "Set": false
+        },
+        {
+          "Offset": 264,
+          "Bit": 0,
+          "Name": "pack_voltage_sample_fault",
+          "Set": false
+        },
+        {
+          "Offset": 264,
+          "Bit": 1,
+          "Name": "pack_current_sample_fault",
+          "Set": false
+        },
+        {
+          "Offset": 264,
+          "Bit": 2,
+          "Name": "load_voltage_sample_fault",
+          "Set": false
+        },
+        {
+          "Offset": 264,
+          "Bit": 3,
+          "Name": "external_flash_fault",
+          "Set": false
+        },
+        {
+          "Offset": 264,
+          "Bit": 4,
+          "Name": "calibration_parameter_load_fault",
+          "Set": false
+        },
+        {
+          "Offset": 264,
+          "Bit": 5,
+          "Name": "charge_mosfet_close_fault",
+          "Set": false
+        },
+        {
+          "Offset": 264,
+          "Bit": 6,
+          "Name": "charge_mosfet_open_fault",
+          "Set": false
+        },
+        {
+          "Offset": 264,
+          "Bit": 7,
+          "Name": "discharge_mosfet_close_fault",
+          "Set": false
+        },
+        {
+          "Offset": 264,
+          "Bit": 8,
+          "Name": "discharge_mosfet_open_fault",
+          "Set": false
+        },
+        {
+          "Offset": 264,
+          "Bit": 9,
+          "Name": "mosfet_overtemperature_protection",
+          "Set": false
+        },
+        {
+          "Offset": 264,
+          "Bit": 10,
+          "Name": "mosfet_overtemperature_warning",
+          "Set": false
+        }
+      ],
+      "Flags": [
+        {
+          "Offset": 31,
+          "Bit": 14,
+          "Name": "reserved",
+          "Set": false
+        },
+        {
+          "Offset": 31,
+          "Bit": 15,
+          "Name": "reserved",
+          "Set": false
+        },
+        {
+          "Offset": 19,
+          "Bit": 2,
+          "Name": "error_byte_valid",
+          "Set": true
+        },
+        {
+          "Offset": 265,
+          "Bit": 0,
+          "Name": "cell_balance",
+          "Set": true
+        },
+        {
+          "Offset": 265,
+          "Bit": 1,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 2,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 3,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 4,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 5,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 6,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 7,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 8,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 9,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 10,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 11,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 12,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 13,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 14,
+          "Name": "cell_balance",
+          "Set": false
+        },
+        {
+          "Offset": 265,
+          "Bit": 15,
+          "Name": "cell_balance",
+          "Set": true
+        }
+      ],
+      "BatteryID": 3,
+      "BatteryIDOK": true,
+      "ExtensionWords": [
+        {
+          "Offset": 256,
+          "Name": "continuous_charge_time",
+          "Unit": "s",
+          "Scale": 1,
+          "Raw": 100,
+          "Value": 100
+        },
+        {
+          "Offset": 257,
+          "Name": "current_cycle_charge_capacity",
+          "Unit": "Ah",
+          "Scale": 0.1,
+          "Raw": 123,
+          "Value": 12.3
+        },
+        {
+          "Offset": 258,
+          "Name": "average_cell_voltage",
+          "Unit": "mV",
+          "Scale": 1,
+          "Raw": 3300,
+          "Value": 3300
+        },
+        {
+          "Offset": 260,
+          "Name": "floating_pack_voltage",
+          "Unit": "V",
+          "Scale": 0.1,
+          "Raw": 512,
+          "Value": 51.2
+        },
+        {
+          "Offset": 261,
+          "Name": "cumulative_charge_capacity",
+          "Unit": "Ah",
+          "Scale": 0.1,
+          "Raw": 5,
+          "Value": 0.5
+        },
+        {
+          "Offset": 262,
+          "Name": "cumulative_discharge_capacity",
+          "Unit": "Ah",
+          "Scale": 0.1,
+          "Raw": 6,
+          "Value": 0.6
+        }
+      ],
+      "RawBits": null,
+      "RawWords": [
+        {
+          "Offset": 13,
+          "Name": "",
+          "Word": 516
+        },
+        {
+          "Offset": 14,
+          "Name": "",
+          "Word": 769
+        },
+        {
+          "Offset": 15,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 16,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 17,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 18,
+          "Name": "",
+          "Word": 128
+        },
+        {
+          "Offset": 19,
+          "Name": "",
+          "Word": 4
+        },
+        {
+          "Offset": 20,
+          "Name": "",
+          "Word": 33025
+        },
+        {
+          "Offset": 21,
+          "Name": "",
+          "Word": 75
+        },
+        {
+          "Offset": 22,
+          "Name": "",
+          "Word": 5200
+        },
+        {
+          "Offset": 23,
+          "Name": "",
+          "Word": 65436
+        },
+        {
+          "Offset": 24,
+          "Name": "",
+          "Word": 25
+        },
+        {
+          "Offset": 25,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 26,
+          "Name": "",
+          "Word": 3200
+        },
+        {
+          "Offset": 27,
+          "Name": "",
+          "Word": 5000
+        },
+        {
+          "Offset": 28,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 29,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 30,
+          "Name": "",
+          "Word": 110
+        },
+        {
+          "Offset": 31,
+          "Name": "",
+          "Word": 768
+        },
+        {
+          "Offset": 32,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 33,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 34,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 35,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 36,
+          "Name": "",
+          "Word": 32799
+        },
+        {
+          "Offset": 37,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 38,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 39,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 40,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 41,
+          "Name": "",
+          "Word": 32
+        },
+        {
+          "Offset": 259,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 263,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 264,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 265,
+          "Name": "cell_balance",
+          "Word": 32769
+        },
+        {
+          "Offset": 266,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 267,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 269,
+          "Name": "",
+          "Word": 0
+        },
+        {
+          "Offset": 270,
+          "Name": "",
+          "Word": 0
+        }
+      ]
+    },
+    "source": "https://github.com/Project-Helianthus/helianthus-modbusreg/issues/461 (item 5: the named conditions beside the raw words); https://www.amosplanet.org/wp-content/uploads/2022/04/Growatt_BMS_RS485_protocal_1xSxxP_ESS_V2.02-1.pdf pages 14, 18 and 19",
+    "approval": "orchestrator, delegated decision of 2026-12-06"
+}
