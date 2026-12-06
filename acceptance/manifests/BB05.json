@@ -1,0 +1,1305 @@
+{
+  "row": "BB05",
+  "donor": {
+    "repository": "eebusreg",
+    "sha": "c3c9d00858f80c7cb2ce96a611ed38e396537b39"
+  },
+  "paths": [
+    {
+      "repository": "eebusreg",
+      "paths": [
+        "driver/examples/peer/peer_cevc_incentive_test.go",
+        "driver/examples/peer/peer_opev_test.go",
+        "driver/inbound/aggregate_energy_test.go",
+        "driver/inbound/aggregate_test.go",
+        "driver/inbound/battery_monitoring_test.go",
+        "driver/inbound/charger_test.go",
+        "driver/inbound/electrical.go",
+        "driver/inbound/grid_test.go",
+        "driver/peer_factory_monitoring.go",
+        "driver/peer_factory_monitoring_test.go",
+        "driver/rows/inbound/cevc_peer_test.go",
+        "driver/rows/inbound/command.go",
+        "driver/rows/inbound/doc.go",
+        "driver/rows/inbound/eebus.mob.soc.go",
+        "driver/rows/inbound/eebus.mob.soc_test.go",
+        "driver/rows/inbound/eebus.remote.cevc.go",
+        "driver/rows/inbound/eebus.remote.cevc_test.go",
+        "driver/rows/inbound/eebus.remote.evcc.go",
+        "driver/rows/inbound/eebus.remote.evcc_test.go",
+        "driver/rows/inbound/eebus.remote.evcem.go",
+        "driver/rows/inbound/eebus.remote.evcem_test.go",
+        "driver/rows/inbound/eebus.remote.evsecc.go",
+        "driver/rows/inbound/eebus.remote.evsecc_test.go",
+        "driver/rows/inbound/eebus.remote.evsoc.go",
+        "driver/rows/inbound/eebus.remote.evsoc_test.go",
+        "driver/rows/inbound/eebus.remote.mgcp.go",
+        "driver/rows/inbound/eebus.remote.mgcp_test.go",
+        "driver/rows/inbound/eebus.remote.mpc.go",
+        "driver/rows/inbound/eebus.remote.mpc_test.go",
+        "driver/rows/inbound/eebus.remote.opev_oscev.go",
+        "driver/rows/inbound/eebus.remote.opev_oscev_test.go",
+        "driver/rows/inbound/eebus.remote.vabd.go",
+        "driver/rows/inbound/eebus.remote.vabd_test.go",
+        "driver/rows/inbound/eebus.remote.vapd.go",
+        "driver/rows/inbound/eebus.remote.vapd_test.go",
+        "driver/rows/inbound/phase_peer_test.go",
+        "driver/rows/inbound/project.go",
+        "driver/rows/inbound/project_test.go",
+        "driver/rows/inbound/projection_regression_test.go",
+        "driver/rows/inbound/released_command_test.go",
+        "go.mod",
+        "go.sum",
+        "internal/apiboundary/export_inventory.go",
+        "internal/apiboundary/testdata/exports/inbound_rows.txt",
+        "internal/eebusfacade/remote_configuration_publication.go",
+        "internal/eebusfacade/remote_configuration_publication_test.go",
+        "internal/eebusfacade/remote_usecase_electrical.go",
+        "internal/eebusfacade/remote_usecase_witness_test.go",
+        "internal/eebusfacade/remote_usecases.go",
+        "internal/eebusfacade/remote_usecases_test.go",
+        "internal/eebusfacade/remote_visualization_test.go",
+        "internal/eebusfacade/runtime_pairing.go",
+        "internal/toolchainproof/issue83_dependency_red_test.go",
+        "internal/toolchainproof/msp04cr2_dependency_red_test.go",
+        "internal/toolchainproof/msp05p_dependency_attestation_red_test.go",
+        "scripts/toolchain_boundary_proof.sh"
+      ],
+      "sha256": "c0ec1d4ae261ff6f89595333893b9ca0587e9ceb13683182da59c62282b31b57",
+      "donor_sha": "c3c9d00858f80c7cb2ce96a611ed38e396537b39"
+    }
+  ],
+  "symbols": [],
+  "assertions": [],
+  "stays": [],
+  "patterns": [
+    {
+      "row": "eebus.remote.opev_oscev",
+      "kind": "specification",
+      "old_symbol": "",
+      "bom_entry": "",
+      "cases": [
+        "phase-obligation"
+      ],
+      "assertion": "phase-obligation",
+      "signature": {
+        "family": "spine",
+        "inverse": "same-keyed-disable same-instance",
+        "selector_fields": [
+          "driver_instance",
+          "remote_device",
+          "entity",
+          "feature_type",
+          "function",
+          "description_key",
+          "phase"
+        ]
+      },
+      "candidate": {
+        "form": "inline",
+        "operands": {
+          "driver_instance": "alpha",
+          "remote_device": "d:_n:opev-peer",
+          "entity": [
+            1
+          ],
+          "feature_type": "LoadControl",
+          "function": "loadControlLimitListData",
+          "description_key": "limitId",
+          "phase": "a",
+          "limit_type": "maxValueLimit",
+          "limit_category": "obligation",
+          "scope_type": "overloadProtection",
+          "unit": "A",
+          "limit_id": 1,
+          "inverse_limit_id": 1,
+          "instance": "alpha",
+          "readback_instance": "alpha"
+        }
+      },
+      "exemplar": {
+        "repository": "eebusreg",
+        "path": "driver/examples/peer/testdata/remote_row_signatures.json",
+        "revision": "d7c8d9cb1ec22e754439194c9858439127c61726"
+      }
+    },
+    {
+      "row": "eebus.remote.cevc.time_series",
+      "kind": "specification",
+      "old_symbol": "",
+      "bom_entry": "",
+      "cases": [
+        "cevc-time-series"
+      ],
+      "assertion": "cevc-time-series",
+      "signature": {
+        "family": "spine",
+        "inverse": "same-series-slot-list",
+        "selector_fields": [
+          "driver_instance",
+          "remote_device",
+          "entity",
+          "feature_type",
+          "function",
+          "description_key",
+          "series",
+          "slot"
+        ]
+      },
+      "candidate": {
+        "form": "inline",
+        "operands": {
+          "driver_instance": "alpha",
+          "remote_device": "d:_n:cevc-peer",
+          "entity": [
+            1
+          ],
+          "feature_type": "TimeSeries",
+          "function": "timeSeriesListData",
+          "description_key": "timeSeriesId",
+          "series": 1,
+          "slot": 1,
+          "series_type": "constraints",
+          "writeable": true,
+          "unit": "W"
+        }
+      },
+      "exemplar": {
+        "repository": "eebusreg",
+        "path": "driver/examples/peer/testdata/remote_row_signatures.json",
+        "revision": "d7c8d9cb1ec22e754439194c9858439127c61726"
+      }
+    },
+    {
+      "row": "eebus.remote.cevc.incentive_table",
+      "kind": "specification",
+      "old_symbol": "",
+      "bom_entry": "",
+      "cases": [
+        "cevc-tariff"
+      ],
+      "assertion": "cevc-tariff",
+      "signature": {
+        "family": "spine",
+        "inverse": "same-tariff",
+        "selector_fields": [
+          "driver_instance",
+          "remote_device",
+          "entity",
+          "feature_type",
+          "function",
+          "description_key",
+          "tariff"
+        ]
+      },
+      "candidate": {
+        "form": "inline",
+        "operands": {
+          "driver_instance": "alpha",
+          "remote_device": "d:_n:cevc-peer",
+          "entity": [
+            1
+          ],
+          "feature_type": "IncentiveTable",
+          "function": "incentiveTableDescriptionData",
+          "description_key": "tariffId",
+          "values_function": "incentiveTableData",
+          "tariff": 1,
+          "scope_type": "simpleIncentiveTable",
+          "writeable": true,
+          "readback_tariff": 1
+        }
+      },
+      "exemplar": {
+        "repository": "eebusreg",
+        "path": "driver/examples/peer/testdata/remote_row_signatures.json",
+        "revision": "d7c8d9cb1ec22e754439194c9858439127c61726"
+      }
+    }
+  ],
+  "destinations": [
+    {
+      "kind": "case",
+      "case": "phase-obligation",
+      "row": "eebus.remote.opev_oscev",
+      "assertion": "phase-obligation",
+      "repository": "eebusreg",
+      "path": "driver/rows/inbound/released_command_test.go",
+      "test": "TestReleasedCommandBindings/phase-obligation/compare"
+    },
+    {
+      "kind": "case",
+      "case": "cevc-time-series",
+      "row": "eebus.remote.cevc.time_series",
+      "assertion": "cevc-time-series",
+      "repository": "eebusreg",
+      "path": "driver/rows/inbound/released_command_test.go",
+      "test": "TestReleasedCommandBindings/cevc-time-series/compare"
+    },
+    {
+      "kind": "case",
+      "case": "cevc-tariff",
+      "row": "eebus.remote.cevc.incentive_table",
+      "assertion": "cevc-tariff",
+      "repository": "eebusreg",
+      "path": "driver/rows/inbound/released_command_test.go",
+      "test": "TestReleasedCommandBindings/cevc-tariff/compare"
+    }
+  ],
+  "expectations": [
+    {
+      "case": "mgcp",
+      "kind": "specification",
+      "rows": [
+        {
+          "row": "eebus.remote.mgcp",
+          "assertion": "mgcp"
+        }
+      ],
+      "inputs": {
+        "raw": "{\"carrier_cem\":{\"field\":\"powerLimitationFactor\",\"generation\":1,\"unit\":\"%\"},\"carrier_gridconnectionpointofpremises\":{\"field\":\"powerLimitationFactor\",\"generation\":1,\"unit\":\"%\"},\"invalid\":{\"classifier\":\"reply\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[0,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":7,\"scaled_number\":null,\"scope\":\"acFrequency\",\"type\":\"frequency\",\"unit\":\"Hz\"},{\"commodity\":\"electricity\",\"id\":4,\"scaled_number\":[5,0],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[9,0],\"scope\":\"gridConsumption\",\"type\":\"energy\",\"unit\":\"kWh\"}]},\"live\":{\"classifier\":\"reply\",\"configuration\":[{\"key_id\":3,\"key_name\":\"pvCurtailmentLimitFactor\",\"scaled_number\":[70,0]}],\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[70,1],\"scope\":\"gridFeedIn\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[4200,0],\"scope\":\"gridConsumption\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":4,\"phase\":\"a\",\"scaled_number\":[12,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":5,\"phase\":\"b\",\"scaled_number\":[34,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":6,\"phase\":\"c\",\"scaled_number\":[2301,-1],\"scope\":\"acVoltage\",\"type\":\"voltage\",\"unit\":\"V\"},{\"commodity\":\"electricity\",\"id\":7,\"scaled_number\":[5001,-2],\"scope\":\"acFrequency\",\"type\":\"frequency\",\"unit\":\"Hz\"}]},\"normalized_grid\":{\"readings\":[[\"power\",\"-2500\",\"W\"],[\"frequency\",\"50\",\"Hz\"],[\"powerLimitationFactor\",\"50\",\"%\"],[\"energyFeedIn\",\"3\",\"Wh\"],[\"energyConsumed\",\"4\",\"Wh\"]]},\"retained\":{\"sequence\":[[\"notify\",{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"}],[\"reply\",{\"key_id\":3,\"key_name\":\"pvCurtailmentLimitFactor\",\"scaled_number\":[60,0]}],\"disconnect\",[\"reply\",{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1800,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"}],[\"notify\",{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1900,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"}],\"reconnect\",[\"reply\",{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1600,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"}]]},\"signed_refusal\":{\"readings\":[[\"energyFeedIn\",\"-1\",\"Wh\"],[\"currentPerPhase\",\"-5\",\"A\",\"b\"]]},\"unannounced\":{\"classifier\":\"notify\",\"configuration\":[{\"key_id\":3,\"key_name\":\"pvCurtailmentLimitFactor\",\"scaled_number\":[70,0]}],\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[70,1],\"scope\":\"gridFeedIn\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[4200,0],\"scope\":\"gridConsumption\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":4,\"phase\":\"a\",\"scaled_number\":[12,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":5,\"phase\":\"b\",\"scaled_number\":[34,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":6,\"phase\":\"c\",\"scaled_number\":[2301,-1],\"scope\":\"acVoltage\",\"type\":\"voltage\",\"unit\":\"V\"},{\"commodity\":\"electricity\",\"id\":7,\"scaled_number\":[5001,-2],\"scope\":\"acFrequency\",\"type\":\"frequency\",\"unit\":\"Hz\"}]}}",
+        "qualifiers": "",
+        "clock": "",
+        "state": "{\"carrier_cem\":{\"actor\":\"GridConnectionPoint\",\"entity\":[3],\"entity_type\":\"CEM\"},\"carrier_gridconnectionpointofpremises\":{\"actor\":\"GridConnectionPoint\",\"entity\":[3],\"entity_type\":\"GridConnectionPointOfPremises\"},\"invalid\":{\"announced\":[1,2,3,4,5,6,7],\"connected\":true,\"entity\":[3]},\"live\":{\"announced\":[1,2,3,4,5,6,7],\"connected\":true,\"entity\":[3],\"functions\":[\"measurementDescriptionListData\",\"electricalConnectionParameterDescriptionListData\",\"deviceConfigurationKeyValueDescriptionListData\",\"measurementListData\",\"deviceConfigurationKeyValueListData\"]},\"normalized_grid\":{\"entity\":[1],\"generation\":4,\"ready\":true},\"retained\":{\"announced\":[1,2,3,4,5,6,7],\"connected\":true,\"entity\":[3],\"reconnect_session_index\":2},\"signed_refusal\":{\"entity\":[1],\"generation\":4,\"ready\":true},\"unannounced\":{\"announced\":[2],\"connected\":true,\"entity\":[3]}}"
+      },
+      "selectors": {
+        "entity": "GridConnectionPointOfPremises",
+        "actor": "GridConnectionPoint",
+        "use_case": "monitoringOfGridConnectionPoint"
+      },
+      "references": [
+        {
+          "role": "specification",
+          "repository": "docs-semantic",
+          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "path": "acceptance/vectors/current/eebusreg/bb05/spec/mgcp.json",
+          "blob_sha256": "e64a3121d073893727b0c59e99426bff849ea6cc99e2dccb750ef2cbc4f5c1a2",
+          "projection": {
+            "fields": {
+              "live.s1.powerLimitationFactor.kind": "number",
+              "live.s1.powerLimitationFactor.value": "70",
+              "live.s1.powerLimitationFactor.unit": "%",
+              "live.s1.powerLimitationFactor.source": "reply",
+              "live.s1.powerLimitationFactor.stale": "false",
+              "live.s2.power.kind": "number",
+              "live.s2.power.value": "1500",
+              "live.s2.power.unit": "W",
+              "live.s2.power.source": "reply",
+              "live.s2.power.stale": "false",
+              "live.s3.energyFeedIn.kind": "number",
+              "live.s3.energyFeedIn.value": "700",
+              "live.s3.energyFeedIn.unit": "Wh",
+              "live.s3.energyFeedIn.source": "reply",
+              "live.s3.energyFeedIn.stale": "false",
+              "live.s4.energyConsumed.kind": "number",
+              "live.s4.energyConsumed.value": "4200",
+              "live.s4.energyConsumed.unit": "Wh",
+              "live.s4.energyConsumed.source": "reply",
+              "live.s4.energyConsumed.stale": "false",
+              "live.s5.currentPerPhase.a.kind": "number",
+              "live.s5.currentPerPhase.a.value": "1.2",
+              "live.s5.currentPerPhase.a.unit": "A",
+              "live.s5.currentPerPhase.a.source": "reply",
+              "live.s5.currentPerPhase.a.stale": "false",
+              "live.s5.currentPerPhase.b.kind": "number",
+              "live.s5.currentPerPhase.b.value": "3.4",
+              "live.s5.currentPerPhase.b.unit": "A",
+              "live.s5.currentPerPhase.b.source": "reply",
+              "live.s5.currentPerPhase.b.stale": "false",
+              "live.s6.voltagePerPhase.c.kind": "number",
+              "live.s6.voltagePerPhase.c.value": "230.1",
+              "live.s6.voltagePerPhase.c.unit": "V",
+              "live.s6.voltagePerPhase.c.source": "reply",
+              "live.s6.voltagePerPhase.c.stale": "false",
+              "live.s7.frequency.kind": "number",
+              "live.s7.frequency.value": "50.01",
+              "live.s7.frequency.unit": "Hz",
+              "live.s7.frequency.source": "reply",
+              "live.s7.frequency.stale": "false",
+              "unannounced.observation_count": "1",
+              "unannounced.s2.power.source": "notify",
+              "invalid.observation_count": "1",
+              "invalid.s2.power.value": "0",
+              "invalid.s4.energyConsumed.present": "false",
+              "invalid.s5.currentPerPhase.present": "false",
+              "invalid.s7.frequency.present": "false",
+              "retained.disconnected.s2.power.stale": "true",
+              "retained.disconnected.s2.power.source": "notify",
+              "retained.disconnected.s2.power.value_retained": "true",
+              "retained.disconnected.s2.power.time_retained": "true",
+              "retained.disconnected.s1.powerLimitationFactor.stale": "true",
+              "retained.disconnected.s1.powerLimitationFactor.source": "reply",
+              "retained.disconnected.s1.powerLimitationFactor.value_retained": "true",
+              "retained.disconnected.s1.powerLimitationFactor.time_retained": "true",
+              "retained.reconnected.s2.power.stale": "true",
+              "retained.refreshed.s2.power.value": "1600",
+              "retained.refreshed.s2.power.source": "reply",
+              "retained.refreshed.s2.power.stale": "false",
+              "retained.refreshed.s1.powerLimitationFactor.stale": "true",
+              "signed_refusal.infrastructure.energy.export.present": "false",
+              "signed_refusal.infrastructure.ac.current.present": "false",
+              "signed_refusal.gap.negative_energy:energyFeedIn": "true",
+              "signed_refusal.gap.signed_current_not_admitted:b": "true",
+              "carrier_gridconnectionpointofpremises.entity_type": "GridConnectionPointOfPremises",
+              "carrier_gridconnectionpointofpremises.rank": "",
+              "carrier_cem.entity_type": "CEM",
+              "carrier_cem.rank": "relayed",
+              "normalized_grid.infrastructure.power.pcc.subject": "resource.grid_connection",
+              "normalized_grid.infrastructure.power.pcc.coefficient": "-25",
+              "normalized_grid.infrastructure.power.pcc.exponent": "2",
+              "normalized_grid.infrastructure.power.pcc.unit": "unit.watt",
+              "normalized_grid.infrastructure.ac.frequency.subject": "resource.grid_connection",
+              "normalized_grid.infrastructure.ac.frequency.coefficient": "5",
+              "normalized_grid.infrastructure.ac.frequency.exponent": "1",
+              "normalized_grid.infrastructure.ac.frequency.unit": "unit.hertz",
+              "normalized_grid.infrastructure.limit.pv_curtailment_factor.subject": "resource.grid_connection",
+              "normalized_grid.infrastructure.limit.pv_curtailment_factor.coefficient": "5",
+              "normalized_grid.infrastructure.limit.pv_curtailment_factor.exponent": "-1",
+              "normalized_grid.infrastructure.limit.pv_curtailment_factor.unit": "unit.ratio",
+              "normalized_grid.infrastructure.energy.export.subject": "resource.meter",
+              "normalized_grid.infrastructure.energy.export.coefficient": "108",
+              "normalized_grid.infrastructure.energy.export.exponent": "2",
+              "normalized_grid.infrastructure.energy.export.unit": "unit.joule",
+              "normalized_grid.infrastructure.energy.import.subject": "resource.meter",
+              "normalized_grid.infrastructure.energy.import.coefficient": "144",
+              "normalized_grid.infrastructure.energy.import.exponent": "2",
+              "normalized_grid.infrastructure.energy.import.unit": "unit.joule"
+            },
+            "inputs": {
+              "raw": "{\"carrier_cem\":{\"field\":\"powerLimitationFactor\",\"generation\":1,\"unit\":\"%\"},\"carrier_gridconnectionpointofpremises\":{\"field\":\"powerLimitationFactor\",\"generation\":1,\"unit\":\"%\"},\"invalid\":{\"classifier\":\"reply\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[0,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":7,\"scaled_number\":null,\"scope\":\"acFrequency\",\"type\":\"frequency\",\"unit\":\"Hz\"},{\"commodity\":\"electricity\",\"id\":4,\"scaled_number\":[5,0],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[9,0],\"scope\":\"gridConsumption\",\"type\":\"energy\",\"unit\":\"kWh\"}]},\"live\":{\"classifier\":\"reply\",\"configuration\":[{\"key_id\":3,\"key_name\":\"pvCurtailmentLimitFactor\",\"scaled_number\":[70,0]}],\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[70,1],\"scope\":\"gridFeedIn\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[4200,0],\"scope\":\"gridConsumption\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":4,\"phase\":\"a\",\"scaled_number\":[12,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":5,\"phase\":\"b\",\"scaled_number\":[34,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":6,\"phase\":\"c\",\"scaled_number\":[2301,-1],\"scope\":\"acVoltage\",\"type\":\"voltage\",\"unit\":\"V\"},{\"commodity\":\"electricity\",\"id\":7,\"scaled_number\":[5001,-2],\"scope\":\"acFrequency\",\"type\":\"frequency\",\"unit\":\"Hz\"}]},\"normalized_grid\":{\"readings\":[[\"power\",\"-2500\",\"W\"],[\"frequency\",\"50\",\"Hz\"],[\"powerLimitationFactor\",\"50\",\"%\"],[\"energyFeedIn\",\"3\",\"Wh\"],[\"energyConsumed\",\"4\",\"Wh\"]]},\"retained\":{\"sequence\":[[\"notify\",{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"}],[\"reply\",{\"key_id\":3,\"key_name\":\"pvCurtailmentLimitFactor\",\"scaled_number\":[60,0]}],\"disconnect\",[\"reply\",{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1800,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"}],[\"notify\",{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1900,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"}],\"reconnect\",[\"reply\",{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1600,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"}]]},\"signed_refusal\":{\"readings\":[[\"energyFeedIn\",\"-1\",\"Wh\"],[\"currentPerPhase\",\"-5\",\"A\",\"b\"]]},\"unannounced\":{\"classifier\":\"notify\",\"configuration\":[{\"key_id\":3,\"key_name\":\"pvCurtailmentLimitFactor\",\"scaled_number\":[70,0]}],\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[70,1],\"scope\":\"gridFeedIn\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[4200,0],\"scope\":\"gridConsumption\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":4,\"phase\":\"a\",\"scaled_number\":[12,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":5,\"phase\":\"b\",\"scaled_number\":[34,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":6,\"phase\":\"c\",\"scaled_number\":[2301,-1],\"scope\":\"acVoltage\",\"type\":\"voltage\",\"unit\":\"V\"},{\"commodity\":\"electricity\",\"id\":7,\"scaled_number\":[5001,-2],\"scope\":\"acFrequency\",\"type\":\"frequency\",\"unit\":\"Hz\"}]}}",
+              "state": "{\"carrier_cem\":{\"actor\":\"GridConnectionPoint\",\"entity\":[3],\"entity_type\":\"CEM\"},\"carrier_gridconnectionpointofpremises\":{\"actor\":\"GridConnectionPoint\",\"entity\":[3],\"entity_type\":\"GridConnectionPointOfPremises\"},\"invalid\":{\"announced\":[1,2,3,4,5,6,7],\"connected\":true,\"entity\":[3]},\"live\":{\"announced\":[1,2,3,4,5,6,7],\"connected\":true,\"entity\":[3],\"functions\":[\"measurementDescriptionListData\",\"electricalConnectionParameterDescriptionListData\",\"deviceConfigurationKeyValueDescriptionListData\",\"measurementListData\",\"deviceConfigurationKeyValueListData\"]},\"normalized_grid\":{\"entity\":[1],\"generation\":4,\"ready\":true},\"retained\":{\"announced\":[1,2,3,4,5,6,7],\"connected\":true,\"entity\":[3],\"reconnect_session_index\":2},\"signed_refusal\":{\"entity\":[1],\"generation\":4,\"ready\":true},\"unannounced\":{\"announced\":[2],\"connected\":true,\"entity\":[3]}}"
+            },
+            "selectors": {
+              "entity": "GridConnectionPointOfPremises",
+              "actor": "GridConnectionPoint",
+              "use_case": "monitoringOfGridConnectionPoint"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "mpc",
+      "kind": "specification",
+      "rows": [
+        {
+          "row": "eebus.remote.mpc",
+          "assertion": "mpc"
+        }
+      ],
+      "inputs": {
+        "raw": "{\"live\":{\"classifier\":\"reply\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":4,\"phase\":\"a\",\"scaled_number\":[12,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":5,\"phase\":\"b\",\"scaled_number\":[34,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":6,\"phase\":\"c\",\"scaled_number\":[2301,-1],\"scope\":\"acVoltage\",\"type\":\"voltage\",\"unit\":\"V\"},{\"commodity\":\"electricity\",\"id\":7,\"scaled_number\":[5001,-2],\"scope\":\"acFrequency\",\"type\":\"frequency\",\"unit\":\"Hz\"},{\"commodity\":\"electricity\",\"id\":8,\"phase\":\"a\",\"scaled_number\":[480,0],\"scope\":\"acPower\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":9,\"scaled_number\":[9000,0],\"scope\":\"acEnergyConsumed\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":10,\"scaled_number\":[15,2],\"scope\":\"acEnergyProduced\",\"type\":\"energy\",\"unit\":\"Wh\"}]},\"unannounced\":{\"classifier\":\"notify\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":4,\"phase\":\"a\",\"scaled_number\":[12,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":5,\"phase\":\"b\",\"scaled_number\":[34,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":6,\"phase\":\"c\",\"scaled_number\":[2301,-1],\"scope\":\"acVoltage\",\"type\":\"voltage\",\"unit\":\"V\"},{\"commodity\":\"electricity\",\"id\":7,\"scaled_number\":[5001,-2],\"scope\":\"acFrequency\",\"type\":\"frequency\",\"unit\":\"Hz\"},{\"commodity\":\"electricity\",\"id\":8,\"phase\":\"a\",\"scaled_number\":[480,0],\"scope\":\"acPower\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":9,\"scaled_number\":[9000,0],\"scope\":\"acEnergyConsumed\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":10,\"scaled_number\":[15,2],\"scope\":\"acEnergyProduced\",\"type\":\"energy\",\"unit\":\"Wh\"}]}}",
+        "qualifiers": "",
+        "clock": "",
+        "state": "{\"live\":{\"announced\":[1,2,3,4,5],\"connected\":true,\"entity\":[3],\"functions\":[\"measurementDescriptionListData\",\"electricalConnectionParameterDescriptionListData\",\"measurementListData\"]},\"unannounced\":{\"announced\":[5],\"connected\":true,\"entity\":[3]}}"
+      },
+      "selectors": {
+        "entity": "GridConnectionPointOfPremises",
+        "actor": "MonitoredUnit",
+        "use_case": "monitoringOfPowerConsumption"
+      },
+      "references": [
+        {
+          "role": "specification",
+          "repository": "docs-semantic",
+          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "path": "acceptance/vectors/current/eebusreg/bb05/spec/mpc.json",
+          "blob_sha256": "4128cd52c80d4c9d041e1dbec8687f8376c469558b480c15fedd438235d5778f",
+          "projection": {
+            "fields": {
+              "live.s1.power.kind": "number",
+              "live.s1.power.value": "1500",
+              "live.s1.power.unit": "W",
+              "live.s1.power.source": "reply",
+              "live.s1.power.stale": "false",
+              "live.s1.powerPerPhase.a.kind": "number",
+              "live.s1.powerPerPhase.a.value": "480",
+              "live.s1.powerPerPhase.a.unit": "W",
+              "live.s1.powerPerPhase.a.source": "reply",
+              "live.s1.powerPerPhase.a.stale": "false",
+              "live.s2.energyConsumed.kind": "number",
+              "live.s2.energyConsumed.value": "9000",
+              "live.s2.energyConsumed.unit": "Wh",
+              "live.s2.energyConsumed.source": "reply",
+              "live.s2.energyConsumed.stale": "false",
+              "live.s2.energyProduced.kind": "number",
+              "live.s2.energyProduced.value": "1500",
+              "live.s2.energyProduced.unit": "Wh",
+              "live.s2.energyProduced.source": "reply",
+              "live.s2.energyProduced.stale": "false",
+              "live.s3.currentPerPhase.a.kind": "number",
+              "live.s3.currentPerPhase.a.value": "1.2",
+              "live.s3.currentPerPhase.a.unit": "A",
+              "live.s3.currentPerPhase.a.source": "reply",
+              "live.s3.currentPerPhase.a.stale": "false",
+              "live.s4.voltagePerPhase.c.kind": "number",
+              "live.s4.voltagePerPhase.c.value": "230.1",
+              "live.s4.voltagePerPhase.c.unit": "V",
+              "live.s4.voltagePerPhase.c.source": "reply",
+              "live.s4.voltagePerPhase.c.stale": "false",
+              "live.s5.frequency.kind": "number",
+              "live.s5.frequency.value": "50.01",
+              "live.s5.frequency.unit": "Hz",
+              "live.s5.frequency.source": "reply",
+              "live.s5.frequency.stale": "false",
+              "unannounced.observation_count": "1",
+              "unannounced.s5.frequency.present": "true"
+            },
+            "inputs": {
+              "raw": "{\"live\":{\"classifier\":\"reply\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":4,\"phase\":\"a\",\"scaled_number\":[12,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":5,\"phase\":\"b\",\"scaled_number\":[34,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":6,\"phase\":\"c\",\"scaled_number\":[2301,-1],\"scope\":\"acVoltage\",\"type\":\"voltage\",\"unit\":\"V\"},{\"commodity\":\"electricity\",\"id\":7,\"scaled_number\":[5001,-2],\"scope\":\"acFrequency\",\"type\":\"frequency\",\"unit\":\"Hz\"},{\"commodity\":\"electricity\",\"id\":8,\"phase\":\"a\",\"scaled_number\":[480,0],\"scope\":\"acPower\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":9,\"scaled_number\":[9000,0],\"scope\":\"acEnergyConsumed\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":10,\"scaled_number\":[15,2],\"scope\":\"acEnergyProduced\",\"type\":\"energy\",\"unit\":\"Wh\"}]},\"unannounced\":{\"classifier\":\"notify\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[1500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":4,\"phase\":\"a\",\"scaled_number\":[12,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":5,\"phase\":\"b\",\"scaled_number\":[34,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":6,\"phase\":\"c\",\"scaled_number\":[2301,-1],\"scope\":\"acVoltage\",\"type\":\"voltage\",\"unit\":\"V\"},{\"commodity\":\"electricity\",\"id\":7,\"scaled_number\":[5001,-2],\"scope\":\"acFrequency\",\"type\":\"frequency\",\"unit\":\"Hz\"},{\"commodity\":\"electricity\",\"id\":8,\"phase\":\"a\",\"scaled_number\":[480,0],\"scope\":\"acPower\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":9,\"scaled_number\":[9000,0],\"scope\":\"acEnergyConsumed\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":10,\"scaled_number\":[15,2],\"scope\":\"acEnergyProduced\",\"type\":\"energy\",\"unit\":\"Wh\"}]}}",
+              "state": "{\"live\":{\"announced\":[1,2,3,4,5],\"connected\":true,\"entity\":[3],\"functions\":[\"measurementDescriptionListData\",\"electricalConnectionParameterDescriptionListData\",\"measurementListData\"]},\"unannounced\":{\"announced\":[5],\"connected\":true,\"entity\":[3]}}"
+            },
+            "selectors": {
+              "entity": "GridConnectionPointOfPremises",
+              "actor": "MonitoredUnit",
+              "use_case": "monitoringOfPowerConsumption"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "evsecc",
+      "kind": "specification",
+      "rows": [
+        {
+          "row": "eebus.remote.evsecc",
+          "assertion": "evsecc"
+        }
+      ],
+      "inputs": {
+        "raw": "{\"cleared_error\":[{\"classifier\":\"notify\",\"lastErrorCode\":\"E-17\",\"operatingState\":\"failure\"},{\"classifier\":\"reply\",\"operatingState\":\"normalOperation\"}],\"live\":{\"classifier\":\"reply\",\"diagnosis\":{\"lastErrorCode\":\"E7: \u00fcberlast \\\"x\\\"\",\"operatingState\":\"failure\"},\"manufacturer\":{\"brandName\":\"evse-brand\",\"deviceCode\":\"evse-code\",\"deviceName\":\"evse-name\",\"hardwareRevision\":\"evse-hw\",\"manufacturerLabel\":\"evse label\",\"softwareRevision\":\"evse-sw\",\"vendorCode\":\"evse-vendor-code\",\"vendorName\":\"evse-vendor\"}},\"partial\":{\"classifier\":\"reply\",\"manufacturer\":{\"deviceName\":\"only-name\"}},\"stale\":{\"after_reply\":\"disconnect\",\"classifier\":\"reply\",\"manufacturer\":{\"deviceName\":\"  exact name  \",\"vendorName\":\"\u00dcn\u00ef \\\"v\\\"\"}}}",
+        "qualifiers": "",
+        "clock": "",
+        "state": "{\"cleared_error\":{\"announced\":[2],\"connected\":true,\"entity\":[1]},\"live\":{\"announced\":[1,2],\"connected\":true,\"entity\":[1],\"functions\":[\"deviceClassificationManufacturerData\",\"deviceDiagnosisStateData\"]},\"partial\":{\"announced\":[1,2],\"connected\":true,\"entity\":[1]},\"stale\":{\"announced\":[1,2],\"connected\":true,\"entity\":[1]}}"
+      },
+      "selectors": {
+        "entity": "EVSE",
+        "actor": "EVSE",
+        "use_case": "evseCommissioningAndConfiguration"
+      },
+      "references": [
+        {
+          "role": "specification",
+          "repository": "docs-semantic",
+          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "path": "acceptance/vectors/current/eebusreg/bb05/spec/evsecc.json",
+          "blob_sha256": "f1a9f62f0df25abbd5243857621c3d1d0aeddb8cc0dec568232faf559f24f3f8",
+          "projection": {
+            "fields": {
+              "live.s1.deviceName.kind": "text",
+              "live.s1.deviceName.value": "evse-name",
+              "live.s1.deviceName.source": "reply",
+              "live.s1.deviceName.stale": "false",
+              "live.s1.deviceCode.kind": "text",
+              "live.s1.deviceCode.value": "evse-code",
+              "live.s1.deviceCode.source": "reply",
+              "live.s1.deviceCode.stale": "false",
+              "live.s1.softwareRevision.kind": "text",
+              "live.s1.softwareRevision.value": "evse-sw",
+              "live.s1.softwareRevision.source": "reply",
+              "live.s1.softwareRevision.stale": "false",
+              "live.s1.hardwareRevision.kind": "text",
+              "live.s1.hardwareRevision.value": "evse-hw",
+              "live.s1.hardwareRevision.source": "reply",
+              "live.s1.hardwareRevision.stale": "false",
+              "live.s1.vendorName.kind": "text",
+              "live.s1.vendorName.value": "evse-vendor",
+              "live.s1.vendorName.source": "reply",
+              "live.s1.vendorName.stale": "false",
+              "live.s1.vendorCode.kind": "text",
+              "live.s1.vendorCode.value": "evse-vendor-code",
+              "live.s1.vendorCode.source": "reply",
+              "live.s1.vendorCode.stale": "false",
+              "live.s1.brandName.kind": "text",
+              "live.s1.brandName.value": "evse-brand",
+              "live.s1.brandName.source": "reply",
+              "live.s1.brandName.stale": "false",
+              "live.s1.manufacturerLabel.kind": "text",
+              "live.s1.manufacturerLabel.value": "evse label",
+              "live.s1.manufacturerLabel.source": "reply",
+              "live.s1.manufacturerLabel.stale": "false",
+              "live.s2.operatingState.kind": "text",
+              "live.s2.operatingState.value": "failure",
+              "live.s2.operatingState.source": "reply",
+              "live.s2.operatingState.stale": "false",
+              "live.s2.lastErrorCode.kind": "text",
+              "live.s2.lastErrorCode.value": "E7: \u00fcberlast \"x\"",
+              "live.s2.lastErrorCode.source": "reply",
+              "live.s2.lastErrorCode.stale": "false",
+              "partial.observation_count": "1",
+              "partial.only_observation.text": "only-name",
+              "cleared_error.before.s2.lastErrorCode.value": "E-17",
+              "cleared_error.before.s2.lastErrorCode.source": "notify",
+              "cleared_error.after.s2.lastErrorCode.present": "false",
+              "stale.s1.deviceName.value": "  exact name  ",
+              "stale.s1.deviceName.source": "reply",
+              "stale.s1.deviceName.stale": "true",
+              "stale.s1.deviceName.reply_time_retained": "true"
+            },
+            "inputs": {
+              "raw": "{\"cleared_error\":[{\"classifier\":\"notify\",\"lastErrorCode\":\"E-17\",\"operatingState\":\"failure\"},{\"classifier\":\"reply\",\"operatingState\":\"normalOperation\"}],\"live\":{\"classifier\":\"reply\",\"diagnosis\":{\"lastErrorCode\":\"E7: \u00fcberlast \\\"x\\\"\",\"operatingState\":\"failure\"},\"manufacturer\":{\"brandName\":\"evse-brand\",\"deviceCode\":\"evse-code\",\"deviceName\":\"evse-name\",\"hardwareRevision\":\"evse-hw\",\"manufacturerLabel\":\"evse label\",\"softwareRevision\":\"evse-sw\",\"vendorCode\":\"evse-vendor-code\",\"vendorName\":\"evse-vendor\"}},\"partial\":{\"classifier\":\"reply\",\"manufacturer\":{\"deviceName\":\"only-name\"}},\"stale\":{\"after_reply\":\"disconnect\",\"classifier\":\"reply\",\"manufacturer\":{\"deviceName\":\"  exact name  \",\"vendorName\":\"\u00dcn\u00ef \\\"v\\\"\"}}}",
+              "state": "{\"cleared_error\":{\"announced\":[2],\"connected\":true,\"entity\":[1]},\"live\":{\"announced\":[1,2],\"connected\":true,\"entity\":[1],\"functions\":[\"deviceClassificationManufacturerData\",\"deviceDiagnosisStateData\"]},\"partial\":{\"announced\":[1,2],\"connected\":true,\"entity\":[1]},\"stale\":{\"announced\":[1,2],\"connected\":true,\"entity\":[1]}}"
+            },
+            "selectors": {
+              "entity": "EVSE",
+              "actor": "EVSE",
+              "use_case": "evseCommissioningAndConfiguration"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "evcc",
+      "kind": "specification",
+      "rows": [
+        {
+          "row": "eebus.remote.evcc",
+          "assertion": "evcc"
+        }
+      ],
+      "inputs": {
+        "raw": "{\"live\":{\"classifier\":\"reply\",\"configuration\":[[1,\"communicationsStandard\",\"iso15118-2ed2\"],[2,\"asymmetricChargingSupported\",true]],\"diagnosis\":{\"operatingState\":\"standby\"},\"manufacturer\":{\"deviceName\":\"ev-name\",\"vendorName\":\"ev-vendor\"},\"permitted_power\":{\"ac_connected_phases\":3,\"connection_id\":1,\"discrete\":[[5,0]],\"maximum\":[11,3],\"minimum\":[1380,0],\"parameter_id\":1,\"scope\":\"acPowerTotal\"}},\"removed\":{\"entity\":[1,1],\"event\":\"entityRemove\"},\"unmapped_symbol\":{\"reading\":[\"communicationStandard\",\"iso15118-2ed2\"]}}",
+        "qualifiers": "",
+        "clock": "",
+        "state": "{\"live\":{\"announced\":[1,2,3,4,5,6,7,8],\"connected\":true,\"entity\":[1,1],\"functions\":[\"deviceConfigurationKeyValueDescriptionListData\",\"deviceConfigurationKeyValueListData\",\"deviceClassificationManufacturerData\",\"electricalConnectionDescriptionListData\",\"electricalConnectionParameterDescriptionListData\",\"electricalConnectionPermittedValueSetListData\",\"deviceDiagnosisStateData\"],\"parent\":[1]},\"removed\":{\"announced\":[1],\"connected\":true,\"entity\":[1,1],\"evse_announced\":[1,2],\"parent\":[1]},\"unmapped_symbol\":{\"connected\":true,\"entity\":[2],\"generation\":4,\"ready\":true}}"
+      },
+      "selectors": {
+        "entity": "EV",
+        "actor": "EV",
+        "use_case": "evCommissioningAndConfiguration"
+      },
+      "references": [
+        {
+          "role": "specification",
+          "repository": "docs-semantic",
+          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "path": "acceptance/vectors/current/eebusreg/bb05/spec/evcc.json",
+          "blob_sha256": "9e611092596565209779506306b587352c251e1e6fb485e1b03c527eed304e8a",
+          "projection": {
+            "fields": {
+              "live.s1.connected.kind": "boolean",
+              "live.s1.connected.value": "true",
+              "live.s1.connected.source": "reply",
+              "live.s1.connected.stale": "false",
+              "live.s2.communicationStandard.kind": "text",
+              "live.s2.communicationStandard.value": "iso15118-2ed2",
+              "live.s2.communicationStandard.source": "reply",
+              "live.s2.communicationStandard.stale": "false",
+              "live.s3.asymmetricChargingSupported.kind": "boolean",
+              "live.s3.asymmetricChargingSupported.value": "true",
+              "live.s3.asymmetricChargingSupported.source": "reply",
+              "live.s3.asymmetricChargingSupported.stale": "false",
+              "live.s5.deviceName.kind": "text",
+              "live.s5.deviceName.value": "ev-name",
+              "live.s5.deviceName.source": "reply",
+              "live.s5.deviceName.stale": "false",
+              "live.s5.vendorName.kind": "text",
+              "live.s5.vendorName.value": "ev-vendor",
+              "live.s5.vendorName.source": "reply",
+              "live.s5.vendorName.stale": "false",
+              "live.s6.minimumChargingPower.kind": "number",
+              "live.s6.minimumChargingPower.value": "1380",
+              "live.s6.minimumChargingPower.unit": "W",
+              "live.s6.minimumChargingPower.source": "reply",
+              "live.s6.minimumChargingPower.stale": "false",
+              "live.s6.maximumChargingPower.kind": "number",
+              "live.s6.maximumChargingPower.value": "11000",
+              "live.s6.maximumChargingPower.unit": "W",
+              "live.s6.maximumChargingPower.source": "reply",
+              "live.s6.maximumChargingPower.stale": "false",
+              "live.s6.standbyChargingPower.kind": "number",
+              "live.s6.standbyChargingPower.value": "5",
+              "live.s6.standbyChargingPower.unit": "W",
+              "live.s6.standbyChargingPower.source": "reply",
+              "live.s6.standbyChargingPower.stale": "false",
+              "live.s7.chargeState.kind": "text",
+              "live.s7.chargeState.value": "standby",
+              "live.s7.chargeState.source": "reply",
+              "live.s7.chargeState.stale": "false",
+              "live.s7.sleepMode.kind": "boolean",
+              "live.s7.sleepMode.value": "true",
+              "live.s7.sleepMode.source": "reply",
+              "live.s7.sleepMode.stale": "false",
+              "removed.ev.present": "false",
+              "removed.evse.present": "true",
+              "unmapped_symbol.evse.session.communication_standard.present": "false",
+              "unmapped_symbol.gap.projection_loss:evse.session.communication_standard:iso15118-2ed2": "true"
+            },
+            "inputs": {
+              "raw": "{\"live\":{\"classifier\":\"reply\",\"configuration\":[[1,\"communicationsStandard\",\"iso15118-2ed2\"],[2,\"asymmetricChargingSupported\",true]],\"diagnosis\":{\"operatingState\":\"standby\"},\"manufacturer\":{\"deviceName\":\"ev-name\",\"vendorName\":\"ev-vendor\"},\"permitted_power\":{\"ac_connected_phases\":3,\"connection_id\":1,\"discrete\":[[5,0]],\"maximum\":[11,3],\"minimum\":[1380,0],\"parameter_id\":1,\"scope\":\"acPowerTotal\"}},\"removed\":{\"entity\":[1,1],\"event\":\"entityRemove\"},\"unmapped_symbol\":{\"reading\":[\"communicationStandard\",\"iso15118-2ed2\"]}}",
+              "state": "{\"live\":{\"announced\":[1,2,3,4,5,6,7,8],\"connected\":true,\"entity\":[1,1],\"functions\":[\"deviceConfigurationKeyValueDescriptionListData\",\"deviceConfigurationKeyValueListData\",\"deviceClassificationManufacturerData\",\"electricalConnectionDescriptionListData\",\"electricalConnectionParameterDescriptionListData\",\"electricalConnectionPermittedValueSetListData\",\"deviceDiagnosisStateData\"],\"parent\":[1]},\"removed\":{\"announced\":[1],\"connected\":true,\"entity\":[1,1],\"evse_announced\":[1,2],\"parent\":[1]},\"unmapped_symbol\":{\"connected\":true,\"entity\":[2],\"generation\":4,\"ready\":true}}"
+            },
+            "selectors": {
+              "entity": "EV",
+              "actor": "EV",
+              "use_case": "evCommissioningAndConfiguration"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "evcem",
+      "kind": "specification",
+      "rows": [
+        {
+          "row": "eebus.remote.evcem",
+          "assertion": "evcem"
+        }
+      ],
+      "inputs": {
+        "raw": "{\"absent\":{\"ev_measurements\":[]},\"live\":{\"ac_connected_phases\":3,\"classifier\":\"reply\",\"connection_id\":1,\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[160,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[170,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[3680,0],\"scope\":\"acPower\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":4,\"scaled_number\":[12345,0],\"scope\":\"charge\",\"type\":\"energy\",\"unit\":\"Wh\"}],\"phase_parameters\":[[1,2,1,\"a\"],[1,3,2,\"b\"],[1,4,3,\"a\"]]}}",
+        "qualifiers": "",
+        "clock": "",
+        "state": "{\"absent\":{\"announced\":[1,2,3],\"connected\":true,\"entity\":[1,1],\"parent\":[1]},\"live\":{\"announced\":[1,2,3],\"connected\":true,\"entity\":[1,1],\"functions\":[\"electricalConnectionDescriptionListData\",\"electricalConnectionParameterDescriptionListData\",\"measurementDescriptionListData\",\"measurementListData\"],\"parent\":[1]}}"
+      },
+      "selectors": {
+        "entity": "EV",
+        "actor": "EV",
+        "use_case": "measurementOfElectricityDuringEvCharging"
+      },
+      "references": [
+        {
+          "role": "specification",
+          "repository": "docs-semantic",
+          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "path": "acceptance/vectors/current/eebusreg/bb05/spec/evcem.json",
+          "blob_sha256": "40ed4cb7f4345ab79dc4d638432b4427d010a432753cdf0c0601a4201d4fcc22",
+          "projection": {
+            "fields": {
+              "live.s1.phasesConnected.kind": "number",
+              "live.s1.phasesConnected.value": "3",
+              "live.s1.phasesConnected.source": "reply",
+              "live.s1.phasesConnected.stale": "false",
+              "live.s1.currentPerPhase.a.kind": "number",
+              "live.s1.currentPerPhase.a.value": "16",
+              "live.s1.currentPerPhase.a.unit": "A",
+              "live.s1.currentPerPhase.a.source": "reply",
+              "live.s1.currentPerPhase.a.stale": "false",
+              "live.s1.currentPerPhase.b.kind": "number",
+              "live.s1.currentPerPhase.b.value": "17",
+              "live.s1.currentPerPhase.b.unit": "A",
+              "live.s1.currentPerPhase.b.source": "reply",
+              "live.s1.currentPerPhase.b.stale": "false",
+              "live.s2.powerPerPhase.a.kind": "number",
+              "live.s2.powerPerPhase.a.value": "3680",
+              "live.s2.powerPerPhase.a.unit": "W",
+              "live.s2.powerPerPhase.a.source": "reply",
+              "live.s2.powerPerPhase.a.stale": "false",
+              "live.s3.energyCharged.kind": "number",
+              "live.s3.energyCharged.value": "12345",
+              "live.s3.energyCharged.unit": "Wh",
+              "live.s3.energyCharged.source": "reply",
+              "live.s3.energyCharged.stale": "false",
+              "absent.observation_count": "0"
+            },
+            "inputs": {
+              "raw": "{\"absent\":{\"ev_measurements\":[]},\"live\":{\"ac_connected_phases\":3,\"classifier\":\"reply\",\"connection_id\":1,\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[160,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[170,-1],\"scope\":\"acCurrent\",\"type\":\"current\",\"unit\":\"A\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[3680,0],\"scope\":\"acPower\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":4,\"scaled_number\":[12345,0],\"scope\":\"charge\",\"type\":\"energy\",\"unit\":\"Wh\"}],\"phase_parameters\":[[1,2,1,\"a\"],[1,3,2,\"b\"],[1,4,3,\"a\"]]}}",
+              "state": "{\"absent\":{\"announced\":[1,2,3],\"connected\":true,\"entity\":[1,1],\"parent\":[1]},\"live\":{\"announced\":[1,2,3],\"connected\":true,\"entity\":[1,1],\"functions\":[\"electricalConnectionDescriptionListData\",\"electricalConnectionParameterDescriptionListData\",\"measurementDescriptionListData\",\"measurementListData\"],\"parent\":[1]}}"
+            },
+            "selectors": {
+              "entity": "EV",
+              "actor": "EV",
+              "use_case": "measurementOfElectricityDuringEvCharging"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "evsoc",
+      "kind": "specification",
+      "rows": [
+        {
+          "row": "eebus.remote.evsoc",
+          "assertion": "evsoc"
+        }
+      ],
+      "inputs": {
+        "raw": "{\"absent\":{\"characteristics\":[],\"ev_measurements\":[]},\"live\":{\"characteristic\":{\"connection_id\":1,\"context\":\"entity\",\"parameter_id\":1,\"scaled_number\":[64,3],\"type\":\"energyCapacityNominalMax\",\"unit\":\"Wh\"},\"classifier\":\"reply\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":5,\"scaled_number\":[55,0],\"scope\":\"stateOfCharge\",\"type\":\"percentage\",\"unit\":\"pct\"},{\"commodity\":null,\"id\":6,\"scaled_number\":[97,0],\"scope\":\"stateOfHealth\",\"type\":\"percentage\",\"unit\":\"pct\"},{\"commodity\":null,\"id\":7,\"scaled_number\":[312,3],\"scope\":\"travelRange\",\"type\":\"distance\",\"unit\":\"m\"}]},\"nominal_capacity_reads\":{\"read_feature\":7,\"sequence\":[\"initial_announcement\",\"repeat_notify\",\"reconnect_reply\"]},\"stale_capacity\":{\"after_reply\":\"disconnect\",\"characteristic\":{\"connection_id\":1,\"context\":\"entity\",\"parameter_id\":1,\"scaled_number\":[64,3],\"type\":\"energyCapacityNominalMax\",\"unit\":\"Wh\"},\"classifier\":\"reply\"},\"vehicle_soc\":{\"readings\":[[\"stateOfCharge\",\"25\",\"%\"],[\"sleepMode\",\"true\"],[\"communicationStandard\",\"iec61851\"]]}}",
+        "qualifiers": "",
+        "clock": "",
+        "state": "{\"absent\":{\"announced\":[1,2,3,4],\"connected\":true,\"entity\":[1,1],\"parent\":[1]},\"live\":{\"announced\":[1,2,3,4],\"connected\":true,\"entity\":[1,1],\"functions\":[\"electricalConnectionCharacteristicListData\",\"measurementDescriptionListData\",\"measurementListData\"],\"parent\":[1]},\"nominal_capacity_reads\":{\"announced\":[1,2,3,4],\"entity\":[1,1],\"function\":\"electricalConnectionCharacteristicListData\",\"initial_session_index\":1,\"reconnected_session_index\":2},\"stale_capacity\":{\"announced\":[1,2,3,4],\"connected\":true,\"entity\":[1,1],\"parent\":[1]},\"vehicle_soc\":{\"connected\":true,\"entity\":[2],\"generation\":4,\"ready\":true}}"
+      },
+      "selectors": {
+        "entity": "EV",
+        "actor": "EV",
+        "use_case": "evStateOfCharge"
+      },
+      "references": [
+        {
+          "role": "specification",
+          "repository": "docs-semantic",
+          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "path": "acceptance/vectors/current/eebusreg/bb05/spec/evsoc.json",
+          "blob_sha256": "22b29d554f6f5329e7d35ce7fe1277ac201e70c77a1fb4968e32ec58da1d92d2",
+          "projection": {
+            "fields": {
+              "live.s1.stateOfCharge.kind": "number",
+              "live.s1.stateOfCharge.value": "55",
+              "live.s1.stateOfCharge.unit": "%",
+              "live.s1.stateOfCharge.source": "reply",
+              "live.s1.stateOfCharge.stale": "false",
+              "live.s2.nominalCapacity.kind": "number",
+              "live.s2.nominalCapacity.value": "64000",
+              "live.s2.nominalCapacity.unit": "Wh",
+              "live.s2.nominalCapacity.source": "reply",
+              "live.s2.nominalCapacity.stale": "false",
+              "live.s3.stateOfHealth.kind": "number",
+              "live.s3.stateOfHealth.value": "97",
+              "live.s3.stateOfHealth.unit": "%",
+              "live.s3.stateOfHealth.source": "reply",
+              "live.s3.stateOfHealth.stale": "false",
+              "live.s4.travelRange.kind": "number",
+              "live.s4.travelRange.value": "312000",
+              "live.s4.travelRange.unit": "m",
+              "live.s4.travelRange.source": "reply",
+              "live.s4.travelRange.stale": "false",
+              "absent.observation_count": "0",
+              "stale_capacity.s2.nominalCapacity.value": "64000",
+              "stale_capacity.s2.nominalCapacity.unit": "Wh",
+              "stale_capacity.s2.nominalCapacity.source": "reply",
+              "stale_capacity.s2.nominalCapacity.stale": "true",
+              "stale_capacity.s2.nominalCapacity.reply_time_retained": "true",
+              "vehicle_soc.evse.vehicle.state_of_charge.subject": "resource.vehicle",
+              "vehicle_soc.evse.vehicle.state_of_charge.coefficient": "25",
+              "vehicle_soc.evse.vehicle.state_of_charge.exponent": "-2",
+              "vehicle_soc.evse.vehicle.state_of_charge.unit": "unit.ratio",
+              "vehicle_soc.storage.system.state_of_charge.present": "false",
+              "nominal_capacity_reads.initial.count": "1",
+              "nominal_capacity_reads.repeat_notify.count": "1",
+              "nominal_capacity_reads.reconnect_reply.count": "2"
+            },
+            "inputs": {
+              "raw": "{\"absent\":{\"characteristics\":[],\"ev_measurements\":[]},\"live\":{\"characteristic\":{\"connection_id\":1,\"context\":\"entity\",\"parameter_id\":1,\"scaled_number\":[64,3],\"type\":\"energyCapacityNominalMax\",\"unit\":\"Wh\"},\"classifier\":\"reply\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":5,\"scaled_number\":[55,0],\"scope\":\"stateOfCharge\",\"type\":\"percentage\",\"unit\":\"pct\"},{\"commodity\":null,\"id\":6,\"scaled_number\":[97,0],\"scope\":\"stateOfHealth\",\"type\":\"percentage\",\"unit\":\"pct\"},{\"commodity\":null,\"id\":7,\"scaled_number\":[312,3],\"scope\":\"travelRange\",\"type\":\"distance\",\"unit\":\"m\"}]},\"nominal_capacity_reads\":{\"read_feature\":7,\"sequence\":[\"initial_announcement\",\"repeat_notify\",\"reconnect_reply\"]},\"stale_capacity\":{\"after_reply\":\"disconnect\",\"characteristic\":{\"connection_id\":1,\"context\":\"entity\",\"parameter_id\":1,\"scaled_number\":[64,3],\"type\":\"energyCapacityNominalMax\",\"unit\":\"Wh\"},\"classifier\":\"reply\"},\"vehicle_soc\":{\"readings\":[[\"stateOfCharge\",\"25\",\"%\"],[\"sleepMode\",\"true\"],[\"communicationStandard\",\"iec61851\"]]}}",
+              "state": "{\"absent\":{\"announced\":[1,2,3,4],\"connected\":true,\"entity\":[1,1],\"parent\":[1]},\"live\":{\"announced\":[1,2,3,4],\"connected\":true,\"entity\":[1,1],\"functions\":[\"electricalConnectionCharacteristicListData\",\"measurementDescriptionListData\",\"measurementListData\"],\"parent\":[1]},\"nominal_capacity_reads\":{\"announced\":[1,2,3,4],\"entity\":[1,1],\"function\":\"electricalConnectionCharacteristicListData\",\"initial_session_index\":1,\"reconnected_session_index\":2},\"stale_capacity\":{\"announced\":[1,2,3,4],\"connected\":true,\"entity\":[1,1],\"parent\":[1]},\"vehicle_soc\":{\"connected\":true,\"entity\":[2],\"generation\":4,\"ready\":true}}"
+            },
+            "selectors": {
+              "entity": "EV",
+              "actor": "EV",
+              "use_case": "evStateOfCharge"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "vabd",
+      "kind": "specification",
+      "rows": [
+        {
+          "row": "eebus.remote.vabd",
+          "assertion": "vabd"
+        }
+      ],
+      "inputs": {
+        "raw": "{\"invalid_soc\":{\"readings\":[[\"stateOfCharge\",\"150\",\"%\"]]},\"live\":{\"classifier\":\"reply\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[-2500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[8100,0],\"scope\":\"charge\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[7300,0],\"scope\":\"discharge\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":4,\"scaled_number\":[64,0],\"scope\":\"stateOfCharge\",\"type\":\"percentage\",\"unit\":\"pct\"}]},\"normalized\":{\"readings\":[[\"stateOfCharge\",\"50\",\"%\"],[\"power\",\"-800\",\"W\"],[\"energyCharged\",\"3\",\"Wh\"],[\"energyDischarged\",\"4\",\"Wh\"]]},\"qualified_energy\":{\"readings\":[[\"energyCharged\",\"4\",\"Wh\",\"consume\"],[\"energyDischarged\",\"-3\",\"Wh\",\"consume\"]]},\"refused_energy\":{\"readings\":[[\"energyCharged\",\"4\",\"Wh\",\"produce\"],[\"energyDischarged\",\"3\",\"Wh\",\"consume\"]]},\"unannounced\":{\"classifier\":\"notify\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[-2500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[8100,0],\"scope\":\"charge\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[7300,0],\"scope\":\"discharge\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":4,\"scaled_number\":[64,0],\"scope\":\"stateOfCharge\",\"type\":\"percentage\",\"unit\":\"pct\"}]},\"unavailable_soc\":{\"readings\":[[\"stateOfCharge\",\"50\",\"%\"]],\"ready_sequence\":[true,false]}}",
+        "qualifiers": "",
+        "clock": "",
+        "state": "{\"invalid_soc\":{\"entity\":[2],\"generation\":4,\"ready\":true},\"live\":{\"announced\":[1,2,3,4],\"connected\":true,\"entity\":[1],\"functions\":[\"measurementDescriptionListData\",\"measurementListData\"]},\"normalized\":{\"entity\":[2],\"generation\":4,\"ready\":true},\"qualified_energy\":{\"entity\":[2],\"feature\":\"measurement/7/4\",\"generation\":4,\"reading_generation\":4,\"ready\":true},\"refused_energy\":{\"entity\":[2],\"feature\":\"measurement/7/4\",\"generation\":4,\"reading_generation\":4,\"ready\":true},\"unannounced\":{\"announced\":[1,4],\"connected\":true,\"entity\":[1]},\"unavailable_soc\":{\"entity\":[2],\"generation\":4,\"ready\":true}}"
+      },
+      "selectors": {
+        "entity": "BatterySystem",
+        "actor": "BatterySystem",
+        "use_case": "visualizationOfAggregatedBatteryData"
+      },
+      "references": [
+        {
+          "role": "specification",
+          "repository": "docs-semantic",
+          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "path": "acceptance/vectors/current/eebusreg/bb05/spec/vabd.json",
+          "blob_sha256": "7c08415a7adbd0bd57bbd4af8254fe2f0b75f9efac0545f5d9c0828f0e8f6f81",
+          "projection": {
+            "fields": {
+              "live.s1.power.kind": "number",
+              "live.s1.power.value": "-2500",
+              "live.s1.power.unit": "W",
+              "live.s1.power.source": "reply",
+              "live.s1.power.stale": "false",
+              "live.s2.energyCharged.kind": "number",
+              "live.s2.energyCharged.value": "8100",
+              "live.s2.energyCharged.unit": "Wh",
+              "live.s2.energyCharged.source": "reply",
+              "live.s2.energyCharged.stale": "false",
+              "live.s3.energyDischarged.kind": "number",
+              "live.s3.energyDischarged.value": "7300",
+              "live.s3.energyDischarged.unit": "Wh",
+              "live.s3.energyDischarged.source": "reply",
+              "live.s3.energyDischarged.stale": "false",
+              "live.s4.stateOfCharge.kind": "number",
+              "live.s4.stateOfCharge.value": "64",
+              "live.s4.stateOfCharge.unit": "%",
+              "live.s4.stateOfCharge.source": "reply",
+              "live.s4.stateOfCharge.stale": "false",
+              "unannounced.s2.energyCharged.present": "false",
+              "unannounced.s3.energyDischarged.present": "false",
+              "unannounced.s4.stateOfCharge.source": "notify",
+              "normalized.storage.system.state_of_charge.subject": "resource.storage_system",
+              "normalized.storage.system.state_of_charge.coefficient": "5",
+              "normalized.storage.system.state_of_charge.exponent": "-1",
+              "normalized.storage.system.state_of_charge.unit": "unit.ratio",
+              "normalized.storage.state.soc.present": "false",
+              "normalized.pack.id": "helianthus.pack.storage",
+              "normalized.pack.version": "1.1.0",
+              "invalid_soc.storage.system.state_of_charge.present": "false",
+              "invalid_soc.gap.ratio_out_of_range:stateOfCharge": "true",
+              "unavailable_soc.storage.system.state_of_charge.subject": "resource.storage_system",
+              "unavailable_soc.storage.system.state_of_charge.coefficient": "5",
+              "unavailable_soc.storage.system.state_of_charge.exponent": "-1",
+              "unavailable_soc.storage.system.state_of_charge.unit": "unit.ratio",
+              "unavailable_soc.storage.system.state_of_charge.availability": "unavailable",
+              "qualified_energy.storage.system.energy_charged.subject": "resource.storage_system",
+              "qualified_energy.storage.system.energy_charged.coefficient": "144",
+              "qualified_energy.storage.system.energy_charged.exponent": "2",
+              "qualified_energy.storage.system.energy_charged.unit": "unit.joule",
+              "qualified_energy.storage.system.energy_discharged.subject": "resource.storage_system",
+              "qualified_energy.storage.system.energy_discharged.coefficient": "108",
+              "qualified_energy.storage.system.energy_discharged.exponent": "2",
+              "qualified_energy.storage.system.energy_discharged.unit": "unit.joule",
+              "refused_energy.storage.system.energy_charged.present": "false",
+              "refused_energy.storage.system.energy_discharged.present": "false",
+              "normalized.storage.system.ac_power.subject": "resource.storage_system",
+              "normalized.storage.system.ac_power.coefficient": "-8",
+              "normalized.storage.system.ac_power.exponent": "2",
+              "normalized.storage.system.ac_power.unit": "unit.watt",
+              "normalized.storage.system.energy_charged.subject": "resource.storage_system",
+              "normalized.storage.system.energy_charged.coefficient": "108",
+              "normalized.storage.system.energy_charged.exponent": "2",
+              "normalized.storage.system.energy_charged.unit": "unit.joule",
+              "normalized.storage.system.energy_discharged.subject": "resource.storage_system",
+              "normalized.storage.system.energy_discharged.coefficient": "144",
+              "normalized.storage.system.energy_discharged.exponent": "2",
+              "normalized.storage.system.energy_discharged.unit": "unit.joule",
+              "normalized.gap.sign_reference_uninstantiated:storage.system.ac_power": "true"
+            },
+            "inputs": {
+              "raw": "{\"invalid_soc\":{\"readings\":[[\"stateOfCharge\",\"150\",\"%\"]]},\"live\":{\"classifier\":\"reply\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[-2500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[8100,0],\"scope\":\"charge\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[7300,0],\"scope\":\"discharge\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":4,\"scaled_number\":[64,0],\"scope\":\"stateOfCharge\",\"type\":\"percentage\",\"unit\":\"pct\"}]},\"normalized\":{\"readings\":[[\"stateOfCharge\",\"50\",\"%\"],[\"power\",\"-800\",\"W\"],[\"energyCharged\",\"3\",\"Wh\"],[\"energyDischarged\",\"4\",\"Wh\"]]},\"qualified_energy\":{\"readings\":[[\"energyCharged\",\"4\",\"Wh\",\"consume\"],[\"energyDischarged\",\"-3\",\"Wh\",\"consume\"]]},\"refused_energy\":{\"readings\":[[\"energyCharged\",\"4\",\"Wh\",\"produce\"],[\"energyDischarged\",\"3\",\"Wh\",\"consume\"]]},\"unannounced\":{\"classifier\":\"notify\",\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[-2500,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[8100,0],\"scope\":\"charge\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":3,\"scaled_number\":[7300,0],\"scope\":\"discharge\",\"type\":\"energy\",\"unit\":\"Wh\"},{\"commodity\":\"electricity\",\"id\":4,\"scaled_number\":[64,0],\"scope\":\"stateOfCharge\",\"type\":\"percentage\",\"unit\":\"pct\"}]},\"unavailable_soc\":{\"readings\":[[\"stateOfCharge\",\"50\",\"%\"]],\"ready_sequence\":[true,false]}}",
+              "state": "{\"invalid_soc\":{\"entity\":[2],\"generation\":4,\"ready\":true},\"live\":{\"announced\":[1,2,3,4],\"connected\":true,\"entity\":[1],\"functions\":[\"measurementDescriptionListData\",\"measurementListData\"]},\"normalized\":{\"entity\":[2],\"generation\":4,\"ready\":true},\"qualified_energy\":{\"entity\":[2],\"feature\":\"measurement/7/4\",\"generation\":4,\"reading_generation\":4,\"ready\":true},\"refused_energy\":{\"entity\":[2],\"feature\":\"measurement/7/4\",\"generation\":4,\"reading_generation\":4,\"ready\":true},\"unannounced\":{\"announced\":[1,4],\"connected\":true,\"entity\":[1]},\"unavailable_soc\":{\"entity\":[2],\"generation\":4,\"ready\":true}}"
+            },
+            "selectors": {
+              "entity": "BatterySystem",
+              "actor": "BatterySystem",
+              "use_case": "visualizationOfAggregatedBatteryData"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "vapd",
+      "kind": "specification",
+      "rows": [
+        {
+          "row": "eebus.remote.vapd",
+          "assertion": "vapd"
+        }
+      ],
+      "inputs": {
+        "raw": "{\"absent\":{\"configuration\":[],\"measurements\":[]},\"live\":{\"classifier\":\"reply\",\"configuration\":[{\"key_id\":1,\"key_name\":\"peakPowerOfPvSystem\",\"scaled_number\":[10,3]}],\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[4200,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[91,6],\"scope\":\"acYieldTotal\",\"type\":\"energy\",\"unit\":\"Wh\"}]},\"normalized\":{\"readings\":[[\"nominalPeakPower\",\"4000\",\"W\"],[\"power\",\"-1500\",\"W\"],[\"yieldTotal\",\"5\",\"Wh\"]]},\"qualified_yield\":{\"readings\":[[\"yieldTotal\",\"-2\",\"Wh\",\"consume\"]]},\"stale_generation\":{\"readings\":[[\"yieldTotal\",\"-2\",\"Wh\",\"consume\"]]},\"unannounced_yield\":{\"classifier\":\"reply\",\"configuration\":[{\"key_id\":1,\"key_name\":\"peakPowerOfPvSystem\",\"scaled_number\":[10,3]}],\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[4200,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[91,6],\"scope\":\"acYieldTotal\",\"type\":\"energy\",\"unit\":\"Wh\"}]}}",
+        "qualifiers": "",
+        "clock": "",
+        "state": "{\"absent\":{\"announced\":[1,2,3],\"connected\":true,\"entity\":[2]},\"live\":{\"announced\":[1,2,3],\"connected\":true,\"entity\":[2],\"functions\":[\"measurementDescriptionListData\",\"measurementListData\",\"deviceConfigurationKeyValueDescriptionListData\",\"deviceConfigurationKeyValueListData\"]},\"normalized\":{\"entity\":[1],\"generation\":4,\"ready\":true},\"qualified_yield\":{\"entity\":[1],\"feature\":\"measurement/7/4\",\"generation\":4,\"reading_generation\":4,\"ready\":true},\"stale_generation\":{\"entity\":[1],\"feature\":\"measurement/7/4\",\"generation\":4,\"reading_generation\":3,\"ready\":true},\"unannounced_yield\":{\"announced\":[2],\"connected\":true,\"entity\":[2]}}"
+      },
+      "selectors": {
+        "entity": "PVSystem",
+        "actor": "PVSystem",
+        "use_case": "visualizationOfAggregatedPhotovoltaicData"
+      },
+      "references": [
+        {
+          "role": "specification",
+          "repository": "docs-semantic",
+          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "path": "acceptance/vectors/current/eebusreg/bb05/spec/vapd.json",
+          "blob_sha256": "7f3561541ca8e8aeb24826f5d60023c243c37c48f274196e14a2112b0ce78ebc",
+          "projection": {
+            "fields": {
+              "live.s1.nominalPeakPower.kind": "number",
+              "live.s1.nominalPeakPower.value": "10000",
+              "live.s1.nominalPeakPower.unit": "W",
+              "live.s1.nominalPeakPower.source": "reply",
+              "live.s1.nominalPeakPower.stale": "false",
+              "live.s2.power.kind": "number",
+              "live.s2.power.value": "4200",
+              "live.s2.power.unit": "W",
+              "live.s2.power.source": "reply",
+              "live.s2.power.stale": "false",
+              "live.s3.yieldTotal.kind": "number",
+              "live.s3.yieldTotal.value": "91000000",
+              "live.s3.yieldTotal.unit": "Wh",
+              "live.s3.yieldTotal.source": "reply",
+              "live.s3.yieldTotal.stale": "false",
+              "live.s1.power.present": "false",
+              "absent.observation_count": "0",
+              "absent.scenario_count": "3",
+              "unannounced_yield.s2.power.value": "4200",
+              "unannounced_yield.s3.yieldTotal.present": "false",
+              "normalized.pv.nameplate.peak_power.subject": "resource.pv_system",
+              "normalized.pv.nameplate.peak_power.coefficient": "4",
+              "normalized.pv.nameplate.peak_power.exponent": "3",
+              "normalized.pv.nameplate.peak_power.unit": "unit.watt",
+              "normalized.pv.vapd.ac_power_total.subject": "resource.pv_system",
+              "normalized.pv.vapd.ac_power_total.coefficient": "-15",
+              "normalized.pv.vapd.ac_power_total.exponent": "2",
+              "normalized.pv.vapd.ac_power_total.unit": "unit.watt",
+              "normalized.pv.vapd.ac_yield_total.subject": "resource.pv_system",
+              "normalized.pv.vapd.ac_yield_total.coefficient": "18",
+              "normalized.pv.vapd.ac_yield_total.exponent": "3",
+              "normalized.pv.vapd.ac_yield_total.unit": "unit.joule",
+              "normalized.pv.system.active_power.present": "false",
+              "normalized.pv.energy.generated.present": "false",
+              "normalized.pack.id": "helianthus.pack.pv",
+              "normalized.pack.version": "1.0.0",
+              "normalized.gap.sign_reference_uninstantiated:pv.vapd.ac_power_total": "true",
+              "normalized.gap.sign_reference_uninstantiated:pv.vapd.ac_yield_total": "true",
+              "qualified_yield.pv.energy.generated.subject": "resource.pv_system",
+              "qualified_yield.pv.energy.generated.coefficient": "72",
+              "qualified_yield.pv.energy.generated.exponent": "2",
+              "qualified_yield.pv.energy.generated.unit": "unit.joule",
+              "qualified_yield.pv.vapd.ac_yield_total.present": "false",
+              "stale_generation.pv.energy.generated.present": "false"
+            },
+            "inputs": {
+              "raw": "{\"absent\":{\"configuration\":[],\"measurements\":[]},\"live\":{\"classifier\":\"reply\",\"configuration\":[{\"key_id\":1,\"key_name\":\"peakPowerOfPvSystem\",\"scaled_number\":[10,3]}],\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[4200,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[91,6],\"scope\":\"acYieldTotal\",\"type\":\"energy\",\"unit\":\"Wh\"}]},\"normalized\":{\"readings\":[[\"nominalPeakPower\",\"4000\",\"W\"],[\"power\",\"-1500\",\"W\"],[\"yieldTotal\",\"5\",\"Wh\"]]},\"qualified_yield\":{\"readings\":[[\"yieldTotal\",\"-2\",\"Wh\",\"consume\"]]},\"stale_generation\":{\"readings\":[[\"yieldTotal\",\"-2\",\"Wh\",\"consume\"]]},\"unannounced_yield\":{\"classifier\":\"reply\",\"configuration\":[{\"key_id\":1,\"key_name\":\"peakPowerOfPvSystem\",\"scaled_number\":[10,3]}],\"measurements\":[{\"commodity\":\"electricity\",\"id\":1,\"scaled_number\":[4200,0],\"scope\":\"acPowerTotal\",\"type\":\"power\",\"unit\":\"W\"},{\"commodity\":\"electricity\",\"id\":2,\"scaled_number\":[91,6],\"scope\":\"acYieldTotal\",\"type\":\"energy\",\"unit\":\"Wh\"}]}}",
+              "state": "{\"absent\":{\"announced\":[1,2,3],\"connected\":true,\"entity\":[2]},\"live\":{\"announced\":[1,2,3],\"connected\":true,\"entity\":[2],\"functions\":[\"measurementDescriptionListData\",\"measurementListData\",\"deviceConfigurationKeyValueDescriptionListData\",\"deviceConfigurationKeyValueListData\"]},\"normalized\":{\"entity\":[1],\"generation\":4,\"ready\":true},\"qualified_yield\":{\"entity\":[1],\"feature\":\"measurement/7/4\",\"generation\":4,\"reading_generation\":4,\"ready\":true},\"stale_generation\":{\"entity\":[1],\"feature\":\"measurement/7/4\",\"generation\":4,\"reading_generation\":3,\"ready\":true},\"unannounced_yield\":{\"announced\":[2],\"connected\":true,\"entity\":[2]}}"
+            },
+            "selectors": {
+              "entity": "PVSystem",
+              "actor": "PVSystem",
+              "use_case": "visualizationOfAggregatedPhotovoltaicData"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "mob-021",
+      "kind": "specification",
+      "rows": [
+        {
+          "row": "eebus.mob.soc",
+          "assertion": "mob-021"
+        }
+      ],
+      "inputs": {
+        "raw": "{\"measurementDescriptionListData\":[{\"commodityType\":\"electricity\",\"measurementId\":47,\"measurementType\":\"percentage\",\"scopeType\":\"stateOfCharge\",\"unit\":\"pct\"}],\"measurementListData\":[{\"measurementId\":47,\"value\":{\"number\":6739,\"scale\":-2},\"valueType\":\"value\"}]}",
+        "qualifiers": "",
+        "clock": "",
+        "state": "{\"partial_read_supported\":true,\"scenario\":2}"
+      },
+      "selectors": {
+        "actor": "Monitoring Appliance",
+        "feature_type": "Measurement",
+        "description_read": {
+          "scopeType": "stateOfCharge"
+        },
+        "constraints_read": {
+          "measurementId": 47
+        },
+        "measurement_read": {
+          "measurementId": 47
+        }
+      },
+      "references": [
+        {
+          "role": "specification",
+          "repository": "docs-semantic",
+          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "path": "acceptance/vectors/current/eebusreg/bb05/spec/mob-021.json",
+          "blob_sha256": "d64171a654aded2fde2f5d33c7a18107a63c8ae93452cc213b7eb3b459b129c6",
+          "projection": {
+            "fields": {
+              "native.stateOfCharge.value": "67.39",
+              "native.stateOfCharge.unit": "pct",
+              "storage.state.soc.coefficient": "6739",
+              "storage.state.soc.exponent": "-4",
+              "storage.state.soc.unit": "unit.ratio"
+            },
+            "inputs": {
+              "raw": "{\"measurementDescriptionListData\":[{\"commodityType\":\"electricity\",\"measurementId\":47,\"measurementType\":\"percentage\",\"scopeType\":\"stateOfCharge\",\"unit\":\"pct\"}],\"measurementListData\":[{\"measurementId\":47,\"value\":{\"number\":6739,\"scale\":-2},\"valueType\":\"value\"}]}",
+              "state": "{\"partial_read_supported\":true,\"scenario\":2}"
+            },
+            "selectors": {
+              "actor": "Monitoring Appliance",
+              "feature_type": "Measurement",
+              "description_read": {
+                "scopeType": "stateOfCharge"
+              },
+              "constraints_read": {
+                "measurementId": 47
+              },
+              "measurement_read": {
+                "measurementId": 47
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "phase-obligation",
+      "kind": "specification",
+      "rows": [
+        {
+          "row": "eebus.remote.opev_oscev",
+          "assertion": "phase-obligation"
+        }
+      ],
+      "inputs": {
+        "raw": "{\"inverse_phase\":\"a\",\"set_a_amperes\":10,\"set_b_amperes\":8}",
+        "qualifiers": "",
+        "clock": "",
+        "state": "{\"bound\":true,\"limits\":[{\"amperes\":16,\"category\":\"obligation\",\"id\":1,\"measurement\":1},{\"amperes\":16,\"category\":\"obligation\",\"id\":2,\"measurement\":2},{\"amperes\":6,\"category\":\"recommendation\",\"id\":3,\"measurement\":1},{\"amperes\":16,\"category\":\"obligation\",\"id\":4,\"measurement\":3}],\"limits_changeable\":true,\"limits_initially_active\":false,\"phase_measurements\":{\"a\":1,\"b\":2,\"c\":3}}"
+      },
+      "selectors": {
+        "driver_instance": "alpha",
+        "remote_device": "d:_n:opev-peer",
+        "entity": [
+          1
+        ],
+        "feature_type": "LoadControl",
+        "function": "loadControlLimitListData",
+        "description_key": "limitId",
+        "phase": "a",
+        "limit_type": "maxValueLimit",
+        "limit_category": "obligation",
+        "scope_type": "overloadProtection",
+        "unit": "A"
+      },
+      "references": [
+        {
+          "role": "specification",
+          "repository": "docs-semantic",
+          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "path": "acceptance/vectors/current/eebusreg/bb05/spec/phase-obligation.json",
+          "blob_sha256": "0f412ff0617a019af0715587f2522ea69c2a9b3060067df0cbc355bc8af527f3",
+          "projection": {
+            "fields": {
+              "select.a.limit_id": "1",
+              "select.a.measurement_id": "1",
+              "select.b.limit_id": "2",
+              "write.count": "3",
+              "set.a.limit_id": "1",
+              "set.a.active": "true",
+              "set.a.amperes": "10",
+              "set.b.limit_id": "2",
+              "set.b.active": "true",
+              "set.b.amperes": "8",
+              "inverse.limit_id": "1",
+              "inverse.active": "false",
+              "readback.after_inverse.a.amperes": "10",
+              "readback.after_inverse.a.active": "false",
+              "readback.after_inverse.b.amperes": "8",
+              "readback.after_inverse.b.active": "true",
+              "readback.after_inverse.limit_3.amperes": "6",
+              "readback.after_inverse.limit_3.active": "false",
+              "readback.after_inverse.limit_4.amperes": "16",
+              "readback.after_inverse.limit_4.active": "false"
+            },
+            "inputs": {
+              "raw": "{\"inverse_phase\":\"a\",\"set_a_amperes\":10,\"set_b_amperes\":8}",
+              "state": "{\"bound\":true,\"limits\":[{\"amperes\":16,\"category\":\"obligation\",\"id\":1,\"measurement\":1},{\"amperes\":16,\"category\":\"obligation\",\"id\":2,\"measurement\":2},{\"amperes\":6,\"category\":\"recommendation\",\"id\":3,\"measurement\":1},{\"amperes\":16,\"category\":\"obligation\",\"id\":4,\"measurement\":3}],\"limits_changeable\":true,\"limits_initially_active\":false,\"phase_measurements\":{\"a\":1,\"b\":2,\"c\":3}}"
+            },
+            "selectors": {
+              "driver_instance": "alpha",
+              "remote_device": "d:_n:opev-peer",
+              "entity": [
+                1
+              ],
+              "feature_type": "LoadControl",
+              "function": "loadControlLimitListData",
+              "description_key": "limitId",
+              "phase": "a",
+              "limit_type": "maxValueLimit",
+              "limit_category": "obligation",
+              "scope_type": "overloadProtection",
+              "unit": "A"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "cevc-time-series",
+      "kind": "specification",
+      "rows": [
+        {
+          "row": "eebus.remote.cevc.time_series",
+          "assertion": "cevc-time-series"
+        }
+      ],
+      "inputs": {
+        "raw": "{\"duration\":\"PT30M\",\"end\":\"PT2H\",\"max_watts\":2500,\"slot\":1,\"start\":\"PT1H\"}",
+        "qualifiers": "",
+        "clock": "",
+        "state": "{\"bound\":true,\"series\":[{\"end\":\"PT1H\",\"id\":1,\"slots\":[{\"duration\":\"PT15M\",\"id\":2,\"max_watts\":500},{\"duration\":\"PT15M\",\"id\":1,\"max_watts\":1000,\"value_watts\":40}],\"start\":\"PT0S\"},{\"end\":\"PT4H\",\"id\":3,\"slots\":[{\"duration\":\"PT5M\",\"id\":1,\"max_watts\":80}],\"start\":\"PT3H\"}]}"
+      },
+      "selectors": {
+        "driver_instance": "alpha",
+        "remote_device": "d:_n:cevc-peer",
+        "entity": [
+          1
+        ],
+        "feature_type": "TimeSeries",
+        "function": "timeSeriesListData",
+        "description_key": "timeSeriesId",
+        "series": 1,
+        "slot": 1,
+        "series_type": "constraints",
+        "writeable": true,
+        "unit": "W"
+      },
+      "references": [
+        {
+          "role": "specification",
+          "repository": "docs-semantic",
+          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "path": "acceptance/vectors/current/eebusreg/bb05/spec/cevc-time-series.json",
+          "blob_sha256": "417c2b49a54d7dd4908f1195cbb06ea951c33692c5ed8fa9c2ac477fff8ba6b9",
+          "projection": {
+            "fields": {
+              "write.count": "2",
+              "write.series": "1",
+              "write.partial": "true",
+              "write.start": "PT1H",
+              "write.end": "PT2H",
+              "write.slot_count": "2",
+              "write.slot.id": "1",
+              "write.slot.max_watts": "2500",
+              "write.slot.value_watts": "40",
+              "write.slot.duration": "PT30M",
+              "write.sibling_unchanged": "true",
+              "readback.series": "1",
+              "readback.start": "PT1H",
+              "readback.end": "PT2H",
+              "readback.slot_count_after_write": "2",
+              "readback.slot.max_watts": "2500",
+              "readback.slot.value_watts": "40",
+              "readback.slot.duration": "PT30M",
+              "readback.sibling_unchanged_after_write": "true",
+              "inverse.series": "1",
+              "inverse.delete": "true",
+              "inverse.slot_selector_present": "true",
+              "inverse.slot_element_marked": "true",
+              "readback.slot_count_after_inverse": "1",
+              "readback.other_series_unchanged": "true"
+            },
+            "inputs": {
+              "raw": "{\"duration\":\"PT30M\",\"end\":\"PT2H\",\"max_watts\":2500,\"slot\":1,\"start\":\"PT1H\"}",
+              "state": "{\"bound\":true,\"series\":[{\"end\":\"PT1H\",\"id\":1,\"slots\":[{\"duration\":\"PT15M\",\"id\":2,\"max_watts\":500},{\"duration\":\"PT15M\",\"id\":1,\"max_watts\":1000,\"value_watts\":40}],\"start\":\"PT0S\"},{\"end\":\"PT4H\",\"id\":3,\"slots\":[{\"duration\":\"PT5M\",\"id\":1,\"max_watts\":80}],\"start\":\"PT3H\"}]}"
+            },
+            "selectors": {
+              "driver_instance": "alpha",
+              "remote_device": "d:_n:cevc-peer",
+              "entity": [
+                1
+              ],
+              "feature_type": "TimeSeries",
+              "function": "timeSeriesListData",
+              "description_key": "timeSeriesId",
+              "series": 1,
+              "slot": 1,
+              "series_type": "constraints",
+              "writeable": true,
+              "unit": "W"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "cevc-tariff",
+      "kind": "specification",
+      "rows": [
+        {
+          "row": "eebus.remote.cevc.incentive_table",
+          "assertion": "cevc-tariff"
+        }
+      ],
+      "inputs": {
+        "raw": "{\"description\":{\"boundary\":9,\"boundary_type\":\"energyBoundary\",\"incentive\":8,\"incentive_type\":\"relativeCost\",\"label\":\"written-one\",\"tier\":4,\"tier_type\":\"dynamicCost\"},\"sequence\":[\"WriteDescription\",\"WriteValues\",\"InverseValues\"],\"tariff\":1,\"values\":{\"boundary\":9,\"end_relative\":\"PT2H\",\"incentive\":8,\"lower\":1,\"slot\":2,\"start_relative\":\"PT1H\",\"table\":4,\"tier\":4,\"upper\":5,\"value\":3}}",
+        "qualifiers": "",
+        "clock": "",
+        "state": "{\"bound\":true,\"scope_type\":\"simpleIncentiveTable\",\"tariffs\":[{\"description\":{\"boundary\":1,\"boundary_type\":\"powerBoundary\",\"incentive\":1,\"incentive_type\":\"absoluteCost\",\"label\":\"seed-one\",\"tier\":1,\"tier_type\":\"fixedCost\"},\"id\":1,\"values\":{\"boundary\":1,\"end_relative\":\"PT1H\",\"incentive\":1,\"lower\":0,\"slot\":1,\"start_relative\":\"PT0S\",\"table\":1,\"tier\":1,\"upper\":1,\"value\":1}},{\"description\":{\"boundary\":2,\"boundary_type\":\"energyBoundary\",\"incentive\":2,\"incentive_type\":\"relativeCost\",\"label\":\"seed-two\",\"tier\":2,\"tier_type\":\"dynamicCost\"},\"id\":2,\"values\":{\"boundary\":2,\"end_relative\":\"PT4H\",\"incentive\":2,\"lower\":2,\"slot\":1,\"start_relative\":\"PT3H\",\"table\":2,\"tier\":2,\"upper\":4,\"value\":2}}],\"writeable\":true}"
+      },
+      "selectors": {
+        "driver_instance": "alpha",
+        "remote_device": "d:_n:cevc-peer",
+        "entity": [
+          1
+        ],
+        "feature_type": "IncentiveTable",
+        "function": "incentiveTableDescriptionData",
+        "description_key": "tariffId",
+        "values_function": "incentiveTableData",
+        "tariff": 1,
+        "scope_type": "simpleIncentiveTable",
+        "writeable": true
+      },
+      "references": [
+        {
+          "role": "specification",
+          "repository": "docs-semantic",
+          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "path": "acceptance/vectors/current/eebusreg/bb05/spec/cevc-tariff.json",
+          "blob_sha256": "fa75867ad83fbe74cecf1192a21c67ddad95b67aeadc61de1edd0539387d1049",
+          "projection": {
+            "fields": {
+              "write.count": "3",
+              "write.filter_count": "1",
+              "write.description.tariff": "1",
+              "write.values.tariff": "1",
+              "readback.tariff": "1",
+              "readback.description.scope_type": "simpleIncentiveTable",
+              "readback.description.writeable": "true",
+              "readback.description.label": "written-one",
+              "readback.description.tier": "4",
+              "readback.description.tier_type": "dynamicCost",
+              "readback.description.boundary": "9",
+              "readback.description.boundary_type": "energyBoundary",
+              "readback.description.incentive": "8",
+              "readback.description.incentive_type": "relativeCost",
+              "readback.values.table": "4",
+              "readback.values.slot": "2",
+              "readback.values.start_relative": "PT1H",
+              "readback.values.end_relative": "PT2H",
+              "readback.values.tier": "4",
+              "readback.values.boundary": "9",
+              "readback.values.lower": "1",
+              "readback.values.upper": "5",
+              "readback.values.incentive": "8",
+              "readback.values.value": "3",
+              "inverse.values.tariff": "1",
+              "readback.after_values_inverse.values_present": "false",
+              "readback.after_values_inverse.description_unchanged": "true",
+              "readback.other_tariff_unchanged": "true"
+            },
+            "inputs": {
+              "raw": "{\"description\":{\"boundary\":9,\"boundary_type\":\"energyBoundary\",\"incentive\":8,\"incentive_type\":\"relativeCost\",\"label\":\"written-one\",\"tier\":4,\"tier_type\":\"dynamicCost\"},\"sequence\":[\"WriteDescription\",\"WriteValues\",\"InverseValues\"],\"tariff\":1,\"values\":{\"boundary\":9,\"end_relative\":\"PT2H\",\"incentive\":8,\"lower\":1,\"slot\":2,\"start_relative\":\"PT1H\",\"table\":4,\"tier\":4,\"upper\":5,\"value\":3}}",
+              "state": "{\"bound\":true,\"scope_type\":\"simpleIncentiveTable\",\"tariffs\":[{\"description\":{\"boundary\":1,\"boundary_type\":\"powerBoundary\",\"incentive\":1,\"incentive_type\":\"absoluteCost\",\"label\":\"seed-one\",\"tier\":1,\"tier_type\":\"fixedCost\"},\"id\":1,\"values\":{\"boundary\":1,\"end_relative\":\"PT1H\",\"incentive\":1,\"lower\":0,\"slot\":1,\"start_relative\":\"PT0S\",\"table\":1,\"tier\":1,\"upper\":1,\"value\":1}},{\"description\":{\"boundary\":2,\"boundary_type\":\"energyBoundary\",\"incentive\":2,\"incentive_type\":\"relativeCost\",\"label\":\"seed-two\",\"tier\":2,\"tier_type\":\"dynamicCost\"},\"id\":2,\"values\":{\"boundary\":2,\"end_relative\":\"PT4H\",\"incentive\":2,\"lower\":2,\"slot\":1,\"start_relative\":\"PT3H\",\"table\":2,\"tier\":2,\"upper\":4,\"value\":2}}],\"writeable\":true}"
+            },
+            "selectors": {
+              "driver_instance": "alpha",
+              "remote_device": "d:_n:cevc-peer",
+              "entity": [
+                1
+              ],
+              "feature_type": "IncentiveTable",
+              "function": "incentiveTableDescriptionData",
+              "description_key": "tariffId",
+              "values_function": "incentiveTableData",
+              "tariff": 1,
+              "scope_type": "simpleIncentiveTable",
+              "writeable": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "expected_differences": [],
+  "receipts": []
+}
