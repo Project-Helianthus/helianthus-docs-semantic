@@ -12610,7 +12610,7 @@
     },
     {
       "path": "specification/storage/bb04-huawei-pack-power-native.specification.json",
-      "sha256": "9784b9826240bda9c37daac85bf9fcdbbf6842fe39f335ed8b1b314a2cffad7b",
+      "sha256": "17e40403276967461892382cb4b445a25212a4dea128cc7e11acf31ba5cbd566",
       "origin": "specification",
       "reference": "current",
       "role": "input",
@@ -12679,28 +12679,8 @@
       "kind": "specification"
     },
     {
-      "path": "specification/storage/bb04-huawei-system-charged-total-zero.caller-template.json",
-      "sha256": "fec7533f6e753f31e200bdc4303e483feae68013f3836f67869551fc83d478f8",
-      "origin": "specification",
-      "reference": "current",
-      "role": "input",
-      "recorder": "hand-authored",
-      "case": "bb04-huawei-system-charged-total-zero",
-      "kind": "caller-template"
-    },
-    {
-      "path": "specification/storage/bb04-huawei-system-charged-total-zero.new-binding.json",
-      "sha256": "e09b5cee08d8d8860e08f73a3a139050e3f5c1ec4c372296a3c5b49cdc6cca88",
-      "origin": "specification",
-      "reference": "current",
-      "role": "input",
-      "recorder": "hand-authored",
-      "case": "bb04-huawei-system-charged-total-zero",
-      "kind": "new-binding"
-    },
-    {
       "path": "specification/storage/bb04-huawei-system-charged-total-zero.specification.json",
-      "sha256": "a89a1281e1dc6f2ad564222b1821da7a5b18fead5ff6698625ca544e59decb96",
+      "sha256": "14dbc2d634fa61982b93d1355e5b28f9bbbe990eb697033a1563b6d66c34724a",
       "origin": "specification",
       "reference": "current",
       "role": "input",
@@ -12709,28 +12689,8 @@
       "kind": "specification"
     },
     {
-      "path": "specification/storage/bb04-huawei-system-discharged-total-zero.caller-template.json",
-      "sha256": "992b155cf57f8fd60a3eb3b6917344a409ccee3f75bd04bdbc361124a22e2443",
-      "origin": "specification",
-      "reference": "current",
-      "role": "input",
-      "recorder": "hand-authored",
-      "case": "bb04-huawei-system-discharged-total-zero",
-      "kind": "caller-template"
-    },
-    {
-      "path": "specification/storage/bb04-huawei-system-discharged-total-zero.new-binding.json",
-      "sha256": "c34ae9bec87b2bebd3a6d3b61b7fed054a5d12c0c28455cd8dd478c1f61937ee",
-      "origin": "specification",
-      "reference": "current",
-      "role": "input",
-      "recorder": "hand-authored",
-      "case": "bb04-huawei-system-discharged-total-zero",
-      "kind": "new-binding"
-    },
-    {
       "path": "specification/storage/bb04-huawei-system-discharged-total-zero.specification.json",
-      "sha256": "89400f5d824156fcb5fd0eaa3c7c489f3ee1855644e61f9519ffd5896a140627",
+      "sha256": "4c868668401914e136878993de75b74e73f1701ddd1f2b91a42883188f02cc64",
       "origin": "specification",
       "reference": "current",
       "role": "input",
@@ -12750,7 +12710,7 @@
     },
     {
       "path": "specification/storage/bb04-huawei-system-power-zero.specification.json",
-      "sha256": "e6393a991041a2340f54b89b49f4895f8d23439207fd66683df4e3352b2d5fd1",
+      "sha256": "294d646bc3441dd20f26ce3b2c73220691af44eff09d9730b2d713107cc7b591",
       "origin": "specification",
       "reference": "current",
       "role": "input",
@@ -12810,7 +12770,7 @@
     },
     {
       "path": "specification/storage/bb04-huawei-system-running.specification.json",
-      "sha256": "b4651f70e440631861e76bcbb441cbf5de1a4dabba6941e213eedb168037615b",
+      "sha256": "dd6213ff863338407580e724ba27ed37082204069a72425263ae4d9739b019e4",
       "origin": "specification",
       "reference": "current",
       "role": "input",
@@ -12820,7 +12780,7 @@
     },
     {
       "path": "specification/storage/bb04-huawei-system-soc-unimplemented.specification.json",
-      "sha256": "10f9c9beb9807f535a3c2f306ed738a51067e02b23672cf3a4aab6fbe24a2ebb",
+      "sha256": "f657ae4f457a680f615406262c5b25d63c340e96629d9fb3362e0db422ba03e4",
       "origin": "specification",
       "reference": "current",
       "role": "input",
@@ -12829,28 +12789,8 @@
       "kind": "specification"
     },
     {
-      "path": "specification/storage/bb04-huawei-system-soc-zero.caller-template.json",
-      "sha256": "a4d3a384a42ed340a36c6c8706ef4a9028a6c74f67521233895936542e6abe0c",
-      "origin": "specification",
-      "reference": "current",
-      "role": "input",
-      "recorder": "hand-authored",
-      "case": "bb04-huawei-system-soc-zero",
-      "kind": "caller-template"
-    },
-    {
-      "path": "specification/storage/bb04-huawei-system-soc-zero.new-binding.json",
-      "sha256": "d972fffe18a1062212ebbef8f4de09b4574ace0b9d1375ffb11bb3e17ca2f356",
-      "origin": "specification",
-      "reference": "current",
-      "role": "input",
-      "recorder": "hand-authored",
-      "case": "bb04-huawei-system-soc-zero",
-      "kind": "new-binding"
-    },
-    {
       "path": "specification/storage/bb04-huawei-system-soc-zero.specification.json",
-      "sha256": "0bbed61c6b255148ecdd03683e2f723a5442d188c62ff9f836c1a542dfaafea8",
+      "sha256": "e529500bdc1d316d95aed22ab1da7e21c6a3faa9b581e783d809f60dc251cba9",
       "origin": "specification",
       "reference": "current",
       "role": "input",
@@ -12880,7 +12820,7 @@
     },
     {
       "path": "specification/storage/bb04-huawei-unit-one-idle.specification.json",
-      "sha256": "f6e52f93d35f425955d20632fb5a86c31643ebeaf9998d2f9a348bf963c3a6b1",
+      "sha256": "6500fe56c1c8890517b92c064c093666f6f2f9f856b26f96e35f29d571e42b0e",
       "origin": "specification",
       "reference": "current",
       "role": "input",
@@ -12910,7 +12850,7 @@
     },
     {
       "path": "specification/storage/bb04-huawei-unit-one-standby.specification.json",
-      "sha256": "9e1abb625f245c5223b9299efdcf8c4a0b73a1088317ae5a687bb8aec5f353cf",
+      "sha256": "d1db19cc5ce24b229a81392ab969aca520aae73e095f56f0e4201c4db666a5c0",
       "origin": "specification",
       "reference": "current",
       "role": "input",
@@ -12950,7 +12890,7 @@
     },
     {
       "path": "specification/storage/bb04-huawei-unit-two-state-unavailable.specification.json",
-      "sha256": "cc0e4f96f4047dc7ca5699130b8042a59b64ffcfa07d2970b2b2613e503a5683",
+      "sha256": "88a4406ac25e0035396efce94097a2eb39f93346af4e258877ac6b46ed3737c6",
       "origin": "specification",
       "reference": "current",
       "role": "input",
@@ -12960,7 +12900,7 @@
     },
     {
       "path": "specification/storage/bb04-huawei-zero-rated-capacity.specification.json",
-      "sha256": "7412de62a530d8e1c38c1ab3be5789e66d8e2ebd886dd04a25ff77735d8e2950",
+      "sha256": "f22f9017cbbf61a68b649a3b0d1ba5929a7e83aed5c7f0173121241382fbed56",
       "origin": "specification",
       "reference": "current",
       "role": "input",

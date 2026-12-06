@@ -2,7 +2,7 @@
   "case": "bb04-huawei-unit-one-standby",
   "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/huawei/monitoring-readonly-v1.md#battery-groups",
   "inputs": {
-    "raw": "0001",
+    "raw": "0001fffffa24140001fb",
     "qualifiers": "qualified",
     "clock": "clock.synthetic",
     "state": "observed"
@@ -40,7 +40,7 @@
     "evidence_grade": "Hypothesis",
     "group_start_and_count": [
       37000,
-      1
+      5
     ],
     "receipt": {
       "cycle": 4,

@@ -2,7 +2,7 @@
   "case": "bb04-huawei-pack-power-native",
   "source": "https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/huawei/monitoring-readonly-v1.md#battery-groups",
   "inputs": {
-    "raw": "ffff7fff",
+    "raw": "ffff7fff0c350014",
     "qualifiers": "qualified",
     "clock": "clock.synthetic",
     "state": "observed"
@@ -14,7 +14,7 @@
     "word_count": 2
   },
   "fields": {
-    "native.value": null,
+    "native.value": "-32.769",
     "native.unit": "kW",
     "native.contract_direction": "unknown",
     "semantic.absence": "charge-direction-unspecified"
@@ -42,7 +42,7 @@
     "evidence_grade": "Hypothesis",
     "group_start_and_count": [
       38233,
-      3
+      4
     ],
     "receipt": {
       "cycle": 4,
