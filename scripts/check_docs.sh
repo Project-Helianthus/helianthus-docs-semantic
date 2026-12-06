@@ -72,6 +72,7 @@ if git grep -nE '[[:blank:]]+$' -- '*.json' '*.md' '*.py' '*.sh' '*.yml'; then
 fi
 
 git diff --check
+python3 acceptance/oracle/check.py --index
 python3 scripts/check_local_links.py
 python3 scripts/validate_kernel_v1.py
 python3 scripts/test_validate_kernel_rules.py

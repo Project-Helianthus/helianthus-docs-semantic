@@ -626,6 +626,706 @@
       "recorder": "recorders/gorun.py --reference current --entry gateway --package cmd/gateway --sources gateway-graph --test TestOracleGraph --output .tmp/oracle-record/gateway-graph"
     },
     {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-a-m802-o6-almrst.donor-output.json",
+      "sha256": "8665d1e6bedfe00a9c2eabf9af421cc3040f3fe156accf08aa2e818fc2bc9f06",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-a-m802-o6-almrst",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-a-m802-o6-ctrlhb.donor-output.json",
+      "sha256": "b7f75e8e14588de5386495e95014026cdbc4daac238b8b6077348531dde3aca8",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-a-m802-o6-ctrlhb",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-a-m802-o6-setinvstate.donor-output.json",
+      "sha256": "91586ba92bafab9baff51413b73df77c072b2cf79c29946eb72ae3b0bd8a83ef",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-a-m802-o6-setinvstate",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-a-m802-o6-setop.donor-output.json",
+      "sha256": "37bbe0c5690628ff6efa7820bc049fcc64818d6010e639934d485f6de1a8ecc2",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-a-m802-o6-setop",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-a-m802-o6-socrsvmax.donor-output.json",
+      "sha256": "5d0aa641dc51a7fa3533fe1403545b56c8e931d8e8db9909ddeff887b50e5daf",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-a-m802-o6-socrsvmax",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-a-m802-o6-socrsvmin.donor-output.json",
+      "sha256": "7b2c9ff7d9361f2d508ed837ade1b4eb6d963715ec58f307fd77be89cc1d8365",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-a-m802-o6-socrsvmin",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-a-m803-o7-string1-strsetcon.donor-output.json",
+      "sha256": "057730b2ad6b7312a56fb940ffca97e15a8c75bef8e20c1069f1def90c18a0ee",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-a-m803-o7-string1-strsetcon",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-a-m803-o7-string1-strsetena.donor-output.json",
+      "sha256": "24ba3708b303642227b41570007813387238b759f4ab2f3da639dbf8aa7469d1",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-a-m803-o7-string1-strsetena",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-a-m803-o7-string2-strsetcon.donor-output.json",
+      "sha256": "35e176329034b5699456d3898eb13826cdfe2ed5ff2563b4043cf8a0bfc89765",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-a-m803-o7-string2-strsetcon",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-a-m803-o7-string2-strsetena.donor-output.json",
+      "sha256": "c809cd46fd20f70de420e6f1bce36a176a6a64c6523b73e2316fe2e0109ecb3b",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-a-m803-o7-string2-strsetena",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-a-m803-o8-string1-strsetcon.donor-output.json",
+      "sha256": "dc2dd47ab4037e3b0f89c27033278f801b8ba64d6add8d2011996381ef3962c5",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-a-m803-o8-string1-strsetcon",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-a-m803-o8-string1-strsetena.donor-output.json",
+      "sha256": "dc9bac7c31f46cab0c21da943b62c7d88ac0b631ba6ebf51a35a707939d24e9c",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-a-m803-o8-string1-strsetena",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-a-m804-o9-setcon.donor-output.json",
+      "sha256": "f6671c748bbdc40c45798cc0c3f50b2022563f6dcaff89b3f1dfa72b6bc3ce0b",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-a-m804-o9-setcon",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-b-m802-o6-almrst.donor-output.json",
+      "sha256": "9ce9dfb41cc67cc244e95e0f66e5393265270fc111cb8ff4891098009ebc3a77",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-b-m802-o6-almrst",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-b-m802-o6-ctrlhb.donor-output.json",
+      "sha256": "5d039a4942c5add20b560444ce66db29038752593a44ad2459cdb819969a88d4",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-b-m802-o6-ctrlhb",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-b-m802-o6-setinvstate.donor-output.json",
+      "sha256": "d073e5c1e1c8fbd60dafef7c8b6d0e494c26b699ab8f9f18671c792e72dfca14",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-b-m802-o6-setinvstate",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-b-m802-o6-setop.donor-output.json",
+      "sha256": "3c4ebc178b66d9ae5a3043d4bb1b432f0e850837b886840a9cf5fc16abb76b02",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-b-m802-o6-setop",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-b-m802-o6-socrsvmax.donor-output.json",
+      "sha256": "3d13fd5897476ee03437b01a85b169e5e34ecd97c321d7c5b1ddacc7691a44f7",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-b-m802-o6-socrsvmax",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-b-m802-o6-socrsvmin.donor-output.json",
+      "sha256": "648bf7a0165eea4e80a7da4f1e914dcea5f2300adc03bb7bb786082736d4d899",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-b-m802-o6-socrsvmin",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-b-m803-o7-string1-strsetcon.donor-output.json",
+      "sha256": "ecf3b378cbdeda73030ad7625ed812ae4e1b81535d75e95b20bd772ba84baaa4",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-b-m803-o7-string1-strsetcon",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-b-m803-o7-string1-strsetena.donor-output.json",
+      "sha256": "dfacd530a886f8aeb22a53b7521cb4e9d5abe4e23cf3930c4dc41a5107db33ca",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-b-m803-o7-string1-strsetena",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-b-m803-o7-string2-strsetcon.donor-output.json",
+      "sha256": "a0e6cfd2bc50155ac3e7369c3bbbcaed16d4d2188218321416d7f4deab6087c6",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-b-m803-o7-string2-strsetcon",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-b-m803-o7-string2-strsetena.donor-output.json",
+      "sha256": "9739a72931abe7b42999c517c6e4cd2ffea155ce2eecc450f3661cd45f16f148",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-b-m803-o7-string2-strsetena",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-b-m803-o8-string1-strsetcon.donor-output.json",
+      "sha256": "3cc835acf6bd2c33d2568e08e49508d3147d870a28f691601e27331fdc7408dd",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-b-m803-o8-string1-strsetcon",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-b-m803-o8-string1-strsetena.donor-output.json",
+      "sha256": "cc3f2f35beb8664d8bba773437e36b8a537d63597f66ed1c42d0fba07429a01b",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-b-m803-o8-string1-strsetena",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-bess-prior-chain-b-m804-o9-setcon.donor-output.json",
+      "sha256": "153fa5c8e1b361f39a5bf9606391b46fef10ae3c87c0054aa6056eaaa9279faa",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestSunSpecBESSHandWritesExactFrames",
+      "case": "bb04-bess-prior-chain-b-m804-o9-setcon",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-emma-prior-ambiguous.donor-output.json",
+      "sha256": "c16108337e28f5efbcf9241eaa5510f9873be75c175dc2d66b230511a505a22a",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordEMMAPrior",
+      "case": "bb04-emma-prior-ambiguous",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-emma-prior-discharge.donor-output.json",
+      "sha256": "f10d4e345b88380259139efe8584c7f0d19c1e82a5505d345b0ebc632972d11c",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordEMMAPrior",
+      "case": "bb04-emma-prior-discharge",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-emma-prior-totals-and-soc.donor-output.json",
+      "sha256": "d5cecb0f300354c38f0aa734aac9c6781aa772dd4ceed046520e4d48d2b0ef46",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordEMMAPrior",
+      "case": "bb04-emma-prior-totals-and-soc",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-absent.donor-output.json",
+      "sha256": "97c62ace9356ae6f8e81bce1e949f704df5041ace76d7bd3063127efa9e3830e",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordGrowattPrior",
+      "case": "bb04-growatt-prior-absent",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-diagnostic-incomplete.donor-output.json",
+      "sha256": "76a3db9d0771a018b4a34ff0f39c200ac6588ed09f8f4889ea52460f18cb864b",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordGrowattPrior",
+      "case": "bb04-growatt-prior-diagnostic-incomplete",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-diagnostic-minimum.donor-output.json",
+      "sha256": "a8b09b45e026944bf4517a3fc03c94aad992c6d8994649533a708d79d6df05e1",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordGrowattPrior",
+      "case": "bb04-growatt-prior-diagnostic-minimum",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-invalid-revision.donor-output.json",
+      "sha256": "a208de8035c2ee05c633211185836e55a7e710d0e4e6625d4be4fa5eb6a1f7a8",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordGrowattPrior",
+      "case": "bb04-growatt-prior-invalid-revision",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-missing-extension.donor-output.json",
+      "sha256": "f8b60f6e755ad3e599460bdb04168b1076470bd37636dfd67b676c34e9f364f7",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordGrowattPrior",
+      "case": "bb04-growatt-prior-missing-extension",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-native-mcp.donor-output.json",
+      "sha256": "522916e7af36280511754803641469fbc80e6c0801edb03dc920ca81a85dc8ac",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestGrowattBMSRS485V202RuntimeFeedsRedactedMCPStatus",
+      "case": "bb04-growatt-prior-native-mcp",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-opaque-extension-protection.donor-output.json",
+      "sha256": "bb19c7480339e3f665382b56c53b01be90d0b401363ecc9737f3b6d464295242",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordGrowattPrior",
+      "case": "bb04-growatt-prior-opaque-extension-protection",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-opaque-warning-warning.donor-output.json",
+      "sha256": "fa9ae606671dcaf788abbb6052b4a7c02ab58fc3587d6fff75e2fc4286b087de",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordGrowattPrior",
+      "case": "bb04-growatt-prior-opaque-warning-warning",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-other-named-warning.donor-output.json",
+      "sha256": "f7e240ae672718e83542f85c42cb1589f6e7d3e288b633fb55372f158f2bd84b",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordGrowattPrior",
+      "case": "bb04-growatt-prior-other-named-warning",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-protection-only-protection.donor-output.json",
+      "sha256": "5cf712be45c6a3647f03e47f2feab1aa85802e6bed17d49b9db3dab852525425",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordGrowattPrior",
+      "case": "bb04-growatt-prior-protection-only-protection",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-simultaneous-warning.donor-output.json",
+      "sha256": "217bb6f1b24b3406ab7616c6751ad70c092d65675e4175fdc61c7a4f87d3547c",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordGrowattPrior",
+      "case": "bb04-growatt-prior-simultaneous-warning",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-ternary-warning.donor-output.json",
+      "sha256": "fb0a0085f24b220cff600a38f1a09a8de99dafab1be7ec41e9b1135ebca55f12",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordGrowattPrior",
+      "case": "bb04-growatt-prior-ternary-warning",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-throughput-1.donor-output.json",
+      "sha256": "42a8a2569b0e68b7a7cedb3e2e35b2f30c639bb251d1900b74d361079e47ddbd",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestGrowattCounterDecreasePublishesTheNewRawCapacity",
+      "case": "bb04-growatt-prior-throughput-1",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-throughput-2.donor-output.json",
+      "sha256": "5b0853d4cd5cc69a4737b5c574b1f17e1380bad4190931c03f202af836693d15",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestGrowattCounterDecreasePublishesTheNewRawCapacity",
+      "case": "bb04-growatt-prior-throughput-2",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-unqualified-chemistry-warning.donor-output.json",
+      "sha256": "b42c1552f8d852b28904a0dc0c0974047fd0abedf01a1b33c493320e9f0b17d7",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordGrowattPrior",
+      "case": "bb04-growatt-prior-unqualified-chemistry-warning",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-growatt-prior-warning-only-warning.donor-output.json",
+      "sha256": "51c98e42f812d2cb6e8d45e6474e97cd3306e04df0612007047c443bca67b8f2",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordGrowattPrior",
+      "case": "bb04-growatt-prior-warning-only-warning",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-huawei-prior-lb-c00-fresh.donor-output.json",
+      "sha256": "a650a0d4189eb0aa2eae0323e6f00f31f45a0960fc9d089fa992be09e54c93cc",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordStoragePrior",
+      "case": "bb04-huawei-prior-lb-c00-fresh",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-huawei-prior-lb-c00-retained.donor-output.json",
+      "sha256": "5764b64a57e3515e41f465d74a9d806aa955d51143acaf7b6f2744791b8483a8",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordStoragePrior",
+      "case": "bb04-huawei-prior-lb-c00-retained",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-huawei-prior-ma-v200-fresh.donor-output.json",
+      "sha256": "b3f7014fdfab9aaf745025c88e1201749589084f4893d2350510a39d9d6a46aa",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordStoragePrior",
+      "case": "bb04-huawei-prior-ma-v200-fresh",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-huawei-prior-ma-v200-retained.donor-output.json",
+      "sha256": "ff1770b62b01815c6dd32c745cee15ac22228c9e7759d8bc8a671aa86d13eece",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordStoragePrior",
+      "case": "bb04-huawei-prior-ma-v200-retained",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-11-bad-checksum.donor-output.json",
+      "sha256": "8c10c277ee6146636441032cff88b7b172a632b75a97169fbb43a6c1a048e443",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-11-bad-checksum",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-11-pre-charge.donor-output.json",
+      "sha256": "598898f94fdca433936aab1c33514aababe961c92ec54e314158801c697f72cb",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-11-pre-charge",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-11-relative-decrease.donor-output.json",
+      "sha256": "417cf5511dcd018b93a489f20fdf3fa3a0fbd8592a61e23b65db5f2c1234acfe",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-11-relative-decrease",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-11-relative-increase.donor-output.json",
+      "sha256": "a4517b47e516ca4104b78599b2f27d78f0c463790c4f865af2684230cd2b200b",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-11-relative-increase",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-11-request-first.donor-output.json",
+      "sha256": "017fcefb702b6326b3cf936a54e061d477f460adcb5bef0589f9cc3f3fe0de8a",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-11-request-first",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-11-response-first.donor-output.json",
+      "sha256": "632797e7b1440457e831595a296ab0b087c1d2365e644f54e7e6e17ca273ea5d",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-11-response-first",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-11-truncated.donor-output.json",
+      "sha256": "38cec9d8e60e61ef143ae29d6b7a245a7c9d0b338f69dec80db57b83b4cb1234",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-11-truncated",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-11-unknown.donor-output.json",
+      "sha256": "0bf73b4721519129912683e3cb37c488d440d09d1dbfcf539f9a58077737a17a",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-11-unknown",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-13-bad-checksum.donor-output.json",
+      "sha256": "8eff2ddc2d424d9c26c003c4bca6e57b4816f15da6597a65e842383ac28b49b8",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-13-bad-checksum",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-13-pre-charge.donor-output.json",
+      "sha256": "0870690bcd41ab24735376156b568052c2bed4afbc71b4c7cd7e47a028d19943",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-13-pre-charge",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-13-relative-decrease.donor-output.json",
+      "sha256": "926b1db29470fe613a434d0724b94955d339427f33498f2cfb4182e07937f8de",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-13-relative-decrease",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-13-relative-increase.donor-output.json",
+      "sha256": "634f1f5b2e1e9f3091746b5521eee16776670643275d1755c2f3612336155e77",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-13-relative-increase",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-13-request-first.donor-output.json",
+      "sha256": "dd7782352a1e5529d89746468e2d6e58dcb293195ba57c0bf78261cf420211e7",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-13-request-first",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-13-response-first.donor-output.json",
+      "sha256": "62c50a0ea2494342e8bc90e2c96bc447b13fae8e57f3812370c36c6dd54631a2",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-13-response-first",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-13-truncated.donor-output.json",
+      "sha256": "f80de555d62906a11b425737931c12cffd7a514cf1437d069b29d47280869093",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-13-truncated",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-legacy-prior-13-unknown.donor-output.json",
+      "sha256": "0bffc2cdb8b2766d851f8203a5264938ee9d485888a2dce3e121d432ed11b44f",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordLegacyPrior",
+      "case": "bb04-legacy-prior-13-unknown",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-managed-evse-prior-established.donor-output.json",
+      "sha256": "31067b3850b918511ae28c2f9dfa3a7ab06fbc2665fead4f307d2ce526d0efe5",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestALimitInForceIsSentAgainEveryThreeHundredSeconds and renewal forms",
+      "case": "bb04-managed-evse-prior-established",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-managed-evse-prior-mismatch.donor-output.json",
+      "sha256": "0fd2a4ca3ebf1885a0c5f3a4755fe5f8d2810ddd74c3074c5a0e8a6a8ae1b9a2",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestALimitInForceIsSentAgainEveryThreeHundredSeconds and renewal forms",
+      "case": "bb04-managed-evse-prior-mismatch",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-managed-evse-prior-pause.donor-output.json",
+      "sha256": "467ce25a26b74f413629f4330d90564da39054a4448d5f7d5051d3aa5029b8d8",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestALimitInForceIsSentAgainEveryThreeHundredSeconds and renewal forms",
+      "case": "bb04-managed-evse-prior-pause",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-sunspec-prior-chain-with-805.donor-output.json",
+      "sha256": "f6291ef1f98ad430747c50bd43359a0dc67510ecf2d14c930f7fd324cf334321",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordStoragePrior",
+      "case": "bb04-sunspec-prior-chain-with-805",
+      "kind": "donor-output"
+    },
+    {
+      "path": "current/modbusreg/bb04/bb04-sunspec-prior-chain-without-805.donor-output.json",
+      "sha256": "ee68481c20190a784b033da02026dd123f7ce476a4fc7620df0a362869eff52f",
+      "origin": "recorded-current",
+      "reference": "current",
+      "role": "expected-output",
+      "recorder": "TestZN01RecordStoragePrior",
+      "case": "bb04-sunspec-prior-chain-without-805",
+      "kind": "donor-output"
+    },
+    {
       "path": "current/modbusreg/sunspec/ss02/sunspec-103-sf-minus11.native.json",
       "sha256": "38654b82dddd07a85f0c423ae63850e4b72d6402962b4d880ef0e37158220d12",
       "origin": "recorded-current",
@@ -10789,6 +11489,2846 @@
       "kind": "specification"
     },
     {
+      "path": "specification/storage/bb04-bess-804-setena-read-only.specification.json",
+      "sha256": "1174ec42fb19efed2402f3d8a683cb9a739f8707f31f62eb02bcf402976d4e7b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-804-setena-read-only",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-bank-point-unimplemented.specification.json",
+      "sha256": "b176c8f9c3cea639a8660cc99a71cf5fb2356a5c21b76f4fadb223fdd6a15e12",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-bank-point-unimplemented",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-bank-repeat-unavailable.specification.json",
+      "sha256": "219bbd028ac3a21f3007f5c18ce5ce1ff67f6fcbc7e597a55c9cb6e0f3e4a773",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-bank-repeat-unavailable",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-base-header-mismatch.specification.json",
+      "sha256": "0e9a81bf6e26397f6f7201ed472355f3cfd977abbf227dbcef32ae0b5d16fc2d",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-base-header-mismatch",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m802-o6-almrst-completion-zero.specification.json",
+      "sha256": "ad3e8292b8a0b42a491469ea7a6149e793d56e35d64cb0a4dadbd91d9e4846f7",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m802-o6-almrst-completion-zero",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m802-o6-almrst-refused.specification.json",
+      "sha256": "d97e98e3f6663f0e7b78d6403bdea41b317b2b79961c38ee88e382f8109c340b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m802-o6-almrst-refused",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m802-o6-almrst.specification.json",
+      "sha256": "fa0eb46e80daf89db7aec4c099616aa8cadbda92bbbd85770a473e0e7d195c4e",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m802-o6-almrst",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m802-o6-ctrlhb-refused.specification.json",
+      "sha256": "d87ba7ed96948d7498b69ffec03c1e17f5e7cc8672e76ee2ea5a488444f81586",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m802-o6-ctrlhb-refused",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m802-o6-ctrlhb.specification.json",
+      "sha256": "a654e003d267df3db2bee57d9630501210532080eb593ca03d8bfcf821695af9",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m802-o6-ctrlhb",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m802-o6-setinvstate-refused.specification.json",
+      "sha256": "735d3db95dd5bd396e07589c9e22d5f056b18a59d6b34925f68f0ea6f7c17427",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m802-o6-setinvstate-refused",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m802-o6-setinvstate.specification.json",
+      "sha256": "867e193f30f212c9244675b2e30a202c08cff22164058d2f56f0ea11c00e5198",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m802-o6-setinvstate",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m802-o6-setop-refused.specification.json",
+      "sha256": "89dc0b5997f2ff6660dffbca4dda92bdb75d8a2753d7db33ff74c249694d3104",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m802-o6-setop-refused",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m802-o6-setop.specification.json",
+      "sha256": "befcda677e229d30a68424fc513f48f58c6c3795030976da6f01091b63a72d9b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m802-o6-setop",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m802-o6-socrsvmax-refused.specification.json",
+      "sha256": "c0e1dfed24552131ebbe7f8463dc4b54f34939b7be5123f20edc36016f43b86d",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m802-o6-socrsvmax-refused",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m802-o6-socrsvmax.specification.json",
+      "sha256": "64dea74aed0d63330676e3fafbebb8f31c687a8daf52012e140caad0e99673d7",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m802-o6-socrsvmax",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m802-o6-socrsvmin-refused.specification.json",
+      "sha256": "548051d8a9326db9962fd5a57f690f15f09c78530c13c1f52f87ec872e1333c7",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m802-o6-socrsvmin-refused",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m802-o6-socrsvmin.specification.json",
+      "sha256": "1842d37e59ff31dddd6a6e227d087e02c956aeb3d299d1698e713f4e40e20937",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m802-o6-socrsvmin",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m803-o7-string1-strsetcon.specification.json",
+      "sha256": "329eec315821952a93c2ff2a9ce4aa9040f932a127c34659f399baf7293f50e2",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m803-o7-string1-strsetcon",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m803-o7-string1-strsetena-completion-zero.specification.json",
+      "sha256": "08ac2a042df1269d359a61238ac0b315d6f1716f5a0a2df4c212e0553c2a039f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m803-o7-string1-strsetena-completion-zero",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m803-o7-string1-strsetena-refused.specification.json",
+      "sha256": "c104fbd4226625ccad704374892b4f522dda42f6d9f8158510710ffd7e78b382",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m803-o7-string1-strsetena-refused",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m803-o7-string1-strsetena.specification.json",
+      "sha256": "613f39b7f4bbabd0f924db8c1231ab0f41eaf54fcf364ad13ccdd25630677748",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m803-o7-string1-strsetena",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m803-o7-string2-strsetcon-completion-zero.specification.json",
+      "sha256": "d375ec8e0c9c5debdaf86e27c79645e6d69cb037e07ded96d1b3be5b714d035d",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m803-o7-string2-strsetcon-completion-zero",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m803-o7-string2-strsetcon-refused.specification.json",
+      "sha256": "f60f74474492edff7aa4a95575ee51d1ef348ac36dd7d7f02d1ae94b172bc588",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m803-o7-string2-strsetcon-refused",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m803-o7-string2-strsetcon.specification.json",
+      "sha256": "b50b1eee618f4435294dcea7a4eb74982dbd9baa7fb105985fb34e9028dd9df4",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m803-o7-string2-strsetcon",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m803-o7-string2-strsetena.specification.json",
+      "sha256": "b3f19823bedf0724512799c45f31ae1e464709ec4c964be3ddd0436bb88acb51",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m803-o7-string2-strsetena",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m803-o8-string1-strsetcon.specification.json",
+      "sha256": "3b4efc4658d290a520139504d4e5e123c763a4fd6dfe366144808ff417c4bdbf",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m803-o8-string1-strsetcon",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m803-o8-string1-strsetena.specification.json",
+      "sha256": "a24cafe193799d9f90ff777190564eac73ca338e4a6cb4b00f030cca04207db3",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m803-o8-string1-strsetena",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m804-o9-setcon-completion-zero.specification.json",
+      "sha256": "dac4ce83310ee8d6d12de796fb9207e22fe79031175ca803f60d67e9debe4fe5",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m804-o9-setcon-completion-zero",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m804-o9-setcon-refused.specification.json",
+      "sha256": "509b00688319d56204a9494c787a3972f238d6769ec4aff1465915ca9feb56d0",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m804-o9-setcon-refused",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-m804-o9-setcon.specification.json",
+      "sha256": "94c3b517bae2b1889736db32dbc901c2b0b45568233f02aab8644fdb40eb6d3a",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-m804-o9-setcon",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-reserve-scale-unavailable.specification.json",
+      "sha256": "83af79019b6ca1af1a069a1bec02a8fdfedc42c6543453925c6f764100d0ad2c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-reserve-scale-unavailable",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-bess-string-count-unavailable.specification.json",
+      "sha256": "aef25139088225e85ff058eec736de7bb9cbea00fdc968cfa363399f5155b35a",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-bess-string-count-unavailable",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-emma-ambiguous-battery.specification.json",
+      "sha256": "f99c7720cd8561e378845c6a51b5d36bebfbf01c60eaa47e49ac5ce44dd7e4d4",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-emma-ambiguous-battery",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-emma-charged-total.caller-template.json",
+      "sha256": "2412a4de605363c1a620361e95d7179795a97ed9e779781c1f5f064d0f587b28",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-emma-charged-total",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-emma-charged-total.new-binding.json",
+      "sha256": "d0d8aa3af56bb04fec272c5cce3f3a9e2f669bdb999e7ca1aa7357f661962663",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-emma-charged-total",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-emma-charged-total.specification.json",
+      "sha256": "8a7fac23c9d4286e0f09448dcdea9913cf57bf70995bcb6f0683b2fa286e6148",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-emma-charged-total",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-emma-discharge.caller-template.json",
+      "sha256": "bdfaeb1d438cb82a86a414d5ee8bf179b62b53b4d63f9ae0346dc25098b3fcb7",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-emma-discharge",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-emma-discharge.new-binding.json",
+      "sha256": "4bc7ce4da8878aaac140e3d50856a16953d124ed4fa0a855ad14608af319efdd",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-emma-discharge",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-emma-discharge.specification.json",
+      "sha256": "f6e83efc8a434fead856e3d6f20dafa95b3f3eada1fde7373adebce28a41d1f7",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-emma-discharge",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-emma-discharged-total.caller-template.json",
+      "sha256": "825a0508baa56f05a54f3333e14ebf73d46abab5c85396fd59e67421f5b7a419",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-emma-discharged-total",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-emma-discharged-total.new-binding.json",
+      "sha256": "3194e2e57250bf8a10eb65b2092fbbd19c893499940fef8ffda53e186e2dce7d",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-emma-discharged-total",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-emma-discharged-total.specification.json",
+      "sha256": "8bb20270e32fd980acb7ad0edaf3594bcf1f28c9ea016d687d67beeb78d7711e",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-emma-discharged-total",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-emma-soc.caller-template.json",
+      "sha256": "a4b0ab7e12b1d9d95e73f57aa68b5dea2096e5e6d142e265f53a5f1caf5942d6",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-emma-soc",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-emma-soc.new-binding.json",
+      "sha256": "ba17035144b9fcd64822ccfd90b3eca0e9d4b1efc2e5f24eff8567c9bd821b98",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-emma-soc",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-emma-soc.specification.json",
+      "sha256": "125b164ceb0f6f9d9d6d6cacb4e340f9f4bdd1967d6e8b856efd14731dad42a9",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-emma-soc",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-absent.specification.json",
+      "sha256": "44a7ee7a7e53d920a9443b451ec9b9f7606060d01669a6a091f6ab548c21eb21",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-absent",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-diagnostic-incomplete.specification.json",
+      "sha256": "f783af23adbf9fe596afbad1aef1f25098d9f6720b5abad1605746d674ae8d68",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-diagnostic-incomplete",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-diagnostic-maximum.caller-template.json",
+      "sha256": "819036c919ca3e5a2b5052d7e1d0084e8f4d8b7294ba810b497136440aa4eb1b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-diagnostic-maximum",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-diagnostic-maximum.new-binding.json",
+      "sha256": "f54cfb5c8451ab8f47f33ba5b2651145602ad8c991e783e5dcf8f914a3b4d55f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-diagnostic-maximum",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-diagnostic-maximum.specification.json",
+      "sha256": "a781c6fdcb3ce81efb3593ed260c5bdf54a3c906cb35020d858c85803038fb2f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-diagnostic-maximum",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-diagnostic-minimum.caller-template.json",
+      "sha256": "1ed885a56ad8b1c68d8b29960423fd1ffe787b283fd79770218abf2147231d7e",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-diagnostic-minimum",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-diagnostic-minimum.new-binding.json",
+      "sha256": "9602ea25cec81dc76e08e876a1a5b18fab83714795c2b36296c88adb7269d754",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-diagnostic-minimum",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-diagnostic-minimum.specification.json",
+      "sha256": "6e613f06b891c242afdbce2f470afa4e7d57773c009ebd201fab6de8a17af405",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-diagnostic-minimum",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-diagnostic-spread.caller-template.json",
+      "sha256": "ba9d21d616507680cc18cf85ca78ebb4d73edefcb9a9a315a3d01c0e19fbb1d9",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-diagnostic-spread",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-diagnostic-spread.new-binding.json",
+      "sha256": "d2c350027b2810d7a2e0ed99eb9ed8bfe43e27e998953d4437d1b4d40d58e4cd",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-diagnostic-spread",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-diagnostic-spread.specification.json",
+      "sha256": "9fe53e0a8c5d49fd2702b683413ed1d1b54be642b2660175ddda604d7c5560ea",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-diagnostic-spread",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-invalid-revision.specification.json",
+      "sha256": "a69e061dec13eb48a4dc4f4ed4122538b87889feacd5cdc3114a43239f6539ad",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-invalid-revision",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-missing-extension.specification.json",
+      "sha256": "d43421b99bd3115b232d4ca73d869de22a10108491065c7a73361a62f5d49160",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-missing-extension",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-no-distinct-alarm.specification.json",
+      "sha256": "6e3d11cf4785336f29dfd4b50a8fbd3b71547d65faae0e7cec21fc85463f6159",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-no-distinct-alarm",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-no-selected-unit.specification.json",
+      "sha256": "e448671bad75b137778ab4614861382f56b1c0cc6791831bd3fed753af6c78a7",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-no-selected-unit",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-opaque-extension-protection.specification.json",
+      "sha256": "8654c1822720725cb53840419288fb8084ddf12a7fffa144fe42cb2fc55e1ac3",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-opaque-extension-protection",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-opaque-extension-warning.caller-template.json",
+      "sha256": "03da65fbf93f173ca891f48d38f66820a0b52b4a126c34dfb0043f2f81169ff8",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-opaque-extension-warning",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-opaque-extension-warning.new-binding.json",
+      "sha256": "5c487c5fe11c248b97b271a0acace76238bda43b9f18416932c9a0453ce6b4c2",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-opaque-extension-warning",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-opaque-extension-warning.specification.json",
+      "sha256": "8d5c1eaea27676746fc7a3e947fdd17c5a10e58b8c046d5115bea15523892e82",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-opaque-extension-warning",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-opaque-warning-protection.caller-template.json",
+      "sha256": "480b74a97c263d9ddc9246fb2d04b86df81d33180d82cf4a16fc6034e6bc0e70",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-opaque-warning-protection",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-opaque-warning-protection.new-binding.json",
+      "sha256": "e2191646b47340cac89bb1c921be7cb0bdeb300fd206b9e8a38f8fc4705efe4c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-opaque-warning-protection",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-opaque-warning-protection.specification.json",
+      "sha256": "e7fc2644c2dfcd71c9b788bcd01439aa89e94789134320341a690b3d438d9a39",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-opaque-warning-protection",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-opaque-warning-warning.specification.json",
+      "sha256": "f8607e792a027fd473f2d98e6ec3364afbf7f5e69f3c868aaa76227324d014ba",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-opaque-warning-warning",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-other-named-protection.specification.json",
+      "sha256": "92a624da14ead27837e40e2edc0b5edace829b5b339a4923835f357d245e8204",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-other-named-protection",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-other-named-warning.specification.json",
+      "sha256": "bc731a3c7bd6d5edfda95b6344a32d18df902973a911798d91407adc71363884",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-other-named-warning",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-protection-only-protection.caller-template.json",
+      "sha256": "6678ddacf6521d4b9ff50eefa85340cbb118c91108b324f0bac631bf79aef018",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-protection-only-protection",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-protection-only-protection.new-binding.json",
+      "sha256": "bcef2c89df8015d83543b2e2d3570cac912bc2bec6705968c9549c41c8fc42e1",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-protection-only-protection",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-protection-only-protection.specification.json",
+      "sha256": "bb3fc5fa8550524b20e6fcb2023946f2517c64e0485a10a661e65a8ba26c390c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-protection-only-protection",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-protection-only-warning.caller-template.json",
+      "sha256": "98dca1411ed5fc21f78da1844731259372110c1788e4c113da2f25e308eb4747",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-protection-only-warning",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-protection-only-warning.new-binding.json",
+      "sha256": "283222b803ce581478e910e551ce54b8f1a2d0f97f5cbbd1db09dde7f02ed17c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-protection-only-warning",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-protection-only-warning.specification.json",
+      "sha256": "0a16c0a155d47f5f4dc87dc6a2ce1bae10403db1b56ae98e41c3d278f070c33a",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-protection-only-warning",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-simultaneous-protection.caller-template.json",
+      "sha256": "4fc645b36c21d4a7e0cc64c3b6ed2f5c93677abedc976aa9c093794f3f4878cc",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-simultaneous-protection",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-simultaneous-protection.new-binding.json",
+      "sha256": "0115801d1aac76202807f1e2a4eaf8609054bbed93f53760b2447af18bdc1464",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-simultaneous-protection",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-simultaneous-protection.specification.json",
+      "sha256": "de5313f922c030a9694372d01a5dd8088024daf0708a72ee2e771bd5dbeacc96",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-simultaneous-protection",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-simultaneous-warning.caller-template.json",
+      "sha256": "39c018f0ace5804f753b2a427a035b1d7c7cad560d12a217031f46de8a3e862a",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-simultaneous-warning",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-simultaneous-warning.new-binding.json",
+      "sha256": "004e1e3ab49c776d89bc519eb4a37082b5a48ca05fc36f28e8f93f71d49b2daf",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-simultaneous-warning",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-simultaneous-warning.specification.json",
+      "sha256": "3e9d3d2320c4c40e73f80c42632439f584d8fce8aadf39c6d159466c97851790",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-simultaneous-warning",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-ternary-protection.caller-template.json",
+      "sha256": "405017bcc0fe704572d897a532a70286dee126017c9a830bd3f91b9e77374068",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-ternary-protection",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-ternary-protection.new-binding.json",
+      "sha256": "31d0c4d4d3bc6db9c68bdc2cc3eaf41a6c19e52a5979da71cf85fecb1e1b19c9",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-ternary-protection",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-ternary-protection.specification.json",
+      "sha256": "303b5cef57d352747d35a757e27c636bc0d7e515adeb6f4f01ae0880e9a73689",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-ternary-protection",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-ternary-warning.caller-template.json",
+      "sha256": "4b2bd58904b61d0ad7301d71de566b1d8f96f76681cf3cf0291c793ca934d2e2",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-ternary-warning",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-ternary-warning.new-binding.json",
+      "sha256": "5912535e8d21f43d64d1ab5242fbb53db7c18605f310ddd8dee711c8ce11059b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-ternary-warning",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-ternary-warning.specification.json",
+      "sha256": "302762a0f731f60d0246bb357699ae4015be63b5ae163170b71e9534deb75a70",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-ternary-warning",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-unqualified-chemistry-protection.caller-template.json",
+      "sha256": "1171a4f4599a6f5d22d9a3fe7764fd2b4de13a4a9462fdc340deb18b74eddc18",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-unqualified-chemistry-protection",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-unqualified-chemistry-protection.new-binding.json",
+      "sha256": "b89081ee2cf13651e6bf75fefee106d739ef50ececf5621734b13f697bcb41b2",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-unqualified-chemistry-protection",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-unqualified-chemistry-protection.specification.json",
+      "sha256": "5d3c739585ff747fcd17c5325b7cd9568253b8b3f0c23e1e9ffdd96f8611e015",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-unqualified-chemistry-protection",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-unqualified-chemistry-warning.specification.json",
+      "sha256": "54df3d1289008505035df9895b6b44580ae0bf382fd8819fefcf079e427c39b8",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-unqualified-chemistry-warning",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-warning-only-protection.caller-template.json",
+      "sha256": "ef75d6108ddd7243492077f4682e8e13b87b82419c218f0e94c7674d3b585a6b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-warning-only-protection",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-warning-only-protection.new-binding.json",
+      "sha256": "d07e9d134e6d632ba19a73c0361abedb78ee5765ec716d8e19b0ac9f7f91f449",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-warning-only-protection",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-warning-only-protection.specification.json",
+      "sha256": "b4a5c8a8e43da045916c33d8095173f8c69b2f4a60b17806fbef8ccf4f9f733f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-warning-only-protection",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-warning-only-warning.caller-template.json",
+      "sha256": "d96b7733a17d35e9038cc4e73fa3b62931a27bf7e247dc62cc1ccf833c2304f3",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-warning-only-warning",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-warning-only-warning.new-binding.json",
+      "sha256": "a2a848c82cfec5855a167cb480570950ba3f55a788ab426a63bbc460b0990268",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-warning-only-warning",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-growatt-warning-only-warning.specification.json",
+      "sha256": "2aa67143a9b5dcdfb7497b43cd88f52b9275d7e09faa83ba6c2798b9661cb752",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-growatt-warning-only-warning",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-group-without-map.specification.json",
+      "sha256": "0f0b569cc70c89f48fc430d610b7143ea95060682911d187372f3ba4f811a9e0",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-group-without-map",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-independent-zero-unit-power.specification.json",
+      "sha256": "4f07d5b0c81c7e18aef5d6b64d00df845c1bf325234b377c334e9b3a0d99c23b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-independent-zero-unit-power",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-interface-charge-retained.specification.json",
+      "sha256": "c21a8bfda5d48b9f31bd10f4e4f43ca0e1934b7d8a624ced184949292a67c0e9",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-interface-charge-retained",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-interface-charge.caller-template.json",
+      "sha256": "c16c52057e12be51eac276039cf2f0aeffbbe6fe03954a290db9d85307e87ffb",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-interface-charge",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-interface-charge.new-binding.json",
+      "sha256": "ceb59d37692c0cc1d7a0cab560145a5f883244654a23c9950cc5a170c126e52a",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-interface-charge",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-interface-charge.specification.json",
+      "sha256": "7632a7856208a3a88b30a67ac953a7884020f2a5793e12de5271bbfa9b3fd8bb",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-interface-charge",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-interface-discharge-retained.specification.json",
+      "sha256": "eb666dac852053498baea9fc5b39b04cf62932abec47c847747b0ac073a0f76f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-interface-discharge-retained",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-interface-discharge.caller-template.json",
+      "sha256": "e6ad555b3038bcdd6636cfbaf43b088063b466b58d812ea519ff84afad677a0f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-interface-discharge",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-interface-discharge.new-binding.json",
+      "sha256": "a7b475dda9863a415b58ec08b4565014cfb32531f0a824de5517fc5d6e443d87",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-interface-discharge",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-interface-discharge.specification.json",
+      "sha256": "c01743d65ae5b98d5baf287a934f9ce63650d0c247c1139f216a0d31bbfc92d7",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-interface-discharge",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-lb-c00-unit-1-power.specification.json",
+      "sha256": "49c723392405cd92acfcd0c9c30798e2dba214b549be4988032bdd7b8a8cdc61",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-lb-c00-unit-1-power",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-lb-c00-unit-2-power.specification.json",
+      "sha256": "d8f7f95d42894739a83fff57bee5a03b8bc50862902f26fa00412afed853ec0b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-lb-c00-unit-2-power",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-ma-v200-unit-1-power.specification.json",
+      "sha256": "4090231ed734e041ae3e2819bc0c1d0682f544154f3a1a0c6246945aa77aa4e1",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-ma-v200-unit-1-power",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-ma-v200-unit-2-power.specification.json",
+      "sha256": "7eef6107ac8bb7db8ebffc99dcc2ecd67e16b8208fa23162850fa787303a8c79",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-ma-v200-unit-2-power",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-pack-power-native.specification.json",
+      "sha256": "9784b9826240bda9c37daac85bf9fcdbbf6842fe39f335ed8b1b314a2cffad7b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-pack-power-native",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-pack-unmapped-state.specification.json",
+      "sha256": "1fc1b3252bc9f89740cac002f6082eed1dd8e0acefac7f979815cea00ee66f3c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-pack-unmapped-state",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-pack-voltage-no-reading.specification.json",
+      "sha256": "e4c6f68f29d2b574a544a50d2f818948f2c136d00a6745f556f73a8d49db08cb",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-pack-voltage-no-reading",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-pack-voltage-retained.specification.json",
+      "sha256": "947f36f67a0967ec1dc0c3e89dafacc36c340b09b5889304557482040953bc54",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-pack-voltage-retained",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-pack-voltage.caller-template.json",
+      "sha256": "a64ffad15b21eece7859faa1297f8fbf7f1a6643bafa2f4678834bb8002fc83c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-pack-voltage",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-pack-voltage.new-binding.json",
+      "sha256": "8bbd062ebb5284408153f611107fd1ff6d98bf629e72dfcba79e09beee38e877",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-pack-voltage",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-pack-voltage.specification.json",
+      "sha256": "ac9accf06c4dc20a233caab2805a58a384ad6d7f800ac5bf67307d6e46c13667",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-pack-voltage",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-charged-total-zero.caller-template.json",
+      "sha256": "fec7533f6e753f31e200bdc4303e483feae68013f3836f67869551fc83d478f8",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-charged-total-zero",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-charged-total-zero.new-binding.json",
+      "sha256": "e09b5cee08d8d8860e08f73a3a139050e3f5c1ec4c372296a3c5b49cdc6cca88",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-charged-total-zero",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-charged-total-zero.specification.json",
+      "sha256": "a89a1281e1dc6f2ad564222b1821da7a5b18fead5ff6698625ca544e59decb96",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-charged-total-zero",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-discharged-total-zero.caller-template.json",
+      "sha256": "992b155cf57f8fd60a3eb3b6917344a409ccee3f75bd04bdbc361124a22e2443",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-discharged-total-zero",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-discharged-total-zero.new-binding.json",
+      "sha256": "c34ae9bec87b2bebd3a6d3b61b7fed054a5d12c0c28455cd8dd478c1f61937ee",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-discharged-total-zero",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-discharged-total-zero.specification.json",
+      "sha256": "89400f5d824156fcb5fd0eaa3c7c489f3ee1855644e61f9519ffd5896a140627",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-discharged-total-zero",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-power-native.specification.json",
+      "sha256": "d32ed9f563d07fe5dcd135143a80f5e763644ae722f565ffb333b598c9dfeaba",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-power-native",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-power-zero.specification.json",
+      "sha256": "e6393a991041a2340f54b89b49f4895f8d23439207fd66683df4e3352b2d5fd1",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-power-zero",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-rated-capacity.caller-template.json",
+      "sha256": "54ebae1f5f3fede0da24c4d833d792e4469075ac045ba337a3cb55f70e6eeefd",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-rated-capacity",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-rated-capacity.new-binding.json",
+      "sha256": "4b2b9ca3618156ac9e4c6e764302f6ee2f3ba1936e46fcd6f54a384c8366421c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-rated-capacity",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-rated-capacity.specification.json",
+      "sha256": "697837fce98b8d40a9056776cdb817c259b85e12b6651e3108052e6b5aba9337",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-rated-capacity",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-running.caller-template.json",
+      "sha256": "75d74e31b542b417e2a0f4449ea1305e052ed10ebd69b7ba86ae48d20495b5af",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-running",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-running.new-binding.json",
+      "sha256": "0b957558b0c34c3512e119b33b72b9953e67d19d6c7b92d8c316ed239a26a6e1",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-running",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-running.specification.json",
+      "sha256": "b4651f70e440631861e76bcbb441cbf5de1a4dabba6941e213eedb168037615b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-running",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-soc-unimplemented.specification.json",
+      "sha256": "10f9c9beb9807f535a3c2f306ed738a51067e02b23672cf3a4aab6fbe24a2ebb",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-soc-unimplemented",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-soc-zero.caller-template.json",
+      "sha256": "a4d3a384a42ed340a36c6c8706ef4a9028a6c74f67521233895936542e6abe0c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-soc-zero",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-soc-zero.new-binding.json",
+      "sha256": "d972fffe18a1062212ebbef8f4de09b4574ace0b9d1375ffb11bb3e17ca2f356",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-soc-zero",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-system-soc-zero.specification.json",
+      "sha256": "0bbed61c6b255148ecdd03683e2f723a5442d188c62ff9f836c1a542dfaafea8",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-system-soc-zero",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-unit-one-idle.caller-template.json",
+      "sha256": "db8162ef3617078730969af11be9c718ceaf70e697148962b30db15f5b4f0a14",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-unit-one-idle",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-unit-one-idle.new-binding.json",
+      "sha256": "ceac6d44b7da7232173c630477b179e44d3541dd51afab7014dd6deebe27cb8a",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-unit-one-idle",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-unit-one-idle.specification.json",
+      "sha256": "f6e52f93d35f425955d20632fb5a86c31643ebeaf9998d2f9a348bf963c3a6b1",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-unit-one-idle",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-unit-one-standby.caller-template.json",
+      "sha256": "c6c3271b789ae6ce662650843d89bd34d92631fa28af1b91251638b1894baafe",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-unit-one-standby",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-unit-one-standby.new-binding.json",
+      "sha256": "4393aec6b118af18c430d66a832a8f5a5aadfa7c645c0270c6843534d4690bc2",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-unit-one-standby",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-unit-one-standby.specification.json",
+      "sha256": "9e1abb625f245c5223b9299efdcf8c4a0b73a1088317ae5a687bb8aec5f353cf",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-unit-one-standby",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-unit-two-running.caller-template.json",
+      "sha256": "4a9289f837a08f76cac6c9f2dcebaceeb31cf99397e61550fb4beeca16ba52c4",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-unit-two-running",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-unit-two-running.new-binding.json",
+      "sha256": "c72d816cca091cb0bdb9cb4111c4039652335ff6c612c6cb6924a69824437a11",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-unit-two-running",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-unit-two-running.specification.json",
+      "sha256": "24ce96743ca16e16143e014a0aedc8c5ed4d1a24870412256acfd7fa15422c54",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-unit-two-running",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-unit-two-state-unavailable.specification.json",
+      "sha256": "cc0e4f96f4047dc7ca5699130b8042a59b64ffcfa07d2970b2b2613e503a5683",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-unit-two-state-unavailable",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-huawei-zero-rated-capacity.specification.json",
+      "sha256": "7412de62a530d8e1c38c1ab3be5789e66d8e2ebd886dd04a25ff77735d8e2950",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-huawei-zero-rated-capacity",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-124-charge-bounds-exceeded.specification.json",
+      "sha256": "9e1263e5e2ce6dbfde27444004833635a30f1b39b0835f786cb44a1d5bf18716",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-124-charge-bounds-exceeded",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-124-charge-guard-mismatch.specification.json",
+      "sha256": "65b11e7978df1bc5a7a4151f9068cf8a6716926d2ddcc80f5e5dffb30871a118",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-124-charge-guard-mismatch",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-124-charge-missing-rating.specification.json",
+      "sha256": "353196c875ba3942826a8190d5212c1fb497f03ba9c773cc58f1e6ddaed868e1",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-124-charge-missing-rating",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-124-charge-model-absent.specification.json",
+      "sha256": "4d6a3ad3499f09f5e85aeca099fbed77d5eec711e742c833e42c01a0d657a3b6",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-124-charge-model-absent",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-124-charge-negative.specification.json",
+      "sha256": "57388a704b1b5e03891a36238aa71f15e93afe057d8ea6129c122993ef794fb8",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-124-charge-negative",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-124-charge-qualified.specification.json",
+      "sha256": "21cb645bdaf80e1cc91f664253d022d7cd4b0af33dfa85371083b14afd4af443",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-124-charge-qualified",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-124-charge-unencodable-duration.specification.json",
+      "sha256": "8c9d0198cf4c8b5d770ea6702da465d3a59c58abc4f7cf16abec485ce77af04d",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-124-charge-unencodable-duration",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-124-discharge-bounds-exceeded.specification.json",
+      "sha256": "9cfff5eb936bab612cda7e293694eb7ef886684d70926baa78ebd66b004ce8bb",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-124-discharge-bounds-exceeded",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-124-discharge-guard-mismatch.specification.json",
+      "sha256": "e815bf32f776678e48734a163be332f47c0b001646faa6e85d1d7ab95b99a556",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-124-discharge-guard-mismatch",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-124-discharge-missing-rating.specification.json",
+      "sha256": "ecf32e66fe7c6bffaaefaf3cc39d55d9d18f2f1e4ed16657e74082be7b1cd0e2",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-124-discharge-missing-rating",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-124-discharge-model-absent.specification.json",
+      "sha256": "f138c9a9b56e5300a27c09d77452b12b26b64d089481171203c98994d7c68dfe",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-124-discharge-model-absent",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-124-discharge-negative.specification.json",
+      "sha256": "50d4b2d5dd90ddb8a9389bdb3805adb4e1eb1c0aab7eedb87c5ad2ca336c57bc",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-124-discharge-negative",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-124-discharge-qualified.specification.json",
+      "sha256": "b09c1e4c46072c449d32657138914fcbbf5194f511893b53e8eb15a77a636af4",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-124-discharge-qualified",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-124-discharge-unencodable-duration.specification.json",
+      "sha256": "95a69ef1035ba2550eb4c7103d25e9059451e080d8ee36f0f8a31b7ccdd39957",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-124-discharge-unencodable-duration",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-713-soc.caller-template.json",
+      "sha256": "5843eefe2e2e44ee67a87d70ceb97571a11e87649a8a83cc5bdd7c37a37deecb",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-713-soc",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-713-soc.new-binding.json",
+      "sha256": "1fd1f87e61edec5cae0a1dc6520479ef5afad303a73fc441ad495a4ab273288d",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-713-soc",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-713-soc.specification.json",
+      "sha256": "d38c5a21fe7e64c9499ad9088f683c8d362bf2890924f9d5cc05b6b9174560aa",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-713-soc",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-713-soh.caller-template.json",
+      "sha256": "340b7de984ac16bb0a804f5f4a5d6c0cfd364fd375e8642336f472ca5c84129f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-713-soh",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-713-soh.new-binding.json",
+      "sha256": "1144740e8f7b5ecde1baeb41a5914753e89b2de0eafdd6f566dada06c8998337",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-713-soh",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-713-soh.specification.json",
+      "sha256": "d00c4666d944a19d1575f789bd5be5bfa1e79f41b6be4b4f4591eb9043ef05a3",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-713-soh",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-713-sta.specification.json",
+      "sha256": "38bb82232806ad4b3c3d9c308f59fdcf39ecb60028a7061064f15a4ac4c16157",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-713-sta",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-713-whavail.caller-template.json",
+      "sha256": "5d1e687312659f69a8d2e9f6784353dbd8bf39e221b1a64e4182d82e139ec9ab",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-713-whavail",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-713-whavail.new-binding.json",
+      "sha256": "0b84dd157ed9bc6e001a01a6e98e3d01792ba9455d93dd87e82816ab7f7a52c0",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-713-whavail",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-713-whavail.specification.json",
+      "sha256": "23155cd15b39e62ea4db75260669e2b2aeb11af02da284a8ac36504d55fe6ce8",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-713-whavail",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-713-whrtg.caller-template.json",
+      "sha256": "7e12a0ab9628c44a06c0dd40044fcfc3f424a5a219cbc3a4404d88b1fd037c45",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-713-whrtg",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-713-whrtg.new-binding.json",
+      "sha256": "cac5fdd67d68b359ab137bf8ecb4b6e4999d5220d4c05fb2981317778e488d58",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-713-whrtg",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-713-whrtg.specification.json",
+      "sha256": "a0baa5773f5b895d2ca9fdcfcc7da359170ccaad0842b4efdcba5e9d20ad119b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-713-whrtg",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dca.caller-template.json",
+      "sha256": "522bd6a3db1d5e0bb4d38d0e72fbb1065874ca09998bfc8bbb882b90dfc65259",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dca",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dca.new-binding.json",
+      "sha256": "f211490467928da4d892d8f30b22512ac0052349b4b458dde67eb8cb2c378147",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dca",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dca.specification.json",
+      "sha256": "d1671ea673075d741186da48ef1f8786aea81a43681c3209837e39a8fb3bb753",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dca",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dcalrm.specification.json",
+      "sha256": "e1a922c4575bc4141312db8e385dd2dce65346eda9be0427f7db423ef13806cd",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dcalrm",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dcsta.specification.json",
+      "sha256": "5bab0fe5a30ba98ab21cecd596a393e1b0766069cc80b6a751934575fa4c27f1",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dcsta",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dcv.caller-template.json",
+      "sha256": "9daa2f9e0efb56711360a803dccfa9ff7114663caedcbe28d57a12c6f344095b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dcv",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dcv.new-binding.json",
+      "sha256": "62ea4664401d22bdfcba64c4e7c7cbfe637c68bd66f545465762c878ebcff467",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dcv",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dcv.specification.json",
+      "sha256": "2ed0c79b513839dbbc8c72576806c903f2f90279da5963080da912beb846f1d8",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dcv",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dcw.caller-template.json",
+      "sha256": "2d90559fb328e0c690756366590ec02d6fb2dc1eec69939d1ca23a80e60c7e1c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dcw",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dcw.new-binding.json",
+      "sha256": "7c268244277070681a1b450fed14f3061eb95c2eff993128a430bc18b67de16b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dcw",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dcw.specification.json",
+      "sha256": "d17333b9dfdb53e2eb210abe598e5d7ccef9af982b7066fdef5dc049e5fe3f2d",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dcw",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dcwhabs.caller-template.json",
+      "sha256": "7d077399ddb4d4460ef9a56fb470733ce3732fedc9d82c23bfc70a35a7cf0677",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dcwhabs",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dcwhabs.new-binding.json",
+      "sha256": "8393cf5d99c22d4b714ca88913e244b0a5f815afd85d32dd2e65c8a19206a2f5",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dcwhabs",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dcwhabs.specification.json",
+      "sha256": "d4740572e4b6efe32a19fa5cd5663f5d2ccc490b289324782c26e0bee5eea0f4",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dcwhabs",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dcwhinj.caller-template.json",
+      "sha256": "dd3482e51322b5af1d964a3849d5e6cbef978cf2c221b8f96bfe26e15ae8e8c8",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dcwhinj",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dcwhinj.new-binding.json",
+      "sha256": "911e63ad65e88c4d0120dc998a75c031c700e7bf101ad195d916cbb385f2bf6d",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dcwhinj",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-dcwhinj.specification.json",
+      "sha256": "c599a2a752c27dfc0b0232a8a26177c2600ab2e93288e8352168b04beba9b93f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-dcwhinj",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-tmp.caller-template.json",
+      "sha256": "9c29f93f8703299907b9518b54f0511cd34cb0618604ddfc68705223a5dfbdc8",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-tmp",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-tmp.new-binding.json",
+      "sha256": "5141416f9beb9b70aa8e82d0826cb0be917ab0eeb8cc66d1595918c8b61eaa19",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-tmp",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-1-tmp.specification.json",
+      "sha256": "d56bff39d2a5995e29e8fa895a47e780a906b4d18a29c9622d49f15996286d05",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-1-tmp",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dca.caller-template.json",
+      "sha256": "084c4ad6fa040351bff05a4d353e00d20f59ad171be3e0c56224f642f71b5b0a",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dca",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dca.new-binding.json",
+      "sha256": "91783dd1ee7dbfb0a11bc57baa46880a12fe1244ca2cb3b6fc6906e6fb2d329e",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dca",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dca.specification.json",
+      "sha256": "03bcebb6604ec970c09e7ecb009c3290d478bb5dcbe574dbb8581352fb5196e4",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dca",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dcalrm.specification.json",
+      "sha256": "2fd37d9c72edfafbc630271416d8e9b8f2d5de5cfb0eb92fbbcdb91e152c57e3",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dcalrm",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dcsta.specification.json",
+      "sha256": "b78ca2efc5c08a9f3aa137d27cb34e911d2a1ed4186cd71e213699362fd1018a",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dcsta",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dcv.caller-template.json",
+      "sha256": "1a20289401fde25ee71101469d6a98f4d9f0695e3b2ba0b04fc6bf0075be692a",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dcv",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dcv.new-binding.json",
+      "sha256": "685713eff53521ed219a5c6f115e3274686dcd7f74dfe081e4b526aa8cde5a43",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dcv",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dcv.specification.json",
+      "sha256": "c196f7be5fa607e50426531f0f49e935e7596e012e14b905bb0b9ee3e8df88f3",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dcv",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dcw.caller-template.json",
+      "sha256": "87fb19525026f35e288efe07ddea74e12549ce155602f15187a6e0753c6568b0",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dcw",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dcw.new-binding.json",
+      "sha256": "c3e785b4c79b3aabdb72dfe69ced790a3fd20d8955053e93bf9b032bb9d2f69f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dcw",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dcw.specification.json",
+      "sha256": "96d7ecb9a4764d9920297c3b1a5914288156ab6963cbec3ef35e7a4944e3127d",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dcw",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dcwhabs.caller-template.json",
+      "sha256": "a1ca05ee101ee05bb78b8a9b024ca55bb1a4660e22d464ef24a7ea4cee1ad1e4",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dcwhabs",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dcwhabs.new-binding.json",
+      "sha256": "f0528246a2649cbc466e3969d6603acf2bb3fde163d3189c1050fced65d61ad4",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dcwhabs",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dcwhabs.specification.json",
+      "sha256": "ab61d26b82e78e04c8d7b473574cac8325d7094929286ecddfb7e87999c16579",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dcwhabs",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dcwhinj.caller-template.json",
+      "sha256": "b4e0891439ff7ff08378d96d0e7783d03fcde9c1e5db251fc332c26e95ae1dad",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dcwhinj",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dcwhinj.new-binding.json",
+      "sha256": "c4b2516e56a667ad25a7a2f8d4841bd68e79f969f77482aad0e1c67ff2caa420",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dcwhinj",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-dcwhinj.specification.json",
+      "sha256": "07512502d4bf6a6e4ab66195671647da86c96bba76fd587eec8675ed934baadd",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-dcwhinj",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-tmp.caller-template.json",
+      "sha256": "ba93f111d4e300a2ede3331b49d0161d581b0a5a29e49acc96c5a417235f1d03",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-tmp",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-tmp.new-binding.json",
+      "sha256": "bd9746788ae2462da67d9cceb6c6c245784e4dd09af0ed29a672d4a8ed321f8b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-tmp",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-2-tmp.specification.json",
+      "sha256": "3dca892bec06509069d48f2e44a99eb685e20eaf9bf9edb9ad20262326219791",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-2-tmp",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-714-port-counter-unavailable.specification.json",
+      "sha256": "7a9544e3ec64487e7d12837f6ae2c000561137526a1027d3a8ed53e73202633e",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-714-port-counter-unavailable",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-a.caller-template.json",
+      "sha256": "07e14f14c974247d382bad1705c69770461b9e5e145f1ce921801875b0785a56",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-a",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-a.new-binding.json",
+      "sha256": "ccadbccfd8ac0920da722d39285ffeaa4e3e529c2a76e1b3c738bd9996bcb4bc",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-a",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-a.specification.json",
+      "sha256": "f1c06a46a22529a2c217263fb74366ff58dfda46b08a39447fadc2e418eb0378",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-a",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-achamax.caller-template.json",
+      "sha256": "4b9bd1ecd0f0f39146117bc70549fd229ef2c898396bde9c27da1b512bd6094b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-achamax",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-achamax.new-binding.json",
+      "sha256": "03305300cec0f3cd00a0a41a5ec0ae45fe98e4935eaf250805e477c03d5c6618",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-achamax",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-achamax.specification.json",
+      "sha256": "979fb409435f8e7b1cab634fc579a049dbccd8a5fe425161c035911299c483bc",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-achamax",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-adischamax.caller-template.json",
+      "sha256": "065fc0dcccd2e21cce11ddd580b73ef77a43fd3d77833bde3eb55b577a731ab1",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-adischamax",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-adischamax.new-binding.json",
+      "sha256": "45772c58e275721bb9168fee40c35a94b1d66c8dc79f1d674bb3b5e1998374a2",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-adischamax",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-adischamax.specification.json",
+      "sha256": "f76441207c42787c61a223eb1789a442c909573119a8bd4a5c2be20f8c956770",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-adischamax",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-ahrtg.caller-template.json",
+      "sha256": "6a0a71bcec3f34cbd438851a947acbc19225da5a885ae7cf216e3452976852a7",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-ahrtg",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-ahrtg.new-binding.json",
+      "sha256": "a7a616e7c48a52db9bad303e8027abdc6694ed7de2329879cbe0d07dc1095f50",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-ahrtg",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-ahrtg.specification.json",
+      "sha256": "04c2fa850e1b9fb9583008e4294e6208fddafc5473976c7e92ca573c568129f2",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-ahrtg",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-cellvmax.specification.json",
+      "sha256": "997eda354a9b884d8c2bc1693773c0e2f2513e6005812d0085eeb86cde2f9794",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-cellvmax",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-cellvmin.specification.json",
+      "sha256": "1305ba007198988451e58182cd929486c6d41d6f262a17a9632a4344e3da44ef",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-cellvmin",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-soc.caller-template.json",
+      "sha256": "03956b4c2b54d81e13488b150c7ac5e7ba77a6cb4b9ba63c0cbfb3068a8a5c30",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-soc",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-soc.new-binding.json",
+      "sha256": "ea3e1804c10265ef3e47da5a77309c3a21d69f1540fbadb041b0751769c5548f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-soc",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-soc.specification.json",
+      "sha256": "ac6bafdeeb31c34f936314a05ecd444b4aca298e3000e4009b42e795b26c041e",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-soc",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-soh.caller-template.json",
+      "sha256": "52759586bbc43c07cc89a9831ba245cae74d2205bdaddbb0b0ccbb1e92080396",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-soh",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-soh.new-binding.json",
+      "sha256": "d30e25c1b94ddf19461bb46db017c3673f5049ca659ac78135a63590994f7d9e",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-soh",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-soh.specification.json",
+      "sha256": "983fe3867ef6fb79b5e2bf0fc649f176268eace9c5d119815ea92b8c7b1a1451",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-soh",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-v.caller-template.json",
+      "sha256": "6ca44bce216b11315ea1e79283db3314a355d27abd8617d3acca07dae1aa23f3",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-v",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-v.new-binding.json",
+      "sha256": "bb205a12a0c6bb8c4d54f4fda6f2c6648050f8409faf2e7e6d6471b16d74bba4",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-v",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-v.specification.json",
+      "sha256": "7db78bf643f4e8ade6ba4c3d660568c0f648628aa0fad27001f3e9b52bf10b19",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-v",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-w.caller-template.json",
+      "sha256": "2858b088393098ae1645b3be4390abd3cff9db14b30677fc012a2b063ec87941",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-w",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-w.new-binding.json",
+      "sha256": "022be96726e955b5422b09553f7e8072152f587ec700d3bb126bde7e3994f42c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-w",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-w.specification.json",
+      "sha256": "9f1f2f5e40534ce9c88f6fef0db76cad28236a182966f1f527f9ce9e19df081b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-w",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-wchartemax.caller-template.json",
+      "sha256": "62d2f0d1325a565ed836ac395cd5dcd3cfc8938299eb428723e7d8d747a3af2a",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-wchartemax",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-wchartemax.new-binding.json",
+      "sha256": "a306cc1fffbe355e2e7706ce6bd376878691033839f7300053e01ee4f5c05ea7",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-wchartemax",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-wchartemax.specification.json",
+      "sha256": "29205b708d3027c0f183dcd0244cee166a2c62e7c3b204939c397ce8ffe6a996",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-wchartemax",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-wdischartemax.caller-template.json",
+      "sha256": "fccf3c5ce9da05f3750f23c2b28b8091b5b3b8ac5087511d114f5695cdb5c282",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-wdischartemax",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-wdischartemax.new-binding.json",
+      "sha256": "9c717600538bf382b436806394656084075c80a2969f7c1fa9439e51fd6424df",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-wdischartemax",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-wdischartemax.specification.json",
+      "sha256": "c44b10b04d9d03e9900b8216b7983da30e04d81d13346f45cfc34bd8b48edd03",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-wdischartemax",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-whrtg.caller-template.json",
+      "sha256": "35d82b316e52d20e149056b7bd4c0a329666e4f6aa6164ecc27dab199fc84d4b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-whrtg",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-whrtg.new-binding.json",
+      "sha256": "d6da8eb960f4294861e90ae2827b5a5462de616d36b90f481e507e8acc32bddb",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-whrtg",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-802-whrtg.specification.json",
+      "sha256": "16520b70d532f0bed0c0a618ea38a05ed00a36d96fd2b908ef7bc537020ed92e",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-802-whrtg",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-803-string-1-soc.specification.json",
+      "sha256": "c4dd309cbbc12ecd2557a064213696eda2256e00dd3f5fa8e92728240f171857",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-803-string-1-soc",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-803-string-2-soc.specification.json",
+      "sha256": "97437ef1144262cc9d3ac01fc3e25fed9b217a83038e49c13067ceeb07941ac2",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-803-string-2-soc",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcelltmpmax-with-805.caller-template.json",
+      "sha256": "c27aa74f4771b4d2c9d322876723a75506e3ba8dbabf6765c0cb20bbd1566c1e",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcelltmpmax-with-805",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcelltmpmax-with-805.new-binding.json",
+      "sha256": "fecd5e17be53f95c9167b27fcdeda9c2c6bce98f2e47e70c427b8c766e91fb62",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcelltmpmax-with-805",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcelltmpmax-with-805.specification.json",
+      "sha256": "3caf76b15e36dab50d96d61e90d3d24348e40e1a1970a13944b7fdad30c83b48",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcelltmpmax-with-805",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcelltmpmax-without-805.caller-template.json",
+      "sha256": "32ddd97298fc17fb4f22a2624576b707d7e036a40d01c2e4302b57493481cd3f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcelltmpmax-without-805",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcelltmpmax-without-805.new-binding.json",
+      "sha256": "f977bb20149600fe71abb2af9206c7a75c88e61f44c1ddf63fdf597408d55a75",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcelltmpmax-without-805",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcelltmpmax-without-805.specification.json",
+      "sha256": "1aacdf6239b8064dfc9f19c50fbde8a237353078158e8501cb88d4083479b1bd",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcelltmpmax-without-805",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcelltmpmin-with-805.caller-template.json",
+      "sha256": "d415a704c10d13682a89bcfbd86901fc51ed7a8a7419fa17c8d78c32f8689457",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcelltmpmin-with-805",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcelltmpmin-with-805.new-binding.json",
+      "sha256": "ad82009b68034973dc0a379b54797fa4a537b095aafa2242c3f50b6883d026d3",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcelltmpmin-with-805",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcelltmpmin-with-805.specification.json",
+      "sha256": "83fc17d191796b3ca067788f8058e32d7e00a417499c72194928e153ecabeafe",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcelltmpmin-with-805",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcelltmpmin-without-805.caller-template.json",
+      "sha256": "fb47f11f2f629e58b33314e96740f7e3041029a2abe10e0c2439c848152a3189",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcelltmpmin-without-805",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcelltmpmin-without-805.new-binding.json",
+      "sha256": "edfaab267bb63ea552f5414fef51212b947e9d0444f81230228f5755c1da45bf",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcelltmpmin-without-805",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcelltmpmin-without-805.specification.json",
+      "sha256": "d2ad6d6d3607f2311bba3fdb1cdd9d6571bfdf641c69e60e89235e4aa3013b87",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcelltmpmin-without-805",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcellvmax-with-805.caller-template.json",
+      "sha256": "82404cad005084b58eb8b0512ef3724bd778ec102a38bfbf1e66eb77a88e7a63",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcellvmax-with-805",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcellvmax-with-805.new-binding.json",
+      "sha256": "3ba387bf62a8dd495167573047c3ba85641c4525fc4a7276446d6a40c68a145d",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcellvmax-with-805",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcellvmax-with-805.specification.json",
+      "sha256": "6653802438e5a4e519aa2a43d24b0ec9a4dd49ca184ac02c3adb988bcb693d5f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcellvmax-with-805",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcellvmax-without-805.caller-template.json",
+      "sha256": "568c1b1518c058b2fdd87efab732034e6dfda04ac535afdb82c04e09b35e4e61",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcellvmax-without-805",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcellvmax-without-805.new-binding.json",
+      "sha256": "4f91f2ee4a422db4f950389590eb93910c44caa6a7a81e285c202cadda860064",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcellvmax-without-805",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcellvmax-without-805.specification.json",
+      "sha256": "5d203dfe6c0ecfe5da46c9dda31387854208ffc66026b7c17f10bfcbf3ab421c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcellvmax-without-805",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcellvmin-with-805.specification.json",
+      "sha256": "918594a2cc56ce9cb23b1abcd56436269ce1c73917accc12570688bacf8e72a8",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcellvmin-with-805",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-modcellvmin-without-805.specification.json",
+      "sha256": "7ea0cf9dab4aec81a17b75f02a3521d7a259e9ecbb0fb1e1f85314f10b2d28d1",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-modcellvmin-without-805",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-module-1-soc.specification.json",
+      "sha256": "83a2a73e08c240997f92b67c423956e7abbe825b8e08a43b5af6a2904325383f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-module-1-soc",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-804-module-2-soc.specification.json",
+      "sha256": "594d70e540a99be1bdc1a0c49e46f482a1c9e2998b1573cacd87d264c6f01173",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-804-module-2-soc",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-805-celltmpmax-with-805.caller-template.json",
+      "sha256": "6280c512822c0bb288ef119db0734846476efbf4816a7347d0b1f7f52c5fc35c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-805-celltmpmax-with-805",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-805-celltmpmax-with-805.new-binding.json",
+      "sha256": "41a1a8f867b2391144f8fc2c9a86fe678af8b545b708638a0682ab19f06452a7",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-805-celltmpmax-with-805",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-805-celltmpmax-with-805.specification.json",
+      "sha256": "3ec83afe187c1d574de91d46ee6f9b0230664cb6d43820a802aeaa67c6ceda1a",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-805-celltmpmax-with-805",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-805-celltmpmin-with-805.caller-template.json",
+      "sha256": "632222cfeedd6020f476d423abdfbcff49d8eaea9111e005fd8e6ce668e019ef",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-805-celltmpmin-with-805",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-805-celltmpmin-with-805.new-binding.json",
+      "sha256": "e156a56e23c453851b9fea91268ce95c359bffa2cf4ee1ab5c36abff2057016f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-805-celltmpmin-with-805",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-805-celltmpmin-with-805.specification.json",
+      "sha256": "99b1749636a6066fc37459abddf82dd7980935d02955f252addee58d4349fbc7",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-805-celltmpmin-with-805",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-805-cellvmin-with-805.caller-template.json",
+      "sha256": "3664d2df8867b9ae29ca8b659e3636fe177ce1d3d89532504bb53b0d1479ad6d",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-805-cellvmin-with-805",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-805-cellvmin-with-805.new-binding.json",
+      "sha256": "2aa50c00e13dcc71e10fb63c54bbb6db2cd0846391f032e94eb84ff4883c2b1f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-805-cellvmin-with-805",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/storage/bb04-sunspec-805-cellvmin-with-805.specification.json",
+      "sha256": "263fd1e6f990b7c2290e5806c14a2f761e7f5a8770a12c4c2a85414706ce6d77",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-sunspec-805-cellvmin-with-805",
+      "kind": "specification"
+    },
+    {
       "path": "specification/evse/bb04-legacy-fde0-allocation.caller-template.json",
       "sha256": "12e6bb2da1d157dd02b28bb418e30cb940d243b0090757dc6c1a2dd1f14b337a",
       "origin": "specification",
@@ -10816,6 +14356,516 @@
       "role": "input",
       "recorder": "hand-authored",
       "case": "bb04-legacy-fde0-allocation",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fbe0-11-charging.specification.json",
+      "sha256": "c844fc8d18f3c2cdb4ec31e16fd71b63bfb52296e4b9af341de91f01d9f8a905",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fbe0-11-charging",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fbe0-11-pre-charge.specification.json",
+      "sha256": "f111662be42eb0d967a4614861a49d2bcb0f075a16769bfb68414b8d34671ceb",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fbe0-11-pre-charge",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fbe0-11-relative-06.specification.json",
+      "sha256": "6df098bb2645f53664125b0da3e25702c0c2ca1ac34cfa378297847180012d86",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fbe0-11-relative-06",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fbe0-11-relative-07.specification.json",
+      "sha256": "59fbad4b6a616864389a966880ad5c03cdcd9f4435671b81f366bd9a9535dcbd",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fbe0-11-relative-07",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fbe0-11-unknown.specification.json",
+      "sha256": "f2e447bb4fe02db6b8f1e06fba8ef44b887e718750d6a2bf28855b2a5d3b0729",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fbe0-11-unknown",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fbe0-13-charging.specification.json",
+      "sha256": "6f801e4ca1ec75277baefd4afdec06ddb16b6aac8e48824974f25e2f92d07fc4",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fbe0-13-charging",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fbe0-13-pre-charge.specification.json",
+      "sha256": "58c275f8c231794ee71f0c9512a2ce6387090caf4965276983b92b915f8ffc90",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fbe0-13-pre-charge",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fbe0-13-relative-06.specification.json",
+      "sha256": "24c90bdb37eccafd77d826d2ec59e6654848084ce2d0f0d543e721f553c97cb2",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fbe0-13-relative-06",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fbe0-13-relative-07.specification.json",
+      "sha256": "a07c289eba05c1b700d0d11ab0fc9c7d8c3cf98dcaac7937dc73d24899357833",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fbe0-13-relative-07",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fbe0-13-unknown.specification.json",
+      "sha256": "780afef9e3f7673ac6cf9310ca006d196d02c24bea2451cd39f43ed24395e5ca",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fbe0-13-unknown",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-actual.caller-template.json",
+      "sha256": "f96924b468d8dbe958f193df910f36f454c18829c0e17cc5d20d6efc78931287",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-actual",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-actual.new-binding.json",
+      "sha256": "935f0095cd1c0ae8686dccd89e3dc724fdece70a821505f555ef2de5db6d0748",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-actual",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-actual.specification.json",
+      "sha256": "c2fe1de546b2266f0e21802c97a948ba7d7c7bdb26137527860407750cbe9b94",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-actual",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-bad-checksum.specification.json",
+      "sha256": "b611ae26ae559f02f6a5840ea9d859d69e466d33937e895bac40c552a38598e0",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-bad-checksum",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-charging.caller-template.json",
+      "sha256": "424829adebdec4576b925d5106af22dbab97bd0832d8d5fce1a01ba3bbc55f34",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-charging",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-charging.new-binding.json",
+      "sha256": "7e1854ca42b11ced943b4afb7fddfbd09978a294992adf3b52bba67f8f963d85",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-charging",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-charging.specification.json",
+      "sha256": "d8f7b5aa45a9c9e3b8a304790fe5776f1f475c3f2272f59a73698928bc425ea9",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-charging",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-missing-connector.specification.json",
+      "sha256": "678b92db2cefad4a5cb485ca84323c916d8cf743769452a023d05ce604356a2c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-missing-connector",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-pre-charge.specification.json",
+      "sha256": "e7032893774ee9a0ffd8c5dbc142e0b1d0be2e10a462c42dc19092f32cace7f2",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-pre-charge",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-relative-06-allocation.specification.json",
+      "sha256": "b4ea148afb6b5fcf9279f3ade761b77cb159f5e714b908901f70ca3d3533b338",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-relative-06-allocation",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-relative-07-allocation.specification.json",
+      "sha256": "f12d1b6db84736b5ae88f4cdd49f21150b0f5ba4d3c346bf65af695a4347c2cf",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-relative-07-allocation",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-stale.specification.json",
+      "sha256": "5a14d584a8a469bdc4e47a216925a00ffe5361ddc56e9abd12a8da81f02204c7",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-stale",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-truncated.specification.json",
+      "sha256": "c0a1eb44987855ca327710f7740948f89c5001939f18f2263840c4ac0ee127b5",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-truncated",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-unattributed.specification.json",
+      "sha256": "991dbd0abdb8acbb0256257de2e0a32213e09da1a0fd3935e65e7fa6f5af7be4",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-unattributed",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-unknown-allocation.specification.json",
+      "sha256": "58019f612fce845544d70c4cd5b794271c90e0d026f281e84844e1ed9669db55",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-unknown-allocation",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-wrong-length.specification.json",
+      "sha256": "d55ec8dd8425b9b34995aa93ae7bc2f46c20f7c4b4a7917fdf1b0b16a5afa15c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-wrong-length",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-11-wrong-source.specification.json",
+      "sha256": "fb0faa6fe111a26a2896b56fcd35f23896fe07b806aa87bbb1f4bcabef14503d",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-11-wrong-source",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-actual.caller-template.json",
+      "sha256": "9ea7235f01384fbfa04f5e9cf156b512110d82f934a2ca103e1d6974d10824e4",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-actual",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-actual.new-binding.json",
+      "sha256": "05f195a8df32c85064bbfac483586f71a1a144d5e098c38d77d38fc7339a0c9c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-actual",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-actual.specification.json",
+      "sha256": "0072e052767496e4ce4010e4ca7410dfc951cf11a45585805a98275f3ad23357",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-actual",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-allocation.caller-template.json",
+      "sha256": "93bec7d78466ef8e1ebf2c299eeb35895397db832b45556e64f034e3ca379be6",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-allocation",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-allocation.new-binding.json",
+      "sha256": "3f1f46fdab16879c5339ff23e212928c5e89d6766e68edc98bf31712a379cc36",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-allocation",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-allocation.specification.json",
+      "sha256": "46dba8799c6be08f24dbb3645fd45bb90ea5e9b293b28ab1132994d88a1235d7",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-allocation",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-bad-checksum.specification.json",
+      "sha256": "e0fef444a8188b92838f8e7c4d581f33982b9f765fcbad6bf4e4ec170d10c46f",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-bad-checksum",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-charging.caller-template.json",
+      "sha256": "9429c13ce0a302ec87445105fb5574562d274d58197bbbe0f6a5eba67e9f4dc3",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-charging",
+      "kind": "caller-template"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-charging.new-binding.json",
+      "sha256": "bac4fcda66e2d17af273faa773a313d6153b1cdf97e77184d3504905aa969c28",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-charging",
+      "kind": "new-binding"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-charging.specification.json",
+      "sha256": "71510c102609760b55c7bfcfbf8bc514fed1a06c6f7877bf243e3405f2d719ae",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-charging",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-missing-connector.specification.json",
+      "sha256": "5bfde3b970b773e9755ba1ae0bd6ad85c90f7989eb215f00b6652e07dd43d1f2",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-missing-connector",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-pre-charge.specification.json",
+      "sha256": "2f5d56917c369b2bf5b27ccd577c87c4ea3b36742f81f8868651c7e30d6b8e6c",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-pre-charge",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-relative-06-allocation.specification.json",
+      "sha256": "47cc8e27538294bd38395ca53bfe3390d3fcc9dfb2fabf8e40bb28ff7fd71649",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-relative-06-allocation",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-relative-07-allocation.specification.json",
+      "sha256": "ba49a8118b949c330b8d9211e1151b5317a798b51f73ef4867f9bc2418bb88ca",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-relative-07-allocation",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-stale.specification.json",
+      "sha256": "e8f3094869da1842d64ed9958d6fb3c77a20681daff03cc600ea7208c2e706ad",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-stale",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-truncated.specification.json",
+      "sha256": "e59f1751fa2dba65525ea7973e94655c5e483b0d113fc20273047321a82922c8",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-truncated",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-unattributed.specification.json",
+      "sha256": "db3013b378022f57dc8fd369c76e829917c87a32e6817475febc77ae62b47a32",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-unattributed",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-unknown-allocation.specification.json",
+      "sha256": "6ecfd414b3c13083c6f57dfb683054ee0e58b70806b676156e36f80632cc54ea",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-unknown-allocation",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-wrong-length.specification.json",
+      "sha256": "1732948514d2b9c80b83c9dcf88842a45f5fd4b8705c006d50133482c0d5fdc5",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-wrong-length",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-legacy-fde0-13-wrong-source.specification.json",
+      "sha256": "db458216813d7b4f2ed1519eb6b79bf0069e0502152576f54acaebdc86575c1a",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-legacy-fde0-13-wrong-source",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-managed-evse-renewal-established.specification.json",
+      "sha256": "bac09c379c4575a024c6d84b946d0151de2f1b1ba94b1f000341da4b33a1c43b",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-managed-evse-renewal-established",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-managed-evse-renewal-initial-not-established.specification.json",
+      "sha256": "8edd96990962b9c0e971276caf3bd2cef57584e16fff49ba54e1420e6b156460",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-managed-evse-renewal-initial-not-established",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-managed-evse-renewal-mismatch.specification.json",
+      "sha256": "992a38ca8db11c27b701ca253a29cbaeb9a3139d4819ae3f9637245c6e39fdfd",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-managed-evse-renewal-mismatch",
+      "kind": "specification"
+    },
+    {
+      "path": "specification/evse/bb04-managed-evse-renewal-pause.specification.json",
+      "sha256": "89f0d8aa69bf42dc549511f9368fefcfa7183cbc275c8a1abf1c5d8f492fe3d0",
+      "origin": "specification",
+      "reference": "current",
+      "role": "input",
+      "recorder": "hand-authored",
+      "case": "bb04-managed-evse-renewal-pause",
       "kind": "specification"
     },
     {
