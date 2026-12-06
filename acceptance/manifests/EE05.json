@@ -1,0 +1,188 @@
+{
+  "row": "EE05",
+  "donor": {
+    "repository": "gateway",
+    "sha": "37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa"
+  },
+  "paths": [
+    {
+      "repository": "gateway",
+      "paths": [],
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "donor_sha": "37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa"
+    },
+    {
+      "repository": "ebusreg",
+      "paths": [
+        "driver/ebus_factory.go",
+        "driver/ebus_factory_index.go",
+        "driver/ebus_factory_index_test.go",
+        "driver/ebus_factory_registry.go",
+        "driver/ebus_factory_registry_test.go",
+        "driver/ebus_factory_test.go",
+        "driver/replay/doc.go",
+        "driver/replay/expected_differences.json",
+        "driver/replay/lifecycle_test.go",
+        "driver/replay/row_old_path_boiler_test.go",
+        "driver/replay/row_old_path_catalogue_test.go",
+        "driver/replay/row_old_path_controller_test.go",
+        "driver/replay/row_old_path_test.go",
+        "driver/replay/row_old_path_wire_test.go",
+        "driver/replay/testdata/expected_graph.json",
+        "driver/replay/whole_session_test.go",
+        "go.mod",
+        "go.sum",
+        "naming-consumers.json",
+        "naming-inventory.json"
+      ],
+      "sha256": "01f956e305711f77b4c448c2db888097cc7a425cea19ea6418e13f4884173712",
+      "donor_sha": "37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa"
+    }
+  ],
+  "symbols": [],
+  "assertions": [],
+  "stays": [],
+  "patterns": [],
+  "destinations": [],
+  "expectations": [
+    {
+      "case": "session-poller-full-site",
+      "kind": "poller-session",
+      "rows": [],
+      "inputs": {
+        "raw": "",
+        "qualifiers": "scenario=full_site",
+        "clock": "{\"frame_cost\":\"20ms\",\"kind\":\"simulated\",\"start\":\"2026-01-05T06:00:00Z\",\"step_gap\":\"11m\"}",
+        "state": "{\"cache_seed\":null}"
+      },
+      "selectors": {},
+      "references": [
+        {
+          "role": "donor-native",
+          "repository": "docs-semantic",
+          "revision": "a8e83019a82521862f1e2c69e75f1d792d0aec3d",
+          "path": "acceptance/vectors/current/sessions/vaillant/poller-full-site/session.json",
+          "blob_sha256": "a3ecbfbdb8a1c12980c2afb1bee76e44ee537440b5fda72ea5ff1ea356300708",
+          "projection": {
+            "fields": {
+              "format": "helianthus-oracle-session/1",
+              "session": "vaillant-poller-full-site",
+              "reference": "current",
+              "scenario": "full_site",
+              "description": "Complete synthetic Vaillant poller session: discovery, one refresh pass of every plane, then four write steps, on the pinned virtual site and its simulated clock.",
+              "harness": {
+                "entry": "gateway",
+                "package": "cmd/gateway",
+                "sources": "gateway-sessions",
+                "test": "TestOracleSessionVaillantPoller"
+              },
+              "fixtures": [
+                {
+                  "path": "cmd/gateway/vaillant_publication_golden_test.go",
+                  "sha256": "d5fbdac85a1d3e1b56130f8dca45d76fe43f0b32c2db83d74c30c2dd71e66522"
+                },
+                {
+                  "path": "cmd/gateway/vaillant_publication_site_test.go",
+                  "sha256": "5c12414dce2fa84da79198536e46509f14d7bae8703b143482de25a508a8173b"
+                },
+                {
+                  "path": "cmd/gateway/testdata/vaillant_publication/semantic_cache_seed.json",
+                  "sha256": "6deef142442561ce31a605d57f23ee602ea042094cd0483b06b5c0e4af84be9d"
+                }
+              ],
+              "clock": {
+                "kind": "simulated",
+                "start": "2026-01-05T06:00:00Z",
+                "step_gap": "11m",
+                "frame_cost": "20ms"
+              },
+              "state": {
+                "cache_seed": null
+              },
+              "input": {
+                "steps": [
+                  "startup_discovery",
+                  "refresh pass (13 refresh tasks)",
+                  "write_boiler_config",
+                  "write_system_config",
+                  "write_zone_time_program",
+                  "write_dhw_time_program"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "session-poller-cache-hydrated-partial-reads",
+      "kind": "poller-session",
+      "rows": [],
+      "inputs": {
+        "raw": "",
+        "qualifiers": "scenario=cache_hydrated_partial_reads",
+        "clock": "{\"frame_cost\":\"20ms\",\"kind\":\"simulated\",\"start\":\"2026-01-05T06:00:00Z\",\"step_gap\":\"11m\"}",
+        "state": "{\"cache_seed\":\"cmd/gateway/testdata/vaillant_publication/semantic_cache_seed.json\"}"
+      },
+      "selectors": {},
+      "references": [
+        {
+          "role": "donor-native",
+          "repository": "docs-semantic",
+          "revision": "a8e83019a82521862f1e2c69e75f1d792d0aec3d",
+          "path": "acceptance/vectors/current/sessions/vaillant/poller-cache-hydrated-partial-reads/session.json",
+          "blob_sha256": "7b9ddf75164257f4e1165d3e101a715d11bbb97837aa094b829be9d28916b4c7",
+          "projection": {
+            "fields": {
+              "format": "helianthus-oracle-session/1",
+              "session": "vaillant-poller-cache-hydrated-partial-reads",
+              "reference": "current",
+              "scenario": "cache_hydrated_partial_reads",
+              "description": "Synthetic Vaillant poller session started from a hydrated semantic cache, one successful pass, then a pass in which a fixed set of reads stops answering.",
+              "harness": {
+                "entry": "gateway",
+                "package": "cmd/gateway",
+                "sources": "gateway-sessions",
+                "test": "TestOracleSessionVaillantPoller"
+              },
+              "fixtures": [
+                {
+                  "path": "cmd/gateway/vaillant_publication_golden_test.go",
+                  "sha256": "d5fbdac85a1d3e1b56130f8dca45d76fe43f0b32c2db83d74c30c2dd71e66522"
+                },
+                {
+                  "path": "cmd/gateway/vaillant_publication_site_test.go",
+                  "sha256": "5c12414dce2fa84da79198536e46509f14d7bae8703b143482de25a508a8173b"
+                },
+                {
+                  "path": "cmd/gateway/testdata/vaillant_publication/semantic_cache_seed.json",
+                  "sha256": "6deef142442561ce31a605d57f23ee602ea042094cd0483b06b5c0e4af84be9d"
+                }
+              ],
+              "clock": {
+                "kind": "simulated",
+                "start": "2026-01-05T06:00:00Z",
+                "step_gap": "11m",
+                "frame_cost": "20ms"
+              },
+              "state": {
+                "cache_seed": "cmd/gateway/testdata/vaillant_publication/semantic_cache_seed.json"
+              },
+              "input": {
+                "steps": [
+                  "cache_hydrated",
+                  "startup_discovery",
+                  "refresh pass",
+                  "failing_startup_discovery",
+                  "failing refresh pass"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "expected_differences": [],
+  "receipts": []
+}
