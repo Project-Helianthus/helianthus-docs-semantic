@@ -2,7 +2,7 @@
   "row": "BB05",
   "donor": {
     "repository": "eebusreg",
-    "sha": "c3c9d00858f80c7cb2ce96a611ed38e396537b39"
+    "sha": "73a08fd2e0cd39641ac39742cf2257e9b159bbbc"
   },
   "paths": [
     {
@@ -66,13 +66,311 @@
         "scripts/toolchain_boundary_proof.sh"
       ],
       "sha256": "c0ec1d4ae261ff6f89595333893b9ca0587e9ceb13683182da59c62282b31b57",
-      "donor_sha": "c3c9d00858f80c7cb2ce96a611ed38e396537b39"
+      "donor_sha": "73a08fd2e0cd39641ac39742cf2257e9b159bbbc"
     }
   ],
   "symbols": [],
   "assertions": [],
   "stays": [],
   "patterns": [
+    {
+      "row": "eebus.remote.mgcp",
+      "kind": "specification",
+      "old_symbol": "",
+      "bom_entry": "",
+      "cases": [
+        "mgcp"
+      ],
+      "assertion": "mgcp",
+      "signature": {
+        "family": "spine",
+        "inverse": "none",
+        "selector_fields": [
+          "entity",
+          "actor",
+          "use_case"
+        ]
+      },
+      "candidate": {
+        "form": "inline",
+        "operands": {
+          "entity": "GridConnectionPointOfPremises",
+          "actor": "GridConnectionPoint",
+          "use_case": "monitoringOfGridConnectionPoint"
+        }
+      },
+      "exemplar": {
+        "repository": "eebusreg",
+        "path": "driver/examples/peer/testdata/remote_row_signatures.json",
+        "revision": "73a08fd2e0cd39641ac39742cf2257e9b159bbbc"
+      }
+    },
+    {
+      "row": "eebus.remote.mpc",
+      "kind": "specification",
+      "old_symbol": "",
+      "bom_entry": "",
+      "cases": [
+        "mpc"
+      ],
+      "assertion": "mpc",
+      "signature": {
+        "family": "spine",
+        "inverse": "none",
+        "selector_fields": [
+          "entity",
+          "actor",
+          "use_case"
+        ]
+      },
+      "candidate": {
+        "form": "inline",
+        "operands": {
+          "entity": "GridConnectionPointOfPremises",
+          "actor": "MonitoredUnit",
+          "use_case": "monitoringOfPowerConsumption"
+        }
+      },
+      "exemplar": {
+        "repository": "eebusreg",
+        "path": "driver/examples/peer/testdata/remote_row_signatures.json",
+        "revision": "73a08fd2e0cd39641ac39742cf2257e9b159bbbc"
+      }
+    },
+    {
+      "row": "eebus.remote.evsecc",
+      "kind": "specification",
+      "old_symbol": "",
+      "bom_entry": "",
+      "cases": [
+        "evsecc"
+      ],
+      "assertion": "evsecc",
+      "signature": {
+        "family": "spine",
+        "inverse": "none",
+        "selector_fields": [
+          "entity",
+          "actor",
+          "use_case"
+        ]
+      },
+      "candidate": {
+        "form": "inline",
+        "operands": {
+          "entity": "EVSE",
+          "actor": "EVSE",
+          "use_case": "evseCommissioningAndConfiguration"
+        }
+      },
+      "exemplar": {
+        "repository": "eebusreg",
+        "path": "driver/examples/peer/testdata/remote_row_signatures.json",
+        "revision": "73a08fd2e0cd39641ac39742cf2257e9b159bbbc"
+      }
+    },
+    {
+      "row": "eebus.remote.evcc",
+      "kind": "specification",
+      "old_symbol": "",
+      "bom_entry": "",
+      "cases": [
+        "evcc"
+      ],
+      "assertion": "evcc",
+      "signature": {
+        "family": "spine",
+        "inverse": "none",
+        "selector_fields": [
+          "entity",
+          "actor",
+          "use_case"
+        ]
+      },
+      "candidate": {
+        "form": "inline",
+        "operands": {
+          "entity": "EV",
+          "actor": "EV",
+          "use_case": "evCommissioningAndConfiguration"
+        }
+      },
+      "exemplar": {
+        "repository": "eebusreg",
+        "path": "driver/examples/peer/testdata/remote_row_signatures.json",
+        "revision": "73a08fd2e0cd39641ac39742cf2257e9b159bbbc"
+      }
+    },
+    {
+      "row": "eebus.remote.evcem",
+      "kind": "specification",
+      "old_symbol": "",
+      "bom_entry": "",
+      "cases": [
+        "evcem"
+      ],
+      "assertion": "evcem",
+      "signature": {
+        "family": "spine",
+        "inverse": "none",
+        "selector_fields": [
+          "entity",
+          "actor",
+          "use_case"
+        ]
+      },
+      "candidate": {
+        "form": "inline",
+        "operands": {
+          "entity": "EV",
+          "actor": "EV",
+          "use_case": "measurementOfElectricityDuringEvCharging"
+        }
+      },
+      "exemplar": {
+        "repository": "eebusreg",
+        "path": "driver/examples/peer/testdata/remote_row_signatures.json",
+        "revision": "73a08fd2e0cd39641ac39742cf2257e9b159bbbc"
+      }
+    },
+    {
+      "row": "eebus.remote.evsoc",
+      "kind": "specification",
+      "old_symbol": "",
+      "bom_entry": "",
+      "cases": [
+        "evsoc"
+      ],
+      "assertion": "evsoc",
+      "signature": {
+        "family": "spine",
+        "inverse": "none",
+        "selector_fields": [
+          "entity",
+          "actor",
+          "use_case"
+        ]
+      },
+      "candidate": {
+        "form": "inline",
+        "operands": {
+          "entity": "EV",
+          "actor": "EV",
+          "use_case": "evStateOfCharge"
+        }
+      },
+      "exemplar": {
+        "repository": "eebusreg",
+        "path": "driver/examples/peer/testdata/remote_row_signatures.json",
+        "revision": "73a08fd2e0cd39641ac39742cf2257e9b159bbbc"
+      }
+    },
+    {
+      "row": "eebus.remote.vabd",
+      "kind": "specification",
+      "old_symbol": "",
+      "bom_entry": "",
+      "cases": [
+        "vabd"
+      ],
+      "assertion": "vabd",
+      "signature": {
+        "family": "spine",
+        "inverse": "none",
+        "selector_fields": [
+          "entity",
+          "actor",
+          "use_case"
+        ]
+      },
+      "candidate": {
+        "form": "inline",
+        "operands": {
+          "entity": "BatterySystem",
+          "actor": "BatterySystem",
+          "use_case": "visualizationOfAggregatedBatteryData"
+        }
+      },
+      "exemplar": {
+        "repository": "eebusreg",
+        "path": "driver/examples/peer/testdata/remote_row_signatures.json",
+        "revision": "73a08fd2e0cd39641ac39742cf2257e9b159bbbc"
+      }
+    },
+    {
+      "row": "eebus.remote.vapd",
+      "kind": "specification",
+      "old_symbol": "",
+      "bom_entry": "",
+      "cases": [
+        "vapd"
+      ],
+      "assertion": "vapd",
+      "signature": {
+        "family": "spine",
+        "inverse": "none",
+        "selector_fields": [
+          "entity",
+          "actor",
+          "use_case"
+        ]
+      },
+      "candidate": {
+        "form": "inline",
+        "operands": {
+          "entity": "PVSystem",
+          "actor": "PVSystem",
+          "use_case": "visualizationOfAggregatedPhotovoltaicData"
+        }
+      },
+      "exemplar": {
+        "repository": "eebusreg",
+        "path": "driver/examples/peer/testdata/remote_row_signatures.json",
+        "revision": "73a08fd2e0cd39641ac39742cf2257e9b159bbbc"
+      }
+    },
+    {
+      "row": "eebus.mob.soc",
+      "kind": "specification",
+      "old_symbol": "",
+      "bom_entry": "",
+      "cases": [
+        "mob-021"
+      ],
+      "assertion": "mob-021",
+      "signature": {
+        "family": "spine",
+        "inverse": "none",
+        "selector_fields": [
+          "actor",
+          "feature_type",
+          "description_read",
+          "constraints_read",
+          "measurement_read"
+        ]
+      },
+      "candidate": {
+        "form": "inline",
+        "operands": {
+          "actor": "Monitoring Appliance",
+          "feature_type": "Measurement",
+          "description_read": {
+            "scopeType": "stateOfCharge"
+          },
+          "constraints_read": {
+            "measurementId": 47
+          },
+          "measurement_read": {
+            "measurementId": 47
+          }
+        }
+      },
+      "exemplar": {
+        "repository": "eebusreg",
+        "path": "driver/examples/peer/testdata/remote_row_signatures.json",
+        "revision": "73a08fd2e0cd39641ac39742cf2257e9b159bbbc"
+      }
+    },
     {
       "row": "eebus.remote.opev_oscev",
       "kind": "specification",
@@ -120,7 +418,7 @@
       "exemplar": {
         "repository": "eebusreg",
         "path": "driver/examples/peer/testdata/remote_row_signatures.json",
-        "revision": "d7c8d9cb1ec22e754439194c9858439127c61726"
+        "revision": "73a08fd2e0cd39641ac39742cf2257e9b159bbbc"
       }
     },
     {
@@ -167,7 +465,7 @@
       "exemplar": {
         "repository": "eebusreg",
         "path": "driver/examples/peer/testdata/remote_row_signatures.json",
-        "revision": "d7c8d9cb1ec22e754439194c9858439127c61726"
+        "revision": "73a08fd2e0cd39641ac39742cf2257e9b159bbbc"
       }
     },
     {
@@ -213,11 +511,146 @@
       "exemplar": {
         "repository": "eebusreg",
         "path": "driver/examples/peer/testdata/remote_row_signatures.json",
-        "revision": "d7c8d9cb1ec22e754439194c9858439127c61726"
+        "revision": "73a08fd2e0cd39641ac39742cf2257e9b159bbbc"
+      }
+    },
+    {
+      "row": "eebus.remote.cevc.selected_slot_inverse",
+      "kind": "specification",
+      "old_symbol": "",
+      "bom_entry": "",
+      "cases": [
+        "cevc-selected-slot-inverse"
+      ],
+      "assertion": "cevc-selected-slot-inverse",
+      "signature": {
+        "family": "spine",
+        "inverse": "same-slot",
+        "selector_fields": [
+          "driver_instance",
+          "remote_device",
+          "entity",
+          "feature_type",
+          "function",
+          "description_key",
+          "series",
+          "slot"
+        ]
+      },
+      "candidate": {
+        "form": "inline",
+        "operands": {
+          "driver_instance": "alpha",
+          "remote_device": "d:_n:cevc-peer",
+          "entity": [
+            1
+          ],
+          "feature_type": "TimeSeries",
+          "function": "timeSeriesListData",
+          "description_key": "timeSeriesId",
+          "series": 1,
+          "slot": 2,
+          "series_type": "constraints",
+          "writeable": true,
+          "unit": "W",
+          "feature": 7,
+          "vehicle": "vehicle-1",
+          "role": "energy_guard",
+          "binding": "binding-1",
+          "generation": "1",
+          "readback_series": 1,
+          "readback_slot": 2
+        }
+      },
+      "exemplar": {
+        "repository": "eebusreg",
+        "path": "driver/examples/peer/testdata/remote_row_signatures.json",
+        "revision": "73a08fd2e0cd39641ac39742cf2257e9b159bbbc"
       }
     }
   ],
   "destinations": [
+    {
+      "kind": "case",
+      "case": "mgcp",
+      "row": "eebus.remote.mgcp",
+      "assertion": "mgcp",
+      "repository": "eebusreg",
+      "path": "internal/eebusfacade/remote_usecases_test.go",
+      "test": "TestRemoteUseCasesServeEveryGridAndPowerScenario"
+    },
+    {
+      "kind": "case",
+      "case": "mpc",
+      "row": "eebus.remote.mpc",
+      "assertion": "mpc",
+      "repository": "eebusreg",
+      "path": "internal/eebusfacade/remote_usecases_test.go",
+      "test": "TestRemoteUseCasesServeEveryGridAndPowerScenario"
+    },
+    {
+      "kind": "case",
+      "case": "evsecc",
+      "row": "eebus.remote.evsecc",
+      "assertion": "evsecc",
+      "repository": "eebusreg",
+      "path": "internal/eebusfacade/remote_usecase_witness_test.go",
+      "test": "TestRemoteUseCasesServeEveryEVSEAndEVScenario"
+    },
+    {
+      "kind": "case",
+      "case": "evcc",
+      "row": "eebus.remote.evcc",
+      "assertion": "evcc",
+      "repository": "eebusreg",
+      "path": "internal/eebusfacade/remote_usecase_witness_test.go",
+      "test": "TestRemoteUseCasesServeEveryEVSEAndEVScenario"
+    },
+    {
+      "kind": "case",
+      "case": "evcem",
+      "row": "eebus.remote.evcem",
+      "assertion": "evcem",
+      "repository": "eebusreg",
+      "path": "internal/eebusfacade/remote_usecase_witness_test.go",
+      "test": "TestRemoteUseCasesServeEveryEVSEAndEVScenario"
+    },
+    {
+      "kind": "case",
+      "case": "evsoc",
+      "row": "eebus.remote.evsoc",
+      "assertion": "evsoc",
+      "repository": "eebusreg",
+      "path": "internal/eebusfacade/remote_usecase_witness_test.go",
+      "test": "TestRemoteUseCasesServeEveryEVSEAndEVScenario"
+    },
+    {
+      "kind": "case",
+      "case": "vabd",
+      "row": "eebus.remote.vabd",
+      "assertion": "vabd",
+      "repository": "eebusreg",
+      "path": "internal/eebusfacade/remote_visualization_test.go",
+      "test": "TestRemoteUseCasesVisualization"
+    },
+    {
+      "kind": "case",
+      "case": "vapd",
+      "row": "eebus.remote.vapd",
+      "assertion": "vapd",
+      "repository": "eebusreg",
+      "path": "internal/eebusfacade/remote_visualization_test.go",
+      "test": "TestRemoteUseCasesVisualization"
+    },
+    {
+      "kind": "case",
+      "case": "mob-021",
+      "row": "eebus.mob.soc",
+      "assertion": "mob-021",
+      "repository": "eebusreg",
+      "path": "driver/peer_factory_monitoring_test.go",
+      "test": "TestManagedBatterySOCPublishesExactPackOwner"
+    },
     {
       "kind": "case",
       "case": "phase-obligation",
@@ -244,6 +677,15 @@
       "repository": "eebusreg",
       "path": "driver/rows/inbound/released_command_test.go",
       "test": "TestReleasedCommandBindings/cevc-tariff/compare"
+    },
+    {
+      "kind": "case",
+      "case": "cevc-selected-slot-inverse",
+      "row": "eebus.remote.cevc.selected_slot_inverse",
+      "assertion": "cevc-selected-slot-inverse",
+      "repository": "eebusreg",
+      "path": "internal/eebusfacade/remote_configuration_publication_test.go",
+      "test": "TestManagedChargingSelectedSlotInverse"
     }
   ],
   "expectations": [
@@ -271,7 +713,7 @@
         {
           "role": "specification",
           "repository": "docs-semantic",
-          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "revision": "a5a45390bcf6432ebeac68d9f5b62af8cc68a968",
           "path": "acceptance/vectors/current/eebusreg/bb05/spec/mgcp.json",
           "blob_sha256": "e64a3121d073893727b0c59e99426bff849ea6cc99e2dccb750ef2cbc4f5c1a2",
           "projection": {
@@ -402,7 +844,7 @@
         {
           "role": "specification",
           "repository": "docs-semantic",
-          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "revision": "a5a45390bcf6432ebeac68d9f5b62af8cc68a968",
           "path": "acceptance/vectors/current/eebusreg/bb05/spec/mpc.json",
           "blob_sha256": "4128cd52c80d4c9d041e1dbec8687f8376c469558b480c15fedd438235d5778f",
           "projection": {
@@ -482,7 +924,7 @@
         {
           "role": "specification",
           "repository": "docs-semantic",
-          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "revision": "a5a45390bcf6432ebeac68d9f5b62af8cc68a968",
           "path": "acceptance/vectors/current/eebusreg/bb05/spec/evsecc.json",
           "blob_sha256": "f1a9f62f0df25abbd5243857621c3d1d0aeddb8cc0dec568232faf559f24f3f8",
           "projection": {
@@ -574,7 +1016,7 @@
         {
           "role": "specification",
           "repository": "docs-semantic",
-          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "revision": "a5a45390bcf6432ebeac68d9f5b62af8cc68a968",
           "path": "acceptance/vectors/current/eebusreg/bb05/spec/evcc.json",
           "blob_sha256": "9e611092596565209779506306b587352c251e1e6fb485e1b03c527eed304e8a",
           "projection": {
@@ -664,7 +1106,7 @@
         {
           "role": "specification",
           "repository": "docs-semantic",
-          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "revision": "a5a45390bcf6432ebeac68d9f5b62af8cc68a968",
           "path": "acceptance/vectors/current/eebusreg/bb05/spec/evcem.json",
           "blob_sha256": "40ed4cb7f4345ab79dc4d638432b4427d010a432753cdf0c0601a4201d4fcc22",
           "projection": {
@@ -732,7 +1174,7 @@
         {
           "role": "specification",
           "repository": "docs-semantic",
-          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "revision": "a5a45390bcf6432ebeac68d9f5b62af8cc68a968",
           "path": "acceptance/vectors/current/eebusreg/bb05/spec/evsoc.json",
           "blob_sha256": "22b29d554f6f5329e7d35ce7fe1277ac201e70c77a1fb4968e32ec58da1d92d2",
           "projection": {
@@ -809,7 +1251,7 @@
         {
           "role": "specification",
           "repository": "docs-semantic",
-          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "revision": "a5a45390bcf6432ebeac68d9f5b62af8cc68a968",
           "path": "acceptance/vectors/current/eebusreg/bb05/spec/vabd.json",
           "blob_sha256": "7c08415a7adbd0bd57bbd4af8254fe2f0b75f9efac0545f5d9c0828f0e8f6f81",
           "projection": {
@@ -912,7 +1354,7 @@
         {
           "role": "specification",
           "repository": "docs-semantic",
-          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "revision": "a5a45390bcf6432ebeac68d9f5b62af8cc68a968",
           "path": "acceptance/vectors/current/eebusreg/bb05/spec/vapd.json",
           "blob_sha256": "7f3561541ca8e8aeb24826f5d60023c243c37c48f274196e14a2112b0ce78ebc",
           "projection": {
@@ -1007,7 +1449,7 @@
         {
           "role": "specification",
           "repository": "docs-semantic",
-          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "revision": "a5a45390bcf6432ebeac68d9f5b62af8cc68a968",
           "path": "acceptance/vectors/current/eebusreg/bb05/spec/mob-021.json",
           "blob_sha256": "d64171a654aded2fde2f5d33c7a18107a63c8ae93452cc213b7eb3b459b129c6",
           "projection": {
@@ -1073,7 +1515,7 @@
         {
           "role": "specification",
           "repository": "docs-semantic",
-          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "revision": "a5a45390bcf6432ebeac68d9f5b62af8cc68a968",
           "path": "acceptance/vectors/current/eebusreg/bb05/spec/phase-obligation.json",
           "blob_sha256": "0f412ff0617a019af0715587f2522ea69c2a9b3060067df0cbc355bc8af527f3",
           "projection": {
@@ -1156,7 +1598,7 @@
         {
           "role": "specification",
           "repository": "docs-semantic",
-          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "revision": "a5a45390bcf6432ebeac68d9f5b62af8cc68a968",
           "path": "acceptance/vectors/current/eebusreg/bb05/spec/cevc-time-series.json",
           "blob_sha256": "417c2b49a54d7dd4908f1195cbb06ea951c33692c5ed8fa9c2ac477fff8ba6b9",
           "projection": {
@@ -1243,7 +1685,7 @@
         {
           "role": "specification",
           "repository": "docs-semantic",
-          "revision": "0c94f386eb6c6504f38b25efcdc99b9589594791",
+          "revision": "a5a45390bcf6432ebeac68d9f5b62af8cc68a968",
           "path": "acceptance/vectors/current/eebusreg/bb05/spec/cevc-tariff.json",
           "blob_sha256": "fa75867ad83fbe74cecf1192a21c67ddad95b67aeadc61de1edd0539387d1049",
           "projection": {
@@ -1294,6 +1736,131 @@
               "tariff": 1,
               "scope_type": "simpleIncentiveTable",
               "writeable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "cevc-selected-slot-inverse",
+      "kind": "specification",
+      "rows": [
+        {
+          "row": "eebus.remote.cevc.selected_slot_inverse",
+          "assertion": "cevc-selected-slot-inverse"
+        }
+      ],
+      "inputs": {
+        "raw": "{\"arguments\":{\"evse.coordination.curve.slots_present\":false,\"evse.coordination.key.series\":1,\"evse.coordination.key.series_slot\":2},\"operation\":\"evse.operation.change_vehicle_power_curve\"}",
+        "qualifiers": "",
+        "clock": "",
+        "state": "{\"address\":{\"driver_instance\":\"alpha\",\"entity\":[1],\"feature\":7,\"remote_device\":\"d:_n:cevc-peer\"},\"binding\":\"binding-1\",\"bound\":true,\"current_observed\":true,\"generation\":\"1\",\"qualified\":true,\"series\":[{\"end\":\"PT1H\",\"id\":1,\"slots\":[{\"duration\":\"PT15M\",\"id\":1,\"max_watts\":1000,\"value_watts\":40},{\"duration\":\"PT15M\",\"id\":2,\"max_watts\":500}],\"start\":\"PT0S\"}],\"writeable\":true}"
+      },
+      "selectors": {
+        "driver_instance": "alpha",
+        "remote_device": "d:_n:cevc-peer",
+        "entity": [
+          1
+        ],
+        "feature_type": "TimeSeries",
+        "function": "timeSeriesListData",
+        "description_key": "timeSeriesId",
+        "series": 1,
+        "slot": 2,
+        "series_type": "constraints",
+        "writeable": true,
+        "unit": "W",
+        "feature": 7,
+        "vehicle": "vehicle-1",
+        "role": "energy_guard",
+        "binding": "binding-1",
+        "generation": "1"
+      },
+      "references": [
+        {
+          "role": "specification",
+          "repository": "docs-semantic",
+          "revision": "a5a45390bcf6432ebeac68d9f5b62af8cc68a968",
+          "path": "acceptance/vectors/current/eebusreg/bb05/spec/cevc-selected-slot-inverse.json",
+          "blob_sha256": "20fafd03df9100db9e73c4ef00e5a5898ba0a64f57568bc943674d091349e434",
+          "projection": {
+            "fields": {
+              "inverse.write_count": "1",
+              "inverse.classifier": "write",
+              "inverse.destination": {
+                "driver_instance": "alpha",
+                "remote_device": "d:_n:cevc-peer",
+                "entity": [
+                  1
+                ],
+                "feature": 7
+              },
+              "inverse.function": "timeSeriesListData",
+              "inverse.delete": "true",
+              "inverse.partial_update": "false",
+              "inverse.selectors": {
+                "timeSeriesId": 1,
+                "timeSeriesSlotId": 2
+              },
+              "inverse.slot_element_marked": "true",
+              "readback.classifier": "read",
+              "readback.function": "timeSeriesListData",
+              "readback.destination": {
+                "driver_instance": "alpha",
+                "remote_device": "d:_n:cevc-peer",
+                "entity": [
+                  1
+                ],
+                "feature": 7
+              },
+              "readback.reply_source": {
+                "driver_instance": "alpha",
+                "remote_device": "d:_n:cevc-peer",
+                "entity": [
+                  1
+                ],
+                "feature": 7
+              },
+              "readback.fresh_after_inverse": "true",
+              "readback.complete_selected_series": "true",
+              "readback.binding": "binding-1",
+              "readback.generation": "1",
+              "readback.series": "1",
+              "readback.start": "PT0S",
+              "readback.end": "PT1H",
+              "readback.slots": [
+                {
+                  "duration": "PT15M",
+                  "id": 1,
+                  "max_watts": 1000,
+                  "value_watts": 40
+                }
+              ],
+              "readback.selected_slot_present": "false"
+            },
+            "inputs": {
+              "raw": "{\"arguments\":{\"evse.coordination.curve.slots_present\":false,\"evse.coordination.key.series\":1,\"evse.coordination.key.series_slot\":2},\"operation\":\"evse.operation.change_vehicle_power_curve\"}",
+              "state": "{\"address\":{\"driver_instance\":\"alpha\",\"entity\":[1],\"feature\":7,\"remote_device\":\"d:_n:cevc-peer\"},\"binding\":\"binding-1\",\"bound\":true,\"current_observed\":true,\"generation\":\"1\",\"qualified\":true,\"series\":[{\"end\":\"PT1H\",\"id\":1,\"slots\":[{\"duration\":\"PT15M\",\"id\":1,\"max_watts\":1000,\"value_watts\":40},{\"duration\":\"PT15M\",\"id\":2,\"max_watts\":500}],\"start\":\"PT0S\"}],\"writeable\":true}"
+            },
+            "selectors": {
+              "driver_instance": "alpha",
+              "remote_device": "d:_n:cevc-peer",
+              "entity": [
+                1
+              ],
+              "feature_type": "TimeSeries",
+              "function": "timeSeriesListData",
+              "description_key": "timeSeriesId",
+              "series": 1,
+              "slot": 2,
+              "series_type": "constraints",
+              "writeable": true,
+              "unit": "W",
+              "feature": 7,
+              "vehicle": "vehicle-1",
+              "role": "energy_guard",
+              "binding": "binding-1",
+              "generation": "1"
             }
           }
         }
