@@ -1,0 +1,9 @@
+{
+  "case": "vaillant-poller-full-site",
+  "field": "public_outputs.step.write_zone_time_program.0.mcp.System.Config.MaxRoomHumidity",
+  "old_present": true,
+  "old": "60",
+  "new": "55",
+  "source": "https://github.com/Project-Helianthus/helianthus-ebusreg/issues/580#issuecomment-7454112845",
+  "approval": "orchestrator, delegated decision of 2026-12-06"
+}

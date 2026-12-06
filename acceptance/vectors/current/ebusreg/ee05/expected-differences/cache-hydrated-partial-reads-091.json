@@ -1,0 +1,9 @@
+{
+  "case": "vaillant-poller-cache-hydrated-partial-reads",
+  "field": "public_outputs.step.refresh_fm5.0.mcp.BoilerStatus.State.FlowTemperatureC",
+  "old_present": true,
+  "old": "null",
+  "new": "40",
+  "source": "https://github.com/Project-Helianthus/helianthus-ebusreg/issues/580#issuecomment-7451240402 and helianthus-ebusreg #599",
+  "approval": "orchestrator, delegated decision of 2026-12-06"
+}
