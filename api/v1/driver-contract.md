@@ -118,8 +118,13 @@ expectation.
   `JitterRatio` of 0 becomes 0.2, a negative one becomes 0, and one above 0.5
   becomes 0.5. When `Persistent.Enabled`, its delays are normalized with the same
   initial and maximum rules; when it is not enabled they are left as given.
-- The `semreg/v1/driver` package defines optional failure reporting for start
-  errors and terminal failures.
+- Proposed optional failure reporting in `semreg/v1/driver` covers start errors
+  and terminal failures. The API and host behavior below are pending acceptance
+  in SemReg. The companion change places the types in
+  `semreg/v1/driver/failure.go` and the host logic in
+  `semreg/runtime/life/supervisor.go` and
+  `semreg/runtime/life/provider_failure.go`.
+  [SemReg pull request #306](https://github.com/Project-Helianthus/helianthus-semreg/pull/306/files)
 
   ```go
   type FailureClass string
