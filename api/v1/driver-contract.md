@@ -118,6 +118,74 @@ expectation.
   `JitterRatio` of 0 becomes 0.2, a negative one becomes 0, and one above 0.5
   becomes 0.5. When `Persistent.Enabled`, its delays are normalized with the same
   initial and maximum rules; when it is not enabled they are left as given.
+- Proposed optional failure reporting in `semreg/v1/driver` covers start errors
+  and terminal failures. The API and host behavior below are pending acceptance
+  in SemReg. The companion change places the types in
+  `semreg/v1/driver/failure.go` and the host logic in
+  `semreg/runtime/life/supervisor.go` and
+  `semreg/runtime/life/provider_failure.go`.
+  [SemReg pull request #306](https://github.com/Project-Helianthus/helianthus-semreg/pull/306/files)
+
+  ```go
+  type FailureClass string
+
+  const (
+      FailureDialFailed      FailureClass = "DIAL_FAILED"
+      FailureTimeout         FailureClass = "TIMEOUT"
+      FailureTransportClosed FailureClass = "TRANSPORT_CLOSED"
+      FailureOther           FailureClass = "OTHER"
+  )
+
+  type FailureDetail struct {
+      Class FailureClass
+      Cause string
+  }
+
+  type RejectedConfiguration interface {
+      ConfigRejected() bool
+  }
+
+  type DetailedFailure interface {
+      FailureDetail() FailureDetail
+  }
+
+  type TerminalFailureDetailSource interface {
+      TerminalFailureDetail() FailureDetail
+  }
+  ```
+
+  `FailureClass.Valid()` reports membership in the closed set above.
+  Drivers supply `Cause` as short display text and omit sensitive information.
+
+  The host uses `errors.As` on the error returned by `Instance.Start` to find
+  `RejectedConfiguration` and `DetailedFailure`, including through wrapping.
+  If `ConfigRejected()` returns true, the host reports `CONFIG_INVALID` and
+  skips retry. When the host schedules a retry for a start error that supplies
+  `DetailedFailure`, it includes the `Class` and `Cause` from `FailureDetail()`
+  in the instance's retry status. If the error chain also supplies the host's
+  existing lifecycle failure detail, that detail takes precedence. The
+  existing retry rules determine eligibility.
+
+  After a successful start, an admitted `Instance` that implements
+  `TerminalFailureSource` signals a terminal failure by closing its
+  `TerminalFailure()` channel. If the plan has a positive retry budget or enables
+  persistent retry, the host looks for `TerminalFailureDetailSource` on that
+  instance after the channel closes and calls `TerminalFailureDetail()` once
+  if available. The driver makes the detail available before closing the channel
+  and returns it promptly. The host attaches the detail to the retryable
+  `DEPENDENCY_UNAVAILABLE` failure and carries it into the retry status, whose
+  reason is `RETRY_SCHEDULED`. With neither retry option, the host reports
+  `PROVIDER_UNAVAILABLE` without reading the detail.
+
+  A detail with empty `Class` and `Cause` stays empty. For any other detail,
+  the host reports a class outside the closed set as `OTHER`, including an
+  empty class paired with a cause. Before showing the cause in a view, the
+  host redacts addresses and bounds the text to 160 printable ASCII characters
+  on one line.
+
+  All three interfaces are optional. A driver that implements none of them
+  behaves as before. `Plan`, `Construct`, `Start`, `Stop`, `FenceWithdrawal`,
+  `RetryPolicy`, and the terminal failure channel are unchanged.
 - The embedding application can set `StartupBudget` on `OpenHost` to extend
   the deadline for new START and RESTART work. A driver may need additional time
   to finish its first native acquisition at the protocol's own cadence.
