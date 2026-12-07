@@ -6,6 +6,10 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- The [driver contract](api/v1/driver-contract.md#2-composition) defines optional
+  reporting for rejected configuration and for the class and sanitized cause
+  of retryable start and terminal failures.
+
 - Correct the [graph acceptance vectors](api/v1/graph-acceptance-vectors.json)
   for storage coupling, traversal, lens retrieval, sums, and projection.
   Keep the storage-coupling keys and evidence while using the operator origin
