@@ -933,12 +933,21 @@ retained member reads.
 
 For 0.7, the existing bus messages, periodicity and identification evidence
 fields keep their public `limit: Int` argument and selection behavior. The
-driver owns selection, ordering and returned metadata. The retained count in
-the Gateway parity cases stays unchanged across limits. Identification evidence
-selects records by sequence before ordering the selected records by address.
-That rule belongs to the field's driver projection. The GraphQL type describes
-only the shape. Existing MCP tool signatures are unaffected by this addition.
-[Gateway GraphQL parity fixture](https://github.com/Project-Helianthus/helianthus-gateway/blob/main/cmd/gateway/bus_graphql_parity_test.go)
+driver owns selection, ordering and returned metadata. The GraphQL type
+describes only the shape. Existing MCP tool signatures are unaffected by this
+addition.
+
+The v1 parity baseline preserves the retained count across limits in all three
+fields. For identification evidence, the driver selects by sequence before
+ordering the selected records by address. [Contract issue #444](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/444)
+
+The synthetic example below has three retained records in address order `10`,
+`20`, `30` and sequence selection order `30`, `10`, `20`.
+
+| `limit` | Returned addresses, in order | Retained count |
+| --- | --- | --- |
+| `1` | `30` | `3` |
+| `2` | `10`, `30` | `3` |
 
 A named eBUS resolver in Gateway would duplicate that ordering in a consumer.
 Passing arguments to the live reader would change the plain member contract in
@@ -952,10 +961,10 @@ and the Gateway retained view binding. Companion projection tests should cover
 absent, null, zero, signed bounds, invalid inputs, repeated invocations with
 different inputs, and unavailable and pinned reads. A retained read before and
 after projection should agree, including its identity, generation and status.
-Keep the Gateway parity fixture as the public behavior check for selected items,
-their order and retained counts. A changed count, a second invocation affected
-by the first, or a pinned read that sees newer state would violate this
-contract. [Contract issue #444](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/444)
+Use the [Gateway GraphQL parity fixture](https://github.com/Project-Helianthus/helianthus-gateway/blob/main/cmd/gateway/bus_graphql_parity_test.go)
+to check selected items, their order and retained counts against the v1 baseline.
+A changed count, a second invocation affected by the first, or a pinned read
+that sees newer state would violate this contract.
 
 ## 9. Host hooks
 
