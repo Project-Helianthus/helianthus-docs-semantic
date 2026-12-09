@@ -892,6 +892,80 @@ requires.
   GraphQL surface is deleted after Home Assistant is re-pointed to the driver's
   namespace, with no alias. [item 30; rule 15; D16; R3-117; item 56; R3-118]
 
+### 8.1 Typed inputs for retained view fields
+
+This proposed v1 addition is a 0.7 parity prerequisite while the corresponding
+retained Gateway fields are available. The [ZS58 parity slice](https://github.com/Project-Helianthus/helianthus-ebusreg/issues/662)
+records the gap between the public field arguments and the parameterless
+retained member reads.
+
+- A retained view field can declare optional named inputs and bind a pure
+  projection supplied by the owning driver instance. The declaration pairs
+  unique input names and types with a projection on the field's existing
+  member. The initial input type is an optional signed 32-bit integer, which
+  maps to nullable GraphQL `Int`. The host exposes the declared inputs through
+  its generic view binding and validates them before invoking the projection.
+- Omission and explicit null both reach the projection as absent. A supplied
+  value must be an integer in the inclusive range `-2147483648` to
+  `2147483647`. Zero and negative integers in range are present values. Reject
+  undeclared or repeated arguments, wrong types and out-of-range values through
+  the surface's argument error path, without truncation, clamping or fallback
+  to absence. The driver owns the default selection for absence and the
+  meaning of each valid signed value.
+- Resolve the same member with the ordinary read authority, instance and
+  generation. A pinned read uses the binding and retained value of its cut
+  under the ordinary cut rules, including failures for unavailable cuts. The
+  projection receives only the detached retained payload and the validated
+  inputs for this invocation. Its result conforms to the field's output schema.
+  The response carries the detached view payload with the original member
+  identity, generation, timestamp, provenance and read status.
+  A partial or last-known-good payload can be projected if the ordinary read
+  would return it, with its status intact. If that read supplies no usable
+  payload, preserve its unavailable result and skip the projection.
+- For a given binding, payload and typed inputs, the projection gives the
+  same result. Separate invocations, including aliases of one field in the
+  same request, each receive their own inputs and cannot affect each other's
+  results. The projection leaves the retained value and other reads intact.
+  It introduces no command, transport call, mutable cache entry, new member
+  identity or read of live instance state. Plain member reads and views with
+  no declared inputs keep their existing behavior and output. A field without
+  inputs rejects supplied arguments as undeclared.
+
+For 0.7, the existing bus messages, periodicity and identification evidence
+fields keep their public `limit: Int` argument and selection behavior. The
+driver owns selection, ordering and returned metadata. The GraphQL type
+describes only the shape. Existing MCP tool signatures are unaffected by this
+addition.
+
+The v1 parity baseline preserves the retained count across limits in all three
+fields. For identification evidence, the driver selects by sequence before
+ordering the selected records by address. [Contract issue #444](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/444)
+
+The synthetic example below has three retained records in address order `10`,
+`20`, `30` and sequence selection order `30`, `10`, `20`.
+
+| `limit` | Returned addresses, in order | Retained count |
+| --- | --- | --- |
+| `1` | `30` | `3` |
+| `2` | `10`, `30` | `3` |
+
+A named eBUS resolver in Gateway would duplicate that ordering in a consumer.
+Passing arguments to the live reader would change the plain member contract in
+section 7 and let a request bypass the retained value of a pinned read. The
+instance-bound projection keeps selection with the driver and lets Gateway use
+the same binding mechanism for each field.
+
+The paired implementation belongs in the
+[SemReg driver package](https://github.com/Project-Helianthus/helianthus-semreg/tree/main/semreg/v1/driver)
+and the Gateway retained view binding. Companion projection tests should cover
+absent, null, zero, signed bounds, invalid inputs, repeated invocations with
+different inputs, and unavailable and pinned reads. A retained read before and
+after projection should agree, including its identity, generation and status.
+Use the [Gateway GraphQL parity fixture](https://github.com/Project-Helianthus/helianthus-gateway/blob/main/cmd/gateway/bus_graphql_parity_test.go)
+to check selected items, their order and retained counts against the v1 baseline.
+A changed count, a second invocation affected by the first, or a pinned read
+that sees newer state would violate this contract.
+
 ## 9. Host hooks
 
 - The host exposes the hooks a driver needs for mandatory protocol procedures
