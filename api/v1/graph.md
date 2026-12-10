@@ -1112,6 +1112,13 @@ These rules decide where a quantity goes. They place no specific quantity.
   reference. Seed entries whose pack keeps the native convention carry
   `native_convention` instead. A gate converts a native sign convention with
   evidence or withholds the value; a sign is never inferred from values.
+  At a grid boundary, a passive read may normalize a native-convention
+  observation using the [infrastructure pack's scope and orientation
+  contract](packs/infrastructure-v1.md#grid-connection-measurement-scope-and-passive-orientation).
+  The catalog entry and stored fact retain their native convention.
+  A `measures` relation can establish placement with matching scope evidence.
+  Orientation needs its own evidence at the same point. An equipment supply
+  edge covers flow to its downstream endpoint.
   Check: CAT-7 and gate validators.
 - **EN-5 Aggregates.** An aggregate's subject is the resource whose scope it
   covers (a system, a site, a group); its coverage is that resource's `groups`

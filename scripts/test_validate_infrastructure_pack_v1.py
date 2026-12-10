@@ -277,10 +277,100 @@ class TestGridMembersStayDistinct:
         print("grid_members: PASS")
 
 
+def passive_grid_read(case):
+    """Evaluate the passive projection vectors, after native decoding and graph admission."""
+    point = case["point"]
+    quantity = point["quantity"]
+    if any(not value for key, value in point.items() if key not in {"meter", "phase"}):
+        return None
+    if quantity.startswith("phase_") != (point["phase"] is not None):
+        return None
+
+    expected_scope = (point["grid_connection"], point["phase"])
+    scopes = {
+        (scope["grid_connection"], scope["phase"]) for scope in case["scopes"] if scope["current"]
+    }
+    if scopes != {expected_scope}:
+        return None
+
+    meter = point["meter"]
+    meter_boundaries = {
+        relation["grid_connection"]
+        for relation in case["meter_relations"]
+        if relation["current"] and relation["meter"] == meter
+    }
+    if meter is not None and meter_boundaries != {point["grid_connection"]}:
+        return None
+
+    value = case["value"]
+    if value is None or case["sample_status"] != "valid_current":
+        return None
+    if quantity in {"phase_voltage", "import_active_power", "export_active_power"}:
+        return value
+
+    orientations = {
+        witness["positive"] for witness in case["orientations"]
+        if witness["current"] and witness["point"] == point
+    }
+    if not case["signed_sample"] or orientations not in ({"import"}, {"export"}):
+        return None
+    if orientations == {"import"}:
+        return value
+    return {**value, "coefficient": str(-int(value["coefficient"]))}
+
+
+def check_grid_measurement_vectors(document):
+    vectors = document["grid_measurement_vectors"]
+    baseline = vectors["baseline"]
+    for vector in vectors["cases"] + vectors["mixed_connection"]:
+        candidate = copy.deepcopy(baseline)
+        for path, replacement in vector["changes"].items():
+            parent, key = validator.resolve(candidate, path)
+            parent[key] = replacement
+        original = copy.deepcopy(candidate)
+        actual = passive_grid_read(candidate)
+        if actual != vector["expect"] or candidate != original:
+            raise AssertionError(f"{vector['id']}: got {actual!r} or changed native evidence")
+
+    # Each mutation catches a comparison that ignores that part of the point.
+    # Source descriptor resolution supplies the versioned profile for source + epoch.
+    wrong_point = {
+        "grid_connection": "grid-b",          # another boundary
+        "phase": "phase-b",                   # another scope within the boundary
+        "meter": "meter-b",                   # another reporting device
+        "source_id": "source-b",              # another native source
+        "source_epoch_id": "epoch-b",         # another source incarnation
+        "binding_id": "binding-b",            # another native binding
+        "driver_generation": 2,               # another driver generation
+        "channel": "another-power-channel",   # another channel of the same quantity
+        "quantity": "phase_power",            # another quantity on the same channel
+    }
+    if wrong_point.keys() != baseline["point"].keys():
+        raise AssertionError("each point selector must have an independent control")
+    for selector, replacement in wrong_point.items():
+        candidate = copy.deepcopy(baseline)
+        candidate["orientations"][0]["point"][selector] = replacement
+        if passive_grid_read(candidate) is not None:
+            raise AssertionError(f"orientation accepted with mismatched {selector}")
+
+    # These controls catch selecting the first convention or accepting any meter at the boundary.
+    candidate = copy.deepcopy(baseline)
+    candidate["orientations"].append({**candidate["orientations"][0], "positive": "export"})
+    if passive_grid_read(candidate) is not None:
+        raise AssertionError("conflicting orientations accepted")
+    candidate = copy.deepcopy(baseline)
+    candidate["meter_relations"][0]["meter"] = "meter-b"
+    if passive_grid_read(candidate) is not None:
+        raise AssertionError("another meter's association accepted")
+    vector_count = len(vectors["cases"]) + len(vectors["mixed_connection"])
+    print(f"grid_measurement_scope_and_orientation: PASS ({vector_count} vectors, {len(wrong_point) + 2} controls)")
+
+
 def main():
     document = validator.load_document(validator.VECTORS)
     TestGridMembersStayDistinct(document)
     validator.validate_document(document)
+    check_grid_measurement_vectors(document)
     validator.less({"coefficient": "9007199254740992", "exponent10": -18}, {"coefficient": "9007199254740993", "exponent10": -18}) or (_ for _ in ()).throw(AssertionError("exact Decimal comparison"))
     print("baseline_exact_chain: PASS")
     print("close_decimal_interval: PASS")
