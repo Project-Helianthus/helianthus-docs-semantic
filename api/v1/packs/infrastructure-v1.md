@@ -121,6 +121,113 @@ kernel quality, availability, and conflict records. They are not symbols. Native
 values which mix import/export, phases, topology, aggregation, state, or units
 remain native evidence until a separately qualified mapping accounts for loss.
 
+## Grid-connection measurement scope and passive orientation
+
+This section owns the v1 semantic prerequisite for a passive grid-boundary
+read. It uses the subject, direction and meter-role rules in
+[graph v1](../graph.md#12-power-and-energy-the-subject-rule).
+
+### Identifying the measurement point
+
+For each supplied quantity, the mapping MUST resolve a single
+`resource.grid_connection` to the actual measured boundary. The evidence
+MUST identify the native measurement channel and quantity in the exact source
+profile and version, and bind the observation through its current source,
+epoch, native binding and unfenced driver generation. The channel includes
+the native measurement position within that binding. Lineage and channel
+evidence distinguish multiple measurements on one connection and multiple
+channels on one meter. For phase quantities the mapping MUST also resolve the
+native phase selector to one `resource.phase` at that same boundary. A phase
+label, an array index or a graph relation to a circuit elsewhere on the site
+does not establish this attribution on its own. Use existing resource
+identity, relation instances, source lineage and evidence references for
+these joins.
+
+A current, qualified `infrastructure.relation.grid_connection_meter`
+instance can supply the boundary association when the native channel's
+evidence places its quantity at the configured measuring point. Use the exact
+relation definition and its grid connection and reporting meter endpoints.
+The relation is one-to-many. The mapping MUST resolve which meter and channel
+supply the requested point independently of how many meters are configured.
+A direct native boundary measurement can
+supply the association through its own qualified scope evidence. Where the
+exact association is missing or multiple candidates remain for a requested
+point, withhold that read. A downstream `relation.electrical_supply` edge to
+one appliance describes that edge's flow and supplies no whole-boundary
+association or orientation.
+
+| Quantity at the evidenced point | Existing semantic operand |
+| --- | --- |
+| Active power across the whole boundary | `infrastructure.power.pcc` on the grid connection, with native sign. A site or plant total qualifies only when its source contract identifies that exact boundary. |
+| Active power for one boundary phase | `infrastructure.ac.active_power` on the resolved phase, with native sign. |
+| Signed current for one boundary phase | The exact signed phase-current observation in native evidence. `infrastructure.ac.current` is a non-negative phase magnitude. |
+| Voltage for one boundary phase | `infrastructure.ac.voltage` on the resolved phase, independent of flow direction. |
+
+### Qualifying the passive read
+
+The passive sign reference is flow from the external grid into the premises
+across the same boundary. Import (consumption) is positive and export
+(production) is negative. The native registry MUST provide current,
+unambiguous evidence of what a positive reading means for the exact native
+quantity, channel, boundary and phase, where applicable. A documented native
+convention may apply to multiple channels only within its explicit scope.
+The observation, scope, association and orientation MUST agree in a current
+coherent view. A superseded configuration or mapping revision cannot qualify a
+read.
+With a positive-import source, preserve the signed value in the passive read.
+With a positive-export source, negate it exactly. First apply the exact
+source-backed conversion to the canonical unit and retain the original value,
+unit and lineage. A qualified measured zero produces zero under either
+orientation. Zero, like any signed value, requires the full evidence.
+
+| Evidence at read time | Passive read |
+| --- | --- |
+| Boundary, channel or required phase missing, ambiguous or stale | Withhold each affected quantity, including voltage when its placement is unresolved. |
+| Scoped signed sample present and orientation missing, ambiguous, unknown or stale | Withhold the affected normalized power or signed phase current. Independently qualified voltage can remain available. |
+| Sample unavailable, stale or invalid under its native validity rule | Withhold that quantity, even when scope and sign are established. |
+| Multiple measurements share a connection | Read each independently at its evidenced scope. Site power does not establish a phase sign. A power reading does not provide signed current. |
+
+The normalized result is a projection for the passive read. The underlying
+direct facts keep their native convention under CAT-7 and EN-4. Direction-separated
+import/export power and energy counters keep their own meaning and continuity
+rules. They are neither normalized again nor substituted for a signed sample.
+The read does not choose or sum meters, combine totals with phases, infer
+polarity from a number, or fill a gap with zero. Withholding preserves native
+evidence and permitted last-known-good state with its recorded quality. Other
+supplied valid quantities may still be read. Stale or conflicting evidence
+cannot refresh a current result.
+
+### Native mapping obligations
+
+The native registry owns the exact profile, version, resource and channel
+selectors, measured scope, phase mapping, sign convention, and sample validity
+rules. This section is the semantic owner path for the passive eeBUS consumer.
+[helianthus-eebusreg#214](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/214)
+
+MGCP V1.0.0 §2.6.1
+(MGCP-001 and MGCP-002) defines the signed active-power and phase-current wire
+convention and leaves voltage independent of direction. §2.6.2 governs native
+validity. Native binding, validity and wire behavior remain with the eeBUS
+owners.
+
+- The Huawei S-Dongle plant grid-power comparison verifies positive-import
+  polarity and directional outputs for its documented gateway path. It provides
+  a power operand when boundary placement qualifies for that path. Current
+  sign and other channels require separate evidence.
+  [Registry comparison #593](https://github.com/Project-Helianthus/helianthus-modbusreg/issues/593)
+- The Huawei EMMA site comparison derives direction from a qualified
+  paired-counter interval and retains native signed power. Simultaneous
+  advances or unchanged counters give no direction. The older logger and
+  built-in-meter paths retain unknown polarity. The interval result does not
+  establish a general positive convention or a current convention.
+  [Registry comparison #498](https://github.com/Project-Helianthus/helianthus-modbusreg/issues/498)
+
+The release comparisons are source-specific evidence. Qualification of
+additional native channels is open until their owners provide the joins
+above. A mismatch in source, scope, phase, or sign evidence disqualifies that
+projection. The contract adds no field, relation definition, sign-reference
+representation or runtime API.
+
 ## Capability and operation boundary
 
 The catalog supplies read capabilities for the site, grid connection, feeder,
