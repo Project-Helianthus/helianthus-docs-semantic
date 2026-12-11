@@ -759,6 +759,9 @@ requires.
   call it at its own rate. A driver whose value needs a device exchange obtains
   it in its own schedule and registers a reader of the value it holds.
   [approved runtime design 3; item 6]
+
+  The optional [retained observation port](#82-retained-native-observations)
+  supplies metadata alongside that retained value.
 - A driver opens a `driver.PublicationTransaction` through
   `Session.Publisher().Begin(ctx)`. To publish the source and candidate together
   as in section 5, it uses `DeclareSource(driver.Source) error` for the
@@ -965,6 +968,126 @@ Use the [Gateway GraphQL parity fixture](https://github.com/Project-Helianthus/h
 to check selected items, their order and retained counts against the v1 baseline.
 A changed count, a second invocation affected by the first, or a pinned read
 that sees newer state would violate this contract.
+
+### 8.2 Retained native observations
+
+This proposed v1 addition exposes the tree's retained observation on the
+public driver port. SemReg implementation and driver adoption are pending.
+
+```go
+type NativeObservation struct {
+    Encoded      []byte
+    Raw          []byte
+    Verification string
+    ReceivedAt   *v1.TimePoint
+    Freshness    v1.Freshness
+    Age          *v1.Uint64
+    Revision     *v1.Uint64
+    Derived      bool
+    Name         string
+    Absent       bool
+}
+
+type ObservedReader func(context.Context) (NativeObservation, error)
+
+type ObservedNativeRegistry interface {
+    NativeRegistry
+    ObserveMember(NodeRef, MemberSpec, ObservedReader) error
+}
+```
+
+These types belong in `semreg/v1/driver`. A driver that supplies full
+observations obtains `ObservedNativeRegistry` from `Session.Native()` by
+interface assertion and calls `ObserveMember` on its own registered node.
+The host implements the port on the same instance and generation binding.
+The tree can alias its observation and reader types to the public types and
+retain one registration and read path. `NativeRegistry` and
+`ReadMember(NodeRef, MemberSpec, NativeReader) error` remain available to
+existing registries and scalar readers. `ReadMember` adapts its bytes to
+`Encoded` and leaves metadata unset. A host without the optional port can
+still serve scalar readers. Full observations are unavailable on that host.
+[helianthus-semreg:semreg/v1/driver/namespace.go;
+helianthus-semreg:semreg/runtime/tree/registry.go]
+
+The callback returns one coherent, detached snapshot of the value already held.
+Capture and tree reads may call it at the consumer's rate. Acquisition stays on
+the driver's schedule and the callback performs no transport I/O or scheduling.
+
+| Field | Contract |
+| --- | --- |
+| `Encoded` | Retained payload in the member's declared schema and units. A measured zero is an encoded value. |
+| `Raw` | Optional native bytes for the same observation, preserved alongside the encoding. |
+| `Verification` | The observation's verification level, when supplied. |
+| `ReceivedAt` | Optional time of receipt of the held observation, with the original clock and uncertainty in `v1.TimePoint`. |
+| `Freshness` | The driver's retained freshness state, using `v1.Freshness` (`fresh`, `stale`, `expired`, `unknown`). An unset state supplies no freshness evidence. |
+| `Age` | Optional elapsed time since receipt of that observation, in nanoseconds. A pointer to zero is a known age of zero. |
+| `Revision` | Optional driver snapshot revision. The tree pins a successful observation with a supplied revision at capture. |
+| `Derived` | Marks an observation produced by derivation. |
+| `Name` | Optional native name of a value whose interpretation is undefined. |
+| `Absent` | Explicitly reports that the member holds no observation. Return it with a nil error and no payload, receipt time or held age. |
+
+For a held observation, supply its receipt time or its held age when known.
+If both are supplied, they describe the same receipt. Preserve the receipt
+and freshness of each held value across partial updates, including when a
+sibling fails to update. Capture, read and scrape time do not replace receipt
+time or refresh the value. Leave unknown timing unset. A consumer using
+receipt time to compute age needs a comparable clock. Age captured with a
+pinned observation describes that capture.
+
+The composed host uses `TreeCut.List` or `Describe` for the native attribute
+reference and its declaration, and `TreeCut.Read` for the value on that
+binding. The member descriptor keeps the schema and units. At capture the
+tree detaches the observation, copying both byte slices and the pointed-to
+receipt time, age and revision. It also detaches the result it hands to the
+caller. Reads without a pinned observation use the existing live read and
+change rules. A stale or expired observation returns `stale` with its metadata
+and suppresses both payloads. An absent observation returns `absent`. A live
+reader error or a withdrawn or replaced registration returns `unavailable`
+with instance state. An unknown member remains `dangling_reference`. Both
+registration forms validate the same declaration and use the same native key,
+duplicate checks, instance scope and generation fence. An older cut cannot
+read a successor's registration. GraphQL and MCP use the same tree keys.
+[helianthus-semreg:semreg/runtime/tree/tree.go;
+helianthus-semreg:semreg/runtime/tree/detach_test.go]
+
+For native publication the driver binds the member to the owning native
+contract's declared point. Use the existing node descriptor's `Contract` and
+`NodeKind` (from `NodeSpec.Contract` and `NodeSpec.Kind`) with the member's local
+ID and schema to resolve the point declaration. The device class comes from
+that declaration. Use `NodeKind` as the class only where the native contract
+declares that correspondence. The declaration supplies the canonical point
+name and defines whether an instance index applies. When it applies, take the
+index from the member's native binding under that declaration. Withhold an
+ambiguous or unresolved declaration from the scrape.
+
+The composed consumer uses the full scoped attribute reference as the opaque
+native identity for label ownership. The driver registers distinct native
+identities at distinct references, including when the published locators are
+identical, and keeps that binding stable for the scrape target's lifetime.
+The reference includes the instance and node path as well as the namespace
+and member ID. Keep the reference and native selectors out of labels. Labels
+use only the fields allowed by the native scrape contract, including the
+stable instance component from the namespace registration. Raw evidence,
+private identifiers and semantic subject links stay out of labels. Apply the
+existing lifetime collision rule and point eligibility, SI conversion,
+freshness and age rules for publication. Publication of a value needs explicit
+`fresh` evidence from the observation. `current` and `live_only` describe the
+tree read and supply no freshness evidence by themselves.
+[Native point coverage](https://github.com/Project-Helianthus/helianthus-docs-ebus/blob/main/deployment/prometheus-semantic-coverage.md#native-point-coverage)
+
+These synthetic examples use one otherwise eligible numeric member. The first
+two reads show the same held sample at different ages.
+
+| Callback result | Generic tree read | Native scrape |
+| --- | --- | --- |
+| `Encoded` holds `0`, `Freshness` is `fresh`, and `Age` is 2,000,000,000 ns. | Returns encoded zero and the supplied metadata. | Value zero and age 2 s. |
+| The held encoding is still `0`, `Freshness` is `stale`, and `Age` is 90,000,000,000 ns. | Returns `stale` and the supplied metadata. | Age 90 s only. |
+| `Absent` is true and payloads and timing are unset. | Returns `absent`. | Omits both value and age. |
+
+A scalar reader returning the same encoding still serves that encoding. It
+supplies no freshness or timing evidence for the native scrape. A stale value
+sample, a fabricated age for an absent member, or a label reused for another
+native identity violates this contract.
 
 ## 9. Host hooks
 

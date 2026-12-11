@@ -41,7 +41,8 @@ clause, and extending it with a wait for the next device sample reverses it.
 A fixture that matches this map does not pass once those sentences are removed.
 Behaviour rules that have an executable form (retry normalization, path-node
 allocation, composition evidence, the kernel Quality promotion wording) are
-recomputed here as well.
+recomputed here as well. The retained-observation examples exercise a
+synthetic capture and read and require the corresponding driver-contract rules.
 """
 from __future__ import annotations
 
@@ -324,6 +325,45 @@ EXPECTED = {
             "retained": "driver's retained value with its time",
             "bus_request": "starts, schedules or sends none",
             "reader_calls": "each capture and each read through a cut, independent of the driver's own acquisition"},
+        "C-NATIVE-OBSERVATION-PINNED": {
+            "outcome": "the pinned read keeps the captured zero and receive metadata across driver and caller edits",
+            "status": "current",
+            "observation": {
+                "encoded": [48],
+                "raw": [0],
+                "verification": "observed",
+                "received_at": {"unix_nanoseconds": "100", "clock_id": "clock.synthetic", "uncertainty_ns": "3"},
+                "freshness": "fresh",
+                "age_ns": "0",
+                "revision": "7",
+                "derived": False,
+                "name": "synthetic-native-point",
+            },
+            "reread_matches": True,
+        },
+        "C-NATIVE-OBSERVATION-STALE": {
+            "outcome": "stale suppresses both payloads while retaining metadata",
+            "status": "stale",
+            "observation": {
+                "verification": "observed", "freshness": "stale", "age_ns": "90000000000",
+                "revision": "7", "derived": True,
+            },
+        },
+        "C-NATIVE-OBSERVATION-EXPIRED": {
+            "outcome": "expired reports stale while retaining expired freshness and suppressing both payloads",
+            "status": "stale",
+            "observation": {"freshness": "expired", "age_ns": "180000000000", "revision": "7"},
+        },
+        "C-NATIVE-OBSERVATION-ABSENT": {
+            "outcome": "explicit absence returns absent with no payload or timing",
+            "status": "absent",
+            "observation": {"absent": True},
+        },
+        "C-NATIVE-OBSERVATION-REPLACED": {
+            "outcome": "an older cut cannot read a successor at the same native key",
+            "status": "unavailable",
+            "instance_state": "replaced",
+        },
     },
     "namespaces.json": {
         "N-CUT": {
@@ -591,8 +631,47 @@ def release_errors(structure):
     return errors
 
 
+def edit_observation(observation, edits):
+    """Change the synthetic byte slices and receipt in place to expose aliasing."""
+    for field in ("encoded", "raw"):
+        observation[field][:] = edits[field]
+    observation["received_at"].update(edits["received_at"])
+    observation.update(age_ns=edits["age_ns"], revision=edits["revision"])
+
+
+def retained_observation_result(scenario):
+    """Evaluate one synthetic capture and read of the same native key."""
+    held = copy.deepcopy(scenario["at_capture"])
+    pinned = copy.deepcopy(held) if held.get("revision") is not None else None
+    registration = scenario.get("registration_at_read")
+    if registration is not None:
+        if registration["generation"] != scenario["generation_at_capture"]:
+            return {"status": "unavailable", "instance_state": registration["instance_state"]}
+        held = registration["observation"]
+    if "driver_update" in scenario:
+        edit_observation(held, scenario["driver_update"])
+
+    def read():
+        observation = copy.deepcopy(pinned if pinned is not None else held)
+        status = "current" if pinned is not None else "live_only"
+        if observation.get("absent"):
+            status = "absent"
+        elif observation.get("freshness") in ("stale", "expired"):
+            status = "stale"
+            observation.pop("encoded", None)
+            observation.pop("raw", None)
+        return {"status": status, "observation": observation}
+
+    first = read()
+    if "caller_edit" not in scenario:
+        return first
+    before_edit = copy.deepcopy(first)
+    edit_observation(first["observation"], scenario["caller_edit"])
+    return dict(before_edit, reread_matches=read() == before_edit)
+
+
 def executable_errors(files):
-    """Recompute the retry, allocation, composition and release outcomes."""
+    """Recompute outcomes from the synthetic inputs."""
     errors = []
     expected = {k: v for table in EXPECTED.values() for k, v in table.items()}
     errors += allocation_errors(expected) + composition_errors(expected)
@@ -602,6 +681,16 @@ def executable_errors(files):
         if vector.get("id", "").startswith("K-RETRY-"):
             if normalize_retry(vector.get("input", {})) != vector["expected"]["normalized"]:
                 errors.append(f"{vector['id']}: normalization differs from the donor rules")
+    for vector in files.get("consumers.json", []):
+        if vector["id"].startswith("C-NATIVE-OBSERVATION-"):
+            result = {key: value for key, value in vector["expected"].items() if key != "outcome"}
+            try:
+                actual = retained_observation_result(vector["input"])
+            except (KeyError, TypeError) as error:
+                errors.append(f"{vector['id']}: invalid synthetic observation input: {error}")
+                continue
+            if actual != result:
+                errors.append(f"{vector['id']}: synthetic read differs from the expected outcome")
     return errors
 
 
@@ -710,6 +799,37 @@ def strip_fenced_blocks(text):
         if index < len(lines):
             index += 1
     return "\n".join(kept)
+
+
+RETAINED_OBSERVATION_HEADING = "### 8.2 Retained native observations"
+RETAINED_OBSERVATION_RULES = {
+    "measured zero": "A measured zero is an encoded value.",
+    "known zero age": "A pointer to zero is a known age of zero.",
+    "revision pin": "The tree pins a successful observation with a supplied revision at capture.",
+    "receipt metadata": "Optional time of receipt of the held observation, with the original clock and uncertainty",
+    "captured age": "Age captured with a pinned observation describes that capture.",
+    "capture detachment": "At capture the tree detaches the observation, copying both byte slices and the pointed-to "
+                          "receipt time, age and revision.",
+    "read detachment": "It also detaches the result it hands to the caller.",
+    "stale payload suppression": "A stale or expired observation returns `stale` with its metadata and suppresses "
+                                 "both payloads.",
+    "absent input": "Return it with a nil error and no payload, receipt time or held age.",
+    "absent read": "An absent observation returns `absent`.",
+    "replaced registration": "A live reader error or a withdrawn or replaced registration returns `unavailable` "
+                             "with instance state.",
+    "generation fence": "An older cut cannot read a successor's registration.",
+}
+
+
+def retained_observation_errors(text):
+    """Check the rules in the visible retained-observation section."""
+    visible = strip_fenced_blocks(strip_html_comments(text))
+    _, heading, tail = visible.partition(f"\n{RETAINED_OBSERVATION_HEADING}\n")
+    if not heading:
+        return ["driver contract retained-observation section missing"]
+    rules = " ".join(tail.partition("\n## ")[0].split())
+    return [f"driver contract retained-observation rule missing: {name}"
+            for name, clause in RETAINED_OBSERVATION_RULES.items() if clause not in rules]
 
 
 def _fence_open(line):
@@ -1551,6 +1671,7 @@ def run(directory, kernel_text, page_text, contract_text):
         errors += executable_errors(files)
     errors += kernel_errors(kernel_text)
     errors += native_reader_errors(contract_text)
+    errors += retained_observation_errors(contract_text)
     errors += [f"Family page: {e}" for e in family.check(page_text)]
     return errors
 
@@ -2158,6 +2279,64 @@ def test_reader_rules_inside_indented_code_block_fail_checker():
     continued = contract[:start] + "\n      " + contract[start:]
     assert native_reader_errors(continued) == []
     assert native_reader_mutation_escapes(contract) == []
+
+
+def test_retained_observation_contract_rejects_missing_or_reversed_rules():
+    contract = (ROOT / "api/v1/driver-contract.md").read_text(encoding="utf-8")
+    kernel_text = (ROOT / "api/v1/kernel.md").read_text(encoding="utf-8")
+    page_text = (ROOT / "api/v1/family-catalog-v1.md").read_text(encoding="utf-8")
+    assert run(HERE, kernel_text, page_text, contract) == []
+
+    start = contract.index(RETAINED_OBSERVATION_HEADING)
+    end = contract.index("\n## ", start)
+    removed = contract[:start] + contract[end:]
+    assert run(HERE, kernel_text, page_text, removed) == ["driver contract retained-observation section missing"]
+
+    for rule, replacement in (
+        ("measured zero", "A measured zero is absent."),
+        ("known zero age", "A pointer to zero indicates unknown age."),
+        ("revision pin", "The tree always rereads a supplied revision live."),
+        ("receipt metadata", "Use the time of the read and its clock."),
+        ("captured age", "Recalculate the age on every read of a pinned observation."),
+        ("capture detachment", "The tree shares the callback's payloads and metadata at capture."),
+        ("read detachment", "It hands the same snapshot to each caller."),
+        ("stale payload suppression", "A stale or expired observation returns both retained payloads."),
+        ("absent input", "Return an age of zero for an absent observation."),
+        ("absent read", "An absent observation returns `unavailable`."),
+        ("replaced registration", "Return the observation from a replacement registration."),
+        ("generation fence", "An older cut can read a successor's registration."),
+    ):
+        pattern = r"\s+".join(re.escape(word) for word in RETAINED_OBSERVATION_RULES[rule].split())
+        changed, count = re.subn(pattern, replacement, contract)
+        assert count == 1, rule
+        assert run(HERE, kernel_text, page_text, changed) == [f"driver contract retained-observation rule missing: {rule}"]
+
+
+def test_retained_observation_vectors_reject_changed_inputs_or_outcomes():
+    vectors = read_json(HERE / "consumers.json")
+    expected = EXPECTED["consumers.json"]
+    assert compare("consumers.json", vectors, expected) == []
+    assert executable_errors({"consumers.json": vectors}) == []
+
+    for suffix, change in (
+        ("PINNED", lambda scenario: scenario["at_capture"].pop("revision")),
+        ("STALE", lambda scenario: scenario["at_capture"].update(freshness="fresh")),
+        ("EXPIRED", lambda scenario: scenario["at_capture"].update(freshness="fresh")),
+        ("ABSENT", lambda scenario: scenario["at_capture"].update(absent=False)),
+        ("REPLACED", lambda scenario: scenario["registration_at_read"].update(generation=4)),
+    ):
+        ident = f"C-NATIVE-OBSERVATION-{suffix}"
+        changed = copy.deepcopy(vectors)
+        vector = next(vector for vector in changed if vector["id"] == ident)
+        change(vector["input"])
+        assert executable_errors({"consumers.json": changed}) == [
+            f"{ident}: synthetic read differs from the expected outcome"
+        ]
+        vector["expected"]["status"] = "dangling_reference"
+        assert compare("consumers.json", changed, expected) == [f"consumers.json: {ident}: expected outcome differs"]
+        assert compare("consumers.json", [row for row in vectors if row["id"] != ident], expected) == [
+            f"consumers.json: missing id {ident}"
+        ]
 
 
 def main():

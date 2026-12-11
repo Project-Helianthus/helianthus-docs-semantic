@@ -206,5 +206,111 @@
       "reader_calls": "each capture and each read through a cut, independent of the driver's own acquisition"
     },
     "explanation": "ReadMember."
+  },
+  {
+    "id": "C-NATIVE-OBSERVATION-PINNED",
+    "input": {
+      "at_capture": {
+        "encoded": [48],
+        "raw": [0],
+        "verification": "observed",
+        "received_at": {"unix_nanoseconds": "100", "clock_id": "clock.synthetic", "uncertainty_ns": "3"},
+        "freshness": "fresh",
+        "age_ns": "0",
+        "revision": "7",
+        "derived": false,
+        "name": "synthetic-native-point"
+      },
+      "driver_update": {
+        "encoded": [49],
+        "raw": [1],
+        "received_at": {"unix_nanoseconds": "200"},
+        "age_ns": "10",
+        "revision": "8"
+      },
+      "caller_edit": {
+        "encoded": [50],
+        "raw": [2],
+        "received_at": {"uncertainty_ns": "99"},
+        "age_ns": "20",
+        "revision": "9"
+      }
+    },
+    "expected": {
+      "outcome": "the pinned read keeps the captured zero and receive metadata across driver and caller edits",
+      "status": "current",
+      "observation": {
+        "encoded": [48],
+        "raw": [0],
+        "verification": "observed",
+        "received_at": {"unix_nanoseconds": "100", "clock_id": "clock.synthetic", "uncertainty_ns": "3"},
+        "freshness": "fresh",
+        "age_ns": "0",
+        "revision": "7",
+        "derived": false,
+        "name": "synthetic-native-point"
+      },
+      "reread_matches": true
+    },
+    "explanation": "Update the driver-held sample in place after capture, then edit the first result before rereading the same cut."
+  },
+  {
+    "id": "C-NATIVE-OBSERVATION-STALE",
+    "input": {
+      "at_capture": {
+        "encoded": [48], "raw": [0], "verification": "observed", "freshness": "stale",
+        "age_ns": "90000000000", "revision": "7", "derived": true
+      }
+    },
+    "expected": {
+      "outcome": "stale suppresses both payloads while retaining metadata",
+      "status": "stale",
+      "observation": {
+        "verification": "observed", "freshness": "stale", "age_ns": "90000000000", "revision": "7", "derived": true
+      }
+    },
+    "explanation": "The held sample still contains an encoding and native bytes."
+  },
+  {
+    "id": "C-NATIVE-OBSERVATION-EXPIRED",
+    "input": {
+      "at_capture": {"encoded": [48], "raw": [0], "freshness": "expired", "age_ns": "180000000000", "revision": "7"}
+    },
+    "expected": {
+      "outcome": "expired reports stale while retaining expired freshness and suppressing both payloads",
+      "status": "stale",
+      "observation": {"freshness": "expired", "age_ns": "180000000000", "revision": "7"}
+    },
+    "explanation": "Read status and observation freshness have distinct meanings."
+  },
+  {
+    "id": "C-NATIVE-OBSERVATION-ABSENT",
+    "input": {
+      "at_capture": {"absent": true}
+    },
+    "expected": {
+      "outcome": "explicit absence returns absent with no payload or timing",
+      "status": "absent",
+      "observation": {"absent": true}
+    },
+    "explanation": "The callback succeeds and explicitly indicates that the member holds no value."
+  },
+  {
+    "id": "C-NATIVE-OBSERVATION-REPLACED",
+    "input": {
+      "at_capture": {"encoded": [48], "freshness": "fresh"},
+      "generation_at_capture": 4,
+      "registration_at_read": {
+        "generation": 5,
+        "instance_state": "replaced",
+        "observation": {"encoded": [49], "raw": [1], "freshness": "fresh"}
+      }
+    },
+    "expected": {
+      "outcome": "an older cut cannot read a successor at the same native key",
+      "status": "unavailable",
+      "instance_state": "replaced"
+    },
+    "explanation": "The cut has no pinned revision and the readable successor registers the same native key."
   }
 ]
