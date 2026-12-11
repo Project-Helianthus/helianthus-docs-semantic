@@ -255,24 +255,19 @@ implementation. A successful `Instance.Start` makes a native lifetime eligible
 for admission. It reaches admitted `RUNNING` when the lifecycle owner commits
 the running transition for that exact start, after the admission hold clears
 and while the attempt is still current. This applies to the initial start and
-to automatic replacements. An outer host lifetime can itself be admitted into
-native recovery in `BACKOFF` before any native start reaches `RUNNING`.
-[helianthus-semreg:semreg/runtime/life/manager.go;
-helianthus-semreg:semreg/runtime/life/native.go]
+to automatic replacements. Admission of an outer host lifetime into native
+recovery in `BACKOFF` leaves native admission pending until a native start
+reaches `RUNNING`.
 
 The observer correlates successful start, running admission and loss by the
 configured instance, its outer host lifetime (source epoch and host
 generation), and the native lifetime created by that start. Automatic
-replacements can share the outer correlation. The runtime already returns a
-native generation on successful start, the manager uses that generation in
-its admission decision, and the admitted provider's loss monitor reports
-against it. Reuse that identity where available. Any separate identifier for
-the same start needs an explicit association established by the lifecycle
-owner. Latest status, coincident timestamps and independently advanced
-counters without that association are insufficient evidence.
-[helianthus-semreg:semreg/runtime/life/instance.go;
-helianthus-semreg:semreg/runtime/life/manager.go;
-helianthus-semreg:semreg/runtime/life/provider_failure.go]
+replacements can share the outer lifetime. A native generation can serve as
+that identity if the lifecycle owner uses it to correlate successful start,
+guarded running admission and loss for the same attempt. Any separate
+identifier for the same start needs an explicit association established by
+the lifecycle owner. Latest status, coincident timestamps and independently
+advanced counters without that association are insufficient evidence.
 
 Record a correlated admission notification at the guarded running decision,
 before a subsequent loss or replacement can overtake it. The observer must be
@@ -293,14 +288,11 @@ correlated outcomes. C's admission is evidence for C alone. Once explicit
 `STOP` or `RESTART` fences the outgoing lifetime, late observations from it
 cannot establish or alter a recovery in the stopped or successor lifetime.
 
-`Snapshot` and `Watch` keep their latest-state behavior. The executor can miss
-intermediate manager states, and the service can coalesce native observations
-before publishing them. The correlated decision must remain observable to a
-delayed process-local observer despite that coalescing. The contract requires
-no external API or change to logging policy.
-[helianthus-semreg:semreg/runtime/life/executor.go;
-helianthus-semreg:semreg/runtime/life/native.go;
-helianthus-semreg:semreg/host/host.go]
+`Snapshot` and `Watch` keep their latest-state behavior. The correlated
+decision must remain observable to a delayed process-local observer even if
+the executor skips intermediate manager states or the service coalesces native
+observations before publication. The contract requires no external API or
+change to logging policy.
 
 ## 3. Qualification
 
