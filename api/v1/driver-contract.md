@@ -248,6 +248,52 @@ expectation.
 - The managed host also supplies the optional
   [resource identity port](#41-managed-driver-resource-identity).
 
+### 2.1 Native recovery admission
+
+This process-local lifecycle observer contract is proposed for SemReg
+implementation. A successful `Instance.Start` makes a native lifetime eligible
+for admission. It reaches admitted `RUNNING` when the lifecycle owner commits
+the running transition for that exact start, after the admission hold clears
+and while the attempt is still current. This applies to the initial start and
+to automatic replacements. Admission of an outer host lifetime into native
+recovery in `BACKOFF` leaves native admission pending until a native start
+reaches `RUNNING`.
+
+The observer correlates successful start, running admission and loss by the
+configured instance, its outer host lifetime (source epoch and host
+generation), and the native lifetime created by that start. Automatic
+replacements can share the outer lifetime. A native generation can serve as
+that identity if the lifecycle owner uses it to correlate successful start,
+guarded running admission and loss for the same attempt. Any separate
+identifier for the same start needs an explicit association established by
+the lifecycle owner. Latest status, coincident timestamps and independently
+advanced counters without that association are insufficient evidence.
+
+Record a correlated admission notification at the guarded running decision,
+before a subsequent loss or replacement can overtake it. The observer must be
+able to relate that decision to the same start and loss in lifecycle order
+even when it processes them late. A successful start, clearance of the hold,
+or a queued state update alone is insufficient. A replacement establishes a
+recovery when its own running admission is recorded. If the owner establishes
+loss while that start is still awaiting admission and retires it without
+committing `RUNNING`, the outcome is refused admission. If the observer lacks
+the evidence to distinguish the two outcomes, it leaves the outcome unknown.
+
+For example, within one outer lifetime an initial start is admitted, then
+lost. Replacement A starts, is admitted and is lost. Replacement B starts and
+is lost while held, so it is retired without admission. Replacement C starts
+and is admitted. An observer that catches up when C is running can identify
+A's recovery followed by loss and B's refused admission from their own
+correlated outcomes. C's admission is evidence for C alone. Once explicit
+`STOP` or `RESTART` fences the outgoing lifetime, late observations from it
+cannot establish or alter a recovery in the stopped or successor lifetime.
+
+`Snapshot` and `Watch` keep their latest-state behavior. The correlated
+decision must remain observable to a delayed process-local observer even if
+the executor skips intermediate manager states or the service coalesces native
+observations before publication. The contract requires no external API or
+change to logging policy.
+
 ## 3. Qualification
 
 - `qualified` means the native owner declares the mapping from the protocol

@@ -6,6 +6,10 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- The [driver contract](api/v1/driver-contract.md#21-native-recovery-admission)
+  specifies how a process-local observer identifies an admitted native
+  recovery attempt across coalesced lifecycle updates.
+
 - The [driver contract](api/v1/driver-contract.md#82-retained-native-observations)
   defines an optional typed port for retained native observations and preserves
   ordinary encoded reads.
