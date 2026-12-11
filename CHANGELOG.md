@@ -6,6 +6,10 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- The [driver contract](api/v1/driver-contract.md#82-retained-native-observations)
+  defines an optional typed port for retained native observations and preserves
+  ordinary encoded reads.
+
 - The [driver contract](api/v1/driver-contract.md#2-composition) defines optional
   reporting for rejected configuration and for the class and sanitized cause
   of retryable start and terminal failures.
