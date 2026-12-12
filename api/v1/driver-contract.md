@@ -338,6 +338,105 @@ lifecycle behavior is described by `admission_observation.go`, `instance.go`
 and `manager.go` under `semreg/runtime/life`.
 [SemReg pull request #312](https://github.com/Project-Helianthus/helianthus-semreg/pull/312/files)
 
+#### Retry decisions after an accepted provider loss
+
+A native start that reached `Instance.Start` successfully can later be lost.
+The failed-start contract above is unchanged. This subsection extends the same
+optional, bounded admission observation to a retry that the owner commits
+because an accepted provider loss ended a native start. The decision belongs to
+the start whose loss caused it, not to the next start and not to the latest
+status.
+
+An accepted loss is one the lifecycle owner accepts for the current native
+start under the existing correlation rules: the configured instance, source
+epoch, host generation and exact native start, while the operation and the
+outer lifetime are current. The loss may follow admission or may be established
+while the start is still awaiting admission. A report the owner does not accept
+records neither a loss nor a decision. A loss alone does not establish a retry.
+The existing policy decides whether a retry is scheduled, and a retryable
+classification can still end in exhaustion.
+
+When an accepted loss results in an actual retry commitment, the owner records
+one decision that identifies:
+
+- the configured instance, source epoch, host generation and the exact native
+  start whose accepted loss caused it, as already correlated for that loss;
+- the retry ordinal, equal to the attempt in the retry status committed with
+  the decision;
+- the due time as the same UTC instant as that status.
+
+The ordinal and due time are set together or not at all. They are the
+committed values, not a prediction. The ordinal can restart at 1 for each
+recovery after an admitted start is lost, so neither the ordinal nor the due
+time identifies the start. Attribution comes from the start identity carried by
+the decision.
+
+Order the evidence for one loss as follows. The owner records the accepted loss
+first, then withdraws effective capability under the existing rules, then
+commits the retry, with its decision, together under the operation and outer
+lifetime fences. All of this happens before the retry can execute, be canceled
+or be superseded by a replacement start. The decision names the same start as
+the loss it follows. If the outer fence or a newer operation wins before the
+commitment, no decision exists for that loss, and the loss evidence remains. If
+the existing cleanup rules prevent a retry, such as an unconfirmed close that
+quarantines the runtime, no decision exists. Cleanup, close proof, the retry's
+timer and the replacement's own start are separate owner steps with separate
+evidence.
+
+| Outcome after an accepted loss | What the observer can establish |
+| --- | --- |
+| Loss of an admitted start, retry committed | The decision attributes the ordinal and due time to that start. It establishes that the owner scheduled a retry. It establishes neither that the replacement's `Instance.Start` was invoked nor that it was admitted. |
+| Loss while awaiting admission, retired without `RUNNING`, retry committed | The start has a refused admission, and the decision attributes the retry to that same start. Compare evidence by start identity. This contract does not fix where the retirement falls relative to the decision, so the observer must not infer from that position. |
+| Scheduled, then canceled by `STOP` or `RESTART` | The fence cancels the pending retry before it invokes `Instance.Start`, possibly before anyone reads `BACKOFF`. The decision remains evidence for the lost start within the retention window. Cancellation needs evidence that relates it to that schedule. |
+| Scheduled, then retried | The decision stays with the lost start. The replacement has its own identity and its own start, admission and loss outcomes, even within the same outer lifetime. |
+| Retry exhausted, or the loss is terminal | The owner settles the loss with no retry scheduled. The observer can establish that only from evidence of the loss's settlement, or of the fence winning before commitment. |
+| Fence wins before the commitment | No decision exists for that loss. The loss, if it was accepted, stays recorded. |
+| Observation not enabled | No decision evidence exists. The outcome is unknown, and the existing latest status is unchanged. |
+| Requested evidence outside the retention window | The reader receives a gap. Conclusions that depend on the missing events are discarded and the outcome is unknown. |
+
+The decision does not say what caused it by itself. An observer separates a
+loss-caused decision from a failed-start decision by the start's own evidence:
+an accepted loss for that start, or a failed `Instance.Start` call with no
+successful start. If that evidence is missing or lies outside the retention
+window, the cause is unknown. The decision can still be attributed to the
+start it names. The contract fixes what must be attributable, not the spelling
+of the record. SemReg may carry it in the existing retry-decision record or in
+a distinct one.
+
+For example, within one outer lifetime the delayed reader has not read since
+before start `S1`, and the due times below are synthetic:
+
+| Order | Evidence in the journal | Attribution |
+| --- | --- | --- |
+| 1 | `S1` started and admitted | `S1` is a recovery. |
+| 2 | `S1` lost | The accepted loss of `S1`. |
+| 3 | Retry decision for `S1`, attempt 1, due `T1` | Owned by `S1`. The ordinal and due time describe this schedule only. |
+| 4 | `S2` invoked, started and admitted | `S2` has its own evidence. The decision at 3 does not establish this. |
+| 5 | `S2` lost | The accepted loss of `S2`. |
+| 6 | Retry decision for `S2`, attempt 1, due `T2` | Owned by `S2`. The ordinal restarted at 1. |
+
+At the time the reader catches up, the latest status can be `BACKOFF` for
+attempt 1, due `T2`, and notifications for the first and second `BACKOFF` can
+coalesce into one. A `BACKOFF` the reader cached earlier, also attempt 1, can
+belong to the first loss. The reader pairs neither status with a loss by its
+ordinal, its due time, a timestamp or its position relative to other status
+reads. It uses the decisions at 3 and 6, each with its own start identity. Step
+3 then attributes attempt 1 and due `T1` to `S1`, and step 6 attributes attempt
+1 and due `T2` to `S2`, even if the schedule at 6 has since run and a later
+replacement is admitted. A later `RUNNING` snapshot proves nothing about either schedule.
+If the retention window dropped step 3, the reader reports a gap and leaves the
+first schedule's attribution unknown. It does not attach the cached `BACKOFF`
+to `S1` or to `S2`.
+
+`Snapshot` and `Watch` keep their latest-state behavior, and this addition
+does not alter retry policy, retry status, the failed-start decision or the
+decision to start a replacement. The observation stays read-only and bounded:
+it adds no hook, callback, command, switch or limit that a driver or an observer
+can use to influence scheduling, and it runs no observer code in the owner's
+critical path. Ordering and retention are the existing process-local ones.
+Decisions are historical evidence for their original starts and give no
+authority over a successor lifetime.
+
 ## 3. Qualification
 
 - `qualified` means the native owner declares the mapping from the protocol
