@@ -288,11 +288,55 @@ correlated outcomes. C's admission is evidence for C alone. Once explicit
 `STOP` or `RESTART` fences the outgoing lifetime, late observations from it
 cannot establish or alter a recovery in the stopped or successor lifetime.
 
-`Snapshot` and `Watch` keep their latest-state behavior. The correlated
-decision must remain observable to a delayed process-local observer even if
-the executor skips intermediate manager states or the service coalesces native
-observations before publication. The contract requires no external API or
-change to logging policy.
+#### Retry decisions after a failed native start
+
+For a current lifetime with observation enabled, the lifecycle owner
+associates an identity with each `Instance.Start` call before invoking it,
+including calls that fail before creating a native generation. A retry
+scheduling decision identifies the configured instance, source epoch, host
+generation and exact failed start. Carry that association through cleanup
+until the owner settles the attempt. Failures before `Instance.Start` is
+called have no native start to correlate.
+
+Settle the failed start's cleanup under the existing lifecycle rules before
+deciding whether to schedule. Fence the failed start's work, apply the existing
+close and withdrawal rules, and preserve any pending withdrawal as an
+obligation for the next start. An unconfirmed close still quarantines the
+runtime and prevents retry. Fencing the failed native work leaves its identity
+available for the scheduling decision while the owning operation and outer
+lifetime are current.
+
+After cleanup, record the scheduling decision at the guarded commitment of a
+pending retry under the existing policy. Order the commitment and its evidence
+together against the operation and outer lifetime fences, and before the retry
+can execute or be canceled. A retryable error is an input to that decision.
+The recorded decision proves that the owner actually scheduled a retry for the
+failed start.
+
+| Outcome | What the observer can establish |
+| --- | --- |
+| Scheduled, then canceled by `STOP` or `RESTART` | The fence cancels the pending retry before it invokes `Instance.Start`, possibly before anyone reads `BACKOFF`. The scheduling decision remains evidence for the original failed start within the retention window. |
+| Scheduled, then retried | The failed start keeps its scheduling decision. When the retry invokes `Instance.Start`, that call has its own identity and its own outcome, even within the same outer lifetime. The schedule alone establishes neither invocation nor admission. |
+| Retry exhausted or start failure is terminal | The owner settles the failure with no retry scheduled for that call. A retryable classification can still end in exhaustion. |
+| `STOP` fences the attempt before scheduling | The old attempt can finish cleanup, but cannot commit a retry for that lifetime. The same ordering applies when `RESTART` fences the outgoing lifetime first. |
+
+`Snapshot` and `Watch` keep their latest-state behavior. Ordered process-local
+evidence keeps the correlated decisions available to a delayed observer within
+bounded retention, including when updates coalesce across `STOP` or `RESTART`.
+The decisions remain historical evidence for their original calls and give no
+authority over the successor.
+Report a gap when the reader's requested evidence is outside the retention
+window. Leave any outcome that depends on missing or unavailable evidence
+unknown. Establish that no retry was scheduled only from evidence of the
+correlated failure settlement or of the fence winning before commitment. A
+missing decision or a later snapshot alone is insufficient. Establish
+cancellation or execution only from evidence relating it to that schedule.
+
+The proposal adds read-only observation of the existing policy decision. Retry
+policy, control and logging stay with their existing owners. The existing
+lifecycle behavior is described by `admission_observation.go`, `instance.go`
+and `manager.go` under `semreg/runtime/life`.
+[SemReg pull request #312](https://github.com/Project-Helianthus/helianthus-semreg/pull/312/files)
 
 ## 3. Qualification
 
