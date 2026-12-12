@@ -6,6 +6,11 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- The [driver contract](api/v1/driver-contract.md#retry-decisions-after-an-accepted-provider-loss)
+  specifies how a process-local observer attributes a committed retry decision,
+  its ordinal and its UTC due time to the native start whose accepted provider
+  loss caused it, across repeated recoveries and coalesced status updates.
+
 - The [driver contract](api/v1/driver-contract.md#retry-decisions-after-a-failed-native-start)
   specifies how a process-local observer correlates a committed retry decision
   with the failed native start, even if a later stop cancels the timer.
