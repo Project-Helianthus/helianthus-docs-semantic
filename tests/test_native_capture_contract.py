@@ -229,6 +229,24 @@ class CancellationTest(unittest.TestCase):
         self.assertEqual(len({id(result[1]) for result in results}), 1)
         self.assertEqual(source.count, 0)
 
+    def test_cancellation_reaches_only_the_wrapper_still_sampling(self):
+        # Wrapper A returned a value, then the capture is cancelled before the
+        # independent wrapper B has sampled. A keeps its final success and B
+        # fails with the cancellation error.
+        model = Model()
+        source = Source()
+        ctx = Context()
+        model.begin_capture()
+        first = model.read(source, 'a', 'i', 1, ctx)
+        ctx.error = Cancelled('capture cancelled')
+        again = model.read(source, 'a', 'i', 1, ctx)
+        other = model.read(source, 'b', 'i', 1, ctx)
+        model.end_capture()
+        self.assertEqual(first, ('value', 'R1'))
+        self.assertEqual(again, first)
+        self.assertEqual(other[0], 'error')
+        self.assertEqual(source.count, 1)
+
     def test_failure_is_final_within_a_cut_and_dropped_after_it(self):
         model = Model()
         source = Source()
@@ -272,7 +290,10 @@ class CancellationTest(unittest.TestCase):
 
     def test_document_states_the_cancellation_rules(self):
         text = ' '.join(section_text().split())
-        for phrase in ('every projection in that cut receives that one error',
+        for phrase in ('every projection of that wrapper, instance and generation in that '
+                       'cut receives that one error',
+                       'An independent wrapper whose evaluation has already returned keeps '
+                       'its final result',
                        'A projection forwards the reader context it was given and does not '
                        'source a new one',
                        'does not change the result',

@@ -1369,14 +1369,20 @@ projections can agree and in which a change between cuts is still seen.
   tree detaches observations as section 8.2 states.
 - The evaluation runs under the capture's context. When that context is
   cancelled or reaches its deadline, the evaluation fails with the error that
-  context reports, and every projection in that cut receives that one error.
+  context reports, and every projection of that wrapper, instance and
+  generation in that cut receives that one error.
   The wrapped function is called with the capture's context, so a projection
   has no deadline or cancellation of its own that could end its wait earlier.
   A projection forwards the reader context it was given and does not source a
   new one, such as a background context, for the wrapped function.
   A projection waits for the shared result and returns it unchanged. It never
-  substitutes its own context error, so the projections of one cut cannot
-  return different errors, and no second evaluation starts.
+  substitutes its own context error, so the projections of one wrapper,
+  instance and generation in a cut cannot return different errors, and no
+  second evaluation starts. The sharing is per wrapper, instance and generation.
+  A cancellation therefore reaches only the wrappers whose evaluation is still
+  in progress. An independent wrapper whose evaluation has already returned
+  keeps its final result, a success included, while another wrapper in the
+  same cut that is still sampling fails with the context's error.
 - The shared result becomes final when the single evaluation returns, with a
   value or an error. The cancellation rule above governs only an evaluation
   still in progress. A cancellation or deadline that arrives after the
@@ -1387,11 +1393,12 @@ projections can agree and in which a change between cuts is still seen.
   error and that error is the final result. The result is dropped when
   `Capture` returns, so a projection that calls after that point is outside the
   scope.
-- A failed evaluation is a failed sample for that cut. Every projection in the
-  cut receives the same error and the source is not tried again within the
-  cut. Each member reports it through the existing reader error handling and
-  keeps its last known good state. The failure is not kept after the capture
-  ends, so the next cut evaluates the source afresh.
+- A failed evaluation is a failed sample for that cut. Every projection of that
+  wrapper, instance and generation in the cut receives the same error, and the
+  source is not tried again within the cut. Each member reports it through the
+  existing reader error handling and keeps its last known good state. The
+  failure is not kept after the capture ends, so the next cut evaluates the
+  source afresh.
 - An absent sample is a successful evaluation. The source returns a value of
   `T` that its projections read as absent and a nil error, and the driver does
   not signal absence by an error. Every projection in the cut receives the same
@@ -1431,7 +1438,8 @@ members is not specified. The contract holds under either order. The page makes
 no claim about the size of a source, a time limit for an evaluation, or any
 retention beyond the capture.
 
-A shared result that differs between two projections of one cut, a result
+A shared result that differs between two projections of one wrapper, instance
+and generation in one cut, a result
 kept past the end of its capture, a result passed to another wrapper,
 instance or generation, a live read that returns a memoized result, or a
 change to the observation, pin or withdrawal behavior of an unwrapped source
