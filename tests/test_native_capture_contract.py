@@ -58,7 +58,7 @@ def seen(cell):
     return match.group(1) if match else None
 
 
-class Cancelled(Exception):
+class CancelledError(Exception):
     """The error a cancelled capture context reports."""
 
 
@@ -142,7 +142,7 @@ class Model:
 def outcome(source, ctx):
     try:
         return ('value', source.evaluate(ctx))
-    except Cancelled as error:
+    except CancelledError as error:
         return ('error', error)
 
 
@@ -246,7 +246,7 @@ class CancellationTest(unittest.TestCase):
     def test_cancelled_capture_gives_every_projection_one_error(self):
         model = Model()
         source = Source()
-        cancelled = Context(Cancelled('capture cancelled'))
+        cancelled = Context(CancelledError('capture cancelled'))
         model.begin_capture()
         results = [model.read(source, 'w', 'i', 1, cancelled) for _ in range(3)]
         model.end_capture()
@@ -263,7 +263,7 @@ class CancellationTest(unittest.TestCase):
         ctx = Context()
         model.begin_capture()
         first = model.read(source, 'a', 'i', 1, ctx)
-        ctx.error = Cancelled('capture cancelled')
+        ctx.error = CancelledError('capture cancelled')
         again = model.read(source, 'a', 'i', 1, ctx)
         other = model.read(source, 'b', 'i', 1, ctx)
         model.end_capture()
@@ -277,7 +277,7 @@ class CancellationTest(unittest.TestCase):
         # completes anyway commits its success, and both projections of the same
         # wrapper receive it, whatever order the return and cancellation were seen in.
         ctx = Context()
-        source = Source(during=lambda: setattr(ctx, 'error', Cancelled('capture cancelled')))
+        source = Source(during=lambda: setattr(ctx, 'error', CancelledError('capture cancelled')))
         model = Model()
         model.begin_capture()
         first = model.read(source, 'w', 'i', 1, ctx)
@@ -289,7 +289,7 @@ class CancellationTest(unittest.TestCase):
 
     def test_in_flight_cancellation_with_a_source_that_honours_it_is_one_error(self):
         ctx = Context()
-        source = Source(during=lambda: setattr(ctx, 'error', Cancelled('capture cancelled')),
+        source = Source(during=lambda: setattr(ctx, 'error', CancelledError('capture cancelled')),
                         honours=True)
         model = Model()
         model.begin_capture()
@@ -301,7 +301,7 @@ class CancellationTest(unittest.TestCase):
 
     def test_success_next_to_error_for_one_wrapper_is_rejected(self):
         ctx = Context()
-        source = Source(during=lambda: setattr(ctx, 'error', Cancelled('capture cancelled')))
+        source = Source(during=lambda: setattr(ctx, 'error', CancelledError('capture cancelled')))
         for fault, uniform in ((None, True), ('recheck', False)):
             ctx.error = None
             model = Model(fault)
@@ -315,7 +315,7 @@ class CancellationTest(unittest.TestCase):
         source = Source()
         ctx = Context()
         model.begin_capture()
-        ctx.error = Cancelled('late')
+        ctx.error = CancelledError('late')
         first = model.read(source, 'w', 'i', 1, Context())
         second = model.read(source, 'w', 'i', 1, ctx)
         model.end_capture()
@@ -333,7 +333,7 @@ class CancellationTest(unittest.TestCase):
         for fault, retried in ((None, False), ('retry', True)):
             model = Model(fault)
             source = Source()
-            failing = Context(Cancelled('failed'))
+            failing = Context(CancelledError('failed'))
             model.begin_capture()
             first = model.read(source, 'w', 'i', 1, failing)
             failing.error = None
@@ -347,7 +347,7 @@ class CancellationTest(unittest.TestCase):
             model = Model(fault)
             source = Source()
             model.begin_capture()
-            result = model.read(source, 'w', 'i', 1, Context(Cancelled('capture cancelled')))
+            result = model.read(source, 'w', 'i', 1, Context(CancelledError('capture cancelled')))
             model.end_capture()
             self.assertEqual(result[0] == 'error', forwarded)
 
