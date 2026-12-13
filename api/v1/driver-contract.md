@@ -1346,7 +1346,11 @@ Members that project one result agree on the record the revision describes.
 Skipping every member without a revision at capture would also avoid repeated
 sampling. It would leave those members with no baseline, so a later change of
 their value could not be detected against the capture. Sharing keeps every
-member sampled at capture, from one evaluation. Reuse that spans a request
+member sampled at capture, from one evaluation. Each member without a pinned
+observation still takes its own baseline from that shared result, as it would
+from its own sample, so a later read through the same cut compares against that
+baseline and detects a changed value. Sharing the evaluation never means
+dropping or merging the per-member baselines. Reuse that spans a request
 would let two cuts or reads see one older sample, which breaks the fresh start
 of a new cut. Reuse for the whole process would outlive any change of the
 source, cross instances and consumers, and need an invalidation rule that
@@ -1363,11 +1367,14 @@ projections can agree and in which a change between cuts is still seen.
   slice, map or pointer inside `T` is immutable after the source returns it.
   The tree does not copy `T`. Each projection copies what it returns, and the
   tree detaches observations as section 8.2 states.
-- The evaluation runs under the capture's context. Cancelling that context
-  fails the evaluation with its context error, and every projection in that
-  cut receives that error. A projection that stops waiting because its own
-  context ended returns its own error. That does not change the result the
-  other projections receive, and it does not start a second evaluation.
+- The evaluation runs under the capture's context. When that context is
+  cancelled or reaches its deadline, the evaluation fails with the error that
+  context reports, and every projection in that cut receives that one error.
+  The wrapped function is called with the capture's context, so a projection
+  has no deadline or cancellation of its own that could end its wait earlier.
+  A projection waits for the shared result and returns it unchanged. It never
+  substitutes its own context error, so the projections of one cut cannot
+  return different errors, and no second evaluation starts.
 - A failed evaluation is a failed sample for that cut. Every projection in the
   cut receives the same error and the source is not tried again within the
   cut. Each member reports it through the existing reader error handling and
@@ -1376,8 +1383,14 @@ projections can agree and in which a change between cuts is still seen.
 - An absent sample is a successful evaluation. The source returns a value of
   `T` that its projections read as absent and a nil error, and the driver does
   not signal absence by an error. Every projection in the cut receives the same
-  value and returns `Absent` as section 8.2 states. An absent sample is not a
-  failure and the source is not tried again within the cut.
+  value. A projection registered with `ObserveMember` reports it as an
+  observation with `Absent` set, as section 8.2 states. A projection
+  registered with `ReadMember` supplies only encoded bytes and an error, and
+  section 8.2 gives that form no way to report absence. Such a projection
+  returns bytes or an error under the existing scalar rules, and this section
+  adds no absence signal to it. A driver that needs its members to report
+  absence from a shared source registers them with `ObserveMember`. An absent
+  sample is not a failure and the source is not tried again within the cut.
 
 #### Example
 
