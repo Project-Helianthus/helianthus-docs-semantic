@@ -1367,32 +1367,38 @@ projections can agree and in which a change between cuts is still seen.
   slice, map or pointer inside `T` is immutable after the source returns it.
   The tree does not copy `T`. Each projection copies what it returns, and the
   tree detaches observations as section 8.2 states.
-- The evaluation runs under the capture's context. When that context is
-  cancelled or reaches its deadline, the evaluation fails with the error that
-  context reports, and every projection of that wrapper, instance and
-  generation in that cut receives that one error.
+- The evaluation runs under the capture's context. The wrapper checks that
+  context once, before it calls the source. If the context has already been
+  cancelled or has reached its deadline, the source is not called, the
+  evaluation fails with the error that context reports, and that error is the
+  final result for every projection of that wrapper, instance and generation in
+  the cut. Once the source has been called, the wrapper commits exactly what the
+  source returns, a value or an error, and does not look at the context again.
+  A source that honours the context returns its context error and that error
+  is committed. A source that completes anyway, with the cancellation arriving
+  during or after its return, commits its success. The order in which a
+  caller observes the return and the cancellation does not decide the outcome,
+  because only the commit decides it.
   The wrapped function is called with the capture's context, so a projection
   has no deadline or cancellation of its own that could end its wait earlier.
   A projection forwards the reader context it was given and does not source a
   new one, such as a background context, for the wrapped function.
   A projection waits for the shared result and returns it unchanged. It never
   substitutes its own context error, so the projections of one wrapper,
-  instance and generation in a cut cannot return different errors, and no
-  second evaluation starts. The sharing is per wrapper, instance and generation.
-  A cancellation therefore reaches only the wrappers whose evaluation is still
-  in progress. An independent wrapper whose evaluation has already returned
-  keeps its final result, a success included, while another wrapper in the
-  same cut that is still sampling fails with the context's error.
-- The shared result becomes final when the single evaluation returns, with a
-  value or an error. The cancellation rule above governs only an evaluation
-  still in progress. A cancellation or deadline that arrives after the
-  evaluation has returned does not change the result. A later projection of the
-  same cut receives that final result unchanged, a cached success included, and
-  neither a context error of its own nor a second evaluation. If the context
-  ended before the evaluation started, the evaluation fails with that context's
-  error and that error is the final result. The result is dropped when
-  `Capture` returns, so a projection that calls after that point is outside the
-  scope.
+  instance and generation in a cut cannot return different errors or a success
+  next to an error, and no second evaluation starts. The sharing is per
+  wrapper, instance and generation. A cancellation therefore reaches only the
+  wrappers that have not yet committed. An independent wrapper that has already
+  committed keeps its final result, a success included, while another wrapper
+  in the same cut that has not yet called its source fails with the context's
+  error.
+- The shared result becomes final at the commit, when the single evaluation
+  returns with a value or an error. A cancellation or deadline that arrives
+  after the commit does not change the result. A later projection of the same
+  cut receives that final result unchanged, a cached success included, and
+  neither a context error of its own nor a second evaluation. The result is
+  dropped when `Capture` returns, so a projection that calls after that point
+  is outside the scope.
 - A failed evaluation is a failed sample for that cut. Every projection of that
   wrapper, instance and generation in the cut receives the same error, and the
   source is not tried again within the cut. Each member reports it through the

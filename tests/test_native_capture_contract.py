@@ -19,6 +19,10 @@ END = '## 9. Host hooks'
 EXPECTED_COUNTS = [1, 1, 2, 3, 4]
 EXPECTED_SEES = [('R1', 'R1'), (None, None), ('R2', 'R2'), ('R2', None), (None, 'R2')]
 EXPECTED_UNWRAPPED_COUNT = 4
+EXPECTED_STEPS = ['Capture 1 (cut 1)', 'The source changes to `R2` between captures',
+                  'Capture 2 (cut 2), same parent context',
+                  'Ordinary read of `A` outside a capture',
+                  'Ordinary read of `B` outside a capture']
 
 
 def section_text():
@@ -27,8 +31,12 @@ def section_text():
     return text[start:text.index(END, start)]
 
 
-def example_rows():
-    """Return (evaluations, a_sees, b_sees) for each step of the example table."""
+def example_steps():
+    """Return the step column of the example table."""
+    return [row[0] for row in table_cells()]
+
+
+def table_cells():
     text = section_text()
     block = text[text.index('#### Example'):text.index('#### Unknown and out of scope')]
     rows = []
@@ -36,8 +44,13 @@ def example_rows():
         cells = [cell.strip() for cell in line.strip().strip('|').split('|')]
         if len(cells) != 4 or not cells[1].isdigit():
             continue
-        rows.append((int(cells[1]), seen(cells[2]), seen(cells[3])))
+        rows.append(cells)
     return rows
+
+
+def example_rows():
+    """Return (evaluations, a_sees, b_sees) for each step of the example table."""
+    return [(int(cells[1]), seen(cells[2]), seen(cells[3])) for cells in table_cells()]
 
 
 def seen(cell):
@@ -57,14 +70,21 @@ class Context:
 class Source:
     """A retained source that counts evaluations and can change its record."""
 
-    def __init__(self):
+    def __init__(self, during=None, honours=False):
         self.count = 0
         self.record = 'R1'
+        # during runs inside the evaluation, after it started and before it returns.
+        self.during = during
+        self.honours = honours
 
     def evaluate(self, ctx):
         if ctx.error:
             raise ctx.error
         self.count += 1
+        if self.during:
+            self.during()
+        if self.honours and ctx.error:
+            raise ctx.error
         return self.record
 
 
@@ -74,7 +94,9 @@ class Model:
     fault is None for the documented rule, or one of: doubled (evaluates twice
     per cut), process (result outlives the cut), shared_instance (instances
     share a result), shared_wrapper (wrappers share a result), retry (a failed
-    evaluation is tried again), own_context (a projection sources a new context).
+    evaluation is tried again), own_context (a projection sources a new context),
+    recheck (every projection re-reads the context, so a cached success turns
+    into an error after a later cancellation).
     """
 
     def __init__(self, fault=None):
@@ -106,6 +128,8 @@ class Model:
         if self.cut is None:
             return outcome(source, ctx)
         key = self.key(wrapper, instance, generation)
+        if self.fault == 'recheck' and ctx.error:
+            return ('error', ctx.error)
         if key not in self.results:
             self.results[key] = outcome(source, ctx)
             if self.fault == 'doubled':
@@ -163,6 +187,7 @@ def example_violations(model):
 
 class DocumentExampleTest(unittest.TestCase):
     def test_document_table_matches_independent_expectation(self):
+        self.assertEqual(example_steps(), EXPECTED_STEPS)
         rows = example_rows()
         self.assertEqual([row[0] for row in rows], EXPECTED_COUNTS)
         self.assertEqual([(row[1], row[2]) for row in rows], EXPECTED_SEES)
@@ -247,6 +272,44 @@ class CancellationTest(unittest.TestCase):
         self.assertEqual(other[0], 'error')
         self.assertEqual(source.count, 1)
 
+    def test_cancellation_during_the_evaluation_commits_what_the_source_returns(self):
+        # The cancellation arrives while wrapper W is in flight. A source that
+        # completes anyway commits its success, and both projections of the same
+        # wrapper receive it, whatever order the return and cancellation were seen in.
+        ctx = Context()
+        source = Source(during=lambda: setattr(ctx, 'error', Cancelled('capture cancelled')))
+        model = Model()
+        model.begin_capture()
+        first = model.read(source, 'w', 'i', 1, ctx)
+        second = model.read(source, 'w', 'i', 1, ctx)
+        model.end_capture()
+        self.assertEqual(first, ('value', 'R1'))
+        self.assertEqual(second, first)
+        self.assertEqual(source.count, 1)
+
+    def test_in_flight_cancellation_with_a_source_that_honours_it_is_one_error(self):
+        ctx = Context()
+        source = Source(during=lambda: setattr(ctx, 'error', Cancelled('capture cancelled')),
+                        honours=True)
+        model = Model()
+        model.begin_capture()
+        results = [model.read(source, 'w', 'i', 1, ctx) for _ in range(3)]
+        model.end_capture()
+        self.assertEqual({result[0] for result in results}, {'error'})
+        self.assertEqual(len({id(result[1]) for result in results}), 1)
+        self.assertEqual(source.count, 1)
+
+    def test_success_next_to_error_for_one_wrapper_is_rejected(self):
+        ctx = Context()
+        source = Source(during=lambda: setattr(ctx, 'error', Cancelled('capture cancelled')))
+        for fault, uniform in ((None, True), ('recheck', False)):
+            ctx.error = None
+            model = Model(fault)
+            model.begin_capture()
+            results = [model.read(source, 'w', 'i', 1, ctx) for _ in range(2)]
+            model.end_capture()
+            self.assertEqual(results[0] == results[1], uniform)
+
     def test_failure_is_final_within_a_cut_and_dropped_after_it(self):
         model = Model()
         source = Source()
@@ -290,10 +353,11 @@ class CancellationTest(unittest.TestCase):
 
     def test_document_states_the_cancellation_rules(self):
         text = ' '.join(section_text().split())
-        for phrase in ('every projection of that wrapper, instance and generation in that '
-                       'cut receives that one error',
-                       'An independent wrapper whose evaluation has already returned keeps '
-                       'its final result',
+        for phrase in ('The wrapper checks that context once, before it calls the source',
+                       'the wrapper commits exactly what the source returns',
+                       'does not look at the context again',
+                       'only the commit decides it',
+                       'An independent wrapper that has already committed keeps its final result',
                        'A projection forwards the reader context it was given and does not '
                        'source a new one',
                        'does not change the result',
