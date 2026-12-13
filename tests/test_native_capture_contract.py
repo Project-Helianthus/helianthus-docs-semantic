@@ -415,6 +415,31 @@ class ProjectionErrorTest(unittest.TestCase):
             self.assertIn(phrase, text)
 
 
+def cut_read(pinned, registered, fault=None):
+    """Read one member through a cut: the pinned observation needs its registration."""
+    if not registered and fault != 'serve_withdrawn':
+        return 'unavailable'
+    return pinned
+
+
+class WithdrawalTest(unittest.TestCase):
+    def test_document_states_withdrawn_pinned_member_is_unavailable(self):
+        text = ' '.join(section_text().split())
+        self.assertIn("while the member's registration remains", text)
+        self.assertIn('whose registration was withdrawn or replaced after the capture '
+                      'returns `unavailable`', text)
+        self.assertIn('never the pinned observation or the shared result the cut still holds',
+                      text)
+
+    def test_withdrawn_member_reads_unavailable_while_sibling_keeps_its_pin(self):
+        self.assertEqual(cut_read('R1', registered=True), 'R1')
+        self.assertEqual(cut_read('R1', registered=False), 'unavailable')
+
+    def test_serving_a_withdrawn_pin_is_rejected(self):
+        self.assertNotEqual(cut_read('R1', registered=False, fault='serve_withdrawn'),
+                            'unavailable')
+
+
 class LiveReadTest(unittest.TestCase):
     def test_reads_outside_capture_stay_live(self):
         model = Model()

@@ -1332,13 +1332,17 @@ source, so the members of one cut disagree with each other.
 
 The capture keeps its existing rules. A successful observation that supplies
 `Revision` is pinned at capture, and a read through the cut returns the pinned
-detached observation. A member without a pinned observation keeps the
+detached observation while the member's registration remains. A read through
+the cut of a member whose registration was withdrawn or replaced after the
+capture returns `unavailable`, as section 8.2 states, and never the pinned
+observation or the shared result the cut still holds. A member without a pinned observation keeps the
 existing live read and change rules, and its sample at capture is the baseline
 for those rules. `ReadMember` and `ObserveMember` keep their registration
 lifetime, their duplicate checks, their generation fence and their error
 mapping. A withdrawn or replaced registration is not sampled, and an older cut
 cannot read a successor's registration. The wrapper holds no registration, so
-withdrawal leaves the result the cut already holds for the remaining members.
+withdrawal leaves the result the cut already holds for the remaining members
+and only the withdrawn member stops being served.
 No result passes from one generation to the next. The driver supplies the
 `Revision` of each observation, and the wrapper neither assigns nor changes it.
 Members that project one result agree on the record the revision describes.
