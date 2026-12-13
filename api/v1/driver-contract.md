@@ -1375,6 +1375,16 @@ projections can agree and in which a change between cuts is still seen.
   A projection waits for the shared result and returns it unchanged. It never
   substitutes its own context error, so the projections of one cut cannot
   return different errors, and no second evaluation starts.
+- The shared result becomes final when the single evaluation returns, with a
+  value or an error. The cancellation rule above governs only an evaluation
+  still in progress. A cancellation or deadline that arrives after the
+  evaluation has returned does not change the result. A later projection of the
+  same cut receives that final result unchanged, a cached success included, and
+  neither a context error of its own nor a second evaluation. If the context
+  ended before the evaluation started, the evaluation fails with that context's
+  error and that error is the final result. The result is dropped when
+  `Capture` returns, so a projection that calls after that point is outside the
+  scope.
 - A failed evaluation is a failed sample for that cut. Every projection in the
   cut receives the same error and the source is not tried again within the
   cut. Each member reports it through the existing reader error handling and
