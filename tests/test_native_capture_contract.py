@@ -365,6 +365,56 @@ class CancellationTest(unittest.TestCase):
             self.assertIn(phrase, text)
 
 
+class ProjectionErrorTest(unittest.TestCase):
+    """One successful source, two projections: one member encoding fails."""
+
+    def project(self, model, source, ctx, resample_on_error=False):
+        def encode_bad(record):
+            raise ValueError('member cannot encode ' + record)
+
+        def encode_good(record):
+            return record.encode()
+
+        results = {}
+        for name, encode in (('bad', encode_bad), ('good', encode_good)):
+            shared = model.read(source, 'w', 'i', 1, ctx)
+            try:
+                results[name] = ('bytes', encode(shared[1]))
+            except ValueError as error:
+                results[name] = ('error', str(error))
+                if resample_on_error:
+                    source.evaluate(ctx)
+        return results
+
+    def test_member_encoding_error_stays_local(self):
+        model = Model()
+        source = Source()
+        model.begin_capture()
+        results = self.project(model, source, Context())
+        model.end_capture()
+        self.assertEqual(results['good'], ('bytes', b'R1'))
+        self.assertEqual(results['bad'], ('error', 'member cannot encode R1'))
+        self.assertEqual(source.count, 1)
+
+    def test_member_error_that_resamples_is_rejected(self):
+        model = Model()
+        source = Source()
+        model.begin_capture()
+        self.project(model, source, Context(), resample_on_error=True)
+        model.end_capture()
+        self.assertNotEqual(source.count, 1)
+
+    def test_document_states_the_member_error_rule(self):
+        text = ' '.join(section_text().split())
+        for phrase in ('stay independent of its siblings',
+                       'A successful sample does not guarantee that every member encodes it',
+                       'does not start another evaluation and does not change the result '
+                       'its siblings receive',
+                       'shares the source\'s `(T, error)` and nothing that a projection '
+                       'derives from it'):
+            self.assertIn(phrase, text)
+
+
 class LiveReadTest(unittest.TestCase):
     def test_reads_outside_capture_stay_live(self):
         model = Model()

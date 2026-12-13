@@ -1308,7 +1308,7 @@ source, so the members of one cut disagree with each other.
 - One `Tree.Capture` creates one cut. Within that cut, the wrapped function
   evaluates its source at most once for each registering instance and
   generation. Every projection that calls the same wrapped function in that cut
-  receives that single result: the same value of `T` and the same error. A
+  receives that single source result: the same value of `T` and the same error. A
   projection that arrives while the evaluation runs waits for it. It does not
   start another.
 - The scope is the cut that the capture creates, not the context. A later
@@ -1383,10 +1383,10 @@ projections can agree and in which a change between cuts is still seen.
   has no deadline or cancellation of its own that could end its wait earlier.
   A projection forwards the reader context it was given and does not source a
   new one, such as a background context, for the wrapped function.
-  A projection waits for the shared result and returns it unchanged. It never
-  substitutes its own context error, so the projections of one wrapper,
-  instance and generation in a cut cannot return different errors or a success
-  next to an error, and no second evaluation starts. The sharing is per
+  A projection waits for the shared source result and receives it unchanged. It
+  never substitutes its own context error, so the projections of one wrapper,
+  instance and generation in a cut cannot receive different source errors or a
+  success next to an error, and no second evaluation starts. The sharing is per
   wrapper, instance and generation. A cancellation therefore reaches only the
   wrappers that have not yet committed. An independent wrapper that has already
   committed keeps its final result, a success included, while another wrapper
@@ -1399,8 +1399,16 @@ projections can agree and in which a change between cuts is still seen.
   neither a context error of its own nor a second evaluation. The result is
   dropped when `Capture` returns, so a projection that calls after that point
   is outside the scope.
+- What a projection makes of the shared source result is its own. Its encoded
+  bytes, absence, observation and any encoding or validation error of its member
+  stay independent of its siblings. A successful sample does not guarantee that
+  every member encodes it. A member whose encoding fails reports that error
+  through the existing reader error handling. It does not start another
+  evaluation and does not change the result its siblings receive, and it is not
+  a failed sample of the source. The wrapper shares the source's `(T, error)`
+  and nothing that a projection derives from it.
 - A failed evaluation is a failed sample for that cut. Every projection of that
-  wrapper, instance and generation in the cut receives the same error, and the
+  wrapper, instance and generation in the cut receives the same source error, and the
   source is not tried again within the cut. Each member reports it through the
   existing reader error handling and keeps its last known good state. The
   failure is not kept after the capture ends, so the next cut evaluates the
@@ -1444,9 +1452,9 @@ members is not specified. The contract holds under either order. The page makes
 no claim about the size of a source, a time limit for an evaluation, or any
 retention beyond the capture.
 
-A shared result that differs between two projections of one wrapper, instance
-and generation in one cut, a result
-kept past the end of its capture, a result passed to another wrapper,
+A shared source result that differs between two projections of one wrapper,
+instance and generation in one cut, a member encoding error that triggers a
+second evaluation or reaches a sibling, a result kept past the end of its capture, a result passed to another wrapper,
 instance or generation, a live read that returns a memoized result, or a
 change to the observation, pin or withdrawal behavior of an unwrapped source
 violates this contract.
