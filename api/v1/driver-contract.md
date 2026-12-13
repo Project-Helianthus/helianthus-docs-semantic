@@ -1278,6 +1278,140 @@ supplies no freshness or timing evidence for the native scrape. A stale value
 sample, a fabricated age for an absent member, or a label reused for another
 native identity violates this contract.
 
+### 8.3 Sharing one retained source during a native tree capture
+
+This proposed v1 addition lets a driver evaluate one retained source once for
+all the native members that project it during a single capture. The SemReg
+implementation and driver adoption are pending. It adds no wire format, policy
+or protocol rule.
+
+```go
+func OncePerCapture[T any] (source func(context.Context) (T, error)) func(context.Context) (T, error)
+```
+
+The function belongs in `semreg/v1/driver`. It is optional. A driver that
+projects one source into many members, through `ReadMember` or `ObserveMember`,
+wraps that source once for the instance and has each projection call the
+wrapped function. A host adds no registration form, argument or setting. The
+member keys, schemas and GraphQL and MCP surfaces stay as they are.
+[helianthus-semreg:semreg/runtime/tree/tree.go]
+
+Without the wrapper, each projection samples the shared source on its own when
+`Tree.Capture` takes the baseline. With many fields that repeats the same host
+snapshot during an unrelated scrape, as in
+[Gateway issue 1914](https://github.com/Project-Helianthus/helianthus-gateway/issues/1914).
+It also lets two projections of one capture read different records of the
+source, so the members of one cut disagree with each other.
+
+#### Sharing rule
+
+- One `Tree.Capture` creates one cut. Within that cut, the wrapped function
+  evaluates its source at most once for each registering instance and
+  generation. Every projection that calls the same wrapped function in that cut
+  receives that single result: the same value of `T` and the same error. A
+  projection that arrives while the evaluation runs waits for it. It does not
+  start another.
+- The scope is the cut that the capture creates, not the context. A later
+  `Capture` starts a new cut and evaluates again, even when the caller passes
+  the same parent context. A cut keeps nothing from an earlier cut.
+- Each call of `OncePerCapture` returns an independent wrapper. Two wrappers
+  never share a result, including when they wrap the same function. A wrapper
+  registered by two instances, or by two generations of one instance, evaluates
+  once for each, so one instance's result never reaches another instance's
+  members.
+- A call outside a capture is live. An ordinary `Read`, `List` or `Describe`
+  that reaches the wrapped function with no capture in progress evaluates the
+  source on every call and keeps no result. The scope ends when `Capture`
+  returns. The wrapper holds no result afterwards, and a read through the cut
+  or the tree after that point is outside the scope.
+- A source that is not wrapped behaves as before: each projection evaluates it.
+  The wrapper changes how often a source is evaluated and nothing about what a
+  member reports.
+
+#### Baseline, pin and withdrawal
+
+The capture keeps its existing rules. A successful observation that supplies
+`Revision` is pinned at capture, and a read through the cut returns the pinned
+detached observation. A member without a pinned observation keeps the
+existing live read and change rules, and its sample at capture is the baseline
+for those rules. `ReadMember` and `ObserveMember` keep their registration
+lifetime, their duplicate checks, their generation fence and their error
+mapping. A withdrawn or replaced registration is not sampled, and an older cut
+cannot read a successor's registration. The wrapper holds no registration, so
+withdrawal leaves the result the cut already holds for the remaining members.
+No result passes from one generation to the next. The driver supplies the
+`Revision` of each observation, and the wrapper neither assigns nor changes it.
+Members that project one result agree on the record the revision describes.
+
+Skipping every member without a revision at capture would also avoid repeated
+sampling. It would leave those members with no baseline, so a later change of
+their value could not be detected against the capture. Sharing keeps every
+member sampled at capture, from one evaluation. Reuse that spans a request
+would let two cuts or reads see one older sample, which breaks the fresh start
+of a new cut. Reuse for the whole process would outlive any change of the
+source, cross instances and consumers, and need an invalidation rule that
+nothing here defines. Per-capture scope is the narrowest scope in which all
+projections can agree and in which a change between cuts is still seen.
+
+#### Ownership, cancellation and failure
+
+- The driver owns the source and the value of `T`. The tree owns the shared
+  result only for the duration of the capture and drops it when `Capture`
+  returns. The wrapper owns no data of its own across captures.
+- The driver supplies detached data that is safe to share. `T` is read by
+  several projections, possibly together, and none of them may change it. A
+  slice, map or pointer inside `T` is immutable after the source returns it.
+  The tree does not copy `T`. Each projection copies what it returns, and the
+  tree detaches observations as section 8.2 states.
+- The evaluation runs under the capture's context. Cancelling that context
+  fails the evaluation with its context error, and every projection in that
+  cut receives that error. A projection that stops waiting because its own
+  context ended returns its own error. That does not change the result the
+  other projections receive, and it does not start a second evaluation.
+- A failed evaluation is a failed sample for that cut. Every projection in the
+  cut receives the same error and the source is not tried again within the
+  cut. Each member reports it through the existing reader error handling and
+  keeps its last known good state. The failure is not kept after the capture
+  ends, so the next cut evaluates the source afresh.
+- An absent sample is a successful evaluation. The source returns a value of
+  `T` that its projections read as absent and a nil error, and the driver does
+  not signal absence by an error. Every projection in the cut receives the same
+  value and returns `Absent` as section 8.2 states. An absent sample is not a
+  failure and the source is not tried again within the cut.
+
+#### Example
+
+One instance wraps one source with one wrapper. Members `A` and `B` both project
+that source. A counter records each evaluation of the source. The source holds
+record `R1` and later `R2`.
+
+| Step | Source evaluations | `A` sees | `B` sees |
+| --- | --- | --- | --- |
+| Capture 1 (cut 1) | 1 | `R1` | `R1` |
+| The source changes to `R2` between captures | 1 | not read | not read |
+| Capture 2 (cut 2), same parent context | 2 | `R2` | `R2` |
+| Ordinary read of `A` outside a capture | 3 | `R2` | not read |
+| Ordinary read of `B` outside a capture | 4 | not read | `R2` |
+
+Without the wrapper, the same two captures give four evaluations, and a change
+that arrives between the sample of `A` and the sample of `B` in one capture
+lets `A` see `R1` and `B` see `R2`. With the wrapper, both members of a cut see
+the record of that cut, and cut 2 starts without cut 1's result.
+
+#### Unknown and out of scope
+
+The behavior of a wrapper that is given a nil source, and of a source that
+panics, is not established here. The tree's concurrency while it samples
+members is not specified. The contract holds under either order. The page makes
+no claim about the size of a source, a time limit for an evaluation, or any
+retention beyond the capture.
+
+A shared result that differs between two projections of one cut, a result
+kept past the end of its capture, a result passed to another wrapper,
+instance or generation, a live read that returns a memoized result, or a
+change to the observation, pin or withdrawal behavior of an unwrapped source
+violates this contract.
+
 ## 9. Host hooks
 
 - The host exposes the hooks a driver needs for mandatory protocol procedures

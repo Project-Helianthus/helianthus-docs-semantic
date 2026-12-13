@@ -6,6 +6,13 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- The [driver contract](api/v1/driver-contract.md#83-sharing-one-retained-source-during-a-native-tree-capture)
+  specifies an optional `driver.OncePerCapture` wrapper. One native tree
+  capture evaluates a retained source once for all members that project it.
+  A new capture, another wrapper or instance, and ordinary reads outside
+  capture stay separate. Pin, live-baseline and withdrawal behavior and
+  unwrapped sources are unchanged.
+
 - The [driver contract](api/v1/driver-contract.md#retry-decisions-after-an-accepted-provider-loss)
   specifies how a process-local observer attributes a committed retry decision,
   its ordinal and its UTC due time to the native start whose accepted provider
