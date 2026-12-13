@@ -1330,42 +1330,48 @@ source, so the members of one cut disagree with each other.
 
 #### Baseline, pin and withdrawal
 
-The capture keeps its existing rules. A successful observation that supplies
-`Revision` is pinned at capture, and a read through the cut returns the pinned
-detached observation while the member's registration remains. A read through
-the cut of a member whose registration was withdrawn or replaced after the
-capture returns `unavailable`, as section 8.2 states, and never the pinned
-observation or the shared result the cut still holds. A member without a pinned observation keeps the
-existing live read and change rules, and its sample at capture is the baseline
-for those rules. `ReadMember` and `ObserveMember` keep their registration
-lifetime, their duplicate checks, their generation fence and their error
-mapping. A withdrawn or replaced registration is not sampled, and an older cut
-cannot read a successor's registration. The wrapper holds no registration, so
-withdrawal leaves the result the cut already holds for the remaining members
-and only the withdrawn member stops being served.
-No result passes from one generation to the next. The driver supplies the
-`Revision` of each observation, and the wrapper neither assigns nor changes it.
-Members that project one result agree on the record the revision describes.
+The shared source result exists only for the evaluation scope of the capture's
+observation loop, which belongs to one wrapper, one registering driver instance
+and one generation. `Capture` drops it when that scope ends. The cut keeps only
+the individual detached observations of its members.
+
+- A successful member observation that supplies `Revision` is that member's
+  pin.
+- A successful member observation without `Revision` is that member's
+  comparison baseline. A later live read through the cut compares against it as
+  section 8.2 states.
+- A failed source, or a member reader that returns an error, supplies neither a
+  pin nor a baseline for that member. A zero value returned next to an error is
+  not a baseline. Successful absence is not an error. A later successful live
+  read through a cut that has no baseline for the member cannot indicate a
+  change against the failed sample.
+
+A read through the cut checks the member's current registration and generation
+before it serves anything, a pinned observation included. A missing, withdrawn
+or replaced registration returns `unavailable`, with no fallback to a successor
+and no stale pin. This leaves the independent observations of the other members
+intact. Withdrawal does not promise to cancel work already in flight. The driver
+supplies the `Revision` of each observation, and the wrapper neither assigns nor
+changes it. `ReadMember` and `ObserveMember` keep their registration lifetime,
+duplicate checks, generation fence and error mapping, and an unwrapped source
+behaves as before.
 
 Skipping every member without a revision at capture would also avoid repeated
-sampling. It would leave those members with no baseline, so a later change of
-their value could not be detected against the capture. Sharing keeps every
-member sampled at capture, from one evaluation. Each member without a pinned
-observation still takes its own baseline from that shared result, as it would
-from its own sample, so a later read through the same cut compares against that
-baseline and detects a changed value. Sharing the evaluation never means
-dropping or merging the per-member baselines. Reuse that spans a request
-would let two cuts or reads see one older sample, which breaks the fresh start
-of a new cut. Reuse for the whole process would outlive any change of the
-source, cross instances and consumers, and need an invalidation rule that
-nothing here defines. Per-capture scope is the narrowest scope in which all
-projections can agree and in which a change between cuts is still seen.
+sampling, but those members would have no baseline and a later change of their
+value could not be detected. Sharing keeps every member sampled at capture from
+one evaluation, so each takes its own baseline. Reuse that spans a request would
+let two cuts see one older sample, which breaks the fresh start of a new cut.
+Reuse for the whole process would outlive any change of the source, cross
+instances and consumers, and need an invalidation rule that nothing here
+defines. Per-capture scope is the narrowest scope in which all projections can
+agree and in which a change between cuts is still seen.
 
 #### Ownership, cancellation and failure
 
 - The driver owns the source and the value of `T`. The tree owns the shared
-  result only for the duration of the capture and drops it when `Capture`
-  returns. The wrapper owns no data of its own across captures.
+  source result only for the evaluation scope of the capture and drops it when
+  that scope ends. The cut retains only detached member observations. The
+  wrapper owns no data of its own across captures.
 - The driver supplies detached data that is safe to share. `T` is read by
   several projections, possibly together, and none of them may change it. A
   slice, map or pointer inside `T` is immutable after the source returns it.
@@ -1414,7 +1420,7 @@ projections can agree and in which a change between cuts is still seen.
 - A failed evaluation is a failed sample for that cut. Every projection of that
   wrapper, instance and generation in the cut receives the same source error, and the
   source is not tried again within the cut. Each member reports it through the
-  existing reader error handling and keeps its last known good state. The
+  existing reader error handling and gets neither a pin nor a baseline from it. The
   failure is not kept after the capture ends, so the next cut evaluates the
   source afresh.
 - An absent sample is a successful evaluation. The source returns a value of

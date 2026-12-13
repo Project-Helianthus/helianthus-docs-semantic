@@ -425,11 +425,31 @@ def cut_read(pinned, registered, fault=None):
 class WithdrawalTest(unittest.TestCase):
     def test_document_states_withdrawn_pinned_member_is_unavailable(self):
         text = ' '.join(section_text().split())
-        self.assertIn("while the member's registration remains", text)
-        self.assertIn('whose registration was withdrawn or replaced after the capture '
-                      'returns `unavailable`', text)
-        self.assertIn('never the pinned observation or the shared result the cut still holds',
-                      text)
+        self.assertIn('A missing, withdrawn or replaced registration returns `unavailable`', text)
+        self.assertIn('with no fallback to a successor and no stale pin', text)
+        self.assertIn('checks the member\'s current registration and generation before it '
+                      'serves anything', text)
+        self.assertIn('leaves the independent observations of the other members intact', text)
+        self.assertIn('Withdrawal does not promise to cancel work already in flight', text)
+
+    def test_document_does_not_say_the_cut_holds_the_shared_result(self):
+        text = ' '.join(section_text().split())
+        for phrase in ('the cut still holds', 'result the cut already holds',
+                       'Each member without a pinned observation still takes'):
+            self.assertNotIn(phrase, text)
+        self.assertIn('The cut keeps only the individual detached observations', text)
+
+    def test_document_states_pin_baseline_and_failed_sample_rules(self):
+        text = ' '.join(section_text().split())
+        for phrase in ('A successful member observation that supplies `Revision` is that '
+                       "member's pin",
+                       'A successful member observation without `Revision` is that '
+                       "member's comparison baseline",
+                       'supplies neither a pin nor a baseline for that member',
+                       'A zero value returned next to an error is not a baseline',
+                       'Successful absence is not an error',
+                       'cannot indicate a change against the failed sample'):
+            self.assertIn(phrase, text)
 
     def test_withdrawn_member_reads_unavailable_while_sibling_keeps_its_pin(self):
         self.assertEqual(cut_read('R1', registered=True), 'R1')
