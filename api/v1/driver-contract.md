@@ -1372,6 +1372,8 @@ projections can agree and in which a change between cuts is still seen.
   context reports, and every projection in that cut receives that one error.
   The wrapped function is called with the capture's context, so a projection
   has no deadline or cancellation of its own that could end its wait earlier.
+  A projection forwards the reader context it was given and does not source a
+  new one, such as a background context, for the wrapped function.
   A projection waits for the shared result and returns it unchanged. It never
   substitutes its own context error, so the projections of one cut cannot
   return different errors, and no second evaluation starts.
