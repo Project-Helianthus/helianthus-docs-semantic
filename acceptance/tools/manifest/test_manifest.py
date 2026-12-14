@@ -6097,6 +6097,33 @@ class TestManifestCaseOutput:
             rejected = compare_value(reordered, {**difference, field: wrong})
             assert rejected[0].endswith("result=fail"), rejected
 
+    @pytest.mark.parametrize("kind", ["local-move", "retained", "cross-repository"])
+    def test_prior_output_approves_a_changed_string_value_as_written(self, tmp_path, monkeypatch, kind):
+        raw = '{"selector":"blue"}'
+        expectation = {**self.local_move(raw), "kind": kind}
+        expectation["references"][0]["projection"]["fields"] = {"value": "prior"}
+        diagnostics = (
+            f"MANIFEST_INPUT raw={raw}\n"
+            'MANIFEST_FIELD {"field":"value","expected":"prior","observed":"updated"}'
+        )
+
+        def approval(old, new):
+            return {
+                "case": "sample", "field": "value", "old_present": True, "old": old, "new": new,
+                "source": "synthetic output record", "approval": "approved transition",
+            }
+
+        matched = self.run_case(
+            tmp_path, monkeypatch, expectation, diagnostics, difference=approval("prior", "updated"),
+        )
+        assert matched[0].endswith("result=pass"), matched
+        # Quote characters in an approval are part of the approved text, not JSON syntax.
+        for wrong in (approval('"prior"', '"updated"'), approval("prior", "other"), approval("other", "updated")):
+            rejected = self.run_case(tmp_path, monkeypatch, expectation, diagnostics, difference=wrong)
+            assert rejected[0].endswith("result=fail"), (wrong, rejected)
+        unapproved = self.run_case(tmp_path, monkeypatch, expectation, diagnostics)
+        assert unapproved[0].endswith("result=fail"), unapproved
+
     def test_compare_pins_old_value_from_structured_approval(self, tmp_path, monkeypatch):
         raw = '{"selector":"blue"}'
         expectation = self.local_move(raw)

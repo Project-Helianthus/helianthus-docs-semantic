@@ -1574,7 +1574,7 @@ def _structured_difference(vector: dict[str, Any]) -> bool:
 
 def _difference_values_match(
     vector: dict[str, Any], old: Any, new: Any, *,
-    canonical_values: bool = False, exact_new: bool = False,
+    canonical_values: bool = False, exact_new: bool = False, canonical_text: bool = False,
 ) -> bool:
     approved_old, approved_new = vector.get("old"), vector.get("new")
     if _structured_difference(vector):
@@ -1583,14 +1583,17 @@ def _difference_values_match(
         if not canonical_values:
             old = patternlib.canonical(old)
             new = patternlib.canonical(new)
-    elif exact_new:
+    elif canonical_text or exact_new:
+        # Prior-output values are canonical JSON, so approved text is compared in that form.
         approved_new = patternlib.canonical(approved_new)
+        if canonical_text and vector.get("old_present", True):
+            approved_old = patternlib.canonical(approved_old)
     return approved_new == new and (not vector.get("old_present", True) or approved_old == old)
 
 
 def _approved(
     manifest: dict[str, Any], case: str, field: str, old_present: bool, old: Any, new: Any,
-    *, canonical_values: bool = False, exact_new: bool = False,
+    *, canonical_values: bool = False, exact_new: bool = False, canonical_text: bool = False,
 ) -> bool:
     for item in manifest.get("expected_differences") or []:
         vector, problem = _revalidate_difference(repo_root(), item)
@@ -1600,7 +1603,10 @@ def _approved(
             continue
         if vector["old_present"] != old_present:
             continue
-        if _difference_values_match(vector, old, new, canonical_values=canonical_values, exact_new=exact_new):
+        if _difference_values_match(
+            vector, old, new, canonical_values=canonical_values, exact_new=exact_new,
+            canonical_text=canonical_text,
+        ):
             return True
     return False
 
@@ -1894,6 +1900,7 @@ def _run_case(
         if _approved(
             manifest, case, name, pin["present"], pin["value"] if pin["present"] else None,
             observed, canonical_values=prior_case or name in canonical_fields, exact_new=addition,
+            canonical_text=prior_case,
         ):
             continue
         failed = True
