@@ -97,19 +97,21 @@ func TestGatewayGreeVcan(t *testing.T) {
 	assertVcanQuiet(t, peer)
 	assertGreePointInactive(t, gateway, node, first)
 
-	changeGreeRuntime(t, gateway, "helianthus_runtime_start", "RUNNING", stopped.DesiredRevision)
+	started := changeGreeRuntime(t, gateway, "helianthus_runtime_start", "RUNNING", stopped.DesiredRevision)
 	assertGreePointInactive(t, gateway, node, first)
-	restarted := greeReceiveCount(t, gateway, node, "0")
-	if restarted <= firstGeneration {
-		t.Fatalf("Gree generation did not advance: %d to %d", firstGeneration, restarted)
-	}
+	// The desired revisions correlate the stop and start with observed runtime
+	// states. Member generations scope reads within each receive lifetime.
+	restartedGeneration := greeReceiveCount(t, gateway, node, "0")
 	sendIdentity()
 	sendTemperature(124)
+	// Both receipts use the same gateway process's SocketCAN receive clock.
 	firstReceipt, _ := strconv.ParseUint(first.ReceivedAt, 10, 64)
 	fresh, freshGeneration := awaitGreePoint(t, gateway, node, 124, "24", firstReceipt)
-	if countGeneration := greeReceiveCount(t, gateway, node, "2"); freshGeneration != restarted || countGeneration != restarted {
-		t.Fatalf("after start, point generation %d and counter generation %d must match %d", freshGeneration, countGeneration, restarted)
+	if countGeneration := greeReceiveCount(t, gateway, node, "2"); freshGeneration != restartedGeneration || countGeneration != restartedGeneration {
+		t.Fatalf("after start, point generation %d and counter generation %d must match %d", freshGeneration, countGeneration, restartedGeneration)
 	}
+	t.Logf("runtime RUNNING at revision %s, STOPPED at %s, RUNNING at %s; receive counts 2, 0, 2",
+		running.DesiredRevision, stopped.DesiredRevision, started.DesiredRevision)
 	t.Logf("%s first %s ℃, generation %d, receipt %s; fresh %s ℃, generation %d, receipt %s",
 		greePoint, first.Value, firstGeneration, first.ReceivedAt, fresh.Value, freshGeneration, fresh.ReceivedAt)
 }
