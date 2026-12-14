@@ -6200,6 +6200,35 @@ class TestManifestCaseOutput:
         )
         assert words[0].endswith("result=pass"), words
 
+    @pytest.mark.parametrize("kind", ["local-move", "retained", "cross-repository"])
+    @pytest.mark.parametrize("approved", ["null", "true", "3"])
+    def test_prior_output_field_addition_matches_the_exact_approved_string(
+        self, tmp_path, monkeypatch, kind, approved,
+    ):
+        raw = '{"selector":"blue"}'
+        expectation = {**self.local_move(raw), "kind": kind}
+        addition = {
+            "case": "sample", "field": "added", "old_present": False, "new": approved,
+            "source": "synthetic output record", "approval": "approved addition",
+        }
+
+        def compare(observed):
+            return self.run_case(
+                tmp_path, monkeypatch, expectation,
+                f"MANIFEST_INPUT raw={raw}\n"
+                'MANIFEST_FIELD {"field":"value","expected":2,"observed":2}\n'
+                f'MANIFEST_FIELD {{"field":"added","expected":"absent","observed":{observed}}}',
+                difference=addition,
+            )
+
+        # The approved string matches the same JSON string, never the null, boolean or number it
+        # spells, and never an absent or differently typed value.
+        matched = compare(json.dumps(approved))
+        assert matched[0].endswith("result=pass"), matched
+        for wrong in (json.dumps(json.loads(approved)), json.dumps(approved + "x")):
+            rejected = compare(wrong)
+            assert rejected[0].endswith("result=fail"), (wrong, rejected)
+
     def test_compare_pins_old_value_from_structured_approval(self, tmp_path, monkeypatch):
         raw = '{"selector":"blue"}'
         expectation = self.local_move(raw)

@@ -1599,12 +1599,16 @@ def _difference_values_match(
             except ValueError:
                 return False
 
-        def same(approved: Any, observed: Any, *, raw_allowed: bool) -> bool:
-            if observed == patternlib.canonical(approved) and not spells_non_string(approved):
+        def same(approved: Any, observed: Any, *, raw_allowed: bool, exact: bool = False) -> bool:
+            # A field addition compares exact JSON-typed values: the approved string matches
+            # only the same string, never the number, boolean or null it spells.
+            if observed == patternlib.canonical(approved) and (
+                exact or not spells_non_string(approved)
+            ):
                 return True
             return raw_allowed and observed == approved and not str(observed).startswith('"')
 
-        return same(approved_new, new, raw_allowed=not exact_new) and (
+        return same(approved_new, new, raw_allowed=not exact_new, exact=exact_new) and (
             not vector.get("old_present", True) or same(approved_old, old, raw_allowed=True)
         )
     elif exact_new:
