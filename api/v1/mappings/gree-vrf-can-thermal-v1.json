@@ -1,0 +1,131 @@
+{
+  "id": "thermal.mapping.gree.vrf",
+  "family": "gree-vrf-can",
+  "status": "partial_read_only",
+  "pack": {
+    "id": "helianthus.pack.thermal",
+    "version": "1.0.0"
+  },
+  "rows": [
+    {
+      "point": {
+        "type": "20",
+        "coordinate": "0000",
+        "kind": "byte",
+        "width": 1,
+        "unit": "℃",
+        "device_class": "indoor"
+      },
+      "association": "zones",
+      "target": {
+        "fact": "thermal.measurement.air_temperature",
+        "resource": "resource.zone",
+        "dimension": "thermal.dimension.zone",
+        "unit": "unit.kelvin"
+      },
+      "conversion": "celsius_to_kelvin",
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
+    },
+    {
+      "point": {
+        "type": "73",
+        "coordinate": "0000",
+        "kind": "byte",
+        "width": 2,
+        "unit": "℃",
+        "device_class": "indoor"
+      },
+      "association": "zones",
+      "target": {
+        "fact": "thermal.setpoint.temperature_setpoint",
+        "resource": "resource.zone",
+        "dimension": "thermal.dimension.zone",
+        "unit": "unit.kelvin"
+      },
+      "conversion": "celsius_to_kelvin",
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
+    },
+    {
+      "point": {
+        "type": "20",
+        "coordinate": "0009",
+        "kind": "byte",
+        "width": 1,
+        "unit": "%",
+        "device_class": null
+      },
+      "association": "humidity_sensor_zone",
+      "target": {
+        "fact": "thermal.measurement.humidity",
+        "resource": "resource.zone",
+        "dimension": "thermal.dimension.zone",
+        "unit": "unit.ratio"
+      },
+      "conversion": "percent_to_ratio",
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
+    },
+    {
+      "point": {
+        "type": "20",
+        "coordinate": "0018",
+        "kind": "byte",
+        "width": 1,
+        "unit": "%",
+        "device_class": null
+      },
+      "association": "wired_remote_humidity_zone",
+      "target": {
+        "fact": "thermal.measurement.humidity",
+        "resource": "resource.zone",
+        "dimension": "thermal.dimension.zone",
+        "unit": "unit.ratio"
+      },
+      "conversion": "percent_to_ratio",
+      "provenance": {
+        "origin": "OriginDeclared",
+        "assertion": "AssertionInferred",
+        "certification": {
+          "owner": "driver.canbusreg",
+          "contract": "native.can/v1",
+          "statement": "Gree VRF wired remote 20:18 measures the zone where the installer declares it located"
+        }
+      }
+    },
+    {
+      "point": {
+        "type": "31",
+        "coordinate": "0085",
+        "kind": "byte",
+        "width": 2,
+        "unit": "‰",
+        "device_class": "outdoor"
+      },
+      "association": "module_anchor",
+      "target": {
+        "fact": "thermal.status.heat_generator_operation",
+        "resource": "resource.heat_generator",
+        "dimension": "thermal.dimension.heat_generator",
+        "symbol": "thermal.status.heat_generator_operation.active"
+      },
+      "conversion": "positive_capacity",
+      "provenance": {
+        "origin": "OriginDeclared",
+        "assertion": "AssertionInferred",
+        "certification": {
+          "owner": "driver.canbusreg",
+          "contract": "native.can/v1",
+          "statement": "Gree VRF module 31:85 above zero establishes module operation"
+        }
+      }
+    }
+  ]
+}
