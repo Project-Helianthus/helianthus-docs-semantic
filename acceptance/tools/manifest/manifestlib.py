@@ -254,12 +254,30 @@ _REPOSITORY_ALIASES = {
 
 
 def _repository_identity(name: Any) -> Any:
-    return _REPOSITORY_ALIASES.get(name, name) if isinstance(name, str) else name
+    """One identity per repository: an id and its public slug, in any letter case.
+
+    The literal spelling stays the key of the receipt and the sealed lists.
+    """
+    if not isinstance(name, str):
+        return name
+    folded = name.lower()
+    return _REPOSITORY_ALIASES.get(folded, folded)
+
+
+def _expanding_selector(path: Any) -> bool:
+    """A path whose package selector would carry Go's ``...`` expansion.
+
+    The package of a recorded file is selected by its directory. A directory
+    spelled with ``...`` would select other packages, so it is never run.
+    """
+    return isinstance(path, str) and "..." in path
 
 
 def _contained_path(path: Any) -> bool:
     """A relative path without empty, current or parent components."""
     if not isinstance(path, str) or not path or path.startswith("/") or "\\" in path:
+        return False
+    if _expanding_selector(path):
         return False
     return all(part not in ("", ".", "..") for part in path.split("/"))
 
@@ -1490,14 +1508,15 @@ def _prior_case_problems(manifest: dict[str, Any], expectation: dict[str, Any]) 
     return errors
 
 
-_REPOSITORY_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
+_REPOSITORY_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+)*")
 
 
 def _repository_key_problems(manifest: dict[str, Any]) -> list[str]:
     """A repository key names the sealed list file, so it is one plain id.
 
-    The ids and slugs of the README have that form. A key with a path
-    separator (an owner-qualified label), a dot or a space cannot name
+    The ids and slugs of the README have that form, and a dot between name
+    parts is allowed. A key with a path separator (an owner-qualified
+    label), an empty or edge dot or a space cannot name
     ``<row>.<repository>.lst`` and is refused before any list is written.
     """
     keys = [(manifest.get("donor") or {}).get("repository")]
@@ -1559,6 +1578,7 @@ def _direct_case_problems(manifest: dict[str, Any]) -> list[str]:
             if (
                 (prior_case and donor_side == _is_cross_repository(expectation))
                 or (_is_cross_repository(expectation) and not _contained_path(entry.get("path")))
+                or (prior_case and _expanding_selector(entry.get("path")))
                 or not _text_present(repository) or entry.get("path") not in sealed.get(repository, set())
                 or not _go_test_name(entry.get("test"))
             ):
@@ -1769,6 +1789,8 @@ def _run_case(
         reference["role"] == "caller-template" for reference in expectation["references"]
     )
     target = _package_target(entry["path"])
+    if (prior_case or new_binding) and _expanding_selector(entry["path"]):
+        return [f"not-executed {identity}"]
     if prior_case or new_binding:
         path = destination / entry["path"]
         if not path.is_file() or not re.search(

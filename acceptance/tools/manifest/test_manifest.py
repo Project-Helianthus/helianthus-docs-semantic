@@ -1417,6 +1417,117 @@ func TestProjection(t *testing.T) {
                     self.assertNotIn("route case=", failed.stdout)
                     self.assertNotIn("Traceback", failed.stderr)
 
+    def test_cross_repository_identity_ignores_letter_case_and_dotted_keys_stay_valid(self) -> None:
+        test_path = "dest/projection_test.go"
+
+        def cross(repository: str) -> dict:
+            return {
+                "case": "local-blue", "kind": "cross-repository",
+                "rows": [{
+                    "row": "projection", "assertion": "row-output",
+                    "destination": {"repository": repository, "path": test_path, "test": "TestProjection"},
+                }],
+                "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+            }
+
+        # The public name of the donor in another letter case is still the donor.
+        for spelling in ("Helianthus-Gateway", "HELIANTHUS-EBUSGATEWAY", "Gateway"):
+            with self.subTest(donor=spelling):
+                row = "case-" + spelling.lower()
+                self.assert_fail(
+                    self.repo.generate(self.repo.base(row, expectations=[cross(spelling)])),
+                    "invalid-destination case=local-blue row=projection assertion=row-output",
+                )
+                self.assert_absent(row)
+
+        # A valid different destination is routed by identity whatever the case of the assignment.
+        row = "case-valid"
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross("modbusreg")])))
+        modbus = self.repo.private_dest()
+        plant(modbus, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+        plant(modbus, "projection_test.go", (
+            'package dest\n\nimport ("fmt"; "testing")\n\n'
+            'func TestProjection(t *testing.T) {\n'
+            '    note, value := Moved("blue")\n'
+            '    fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n'
+            '    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+            '    fmt.Printf("MANIFEST_FIELD {\\"field\\":\\"note\\",\\"expected\\":\\"prior blue row\\",\\"observed\\":%q}\\n", note)\n'
+            '    fmt.Printf("MANIFEST_FIELD {\\"field\\":\\"value\\",\\"expected\\":2,\\"observed\\":%d}\\n", value)\n'
+            '}\n'
+        ))
+        for spelling in ("modbusreg", "Modbusreg", "Helianthus-ModbusReg"):
+            with self.subTest(assignment=spelling):
+                self.assert_ok(self.repo.compare_routed(row, None, (spelling, modbus)))
+        # The sealed key keeps its literal spelling.
+        self.assertEqual(
+            [item["repository"] for item in self.repo.manifest(row)["paths"] if item["paths"] == [test_path]],
+            ["modbusreg"],
+        )
+
+        # A donor spelled in two cases is one repository and cannot be a second destination key.
+        manifest = self.repo.manifest(row)
+        changed = json.loads(json.dumps(manifest))
+        changed["paths"].append({**changed["paths"][0], "repository": "Helianthus-ModbusReg"})
+        path = self.repo.manifest_path(row).with_name("case-ambiguous.json")
+        path.write_text(json.dumps(changed), encoding="utf-8")
+        failed = self.repo.compare_routed(row, None, ("modbusreg", modbus), manifest=path)
+        self.assert_fail(failed, "ambiguous-destination: modbusreg")
+        self.assertNotIn("route case=", failed.stdout)
+
+        # An ordinary safe dotted key stays usable; the key that names the list file is unchanged.
+        row = "key-dotted"
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross("synthetic.repo")])))
+        self.assertTrue((self.repo.root / "acceptance" / "manifests" / f"{row}.synthetic.repo.lst").is_file())
+        self.assert_ok(self.repo.check(row))
+
+    def test_cross_repository_package_selector_never_expands_to_another_package(self) -> None:
+        row = "selector"
+        test_path = "dest/one/projection_test.go"
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": test_path, "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        expanding = "dest/.../projection_test.go"
+        # An expanding selector is refused for a cross-repository and a same-repository prior case.
+        for kind, repository in (("cross-repository", "modbusreg"), ("retained", "gateway")):
+            with self.subTest(refused=kind):
+                bad = json.loads(json.dumps(cross))
+                bad["kind"] = kind
+                bad["rows"][0]["destination"].update({"repository": repository, "path": expanding})
+                name = f"selector-{kind}"
+                self.assert_fail(
+                    self.repo.generate(self.repo.base(name, expectations=[bad])),
+                    "invalid-destination case=local-blue row=projection assertion=row-output",
+                )
+                self.assert_absent(name)
+
+        # A manifest edited to the expanding path never runs a same-named witness of another package.
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
+        manifest = self.repo.manifest(row)
+        modbus = self.repo.private_dest()
+        marker = modbus / "other-package-ran"
+        (modbus / "dest" / "other").mkdir()
+        plant(modbus, "other/projection_test.go", (
+            'package other\n\nimport ("os"; "testing")\n\n'
+            f'func TestProjection(t *testing.T) {{ os.WriteFile({json.dumps(str(marker))}, nil, 0o644) }}\n'
+        ))
+        changed = json.loads(json.dumps(manifest))
+        for entry in changed["paths"] + changed["destinations"]:
+            if entry.get("path") == test_path:
+                entry["path"] = expanding
+            if entry.get("paths") == [test_path]:
+                entry["paths"] = [expanding]
+        path = self.repo.manifest_path(row).with_name("selector-expanding.json")
+        path.write_text(json.dumps(changed), encoding="utf-8")
+        failed = self.repo.compare_routed(row, None, ("modbusreg", modbus), manifest=path)
+        self.assert_fail(failed, "invalid-destination case=local-blue row=projection assertion=row-output")
+        self.assertNotIn("route case=", failed.stdout)
+        self.assertFalse(marker.exists())
+
     def test_cross_repository_validation_is_shared_by_generate_check_and_compare(self) -> None:
         test_path = "dest/projection_test.go"
 
@@ -1431,7 +1542,7 @@ func TestProjection(t *testing.T) {
             }
 
         # An owner-qualified label cannot name a sealed list file: no list, partial or whole, is written.
-        for label in ("Project-Helianthus/modbusreg", "modbus reg", "modbus.reg", "../modbusreg"):
+        for label in ("Project-Helianthus/modbusreg", "modbus reg", "../modbusreg", ".modbusreg", "modbusreg.", "modbus..reg"):
             with self.subTest(key=label):
                 row = "key-" + str(abs(hash(label)))
                 self.assert_fail(
