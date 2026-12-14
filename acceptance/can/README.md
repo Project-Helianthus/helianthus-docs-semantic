@@ -94,6 +94,41 @@ GOWORK=off GOOS=linux GOARCH=arm64 CGO_ENABLED=0 GOPROXY=off go test -mod=readon
 
 Cross-compilation checks the Linux test build. With `QQ17_GATEWAY_BINARY` unset, selecting the test on Linux reports a skip. Isolated execution and platform coverage are pending in the gateway issue, along with its remaining acceptance. The test uses synthetic receive traffic and calls no protocol command. [Gateway issue #1468](https://github.com/Project-Helianthus/helianthus-gateway/issues/1468)
 
+## Standard PCS slot current on Linux
+
+`TestGatewayPCSOrdinarySlotVcan` is a separate case from `TestGatewayCANVcan`. It starts the unmodified gateway with only the documented `pcs-standard` options and the ordinary bank, taken from the gateway fixture the matrix test already compares. No option for the other CAN routes is passed. A peer injects valid standard-identifier 0x326 slot frames on the verified synthetic PCS link. The synthetic frame carries the configured native slot, a voltage word, the current word at byte offset 3, a low state-of-charge byte and zero padding. The measurement context is the one in the existing instance.
+
+The ordinary bank subtracts 4000 counts from the big-endian current word and divides by ten. The 4000-count sample is therefore zero amperes and cannot tell the banks apart. The case sends 4100 counts, expected as 10 A, then 3900 counts, expected as −10 A. The expectations are written in the test and checked against that rule, not copied from either output. For each sample the test reads the native member `growatt.bms.pcs.standard.326.current` from the independent host row and from the gateway's public `driver_member_get`. It checks the member identity, the live or current status, validity `good`, unit `A` and the exact signed value on both outputs. The driver may print the number as an exponent (`1e1`), so the comparison is numeric. A raw word, a decoder without the offset or scaling, the parallel bank (−590 A for 4100 counts) and a magnitude-only decoder each fail with the wrong model named. Receipts come from different clocks and are compared only for being positive and, in the gateway, increasing. The vcan peer requires zero gateway frames after each sample and through process shutdown. The case invokes no method and sends no request on CAN.
+
+`TestPCSSlotIndependentHost` runs the independent-host half alone, without a gateway or any socket, and `TestPCSSlotExpectationsAreIndependent` checks the written expectations against the rule. Neither reads a gateway binary.
+
+[Slot current test](../twohost/can/gateway_pcs_slot_linux_test.go) · [Native slot decoder](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/growatt_pcs_slots.go) · [Native selection test](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/growatt_project_selection_vocabulary_test.go) · [Native protocol page](https://github.com/Project-Helianthus/helianthus-docs-canbus/tree/main/protocols/growatt) · [Native owner issue](https://github.com/Project-Helianthus/helianthus-canbusreg/issues/80)
+
+Use the same Linux checkout, binary and permissions as the matrix test, but create only loopback and `synthetic-pcs` in the namespace. The test refuses any other link. Run from the semantic repository root:
+
+```sh
+(
+set -eu
+export QQ17_GATEWAY_BINARY QQ17_GATEWAY_CHECKOUT
+cd acceptance
+unshare --user --map-root-user --net sh -eu -c '
+  ip link set lo up
+  ip link add dev synthetic-pcs type vcan
+  ip link set synthetic-pcs up
+  GOWORK=off GOPROXY=off go test -mod=readonly -count=1 -timeout=2m -run "^TestGatewayPCSOrdinarySlotVcan$" -v ./twohost/can
+'
+)
+```
+
+`QQ17_GATEWAY_BINARY` is the absolute path of the gateway executable under test and `QQ17_GATEWAY_CHECKOUT` the absolute path of the checkout that supplies the fixture options. Without the binary the case reports a skip, never a pass. The existing matrix, fixtures and CAN receipt are unchanged.
+
+Evidence limits:
+
+- Cross-compilation only builds the focused Linux test binary with the command in the compile-only check above. It executes nothing.
+- The independent-host half runs against the acceptance module's pinned CAN registry driver. The gateway half runs only when the invocation above is executed with an actual gateway binary, and its result belongs to that run. The gateway's own CAN registry module can differ from the acceptance pin, and both must publish the row named above.
+- Virtual execution on vcan shows the gateway selection and decoder path for synthetic frames. It does not qualify the Growatt PCS on a physical bus and says nothing about the parallel bank, the other slot frames or the other PCS routes.
+- The native test and decoder remain owned by the CAN registry. This case checks which bank the configured gateway selection reaches and does not close the native owner issue.
+
 ## Additional CAN profiles
 
 - `TestSecondHostLowVoltageProfiles/v104-inverter` discovers the heartbeat name and observes three standard heartbeat frames at one-second cadence from the explicitly configured inverter, using the public factory and its live scheduler. The observer receives a replayed heartbeat and sends nothing over the same interval. The inverter proof exercises lifecycle-driven publication.
