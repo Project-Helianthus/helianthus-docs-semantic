@@ -433,6 +433,16 @@ class Repo:
             "old_present": False,
             "source": "gg10-lead",
         })
+        for case in ("local-red", "local-blue"):
+            self.write_json(f"vec/diff-value-{case}.json", {
+                "approval": "approved-transition",
+                "case": case,
+                "field": "value",
+                "new": "3",
+                "old": "2",
+                "old_present": True,
+                "source": "synthetic output record",
+            })
         self.write_json("vec/diff-status.json", {
             "approval": "approved-status",
             "case": "*",
@@ -1198,15 +1208,24 @@ func TestProjection(t *testing.T) {
         # An approval for another case does not cover the changed value.
         plant(gateway, "projection.go", gateway_projection)
         plant(modbus, "projection.go", modbus_projection.replace('return "prior blue row", 2', 'return "prior blue row", 3'))
+        # The approval below has the same field and the same old and new text as the observed
+        # change; only its case differs, so the case alone decides whether it applies.
         approved = self.repo.base(
             "cross-approved", expectations=[retained, cross],
-            expected_differences=[{**self.repo.difference("vec/diff-north.json")}],
+            expected_differences=[{**self.repo.difference("vec/diff-value-local-red.json")}],
         )
         self.assert_ok(self.repo.generate(approved))
         self.assert_fail(
             self.repo.compare_routed("cross-approved", gateway, assignment),
-            "field=value expected=2 observed=3",
+            "field=value expected=2 observed=3", "case=local-blue row=projection result=fail",
         )
+        # The same approval written for the changed case covers a numeric 2 -> 3 change.
+        matching = self.repo.base(
+            "cross-approved-own", expectations=[retained, cross],
+            expected_differences=[{**self.repo.difference("vec/diff-value-local-blue.json")}],
+        )
+        self.assert_ok(self.repo.generate(matching))
+        self.assert_ok(self.repo.compare_routed("cross-approved-own", gateway, assignment))
 
     def test_cross_repository_binding_rejects_aliases_escapes_stale_seals_and_missing_checkouts(self) -> None:
         test_path = "dest/projection_test.go"
@@ -6123,6 +6142,29 @@ class TestManifestCaseOutput:
             assert rejected[0].endswith("result=fail"), (wrong, rejected)
         unapproved = self.run_case(tmp_path, monkeypatch, expectation, diagnostics)
         assert unapproved[0].endswith("result=fail"), unapproved
+
+    @pytest.mark.parametrize("kind", ["local-move", "retained", "cross-repository"])
+    def test_prior_output_approves_a_numeric_transition_written_as_text(self, tmp_path, monkeypatch, kind):
+        raw = '{"selector":"blue"}'
+        expectation = {**self.local_move(raw), "kind": kind}
+        diagnostics = (
+            f"MANIFEST_INPUT raw={raw}\n"
+            'MANIFEST_FIELD {"field":"value","expected":2,"observed":3}'
+        )
+
+        def approval(old, new):
+            return {
+                "case": "sample", "field": "value", "old_present": True, "old": old, "new": new,
+                "source": "synthetic output record", "approval": "approved transition",
+            }
+
+        matched = self.run_case(
+            tmp_path, monkeypatch, expectation, diagnostics, difference=approval("2", "3"),
+        )
+        assert matched[0].endswith("result=pass"), matched
+        for wrong in (approval("2", "4"), approval("1", "3")):
+            rejected = self.run_case(tmp_path, monkeypatch, expectation, diagnostics, difference=wrong)
+            assert rejected[0].endswith("result=fail"), (wrong, rejected)
 
     def test_compare_pins_old_value_from_structured_approval(self, tmp_path, monkeypatch):
         raw = '{"selector":"blue"}'

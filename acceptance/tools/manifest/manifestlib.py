@@ -1583,11 +1583,21 @@ def _difference_values_match(
         if not canonical_values:
             old = patternlib.canonical(old)
             new = patternlib.canonical(new)
-    elif canonical_text or exact_new:
-        # Prior-output values are canonical JSON, so approved text is compared in that form.
+    elif canonical_text:
+        # Prior-output values are canonical JSON. Approved text is the value as written: a
+        # string value matches its canonical JSON string, and a number or other non-string
+        # value also matches when the approval spells it as text. Quote characters in an
+        # approval stay part of the approved text, so they never stand for a JSON string.
+        def same(approved: Any, observed: Any, *, raw_allowed: bool) -> bool:
+            if observed == patternlib.canonical(approved):
+                return True
+            return raw_allowed and observed == approved and not str(observed).startswith('"')
+
+        return same(approved_new, new, raw_allowed=not exact_new) and (
+            not vector.get("old_present", True) or same(approved_old, old, raw_allowed=True)
+        )
+    elif exact_new:
         approved_new = patternlib.canonical(approved_new)
-        if canonical_text and vector.get("old_present", True):
-            approved_old = patternlib.canonical(approved_old)
     return approved_new == new and (not vector.get("old_present", True) or approved_old == old)
 
 
