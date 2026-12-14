@@ -1585,11 +1585,22 @@ def _difference_values_match(
             new = patternlib.canonical(new)
     elif canonical_text:
         # Prior-output values are canonical JSON. Approved text is the value as written: a
-        # string value matches its canonical JSON string, and a number or other non-string
-        # value also matches when the approval spells it as text. Quote characters in an
-        # approval stay part of the approved text, so they never stand for a JSON string.
+        # string value matches its canonical JSON string, unless the approval spells a non-string
+        # value, and a number or other non-string value also matches when the approval spells it
+        # as text. Quote characters in an approval stay part of the approved text, so they never
+        # stand for a JSON string.
+        def spells_non_string(approved: Any) -> bool:
+            # Text such as 3, true or null spells a non-string value, so it never stands for the
+            # string of the same characters.
+            if not isinstance(approved, str):
+                return False
+            try:
+                return not isinstance(json.loads(approved), str)
+            except ValueError:
+                return False
+
         def same(approved: Any, observed: Any, *, raw_allowed: bool) -> bool:
-            if observed == patternlib.canonical(approved):
+            if observed == patternlib.canonical(approved) and not spells_non_string(approved):
                 return True
             return raw_allowed and observed == approved and not str(observed).startswith('"')
 

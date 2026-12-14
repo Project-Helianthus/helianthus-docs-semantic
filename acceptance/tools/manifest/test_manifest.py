@@ -6166,6 +6166,40 @@ class TestManifestCaseOutput:
             rejected = self.run_case(tmp_path, monkeypatch, expectation, diagnostics, difference=wrong)
             assert rejected[0].endswith("result=fail"), (wrong, rejected)
 
+    @pytest.mark.parametrize("kind", ["local-move", "retained", "cross-repository"])
+    def test_prior_output_numeric_approval_does_not_cover_a_string_observation(self, tmp_path, monkeypatch, kind):
+        raw = '{"selector":"blue"}'
+        expectation = {**self.local_move(raw), "kind": kind}
+
+        def approval(old, new):
+            return {
+                "case": "sample", "field": "value", "old_present": True, "old": old, "new": new,
+                "source": "synthetic output record", "approval": "approved transition",
+            }
+
+        def diagnostics(expected, observed):
+            return (
+                f"MANIFEST_INPUT raw={raw}\n"
+                f'MANIFEST_FIELD {{"field":"value","expected":{expected},"observed":{observed}}}'
+            )
+
+        # A numeric 2 -> 3 approval does not cover a type change to the string "3", on either side.
+        for expected, observed in (("2", '"3"'), ('"2"', "3"), ('"2"', '"3"')):
+            rejected = self.run_case(
+                tmp_path, monkeypatch, expectation, diagnostics(expected, observed),
+                difference=approval("2", "3"),
+            )
+            assert rejected[0].endswith("result=fail"), (expected, observed, rejected)
+        # Text that is not a JSON value still matches the string observation of the same text.
+        worded = {**expectation, "references": [{
+            "role": "donor-output", "projection": {"fields": {"value": "low"}, "status": 0},
+        }]}
+        words = self.run_case(
+            tmp_path, monkeypatch, worded, diagnostics('"low"', '"high"'),
+            difference=approval("low", "high"),
+        )
+        assert words[0].endswith("result=pass"), words
+
     def test_compare_pins_old_value_from_structured_approval(self, tmp_path, monkeypatch):
         raw = '{"selector":"blue"}'
         expectation = self.local_move(raw)
