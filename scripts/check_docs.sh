@@ -33,6 +33,8 @@ required_files=(
   api/v1/packs/storage-bms-v1.md
   api/v1/packs/storage-bms-acceptance-vectors.json
   api/v1/packs/storage-bms-contract-tables.json
+  api/v1/mappings/gree-vrf-can-thermal-v1.md
+  api/v1/mappings/gree-vrf-can-thermal-v1.json
   api/v1/mappings/growatt-bms-rs485-v202-storage-v1.md
   api/v1/mappings/growatt-bms-rs485-v202-storage-v1.json
   api/v1/mappings/tesla-gen3-wc3-24443-evse-current-limit-v1.md
@@ -86,6 +88,8 @@ python3 scripts/validate_thermal_hvac_pack_v1.py
 python3 scripts/test_validate_thermal_hvac_pack_v1.py
 python3 scripts/validate_thermal_vrf_field_dispositions.py
 python3 scripts/test_validate_thermal_vrf_field_dispositions.py
+python3 scripts/validate_gree_vrf_can_thermal_mapping.py
+python3 scripts/test_validate_gree_vrf_can_thermal_mapping.py
 python3 scripts/validate_storage_bms_pack_v1.py
 python3 scripts/test_validate_storage_bms_pack_v1.py
 python3 scripts/validate_growatt_bms_rs485_v202_storage_mapping.py
