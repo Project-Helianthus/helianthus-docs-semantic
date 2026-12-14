@@ -1361,6 +1361,62 @@ func TestProjection(t *testing.T) {
         self.assertNotIn("Traceback", failed.stderr)
         self.assertFalse(marker.exists())
 
+    def test_cross_repository_compare_refuses_two_spellings_of_one_destination(self) -> None:
+        test_path = "dest/projection_test.go"
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": test_path, "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        row = "cross-spellings"
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
+        manifest = self.repo.manifest(row)
+        modbus = self.repo.private_dest()
+        plant(modbus, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+        plant(modbus, "projection_test.go", (
+            'package dest\n\nimport ("fmt"; "testing")\n\n'
+            'func TestProjection(t *testing.T) {\n'
+            '    note, value := Moved("blue")\n'
+            '    fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n'
+            '    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+            '    fmt.Printf("MANIFEST_FIELD {\\"field\\":\\"note\\",\\"expected\\":\\"prior blue row\\",\\"observed\\":%q}\\n", note)\n'
+            '    fmt.Printf("MANIFEST_FIELD {\\"field\\":\\"value\\",\\"expected\\":2,\\"observed\\":%d}\\n", value)\n'
+            '}\n'
+        ))
+
+        def altered(name: str, change) -> Path:
+            changed = json.loads(json.dumps(manifest))
+            change(changed)
+            path = self.repo.manifest_path(row).with_name(name)
+            path.write_text(json.dumps(changed), encoding="utf-8")
+            return path
+
+        # One literal key is reachable under the documented alias on the command line.
+        self.assert_ok(self.repo.compare_routed(row, None, ("modbusreg", modbus)))
+        self.assert_ok(self.repo.compare_routed(row, None, ("helianthus-modbusreg", modbus)))
+
+        # Both spellings as sealed path keys are two receipt identities, not one checkout.
+        def second_path_key(changed: dict) -> None:
+            sealed = next(item for item in changed["paths"] if item["repository"] == "modbusreg")
+            changed["paths"].append({**sealed, "repository": "helianthus-modbusreg"})
+        # Both spellings as destination keys, an ordinary binding beside the cross-repository one.
+        def second_destination_key(changed: dict) -> None:
+            changed["destinations"].append({
+                "kind": "symbol", "repository": "helianthus-modbusreg", "path": test_path,
+                "package": "dest", "symbol": "Moved",
+            })
+        for name, change in (("path-keys", second_path_key), ("destination-keys", second_destination_key)):
+            with self.subTest(ambiguous=name):
+                path = altered(f"ambiguous-{name}.json", change)
+                for assignment in (("modbusreg", modbus), ("helianthus-modbusreg", modbus)):
+                    failed = self.repo.compare_routed(row, None, assignment, manifest=path)
+                    self.assert_fail(failed, "ambiguous-destination: modbusreg")
+                    self.assertNotIn("route case=", failed.stdout)
+                    self.assertNotIn("Traceback", failed.stderr)
+
     def test_specification_with_empty_selectors_binds_without_a_mapping_row(self) -> None:
         row = "direct-specification"
         bound = self.repo.bound("refusal", "refused-read", "TestEcho")

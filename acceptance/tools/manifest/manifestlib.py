@@ -2086,6 +2086,29 @@ def _checkout_routes(
     return routes, errors
 
 
+def _ambiguous_destination_errors(manifest: dict[str, Any]) -> list[str]:
+    """Two spellings of one repository used as distinct manifest keys.
+
+    A cross-repository compare routes by repository identity, so it cannot
+    tell two literal keys of one repository apart. Receipt coverage and the
+    sealed path lists keep them distinct, so the pair is refused rather than
+    merged. A single literal key is still reachable under either name.
+    """
+    literals: dict[Any, set[str]] = {}
+    donor = (manifest.get("donor") or {}).get("repository")
+    names = [donor]
+    names.extend(entry.get("repository") for entry in manifest.get("destinations") or [])
+    names.extend(entry.get("repository") for entry in manifest.get("paths") or [])
+    for name in names:
+        if isinstance(name, str) and name:
+            literals.setdefault(_repository_identity(name), set()).add(name)
+    return [
+        f"ambiguous-destination: {identity}"
+        for identity, spellings in sorted(literals.items(), key=lambda item: str(item[0]))
+        if len(spellings) > 1
+    ]
+
+
 def compare(
     manifest_path: Path, destination: Path | None,
     assignments: Sequence[tuple[str, Path]] = (),
@@ -2108,6 +2131,8 @@ def compare(
     if any(_is_cross_repository(item) for item in manifest["expectations"]):
         # The inline lists select the routed witness, so they must match their seal.
         reference_errors.extend(_list_problem(manifest_path, manifest))
+    if any(_is_cross_repository(item) for item in manifest["expectations"]):
+        reference_errors.extend(_ambiguous_destination_errors(manifest))
     routes, route_errors = _checkout_routes(manifest, destination, assignments)
     reference_errors.extend(route_errors)
     if destination is not None:

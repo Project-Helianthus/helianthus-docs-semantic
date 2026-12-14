@@ -272,6 +272,7 @@ These fail the command before any test runs:
 | `checkout: <repository>` | A cross-repository case names a repository with no assignment, or the assigned directory does not exist; or `--destination` is missing for a manifest that has any donor-side destination (named by the donor repository) |
 | `ambiguous-checkout: <repository>` | One repository is assigned two different directories, or the donor repository is assigned a directory other than `--destination` |
 | `unused-checkout: <repository>` | An assignment names a repository that no cross-repository case uses |
+| `ambiguous-destination: <repository>` | The manifest has a cross-repository case and uses two spellings of one repository (for example `modbusreg` and `helianthus-modbusreg`) as destination or sealed path keys. The keys stay distinct for receipts, so compare does not merge them into one checkout. A manifest that uses one spelling takes either name in `--repository-checkout` |
 | `absent: <repository>:<path>` | The test file is not in the checkout assigned to its repository |
 
 A test that is missing, renamed, skipped or failing in its own checkout is `not-executed` or `result=fail` as for any case, and an observed value that differs from the pin without a matching approved difference fails with its `field` line. A receipt for such a manifest is filed per destination repository as before; this section changes no receipt.
