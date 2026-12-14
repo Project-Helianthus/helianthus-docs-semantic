@@ -1837,6 +1837,11 @@ def _run_case(
         listed = _list_test_files(destination, target, environment)
         if listed.returncode != 0 or path.name not in listed.stdout.splitlines():
             return [f"not-executed {identity}", *listed.stderr.splitlines()]
+        if _is_cross_repository(expectation) and _active_declarations(
+            destination / Path(entry["path"]).parent, listed.stdout.splitlines(), test,
+        ) != [path.name]:
+            # One execution must supply the witness and it must be the recorded test.
+            return [f"not-executed {identity}"]
     completed = subprocess.run(
         ["go", "test", "-count=1", "-v", "-run", f"^{re.escape(test)}$", target],
         cwd=str(destination),
@@ -1966,6 +1971,25 @@ def _run_case(
 def _package_target(path: str) -> str:
     package = str(Path(path).parent)
     return "." if package in ("", ".") else "./" + package
+
+
+def _active_declarations(directory: Path, files: Sequence[str], test: str) -> list[str]:
+    """The active test files of a package that declare ``test``.
+
+    ``go test -run`` runs every active test of that name, in the package and in
+    its external test package, so a witness is attributable to the recorded file
+    only when no other active file declares the same name.
+    """
+    pattern = re.compile(rf"\bfunc\s+{re.escape(test)}\s*\(")
+    found = []
+    for name in sorted(set(files)):
+        try:
+            text = (directory / name).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            return [name, ""]
+        if pattern.search(closure.blank_source(text)):
+            found.append(name)
+    return found
 
 
 def _list_test_files(destination: Path, target: str, environment: dict[str, str]) -> subprocess.CompletedProcess[str]:
@@ -2103,6 +2127,12 @@ def _checkout_routes(
     }
     errors: list[str] = []
     assigned: dict[str, set[Path]] = {}
+    invalid = sorted({
+        repository for repository, _path in assignments
+        if _REPOSITORY_KEY.fullmatch(repository) is None
+    })
+    errors.extend(f"invalid-repository: {repository}" for repository in invalid)
+    assignments = [item for item in assignments if item[0] not in invalid]
     for repository, path in assignments:
         assigned.setdefault(_repository_identity(repository), set()).add(path.resolve())
     routes: dict[str, Path] = {}
@@ -2279,8 +2309,12 @@ def compare(
         sys.stdout.write("compare: ok\n")
         return 0
     if failed:
-        # Keep passing outcomes visible beside the failures.
-        return emit(messages) or 1
+        # Keep passing outcomes visible beside the failures, in run order so a
+        # route line stays before the outcome of its case.
+        ordered = list(dict.fromkeys(messages))
+        import sys
+        sys.stdout.write("".join(line + "\n" for line in ordered))
+        return 1
     import sys
     sys.stdout.write("".join(line + "\n" for line in messages))
     sys.stdout.write("compare: ok\n")

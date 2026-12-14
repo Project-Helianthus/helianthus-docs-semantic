@@ -1227,6 +1227,90 @@ func TestProjection(t *testing.T) {
         self.assert_ok(self.repo.generate(matching))
         self.assert_ok(self.repo.compare_routed("cross-approved-own", gateway, assignment))
 
+    def test_cross_repository_witness_belongs_to_the_recorded_test(self) -> None:
+        row = "cross-namesake"
+        test_path = "dest/projection_test.go"
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": test_path, "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
+
+        def witness(package: str, skip: bool = False, build: str = "") -> str:
+            body = '    t.Skip("synthetic skip")\n' if skip else ""
+            return (
+                f"{build}package {package}\n\n"
+                'import ("encoding/json"; "fmt"; "testing")\n\n'
+                "func TestProjection(t *testing.T) {\n" + body +
+                '    fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n'
+                '    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+                '    for _, field := range []map[string]any{\n'
+                '        {"field": "note", "expected": "prior blue row", "observed": "prior blue row"},\n'
+                '        {"field": "value", "expected": 2, "observed": 2},\n'
+                '    } {\n'
+                '        data, err := json.Marshal(field)\n'
+                '        if err != nil { t.Fatal(err) }\n'
+                '        fmt.Printf("MANIFEST_FIELD %s\\n", data)\n'
+                '    }\n'
+                '}\n'
+            )
+
+        def checkout(recorded: str, namesake: str | None) -> Path:
+            path = self.repo.private_dest()
+            plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+            plant(path, "projection_test.go", recorded)
+            if namesake is not None:
+                plant(path, "namesake_test.go", namesake)
+            return path
+
+        # Positive controls: the recorded test alone, in the package and as an external test package.
+        for package in ("dest", "dest_test"):
+            with self.subTest(positive=package):
+                alone = checkout(witness(package), None)
+                self.assert_ok(self.repo.compare_routed(row, None, ("modbusreg", alone)))
+        # The recorded test is skipped and a namesake in the external test package supplies the witness.
+        skipped = checkout(witness("dest", skip=True), witness("dest_test"))
+        self.assert_fail(
+            self.repo.compare_routed(row, None, ("modbusreg", skipped)),
+            "not-executed case=local-blue row=projection assertion=row-output test=TestProjection",
+        )
+        # The namesake in the package itself cannot share a name, so it is the external one that is refused
+        # even when the recorded file runs and passes: one execution must supply the witness.
+        both = checkout(witness("dest"), witness("dest_test"))
+        self.assert_fail(self.repo.compare_routed(row, None, ("modbusreg", both)), "not-executed case=local-blue")
+        # The recorded file is excluded from the build and only its namesake would run.
+        excluded = checkout(witness("dest", build="//go:build never\n\n"), witness("dest_test"))
+        self.assert_fail(self.repo.compare_routed(row, None, ("modbusreg", excluded)), "not-executed case=local-blue")
+
+    def test_cross_repository_diagnostics_follow_the_documented_form(self) -> None:
+        row = "cross-diagnostics"
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
+        modbus = self.repo.private_dest()
+        plant(modbus, "projection_test.go", 'package dest\n\nimport "testing"\n\nfunc TestProjection(t *testing.T) {}\n')
+        # An owner-qualified assignment is an invalid repository, not an unused one.
+        qualified = self.repo.compare_routed(row, None, ("owner/modbusreg", modbus))
+        self.assert_fail(qualified, "invalid-repository: owner/modbusreg")
+        self.assertNotIn("unused-checkout", qualified.stdout)
+        # A failed routed case prints its route line before its outcome.
+        failed = self.repo.compare_routed(row, None, ("modbusreg", modbus))
+        self.assert_fail(failed, "route case=local-blue", "outcome assertion=row-output")
+        lines = failed.stdout.splitlines()
+        route = next(i for i, line in enumerate(lines) if line.startswith("route case=local-blue"))
+        outcome = next(i for i, line in enumerate(lines) if line.startswith("outcome assertion=row-output"))
+        self.assertLess(route, outcome)
+
     def test_cross_repository_binding_rejects_aliases_escapes_stale_seals_and_missing_checkouts(self) -> None:
         test_path = "dest/projection_test.go"
 
