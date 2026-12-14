@@ -251,6 +251,7 @@ The smallest representation is the existing destination, naming a repository tha
 ```
 
 `generate` seals the test path in the list of the destination repository, and `check` and `compare` require that path to be in that list (`invalid-destination` otherwise, also when the repository is the donor).
+The repository counts as the donor under any of its public names, so the donor id and its slug (for example `gateway` and `helianthus-ebusgateway`) are one repository. The path is a relative path without `.`, `..` or empty components and stays inside the assigned checkout; otherwise it is `invalid-destination`. `compare` also checks the sealed list of such a manifest (`sealed-hash`, `sealed-list`), so the inline paths cannot be changed without their seal.
 
 `compare` runs each such case in the checkout assigned to the repository its destination names, with `--repository-checkout <repository>=<checkout>`, the same option and form as `receipt`. A case of any other kind runs in `--destination`, as before. Two cases that share a test path and a test name run in their own checkouts, and a test is never looked up in another repository's checkout. `compare` prints `route case=<case> row=<row> assertion=<assertion> repository=<repository>` before the outcome of each such case.
 
@@ -268,7 +269,7 @@ These fail the command before any test runs:
 
 | Line | Cause |
 | --- | --- |
-| `checkout: <repository>` | A cross-repository case names a repository with no assignment, or the assigned directory does not exist; or `--destination` is missing for a manifest that needs it (named by the donor repository) |
+| `checkout: <repository>` | A cross-repository case names a repository with no assignment, or the assigned directory does not exist; or `--destination` is missing for a manifest that has any donor-side destination (named by the donor repository) |
 | `ambiguous-checkout: <repository>` | One repository is assigned two different directories, or the donor repository is assigned a directory other than `--destination` |
 | `unused-checkout: <repository>` | An assignment names a repository that no cross-repository case uses |
 | `absent: <repository>:<path>` | The test file is not in the checkout assigned to its repository |

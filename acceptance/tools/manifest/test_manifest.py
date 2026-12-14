@@ -1208,6 +1208,97 @@ func TestProjection(t *testing.T) {
             "field=value expected=2 observed=3",
         )
 
+    def test_cross_repository_binding_rejects_aliases_escapes_stale_seals_and_missing_checkouts(self) -> None:
+        test_path = "dest/projection_test.go"
+
+        def cross(repository: str, path: str = test_path) -> dict:
+            return {
+                "case": "local-blue", "kind": "cross-repository",
+                "rows": [{
+                    "row": "projection", "assertion": "row-output",
+                    "destination": {"repository": repository, "path": path, "test": "TestProjection"},
+                }],
+                "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+            }
+
+        # The donor and its public slug are one repository, so neither names a cross-repository witness.
+        self.assert_fail(
+            self.repo.generate(self.repo.base("alias-refused", expectations=[cross("helianthus-ebusgateway")])),
+            "invalid-destination case=local-blue row=projection assertion=row-output",
+        )
+        self.assert_absent("alias-refused")
+        # A witness path cannot leave the assigned checkout.
+        for path in ("../outside_test.go", "dest/../../outside_test.go", "/abs_test.go", "dest//x_test.go"):
+            with self.subTest(escape=path):
+                self.assert_fail(
+                    self.repo.generate(self.repo.base("escape-refused", expectations=[cross("modbusreg", path)])),
+                    "invalid-destination case=local-blue row=projection assertion=row-output",
+                )
+                self.assert_absent("escape-refused")
+
+        row = "cross-bindings"
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross("modbusreg")])))
+        modbus = self.repo.private_dest()
+        stub = 'package dest\n\nimport "testing"\n\nfunc TestProjection(t *testing.T) {}\n'
+        plant(modbus, "projection_test.go", stub)
+        plant(modbus, "other_test.go", stub)
+        assignment = ("modbusreg", modbus)
+        self.assert_ok(self.repo.check(row))
+        manifest = self.repo.manifest(row)
+
+        def altered(name: str, change) -> Path:
+            changed = json.loads(json.dumps(manifest))
+            change(changed)
+            path = self.repo.manifest_path(row).with_name(name)
+            path.write_text(json.dumps(changed), encoding="utf-8")
+            return path
+
+        for field, value in (("repository", "helianthus-ebusgateway"), ("path", "../projection_test.go")):
+            with self.subTest(changed=field):
+                path = altered(
+                    f"changed-{field}.json",
+                    lambda m, f=field, v=value: m["destinations"][0].update({f: v}),
+                )
+                self.assert_fail(
+                    self.repo.compare_routed(row, None, assignment, manifest=path),
+                    "invalid-destination case=local-blue row=projection assertion=row-output",
+                )
+
+        # Changing the destination and its inline list together leaves the seal stale.
+        def reroute(changed: dict) -> None:
+            changed["destinations"][0]["path"] = "dest/other_test.go"
+            next(item for item in changed["paths"] if item["repository"] == "modbusreg")["paths"] = [
+                "dest/other_test.go"
+            ]
+        self.assert_fail(
+            self.repo.compare_routed(row, None, assignment, manifest=altered("changed-seal.json", reroute)),
+            "sealed-hash: modbusreg",
+        )
+
+        # A same-repository symbol destination needs the donor-side checkout to be named.
+        def with_symbol(changed: dict) -> None:
+            changed["destinations"].append({
+                "kind": "symbol", "repository": "gateway", "path": "dest/missing.go",
+                "package": "dest", "symbol": "Moved",
+            })
+        symbol_path = altered("changed-symbol.json", with_symbol)
+        omitted = self.repo.compare_routed(row, None, assignment, manifest=symbol_path)
+        self.assertNotEqual(omitted.returncode, 0, omitted.stdout)
+        self.assertIn("checkout: gateway", omitted.stdout)
+        self.assertNotIn("compare: ok", omitted.stdout)
+
+        # A missing test file in the routed checkout is not found in another checkout.
+        (modbus / "dest" / "projection_test.go").unlink()
+        self.assert_fail(self.repo.compare_routed(row, None, assignment), f"absent: modbusreg:{test_path}")
+
+        # A destination with no repository or path is reported, not raised.
+        for field in ("repository", "path"):
+            with self.subTest(removed=field):
+                path = altered(f"removed-{field}.json", lambda m, f=field: m["destinations"][0].pop(f))
+                failed = self.repo.compare_routed(row, None, assignment, manifest=path)
+                self.assert_fail(failed, "invalid-destination case=local-blue row=projection assertion=row-output")
+                self.assertNotIn("Traceback", failed.stderr)
+
     def test_specification_with_empty_selectors_binds_without_a_mapping_row(self) -> None:
         row = "direct-specification"
         bound = self.repo.bound("refusal", "refused-read", "TestEcho")

@@ -230,6 +230,38 @@ def _is_cross_repository(expectation: dict[str, Any]) -> bool:
     return expectation["kind"] == "cross-repository"
 
 
+# Repository names that the README records as one public repository.
+_REPOSITORY_ALIASES = {
+    "helianthus-ebusgateway": "gateway",
+    "helianthus-matter-binding": "matterreg",
+    "helianthus-ha-addon": "addon",
+    "helianthus-vrc-explorer": "vrc-explorer",
+}
+
+
+def _repository_identity(name: Any) -> Any:
+    return _REPOSITORY_ALIASES.get(name, name) if isinstance(name, str) else name
+
+
+def _contained_path(path: Any) -> bool:
+    """A relative path without empty, current or parent components."""
+    if not isinstance(path, str) or not path or path.startswith("/") or "\\" in path:
+        return False
+    return all(part not in ("", ".", "..") for part in path.split("/"))
+
+
+def _routed_file(checkout: Path, path: Any) -> bool:
+    """The file exists inside the checkout after symbolic links are resolved."""
+    if not _contained_path(path):
+        return False
+    target = checkout / path
+    try:
+        target.resolve().relative_to(checkout.resolve())
+    except ValueError:
+        return False
+    return target.is_file()
+
+
 def _render_binding_field(value: Any) -> str:
     if isinstance(value, (list, dict)):
         return patternlib.canonical(value)
@@ -1485,9 +1517,12 @@ def _direct_case_problems(manifest: dict[str, Any]) -> list[str]:
                 continue
             required.remove(key)
             repository = entry.get("repository")
-            donor_side = repository == manifest["donor"]["repository"]
+            donor_side = _repository_identity(repository) == _repository_identity(
+                manifest["donor"]["repository"]
+            )
             if (
                 (prior_case and donor_side == _is_cross_repository(expectation))
+                or (_is_cross_repository(expectation) and not _contained_path(entry.get("path")))
                 or not _text_present(repository) or entry.get("path") not in sealed.get(repository, set())
                 or not _go_test_name(entry.get("test"))
             ):
@@ -1999,21 +2034,23 @@ def _checkout_routes(
     cross-repository case names is not accepted.
     """
     donor = (manifest.get("donor") or {}).get("repository")
+    donor_identity = _repository_identity(donor)
     cross_cases = {
         item["case"] for item in manifest["expectations"] if _is_cross_repository(item)
     }
     needed = {
-        entry["repository"] for entry in manifest["destinations"]
+        _repository_identity(entry.get("repository")) for entry in manifest["destinations"]
         if entry.get("kind") == "case" and entry.get("case") in cross_cases
+        and _text_present(entry.get("repository"))
     }
     errors: list[str] = []
     assigned: dict[str, set[Path]] = {}
     for repository, path in assignments:
-        assigned.setdefault(repository, set()).add(path.resolve())
+        assigned.setdefault(_repository_identity(repository), set()).add(path.resolve())
     routes: dict[str, Path] = {}
     for repository, paths in sorted(assigned.items()):
         if len(paths) > 1 or (
-            repository == donor and (destination is None or paths != {destination.resolve()})
+            repository == donor_identity and (destination is None or paths != {destination.resolve()})
         ):
             errors.append(f"ambiguous-checkout: {repository}")
         elif repository not in needed:
@@ -2025,7 +2062,7 @@ def _checkout_routes(
     for repository, path in sorted(routes.items()):
         if not path.is_dir():
             errors.append(f"checkout: {repository}")
-    ordinary = any(
+    ordinary = bool(_same_repository_destinations(manifest)) or any(
         entry.get("kind") in {"test", "assertion"}
         or (entry.get("kind") == "case" and entry.get("case") not in cross_cases)
         for entry in manifest["destinations"]
@@ -2054,6 +2091,9 @@ def compare(
     reference_errors.extend(_binding_problems(manifest))
     reference_errors.extend(_direct_case_problems(manifest))
     reference_errors.extend(_test_comparison_problems(manifest))
+    if any(_is_cross_repository(item) for item in manifest["expectations"]):
+        # The inline lists select the routed witness, so they must match their seal.
+        reference_errors.extend(_list_problem(manifest_path, manifest))
     routes, route_errors = _checkout_routes(manifest, destination, assignments)
     reference_errors.extend(route_errors)
     if destination is not None:
@@ -2063,11 +2103,11 @@ def compare(
         )
     cross_cases = {item["case"] for item in manifest["expectations"] if _is_cross_repository(item)}
     reference_errors.extend(
-        f"absent: {entry['repository']}:{entry['path']}"
+        f"absent: {entry.get('repository')}:{entry.get('path')}"
         for entry in manifest["destinations"]
         if entry.get("kind") == "case" and entry.get("case") in cross_cases
-        and entry.get("repository") in routes
-        and not (routes[entry["repository"]] / entry["path"]).is_file()
+        and _repository_identity(entry.get("repository")) in routes
+        and not _routed_file(routes[_repository_identity(entry.get("repository"))], entry.get("path"))
     )
     if reference_errors:
         return emit(reference_errors)
@@ -2103,7 +2143,7 @@ def compare(
             continue
         checkout = destination
         if _is_cross_repository(expectation):
-            checkout = routes[entry["repository"]]
+            checkout = routes[_repository_identity(entry["repository"])]
             messages.append(
                 f"route case={entry['case']} row={entry['row']} assertion={entry['assertion']} "
                 f"repository={entry['repository']}"
