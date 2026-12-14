@@ -1490,8 +1490,30 @@ def _prior_case_problems(manifest: dict[str, Any], expectation: dict[str, Any]) 
     return errors
 
 
+_REPOSITORY_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
+
+
+def _repository_key_problems(manifest: dict[str, Any]) -> list[str]:
+    """A repository key names the sealed list file, so it is one plain id.
+
+    The ids and slugs of the README have that form. A key with a path
+    separator (an owner-qualified label), a dot or a space cannot name
+    ``<row>.<repository>.lst`` and is refused before any list is written.
+    """
+    keys = [(manifest.get("donor") or {}).get("repository")]
+    keys.extend(entry.get("repository") for entry in manifest.get("paths") or [])
+    keys.extend(entry.get("repository") for entry in manifest.get("destinations") or [])
+    return [
+        f"invalid-repository: {key}"
+        for key in sorted({key for key in keys if isinstance(key, str) and key}, key=str)
+        if _REPOSITORY_KEY.fullmatch(key) is None
+    ]
+
+
 def _direct_case_problems(manifest: dict[str, Any]) -> list[str]:
-    errors = []
+    errors = _repository_key_problems(manifest)
+    if any(_is_cross_repository(item) for item in manifest["expectations"]):
+        errors.extend(_ambiguous_destination_errors(manifest))
     mapped_cases = {case for pattern in manifest["patterns"] for case in pattern["cases"]}
     sealed = {entry["repository"]: set(entry["paths"]) for entry in manifest.get("paths") or []}
     for expectation in manifest["expectations"]:
@@ -2131,8 +2153,6 @@ def compare(
     if any(_is_cross_repository(item) for item in manifest["expectations"]):
         # The inline lists select the routed witness, so they must match their seal.
         reference_errors.extend(_list_problem(manifest_path, manifest))
-    if any(_is_cross_repository(item) for item in manifest["expectations"]):
-        reference_errors.extend(_ambiguous_destination_errors(manifest))
     routes, route_errors = _checkout_routes(manifest, destination, assignments)
     reference_errors.extend(route_errors)
     if destination is not None:

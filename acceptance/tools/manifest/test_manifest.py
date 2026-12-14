@@ -1417,6 +1417,107 @@ func TestProjection(t *testing.T) {
                     self.assertNotIn("route case=", failed.stdout)
                     self.assertNotIn("Traceback", failed.stderr)
 
+    def test_cross_repository_validation_is_shared_by_generate_check_and_compare(self) -> None:
+        test_path = "dest/projection_test.go"
+
+        def cross(repository: str) -> dict:
+            return {
+                "case": "local-blue", "kind": "cross-repository",
+                "rows": [{
+                    "row": "projection", "assertion": "row-output",
+                    "destination": {"repository": repository, "path": test_path, "test": "TestProjection"},
+                }],
+                "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+            }
+
+        # An owner-qualified label cannot name a sealed list file: no list, partial or whole, is written.
+        for label in ("Project-Helianthus/modbusreg", "modbus reg", "modbus.reg", "../modbusreg"):
+            with self.subTest(key=label):
+                row = "key-" + str(abs(hash(label)))
+                self.assert_fail(
+                    self.repo.generate(self.repo.base(row, expectations=[cross(label)])),
+                    f"invalid-repository: {label}",
+                )
+                self.assert_absent(row)
+        # The same holds without a cross-repository case and for a shared path key.
+        row = "key-shared"
+        self.assert_fail(
+            self.repo.generate(self.repo.base(
+                row, shared=[{"repository": "owner/other", "path": "dest/other.go"}],
+            )),
+            "invalid-repository: owner/other",
+        )
+        self.assert_absent(row)
+
+        # Valid plain ids, including a hyphen, an underscore and a digit, stay usable.
+        row = "key-underscore"
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross("synthetic_2-x")])))
+        self.assertTrue((self.repo.root / "acceptance" / "manifests" / f"{row}.synthetic_2-x.lst").is_file())
+        row = "key-valid"
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross("eebus-go")])))
+
+        # check and compare give the same failure for a manifest that carries such a key.
+        manifest = self.repo.manifest(row)
+        changed = json.loads(json.dumps(manifest))
+        for entry in changed["paths"] + changed["destinations"]:
+            if entry.get("repository") == "eebus-go":
+                entry["repository"] = "Project-Helianthus/eebus-go"
+        path = self.repo.manifest_path(row).with_name("key-invalid.json")
+        path.write_text(json.dumps(changed), encoding="utf-8")
+        checkout = self.repo.private_dest()
+        for failed in (
+            self.repo.check(row, manifest=path),
+            self.repo.compare_routed(row, None, ("Project-Helianthus/eebus-go", checkout), manifest=path),
+        ):
+            self.assert_fail(failed, "invalid-repository: Project-Helianthus/eebus-go")
+            self.assertNotIn("route case=", failed.stdout)
+            self.assertNotIn("Traceback", failed.stderr)
+
+        # A cross-repository case for modbusreg with a shared path of helianthus-modbusreg is refused
+        # at generation, with no output, as compare would refuse it.
+        row = "mixed-spellings"
+        mixed = self.repo.base(
+            row, expectations=[cross("modbusreg")],
+            shared=[{"repository": "helianthus-modbusreg", "path": "dest/other.go"}],
+        )
+        self.assert_fail(self.repo.generate(mixed), "ambiguous-destination: modbusreg")
+        self.assert_absent(row)
+        # Without a cross-repository case both spellings generate as before.
+        row = "mixed-spellings-ordinary"
+        ordinary = self.repo.base(row, shared=[
+            {"repository": "modbusreg", "path": "dest/one.go"},
+            {"repository": "helianthus-modbusreg", "path": "dest/two.go"},
+        ])
+        self.assert_ok(self.repo.generate(ordinary))
+
+        # check reports the ambiguity of a manifest altered to carry both spellings.
+        row = "key-valid"
+        changed = json.loads(json.dumps(manifest))
+        sealed = changed["paths"][0]
+        changed["paths"].append({**sealed, "repository": "helianthus-eebus-go"})
+        path = self.repo.manifest_path(row).with_name("key-ambiguous.json")
+        path.write_text(json.dumps(changed), encoding="utf-8")
+        failed = self.repo.check(row, manifest=path)
+        self.assert_fail(failed, "ambiguous-destination: eebus-go")
+
+        # The documented alias is a positive case: a helianthus- key is reached as the id on the command line.
+        row = "alias-key"
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross("helianthus-modbusreg")])))
+        modbus = self.repo.private_dest()
+        plant(modbus, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+        plant(modbus, "projection_test.go", (
+            'package dest\n\nimport ("fmt"; "testing")\n\n'
+            'func TestProjection(t *testing.T) {\n'
+            '    note, value := Moved("blue")\n'
+            '    fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n'
+            '    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+            '    fmt.Printf("MANIFEST_FIELD {\\"field\\":\\"note\\",\\"expected\\":\\"prior blue row\\",\\"observed\\":%q}\\n", note)\n'
+            '    fmt.Printf("MANIFEST_FIELD {\\"field\\":\\"value\\",\\"expected\\":2,\\"observed\\":%d}\\n", value)\n'
+            '}\n'
+        ))
+        self.assert_ok(self.repo.compare_routed(row, None, ("modbusreg", modbus)))
+        self.assert_ok(self.repo.compare_routed(row, None, ("helianthus-modbusreg", modbus)))
+
     def test_specification_with_empty_selectors_binds_without_a_mapping_row(self) -> None:
         row = "direct-specification"
         bound = self.repo.bound("refusal", "refused-read", "TestEcho")

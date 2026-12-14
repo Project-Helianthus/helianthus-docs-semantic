@@ -265,6 +265,13 @@ python3 acceptance/tools/manifest/main.py compare --manifest acceptance/manifest
 ```
 
 `--destination` may be left out when the manifest holds no other case, transferred assertion or whole-test comparison.
+
+### Repository key format
+
+A repository key (the donor, a sealed path list, a destination, an assignment) is one plain id or slug from the public names table at the end of this file: letters, digits, `-` and `_`, starting with a letter or digit, for example `gateway`, `modbusreg` or `eebus-go`. The key names the sealed list file `<row>.<repository>.lst`, so an owner-qualified label such as `owner/repo`, or a key with a dot, a space or a path separator, is refused as `invalid-repository: <key>`.
+The key is only the name of the sealed list and of the checkout assignment. It is not a fetch table: no key is looked up, cloned or fetched, a name that is absent from the public names is still valid when it is a plain id, and `--repository-checkout` is the only place that says where a repository lives on disk.
+`generate`, `check` and `compare` run the same validation (`invalid-repository`, and `ambiguous-destination` below) before any list or manifest is written or any test runs, so a rejected `generate` leaves no output, not even a partial set of lists.
+
 These fail the command before any test runs:
 
 | Line | Cause |
@@ -272,7 +279,8 @@ These fail the command before any test runs:
 | `checkout: <repository>` | A cross-repository case names a repository with no assignment, or the assigned directory does not exist; or `--destination` is missing for a manifest that has any donor-side destination (named by the donor repository) |
 | `ambiguous-checkout: <repository>` | One repository is assigned two different directories, or the donor repository is assigned a directory other than `--destination` |
 | `unused-checkout: <repository>` | An assignment names a repository that no cross-repository case uses |
-| `ambiguous-destination: <repository>` | The manifest has a cross-repository case and uses two spellings of one repository (for example `modbusreg` and `helianthus-modbusreg`) as destination or sealed path keys. The keys stay distinct for receipts, so compare does not merge them into one checkout. A manifest that uses one spelling takes either name in `--repository-checkout` |
+| `ambiguous-destination: <repository>` | `generate`, `check` and `compare` refuse a manifest that has a cross-repository case and uses two spellings of one repository (for example `modbusreg` and `helianthus-modbusreg`) as destination or sealed path keys. The keys stay distinct for receipts, so compare does not merge them into one checkout. A manifest that uses one spelling takes either name in `--repository-checkout` |
+| `invalid-repository: <key>` | A donor, sealed path or destination key is not a plain repository id (see Repository key format); raised by `generate`, `check` and `compare` alike |
 | `absent: <repository>:<path>` | The test file is not in the checkout assigned to its repository |
 
 A test that is missing, renamed, skipped or failing in its own checkout is `not-executed` or `result=fail` as for any case, and an observed value that differs from the pin without a matching approved difference fails with its `field` line. A receipt for such a manifest is filed per destination repository as before; this section changes no receipt.
