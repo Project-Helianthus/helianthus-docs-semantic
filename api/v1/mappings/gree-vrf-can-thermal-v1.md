@@ -13,8 +13,9 @@ It leaves existing MCP and GraphQL contracts in place.
 
 ## Managed records
 
-Use the [managed driver's native point members](https://github.com/Project-Helianthus/helianthus-docs-canbus/blob/main/protocols/gree/gree-vrf-receive-provider.md#managed-driver-native-point-members)
-under the exact interface instance and local name
+Use the managed driver's native point members from the native documentation
+snapshot cited below. Scope each member to its exact interface instance and
+local name
 `point.<family>.<unit>.<type>.<coordinate>.<kind>`. Keep `data` and
 `addressed_data` distinct. Unit is the native register address, type is the
 register type, and coordinate is the zero-padded byte offset for these
@@ -87,14 +88,21 @@ acceptance remain outside that evidence. A contradictory point definition,
 different managed conversion or incompatible thermal contract would
 invalidate the affected row.
 
-- Native point contract and dictionary. [Native contract issue #64](https://github.com/Project-Helianthus/helianthus-docs-canbus/issues/64),
-  [dictionary terms](https://github.com/Project-Helianthus/helianthus-docs-canbus/tree/main/protocols/gree/dictionary),
-  [native documentation #89](https://github.com/Project-Helianthus/helianthus-docs-canbus/pull/89),
-  [display selections and dictionary gaps #92](https://github.com/Project-Helianthus/helianthus-docs-canbus/pull/92).
-- Managed row bindings, publication scope and synthetic evidence. [Read bindings](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/rows/gree/read.go),
-  [factory admission](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_gree_instance.go),
-  [factory publication tests](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/rows/gree/factory_publication_test.go),
-  [read examples](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/rows/gree/testdata/reads.json).
+For each reference, open the resulting `main` revision from the pull request's
+merge event. Browse the file tree at that revision and resolve the listed
+paths from the repository root.
+
+- Native point contract and dictionary. Use the **Managed driver native point members**
+  section of `protocols/gree/gree-vrf-receive-provider.md` and the entries
+  under `protocols/gree/dictionary/` in the tree produced by the
+  2026-12-14 merge at 19:22:01 UTC. [Native documentation PR #92](https://github.com/Project-Helianthus/helianthus-docs-canbus/pull/92).
+  See also [native contract issue #64](https://github.com/Project-Helianthus/helianthus-docs-canbus/issues/64)
+  and [native documentation PR #89](https://github.com/Project-Helianthus/helianthus-docs-canbus/pull/89).
+- Managed read bindings (`driver/rows/gree/read.go`), factory admission
+  (`driver/can_factory_gree_instance.go`), publication tests
+  (`driver/rows/gree/factory_publication_test.go`), and synthetic reads
+  (`driver/rows/gree/testdata/reads.json`) use the tree produced by the
+  2026-12-07 merge at 07:31:57 UTC. [Managed driver PR #298](https://github.com/Project-Helianthus/helianthus-canbusreg/pull/298).
 - System graph and publication, remaining native points and mapping catalog
   disposition remain under [#66](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/66).
   The [VRF field dispositions](../packs/thermal-vrf-field-dispositions-v1.md)
