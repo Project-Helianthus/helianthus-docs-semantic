@@ -48,7 +48,7 @@ python3 acceptance/tools/manifest/main.py generate \
 
 ```
 python3 acceptance/tools/manifest/main.py check --manifest acceptance/manifests/<row>.json --donor <donor-checkout>
-python3 acceptance/tools/manifest/main.py compare --manifest acceptance/manifests/<row>.json --destination <destination-checkout>
+python3 acceptance/tools/manifest/main.py compare --manifest acceptance/manifests/<row>.json --destination <destination-checkout> [--repository-checkout <repository>=<checkout> ...]
 python3 acceptance/tools/manifest/main.py receipt --manifest acceptance/manifests/<row>.json --input <result.json> --repository-checkout <repository>=<checkout>
 python3 acceptance/tools/manifest/main.py deletion --input <deletion.json> --gateway <gateway-checkout>
 ```
@@ -57,6 +57,7 @@ python3 acceptance/tools/manifest/main.py deletion --input <deletion.json> --gat
 It does not read a destination checkout and it cannot see a destination regression.
 `compare` is the command that executes the destination.
 `--repository-checkout` may be repeated, once per destination repository in the result.
+`compare` takes the same option for the repositories that [cross-repository cases](#cross-repository-prior-output-cases) name; without such a case `compare --destination <checkout>` is unchanged.
 
 A failing `generate`, `receipt` or `deletion` writes nothing.
 Failure lines are unique and sorted.
@@ -229,6 +230,50 @@ MANIFEST_FIELD {"field":"value","expected":null,"observed":null}
 ```
 
 `compare` checks each observed field against its recorded prior value and compares the test invocation's exit status with the recorded status. For a field addition approved with `old_present: false`, the witness emits `"expected":"absent"` and reports the observed JSON value, which must match the approval's `new` value. A missing case execution, a missing field or an unapproved change fails.
+
+## Cross-repository prior-output cases
+
+Use an expectation with `kind: "cross-repository"` when the witness test of a prior output lives in a repository other than the donor, for example when the recorded operand belongs to one repository and the managed test that exercises it belongs to another.
+`retained` and `local-move` keep their meaning and still require the destination to be in the donor repository; a destination in another repository stays `invalid-destination` for them.
+The new kind is a prior-output comparison in every other respect: it takes one `donor-output` reference with `case`, `source_key`, `fields` and `status`, binds each case to its `row` and `assertion` through `rows`, and uses the same `MANIFEST_RESULT`, `MANIFEST_INPUT` and `MANIFEST_FIELD` witness, the same approved-difference rules and the same exit status check. It needs no symbol move.
+
+The smallest representation is the existing destination, naming a repository that is not the donor:
+
+```
+{
+  "case": "<case>", "kind": "cross-repository",
+  "rows": [{
+    "row": "<row>", "assertion": "<assertion>",
+    "destination": { "repository": "<destination-repository>", "path": "<test file>", "test": "<TestName>" }
+  }],
+  "references": [ { "role": "donor-output", "repository": "...", "revision": "...", "path": "..." } ]
+}
+```
+
+`generate` seals the test path in the list of the destination repository, and `check` and `compare` require that path to be in that list (`invalid-destination` otherwise, also when the repository is the donor).
+
+`compare` runs each such case in the checkout assigned to the repository its destination names, with `--repository-checkout <repository>=<checkout>`, the same option and form as `receipt`. A case of any other kind runs in `--destination`, as before. Two cases that share a test path and a test name run in their own checkouts, and a test is never looked up in another repository's checkout. `compare` prints `route case=<case> row=<row> assertion=<assertion> repository=<repository>` before the outcome of each such case.
+
+Compare two destination repositories, with an ordinary donor-side case in the same manifest if it has one:
+
+```
+python3 acceptance/tools/manifest/main.py compare --manifest acceptance/manifests/<row>.json \
+  --destination <donor-side-checkout> \
+  --repository-checkout <first-repository>=<first-checkout> \
+  --repository-checkout <second-repository>=<second-checkout>
+```
+
+`--destination` may be left out when the manifest holds no other case, transferred assertion or whole-test comparison.
+These fail the command before any test runs:
+
+| Line | Cause |
+| --- | --- |
+| `checkout: <repository>` | A cross-repository case names a repository with no assignment, or the assigned directory does not exist; or `--destination` is missing for a manifest that needs it (named by the donor repository) |
+| `ambiguous-checkout: <repository>` | One repository is assigned two different directories, or the donor repository is assigned a directory other than `--destination` |
+| `unused-checkout: <repository>` | An assignment names a repository that no cross-repository case uses |
+| `absent: <repository>:<path>` | The test file is not in the checkout assigned to its repository |
+
+A test that is missing, renamed, skipped or failing in its own checkout is `not-executed` or `result=fail` as for any case, and an observed value that differs from the pin without a matching approved difference fails with its `field` line. A receipt for such a manifest is filed per destination repository as before; this section changes no receipt.
 
 ## Destination test identity
 

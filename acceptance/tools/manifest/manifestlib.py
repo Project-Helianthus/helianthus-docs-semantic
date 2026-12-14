@@ -7,7 +7,7 @@ import json
 import os
 import re
 import subprocess
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -223,7 +223,11 @@ def _is_new_binding(expectation: dict[str, Any]) -> bool:
 
 
 def _is_prior_case(expectation: dict[str, Any]) -> bool:
-    return expectation["kind"] in {"local-move", "retained"}
+    return expectation["kind"] in {"local-move", "retained", "cross-repository"}
+
+
+def _is_cross_repository(expectation: dict[str, Any]) -> bool:
+    return expectation["kind"] == "cross-repository"
 
 
 def _render_binding_field(value: Any) -> str:
@@ -1481,8 +1485,9 @@ def _direct_case_problems(manifest: dict[str, Any]) -> list[str]:
                 continue
             required.remove(key)
             repository = entry.get("repository")
+            donor_side = repository == manifest["donor"]["repository"]
             if (
-                (prior_case and repository != manifest["donor"]["repository"])
+                (prior_case and donor_side == _is_cross_repository(expectation))
                 or not _text_present(repository) or entry.get("path") not in sealed.get(repository, set())
                 or not _go_test_name(entry.get("test"))
             ):
@@ -1984,7 +1989,56 @@ def _run_test_comparison(destination: Path, entry: dict[str, Any], move: str) ->
     return messages
 
 
-def compare(manifest_path: Path, destination: Path) -> int:
+def _checkout_routes(
+    manifest: dict[str, Any], destination: Path | None, assignments: Sequence[tuple[str, Path]],
+) -> tuple[dict[str, Path], list[str]]:
+    """Resolve the checkout of each repository that a cross-repository case names.
+
+    A repository has exactly one assignment. The donor-side checkout is
+    ``destination`` and takes no assignment, and an assignment that no
+    cross-repository case names is not accepted.
+    """
+    donor = (manifest.get("donor") or {}).get("repository")
+    cross_cases = {
+        item["case"] for item in manifest["expectations"] if _is_cross_repository(item)
+    }
+    needed = {
+        entry["repository"] for entry in manifest["destinations"]
+        if entry.get("kind") == "case" and entry.get("case") in cross_cases
+    }
+    errors: list[str] = []
+    assigned: dict[str, set[Path]] = {}
+    for repository, path in assignments:
+        assigned.setdefault(repository, set()).add(path.resolve())
+    routes: dict[str, Path] = {}
+    for repository, paths in sorted(assigned.items()):
+        if len(paths) > 1 or (
+            repository == donor and (destination is None or paths != {destination.resolve()})
+        ):
+            errors.append(f"ambiguous-checkout: {repository}")
+        elif repository not in needed:
+            errors.append(f"unused-checkout: {repository}")
+        else:
+            routes[repository] = next(iter(paths))
+    for repository in sorted(needed - set(routes) - set(assigned)):
+        errors.append(f"checkout: {repository}")
+    for repository, path in sorted(routes.items()):
+        if not path.is_dir():
+            errors.append(f"checkout: {repository}")
+    ordinary = any(
+        entry.get("kind") in {"test", "assertion"}
+        or (entry.get("kind") == "case" and entry.get("case") not in cross_cases)
+        for entry in manifest["destinations"]
+    )
+    if ordinary and destination is None:
+        errors.append(f"checkout: {donor}")
+    return routes, errors
+
+
+def compare(
+    manifest_path: Path, destination: Path | None,
+    assignments: Sequence[tuple[str, Path]] = (),
+) -> int:
     manifest = load_json(manifest_path)
     before = manifest_path.read_bytes()
     # compare reads references from the tool checkout and does not require the donor.
@@ -2000,9 +2054,20 @@ def compare(manifest_path: Path, destination: Path) -> int:
     reference_errors.extend(_binding_problems(manifest))
     reference_errors.extend(_direct_case_problems(manifest))
     reference_errors.extend(_test_comparison_problems(manifest))
+    routes, route_errors = _checkout_routes(manifest, destination, assignments)
+    reference_errors.extend(route_errors)
+    if destination is not None:
+        reference_errors.extend(
+            f"absent: {path}" for path in sorted(_same_repository_destinations(manifest))
+            if not (destination / path).is_file()
+        )
+    cross_cases = {item["case"] for item in manifest["expectations"] if _is_cross_repository(item)}
     reference_errors.extend(
-        f"absent: {path}" for path in sorted(_same_repository_destinations(manifest))
-        if not (destination / path).is_file()
+        f"absent: {entry['repository']}:{entry['path']}"
+        for entry in manifest["destinations"]
+        if entry.get("kind") == "case" and entry.get("case") in cross_cases
+        and entry.get("repository") in routes
+        and not (routes[entry["repository"]] / entry["path"]).is_file()
     )
     if reference_errors:
         return emit(reference_errors)
@@ -2036,7 +2101,14 @@ def compare(manifest_path: Path, destination: Path) -> int:
         if expectation is None:
             messages.append(f"row: {entry['row']}")
             continue
-        messages.extend(_run_case(destination, entry, expectation, manifest))
+        checkout = destination
+        if _is_cross_repository(expectation):
+            checkout = routes[entry["repository"]]
+            messages.append(
+                f"route case={entry['case']} row={entry['row']} assertion={entry['assertion']} "
+                f"repository={entry['repository']}"
+            )
+        messages.extend(_run_case(checkout, entry, expectation, manifest))
     seen_destinations = {
         (str(entry.get("package") or ""), str(entry.get("function") or ""), str(entry.get("name") or ""))
         for entry in manifest["destinations"]

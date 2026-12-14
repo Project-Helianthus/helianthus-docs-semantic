@@ -481,6 +481,18 @@ class Repo:
         path = manifest or self.manifest_path(row)
         return self.run("compare", "--manifest", str(path), "--destination", str(destination))
 
+    def compare_routed(
+        self, row: str, destination: Path | None, *assignments: tuple[str, Path],
+        manifest: Path | None = None,
+    ) -> subprocess.CompletedProcess[str]:
+        path = manifest or self.manifest_path(row)
+        args = ["compare", "--manifest", str(path)]
+        if destination is not None:
+            args.extend(["--destination", str(destination)])
+        for repository, checkout in assignments:
+            args.extend(["--repository-checkout", f"{repository}={checkout}"])
+        return self.run(*args)
+
     def base(self, row: str, **kwargs: object) -> dict:
         spec = {
             "row": row,
@@ -981,6 +993,220 @@ func TestRetainedProjection(t *testing.T) {
 
         local = {**spec, "row": "local-without-symbol", "expectations": [{**expectation, "kind": "local-move"}]}
         self.assert_fail(self.repo.generate(local), "missing-local-move case=local-blue")
+
+    def test_cross_repository_prior_output_runs_in_its_own_checkout(self) -> None:
+        row = "cross-projection"
+        test_path = "dest/projection_test.go"
+
+        def bound(repository: str) -> dict:
+            return {
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": repository, "path": test_path, "test": "TestProjection"},
+            }
+
+        retained = {
+            "case": "local-red", "kind": "retained", "rows": [bound("gateway")],
+            "references": [self.repo.ref("donor-output", "vec/local-red.json")],
+        }
+        cross = {
+            "case": "local-blue", "kind": "cross-repository", "rows": [bound("modbusreg")],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        # Before this kind, a prior-output witness in another repository was refused.
+        for kind in ("retained", "local-move"):
+            with self.subTest(refused=kind):
+                self.assert_fail(
+                    self.repo.generate(self.repo.base(
+                        f"cross-refused-{kind}", expectations=[{**cross, "kind": kind}],
+                        symbol_moves=[self.repo.symbol(
+                            "local", "local/projection.go", "Moved", "dest/projection.go", repository="gateway",
+                        )] if kind == "local-move" else [],
+                    )),
+                    "invalid-destination case=local-blue row=projection assertion=row-output",
+                )
+                self.assert_absent(f"cross-refused-{kind}")
+        spec = self.repo.base(row, expectations=[retained, cross])
+        self.assert_ok(self.repo.generate(spec))
+        manifest = self.repo.manifest(row)
+        self.assertEqual(
+            [(item["case"], item["repository"], item["path"], item["test"])
+             for item in manifest["destinations"]],
+            [("local-red", "gateway", test_path, "TestProjection"),
+             ("local-blue", "modbusreg", test_path, "TestProjection")],
+        )
+        self.assertEqual(
+            {item["repository"]: item["paths"] for item in manifest["paths"]},
+            {"gateway": [test_path], "modbusreg": [test_path]},
+        )
+        self.assert_ok(self.repo.check(row))
+
+        witness = r'''package dest
+
+import ("encoding/json"; "fmt"; "os"; "testing")
+
+func TestProjection(t *testing.T) {
+    key := "red"
+    var expected any
+    if os.Getenv("MANIFEST_CASE") == "local-blue" {
+        key, expected = "blue", 2
+    }
+    note, value := Moved(key)
+    fmt.Printf("MANIFEST_RESULT case=local-%s row=projection assertion=row-output\n", key)
+    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\n", "selector", key)
+    for _, field := range []map[string]any{
+        {"field": "note", "expected": "prior " + key + " row", "observed": note},
+        {"field": "value", "expected": expected, "observed": value},
+    } {
+        data, err := json.Marshal(field)
+        if err != nil { t.Fatal(err) }
+        fmt.Printf("MANIFEST_FIELD %s\n", data)
+    }
+}
+'''
+        projection = LOCAL_PROJECTION.replace("package local", "package dest")
+        # Each checkout is right for its own case and wrong for the other one.
+        gateway_projection = projection.replace('return "prior blue row", 2', 'return "prior blue row", 99')
+        modbus_projection = projection.replace('return "prior red row", nil', 'return "other red row", nil')
+        gateway, modbus = self.repo.private_dest(), self.repo.private_dest()
+        for checkout, text in ((gateway, gateway_projection), (modbus, modbus_projection)):
+            plant(checkout, "projection.go", text)
+            plant(checkout, Path(test_path).name, witness)
+        assignment = ("modbusreg", modbus)
+
+        compared = self.repo.compare_routed(row, gateway, assignment)
+        self.assert_ok(compared)
+        self.assertIn("case=local-red row=projection result=pass", compared.stdout)
+        self.assertIn("case=local-blue row=projection result=pass", compared.stdout)
+        self.assertIn(
+            "route case=local-blue row=projection assertion=row-output repository=modbusreg", compared.stdout,
+        )
+        self.assertNotIn("route case=local-red", compared.stdout)
+
+        # Swapping the checkouts sends each case to the checkout that is wrong for it.
+        swapped = self.repo.compare_routed(row, modbus, ("modbusreg", gateway))
+        self.assert_fail(
+            swapped,
+            "case=local-red row=projection result=fail", "case=local-blue row=projection result=fail",
+            'field=note expected="prior red row" observed="other red row"',
+            "field=value expected=2 observed=99",
+        )
+
+        # A manifest with only cross-repository cases needs no donor-side checkout.
+        only = {**spec, "row": "cross-only", "expectations": [cross]}
+        self.assert_ok(self.repo.generate(only))
+        self.assert_ok(self.repo.compare_routed("cross-only", None, assignment))
+        # Two destination repositories in one manifest, each with its own checkout.
+        second = {**cross, "case": "local-red", "rows": [bound("matterreg")],
+                  "references": [self.repo.ref("donor-output", "vec/local-red.json")]}
+        two = {**spec, "row": "cross-two", "expectations": [cross, second]}
+        self.assert_ok(self.repo.generate(two))
+        self.assert_ok(self.repo.check("cross-two"))
+        matter = self.repo.private_dest()
+        plant(matter, "projection.go", projection)
+        plant(matter, Path(test_path).name, witness)
+        self.assert_ok(self.repo.compare_routed("cross-two", None, assignment, ("matterreg", matter)))
+        self.assert_fail(
+            self.repo.compare_routed("cross-two", None, assignment, ("matterreg", modbus)),
+            "case=local-red row=projection result=fail",
+        )
+
+        with self.subTest(binding="missing or ambiguous checkout"):
+            self.assert_fail(self.repo.compare_routed(row, gateway), "checkout: modbusreg")
+            self.assert_fail(self.repo.compare_routed(row, None, assignment), "checkout: gateway")
+            self.assert_fail(
+                self.repo.compare_routed(row, gateway, assignment, ("modbusreg", gateway)),
+                "ambiguous-checkout: modbusreg",
+            )
+            self.assert_fail(
+                self.repo.compare_routed(row, gateway, assignment, ("gateway", modbus)),
+                "ambiguous-checkout: gateway",
+            )
+            self.assert_fail(
+                self.repo.compare_routed(row, gateway, assignment, ("matterreg", matter)),
+                "unused-checkout: matterreg",
+            )
+            self.assert_fail(
+                self.repo.compare_routed(row, gateway, ("modbusreg", self.repo.root.parent / "absent-checkout")),
+                "checkout: modbusreg",
+            )
+            self.assert_fail(self.repo.run(
+                "compare", "--manifest", str(self.repo.manifest_path(row)),
+                "--destination", str(gateway), "--repository-checkout", "modbusreg",
+            ))
+
+        for field, value in (
+            ("path", "dest/unsealed_test.go"),
+            ("repository", "other-repository"),
+            ("repository", "gateway"),
+            ("test", ""),
+        ):
+            with self.subTest(destination_field=field, value=value):
+                changed = json.loads(self.repo.manifest_path(row).read_text(encoding="utf-8"))
+                entry = next(item for item in changed["destinations"] if item["case"] == "local-blue")
+                entry[field] = value
+                changed_path = self.repo.manifest_path(row).with_name("changed-cross.json")
+                changed_path.write_text(json.dumps(changed), encoding="utf-8")
+                self.assert_fail(self.repo.check(row, manifest=changed_path), "invalid-destination")
+                self.assert_fail(
+                    self.repo.compare_routed(row, gateway, assignment, manifest=changed_path),
+                    "invalid-destination case=local-blue row=projection assertion=row-output",
+                )
+        # The retained case keeps its same-repository rule.
+        changed = json.loads(self.repo.manifest_path(row).read_text(encoding="utf-8"))
+        next(item for item in changed["destinations"] if item["case"] == "local-red")["repository"] = "modbusreg"
+        changed_path = self.repo.manifest_path(row).with_name("changed-retained-cross.json")
+        changed_path.write_text(json.dumps(changed), encoding="utf-8")
+        self.assert_fail(self.repo.check(row, manifest=changed_path), "invalid-destination case=local-red")
+
+        # The recorded test is found only in the repository the case names.
+        (modbus / "dest" / Path(test_path).name).rename(modbus / "dest" / "relocated_test.go")
+        self.assert_fail(
+            self.repo.compare_routed(row, gateway, assignment), f"absent: modbusreg:{test_path}",
+        )
+        (modbus / "dest" / "relocated_test.go").rename(modbus / "dest" / Path(test_path).name)
+
+        # Only the routed checkout is mutated; the donor-side checkout keeps the same test.
+        for original, changed_text, problem in (
+            ("func TestProjection(", "func TestRelocatedProjection(", "not-executed"),
+            ("    key := \"red\"\n", "    t.Skip(\"synthetic skip\")\n    key := \"red\"\n", "not-executed"),
+            ('"selector", key)', '"selector", "wrong")', "input-mismatch"),
+            ("}\n}", "}\n    t.Fail()\n}", "field=execution_status expected=0 observed=1"),
+        ):
+            with self.subTest(mutation=problem, changed=changed_text):
+                mutated = witness.replace(original, changed_text)
+                self.assertNotEqual(mutated, witness)
+                plant(modbus, Path(test_path).name, mutated)
+                failed = self.repo.compare_routed(row, gateway, assignment)
+                self.assert_fail(failed, problem)
+                self.assertIn("case=local-red row=projection result=pass", failed.stdout)
+                self.assertNotIn("case=local-blue row=projection result=pass", failed.stdout)
+        plant(modbus, Path(test_path).name, witness)
+
+        plant(modbus, "projection.go", modbus_projection.replace('return "prior blue row", 2', 'return "prior blue row", 3'))
+        changed_value = self.repo.compare_routed(row, gateway, assignment)
+        self.assert_fail(
+            changed_value, "field=value expected=2 observed=3", "case=local-blue row=projection result=fail",
+        )
+        self.assertIn("case=local-red row=projection result=pass", changed_value.stdout)
+        # A donor-side value change is not hidden by the other checkout.
+        plant(modbus, "projection.go", modbus_projection)
+        plant(gateway, "projection.go", projection.replace('return "prior red row", nil', 'return "prior red row", 5'))
+        donor_changed = self.repo.compare_routed(row, gateway, assignment)
+        self.assert_fail(donor_changed, "case=local-red row=projection result=fail")
+        self.assertIn("case=local-blue row=projection result=pass", donor_changed.stdout)
+
+        # An approval for another case does not cover the changed value.
+        plant(gateway, "projection.go", gateway_projection)
+        plant(modbus, "projection.go", modbus_projection.replace('return "prior blue row", 2', 'return "prior blue row", 3'))
+        approved = self.repo.base(
+            "cross-approved", expectations=[retained, cross],
+            expected_differences=[{**self.repo.difference("vec/diff-north.json")}],
+        )
+        self.assert_ok(self.repo.generate(approved))
+        self.assert_fail(
+            self.repo.compare_routed("cross-approved", gateway, assignment),
+            "field=value expected=2 observed=3",
+        )
 
     def test_specification_with_empty_selectors_binds_without_a_mapping_row(self) -> None:
         row = "direct-specification"
