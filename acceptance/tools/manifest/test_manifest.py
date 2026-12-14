@@ -6132,14 +6132,32 @@ class TestManifestCaseOutput:
                 "source": "synthetic output record", "approval": "approved transition",
             }
 
+        # A prior-output value is compared as its canonical JSON text, so the string transition
+        # prior -> updated is approved as "prior" -> "updated", quotes included.
         matched = self.run_case(
-            tmp_path, monkeypatch, expectation, diagnostics, difference=approval("prior", "updated"),
+            tmp_path, monkeypatch, expectation, diagnostics,
+            difference=approval('"prior"', '"updated"'),
         )
         assert matched[0].endswith("result=pass"), matched
-        # Quote characters in an approval are part of the approved text, not JSON syntax.
-        for wrong in (approval('"prior"', '"updated"'), approval("prior", "other"), approval("other", "updated")):
+        # A bare word pair is not the canonical text of a string value.
+        for wrong in (
+            approval("prior", "updated"), approval('"prior"', '"other"'),
+            approval('"other"', '"updated"'), approval("prior", '"updated"'),
+        ):
             rejected = self.run_case(tmp_path, monkeypatch, expectation, diagnostics, difference=wrong)
             assert rejected[0].endswith("result=fail"), (wrong, rejected)
+        # A witness value that itself contains quote characters serializes differently and does
+        # not match the approval of the plain string.
+        quoted = diagnostics.replace('"observed":"updated"', '"observed":"\\"updated\\""')
+        rejected = self.run_case(
+            tmp_path, monkeypatch, expectation, quoted, difference=approval('"prior"', '"updated"'),
+        )
+        assert rejected[0].endswith("result=fail"), rejected
+        literal = self.run_case(
+            tmp_path, monkeypatch, expectation, quoted,
+            difference=approval('"prior"', '"\\"updated\\""'),
+        )
+        assert literal[0].endswith("result=pass"), literal
         unapproved = self.run_case(tmp_path, monkeypatch, expectation, diagnostics)
         assert unapproved[0].endswith("result=fail"), unapproved
 
@@ -6190,15 +6208,20 @@ class TestManifestCaseOutput:
                 difference=approval("2", "3"),
             )
             assert rejected[0].endswith("result=fail"), (expected, observed, rejected)
-        # Text that is not a JSON value still matches the string observation of the same text.
+        # A string transition is approved as its canonical JSON text; a bare word pair is not.
         worded = {**expectation, "references": [{
             "role": "donor-output", "projection": {"fields": {"value": "low"}, "status": 0},
         }]}
         words = self.run_case(
             tmp_path, monkeypatch, worded, diagnostics('"low"', '"high"'),
-            difference=approval("low", "high"),
+            difference=approval('"low"', '"high"'),
         )
         assert words[0].endswith("result=pass"), words
+        bare = self.run_case(
+            tmp_path, monkeypatch, worded, diagnostics('"low"', '"high"'),
+            difference=approval("low", "high"),
+        )
+        assert bare[0].endswith("result=fail"), bare
 
     @pytest.mark.parametrize("kind", ["local-move", "retained", "cross-repository"])
     @pytest.mark.parametrize("approved", ["null", "true", "3"])

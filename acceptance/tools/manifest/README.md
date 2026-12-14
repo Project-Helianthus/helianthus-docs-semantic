@@ -379,6 +379,13 @@ The case `*` covers every case.
 A vector for one case does not cover another.
 Output fields are whole lines of the form `field=value`.
 For an approval with JSON values other than strings, encode the present values on those lines as JSON, including quotes around any string side of the change.
+A prior-output comparison (`retained`, `local-move` and `cross-repository`) compares each value as its canonical JSON text, so the same rule holds for all three kinds.
+For a field already present, a string approval is the text of that JSON value, quotes included.
+Example: a witness that changes the string `prior` to `updated` is approved with `old: "\"prior\""` and `new: "\"updated\""`. The bare words `prior` and `updated` do not approve it.
+A witness value that itself contains quote characters, such as the string `"updated"`, serializes to `"\"updated\""` and fails the approval above.
+A numeric witness change from 2 to 3 is approved with `old: "2"` and `new: "3"`; that approval never covers the string values `"2"` and `"3"`.
+A field addition compares the exact JSON-typed value and takes the approved string as written: the approval `null` matches the added string `"null"` and never the JSON null, and the approval `3` matches the added string `"3"` and never the number 3.
+Structured approvals, which carry a JSON value rather than a string, are unchanged.
 When a receipt removes a string field with `new: null`, the old line uses the original string and the new output omits that field occurrence.
 Each occurrence of a repeated field is compared on its own, so a later copy does not replace an earlier one.
 Every added, removed or changed field must be named by an approved vector that covers the result case, with that field's old presence, old value and new value, and every other output line must be identical.

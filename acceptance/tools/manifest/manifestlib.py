@@ -1574,7 +1574,7 @@ def _structured_difference(vector: dict[str, Any]) -> bool:
 
 def _difference_values_match(
     vector: dict[str, Any], old: Any, new: Any, *,
-    canonical_values: bool = False, exact_new: bool = False, canonical_text: bool = False,
+    canonical_values: bool = False, exact_new: bool = False,
 ) -> bool:
     approved_old, approved_new = vector.get("old"), vector.get("new")
     if _structured_difference(vector):
@@ -1583,34 +1583,6 @@ def _difference_values_match(
         if not canonical_values:
             old = patternlib.canonical(old)
             new = patternlib.canonical(new)
-    elif canonical_text:
-        # Prior-output values are canonical JSON. Approved text is the value as written: a
-        # string value matches its canonical JSON string, unless the approval spells a non-string
-        # value, and a number or other non-string value also matches when the approval spells it
-        # as text. Quote characters in an approval stay part of the approved text, so they never
-        # stand for a JSON string.
-        def spells_non_string(approved: Any) -> bool:
-            # Text such as 3, true or null spells a non-string value, so it never stands for the
-            # string of the same characters.
-            if not isinstance(approved, str):
-                return False
-            try:
-                return not isinstance(json.loads(approved), str)
-            except ValueError:
-                return False
-
-        def same(approved: Any, observed: Any, *, raw_allowed: bool, exact: bool = False) -> bool:
-            # A field addition compares exact JSON-typed values: the approved string matches
-            # only the same string, never the number, boolean or null it spells.
-            if observed == patternlib.canonical(approved) and (
-                exact or not spells_non_string(approved)
-            ):
-                return True
-            return raw_allowed and observed == approved and not str(observed).startswith('"')
-
-        return same(approved_new, new, raw_allowed=not exact_new, exact=exact_new) and (
-            not vector.get("old_present", True) or same(approved_old, old, raw_allowed=True)
-        )
     elif exact_new:
         approved_new = patternlib.canonical(approved_new)
     return approved_new == new and (not vector.get("old_present", True) or approved_old == old)
@@ -1618,7 +1590,7 @@ def _difference_values_match(
 
 def _approved(
     manifest: dict[str, Any], case: str, field: str, old_present: bool, old: Any, new: Any,
-    *, canonical_values: bool = False, exact_new: bool = False, canonical_text: bool = False,
+    *, canonical_values: bool = False, exact_new: bool = False,
 ) -> bool:
     for item in manifest.get("expected_differences") or []:
         vector, problem = _revalidate_difference(repo_root(), item)
@@ -1628,10 +1600,7 @@ def _approved(
             continue
         if vector["old_present"] != old_present:
             continue
-        if _difference_values_match(
-            vector, old, new, canonical_values=canonical_values, exact_new=exact_new,
-            canonical_text=canonical_text,
-        ):
+        if _difference_values_match(vector, old, new, canonical_values=canonical_values, exact_new=exact_new):
             return True
     return False
 
@@ -1925,7 +1894,6 @@ def _run_case(
         if _approved(
             manifest, case, name, pin["present"], pin["value"] if pin["present"] else None,
             observed, canonical_values=prior_case or name in canonical_fields, exact_new=addition,
-            canonical_text=prior_case,
         ):
             continue
         failed = True
