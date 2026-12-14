@@ -231,11 +231,25 @@ def _is_cross_repository(expectation: dict[str, Any]) -> bool:
 
 
 # Repository names that the README records as one public repository.
+# The public repository name of an id is the same repository as its id.
 _REPOSITORY_ALIASES = {
     "helianthus-ebusgateway": "gateway",
+    "helianthus-gateway": "gateway",
+    "helianthus-semreg": "semreg",
+    "helianthus-ebusreg": "ebusreg",
+    "helianthus-ebusgo": "ebusgo",
+    "helianthus-modbusreg": "modbusreg",
+    "helianthus-modbus": "modbus",
+    "helianthus-canbusreg": "canbusreg",
+    "helianthus-canbus": "canbus",
+    "helianthus-eebusreg": "eebusreg",
+    "helianthus-eebus-go": "eebus-go",
     "helianthus-matter-binding": "matterreg",
-    "helianthus-ha-addon": "addon",
+    "helianthus-matterreg": "matterreg",
+    "helianthus-ha-integration": "ha-integration",
     "helianthus-vrc-explorer": "vrc-explorer",
+    "helianthus-docs-semantic": "docs-semantic",
+    "helianthus-ha-addon": "addon",
 }
 
 
@@ -2067,7 +2081,7 @@ def _checkout_routes(
         or (entry.get("kind") == "case" and entry.get("case") not in cross_cases)
         for entry in manifest["destinations"]
     )
-    if ordinary and destination is None:
+    if ordinary and (destination is None or not destination.is_dir()):
         errors.append(f"checkout: {donor}")
     return routes, errors
 

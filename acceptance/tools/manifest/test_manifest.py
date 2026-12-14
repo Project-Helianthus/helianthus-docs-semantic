@@ -1299,6 +1299,49 @@ func TestProjection(t *testing.T) {
                 self.assert_fail(failed, "invalid-destination case=local-blue row=projection assertion=row-output")
                 self.assertNotIn("Traceback", failed.stderr)
 
+    def test_cross_repository_binding_refuses_public_name_of_donor_and_missing_destination_before_running(self) -> None:
+        test_path = "dest/projection_test.go"
+
+        def cross(repository: str) -> dict:
+            return {
+                "case": "local-blue", "kind": "cross-repository",
+                "rows": [{
+                    "row": "projection", "assertion": "row-output",
+                    "destination": {"repository": repository, "path": test_path, "test": "TestProjection"},
+                }],
+                "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+            }
+
+        # The public repository name of the donor is the donor, not another repository.
+        self.assert_fail(
+            self.repo.generate(self.repo.base("public-name-refused", expectations=[cross("helianthus-gateway")])),
+            "invalid-destination case=local-blue row=projection assertion=row-output",
+        )
+        self.assert_absent("public-name-refused")
+
+        # An ordinary case runs in --destination even when its repository is not the donor.
+        bound = self.repo.bound("refusal", "refused-read", "TestEcho")
+        ordinary = self.repo.expectation(
+            "refusal", "specification", [bound], {},
+            [self.repo.ref("specification", "vec/direct-specification.json")],
+        )
+        row = "cross-missing-destination"
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[ordinary, cross("modbusreg")])))
+        modbus = self.repo.private_dest()
+        marker = modbus / "witness-ran"
+        plant(modbus, "projection_test.go", (
+            'package dest\n\nimport ("os"; "testing")\n\n'
+            f'func TestProjection(t *testing.T) {{ os.WriteFile({json.dumps(str(marker))}, nil, 0o644) }}\n'
+        ))
+        assignment = ("modbusreg", modbus)
+        # A missing donor-side checkout is reported before any routed witness runs.
+        absent = self.repo.root.parent / "absent-donor-checkout"
+        failed = self.repo.compare_routed(row, absent, assignment)
+        self.assert_fail(failed, "checkout: gateway")
+        self.assertNotIn("route case=", failed.stdout)
+        self.assertNotIn("Traceback", failed.stderr)
+        self.assertFalse(marker.exists())
+
     def test_specification_with_empty_selectors_binds_without_a_mapping_row(self) -> None:
         row = "direct-specification"
         bound = self.repo.bound("refusal", "refused-read", "TestEcho")
