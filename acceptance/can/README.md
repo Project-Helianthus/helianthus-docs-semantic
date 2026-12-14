@@ -60,6 +60,38 @@ unshare --user --map-root-user --net sh -eu -c '
 
 The test accepts only loopback and the four vcan links. It creates a fresh state directory per gateway process under `.tmp/codex-fix-r3` and keeps the process logs there.
 
+## Declared Gree receive lifecycle on Linux
+
+`TestGatewayGreeVcan` starts an unmodified gateway with one `gree-vrf-can` instance declared through `-fieldbus-instances`. It checks the `canbusreg` namespace and reads the native indoor ambient temperature point for unit `0x20`. The initial observation is 22 °C. The test stops the instance using its current runtime revision and injects 27 °C while it is stopped. After a revisioned start it requires a newer receive generation with zero received frames and checks that any visible prior sample retains its original value and receipt with stale validity. It then verifies 24 °C with the same native identity and a later receipt. Only the identity and temperature frames count in each running lifetime. The vcan peer checks for zero gateway transmissions through process shutdown. [Gree lifecycle test](../twohost/can/gateway_gree_linux_test.go) · [Native point members](https://github.com/Project-Helianthus/helianthus-docs-canbus/blob/main/protocols/gree/gree-vrf-receive-provider.md#managed-driver-native-point-members) · [Declared runtime controls](https://github.com/Project-Helianthus/helianthus-gateway/blob/main/docs/architecture/managed-sidecar-composition.md#declared-fieldbus-instances)
+
+Use a Linux checkout of the gateway with declared fieldbus lifecycle control and the managed Gree native members. Set `QQ17_GATEWAY_CHECKOUT` to its absolute path for the build and `QQ17_GATEWAY_BINARY` to an absolute output path in an existing writable directory. Run from the semantic repository root in a disposable Linux environment with SocketCAN, vcan, iproute2 and network namespace permissions. The test consumes the binary path directly.
+
+```sh
+(
+set -eu
+export QQ17_GATEWAY_BINARY
+(
+  cd "$QQ17_GATEWAY_CHECKOUT"
+  GOWORK=off GOPROXY=off go build -mod=readonly -buildvcs=false -o "$QQ17_GATEWAY_BINARY" ./cmd/gateway
+)
+cd acceptance
+unshare --user --map-root-user --net sh -eu -c '
+  ip link set lo up
+  ip link add dev synthetic-gree type vcan
+  ip link set synthetic-gree up
+  GOWORK=off GOPROXY=off go test -mod=readonly -count=1 -timeout=2m -run "^TestGatewayGreeVcan$" -v ./twohost/can
+'
+)
+```
+
+For a compile-only check from `acceptance`, set `LINUX_TEST_BINARY` to an absolute output path and run:
+
+```sh
+GOWORK=off GOOS=linux GOARCH=arm64 CGO_ENABLED=0 GOPROXY=off go test -mod=readonly -c -o "$LINUX_TEST_BINARY" ./twohost/can
+```
+
+Cross-compilation checks the Linux test build. With `QQ17_GATEWAY_BINARY` unset, selecting the test on Linux reports a skip. Isolated execution and platform coverage are pending in the gateway issue, along with its remaining acceptance. The test uses synthetic receive traffic and calls no protocol command. [Gateway issue #1468](https://github.com/Project-Helianthus/helianthus-gateway/issues/1468)
+
 ## Additional CAN profiles
 
 - `TestSecondHostLowVoltageProfiles/v104-inverter` discovers the heartbeat name and observes three standard heartbeat frames at one-second cadence from the explicitly configured inverter, using the public factory and its live scheduler. The observer receives a replayed heartbeat and sends nothing over the same interval. The inverter proof exercises lifecycle-driven publication.
