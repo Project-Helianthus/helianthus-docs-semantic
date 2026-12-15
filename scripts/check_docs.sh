@@ -112,6 +112,7 @@ python3 tests/test_matter161_target.py
 python3 tests/test_eebus_target.py
 python3 tests/test_storage_cell_voltage_contract.py
 python3 tests/test_native_capture_contract.py
+python3 tests/test_lifecycle_catalog_watch_contract.py
 python3 scripts/validate_pv_inverter_pack_v1.py
 python3 scripts/test_validate_pv_inverter_pack_v1.py
 python3 scripts/validate_evse_pack_v1.py
