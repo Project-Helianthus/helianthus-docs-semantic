@@ -4,6 +4,42 @@
     {
       "definition": {
         "pack": {
+          "id": "helianthus.pack.evse",
+          "version": "1.0.0"
+        },
+        "id": "evse.coordination.curve.duration",
+        "version": "1.0.0"
+      },
+      "value_kind": "quantity",
+      "unit": {
+        "state": "declared",
+        "ref": {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "unit.second",
+          "version": "1.0.0"
+        }
+      },
+      "minimum": {
+        "state": "declared",
+        "value": {
+          "coefficient": "0",
+          "exponent10": 0
+        },
+        "inclusive": false
+      },
+      "maximum": {
+        "state": "unbounded"
+      },
+      "symbols": {
+        "state": "not_applicable"
+      }
+    },
+    {
+      "definition": {
+        "pack": {
           "id": "helianthus.pack.pv",
           "version": "1.0.0"
         },
@@ -58,14 +94,16 @@
         "value": {
           "coefficient": "0",
           "exponent10": 0
-        }
+        },
+        "inclusive": true
       },
       "maximum": {
         "state": "declared",
         "value": {
           "coefficient": "36",
           "exponent10": 17
-        }
+        },
+        "inclusive": true
       },
       "symbols": {
         "state": "not_applicable"
@@ -97,14 +135,16 @@
         "value": {
           "coefficient": "0",
           "exponent10": 0
-        }
+        },
+        "inclusive": true
       },
       "maximum": {
         "state": "declared",
         "value": {
           "coefficient": "1",
           "exponent10": 7
-        }
+        },
+        "inclusive": true
       },
       "symbols": {
         "state": "not_applicable"

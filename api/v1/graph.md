@@ -1848,10 +1848,13 @@ catalog read. SemReg and the Gateway still need to implement it.
 | Member | Declared value | Other states |
 |---|---|---|
 | `unit` | `{"state":"declared","ref":DefinitionRef}` with the exact canonical unit reference, including its pack | `unknown` when a quantity's unit declaration is unavailable, `not_applicable` for a non-quantity |
-| `minimum`, `maximum` | `{"state":"declared","value":Decimal}` with the exact closed endpoint in the declared canonical unit | `unknown` when the endpoint cannot be supplied from the declaration, `unbounded` when the pack explicitly leaves that side unbounded, `not_applicable` for a non-quantity |
+| `minimum`, `maximum` | `{"state":"declared","value":Decimal,"inclusive":boolean}` with the exact endpoint in the declared canonical unit | `unknown` when the endpoint value or its inclusivity cannot be supplied from the declaration, `unbounded` when the pack explicitly leaves that side unbounded, `not_applicable` for a non-quantity |
 | `symbols` | `{"state":"declared","values":[{"namespace":DefinitionID,"token":string}]}` with the complete declared vocabulary in unique bytewise `(namespace, token)` order | `unknown` when the vocabulary for `symbol` or `symbols` is unavailable or incomplete, `not_applicable` for other kinds |
 
   Endpoints use the kernel's exact [`Decimal`](kernel.md#type-decimal) encoding.
+  Each declared endpoint MUST supply `inclusive`. This boolean is `true` when
+  equality satisfies that bound and `false` when the value must be strictly
+  greater than the minimum or strictly less than the maximum.
   A dimensionless quantity keeps its declared unit reference, for example
   `unit.ratio`. An unavailable declaration carries no assertion about the
   field. Observed values and symbols, their `known` flags, and units of fact
@@ -1880,10 +1883,13 @@ catalog read. SemReg and the Gateway still need to implement it.
 Check: the [catalog read excerpt](examples/catalog-field-metadata-read.json)
 and `tests/test_catalog_field_metadata_contract.py` check the catalog digest
 and exact joins to the [pack metadata](pack-metadata-v1.json),
-[PV field declarations](packs/pv-inverter-acceptance-vectors.json) and
-[storage field declarations](packs/storage-bms-contract-tables.json). The
-excerpt includes selected metadata entries and omits the other catalog
-members. SemReg conformance tests must check exact reference resolution,
+[PV field declarations](packs/pv-inverter-acceptance-vectors.json),
+[storage field declarations](packs/storage-bms-contract-tables.json) and the
+[EVSE curve duration declaration](packs/evse-acceptance-vectors.json). The PV
+energy minimum includes zero. The EVSE curve duration minimum excludes zero
+because the [EVSE pack](packs/evse-v1.md) requires positive duration. The excerpt
+includes selected metadata entries and omits the other catalog members.
+SemReg conformance tests must check exact reference resolution,
 unknown declarations, conflicts, deterministic ordering, view coherence and
 caller isolation. Gateway conformance tests must compare canonical results
 for one served view across all three read surfaces. Home Assistant integration

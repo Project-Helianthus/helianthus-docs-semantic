@@ -9,7 +9,9 @@ import unittest
 
 API = Path(__file__).resolve().parents[1] / "api" / "v1"
 CATALOG = API / "element-catalog-v1.json"
+EVSE_CURVE_DURATION = "evse.coordination.curve.duration"
 EXAMPLE_FIELDS = {
+    EVSE_CURVE_DURATION,
     "pv.accuracy.ratio_maximum",
     "pv.energy.generated",
     "pv.limit.active_power",
@@ -37,21 +39,25 @@ def definition_ref(element_ref):
     }
 
 
-def endpoint(bounds, name):
+def endpoint(bounds, name, *, inclusive):
     if name not in bounds:
         return UNKNOWN
     value = bounds[name]
-    return UNBOUNDED if value is None else {"state": "declared", "value": value}
+    if value is None:
+        return UNBOUNDED
+    return {"state": "declared", "value": value, "inclusive": inclusive}
 
 
 class CatalogFieldMetadataContract(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.example = load("examples/catalog-field-metadata-read.json")
+        evse = load("packs/evse-acceptance-vectors.json")
         pv = load("packs/pv-inverter-acceptance-vectors.json")
         storage = load("packs/storage-bms-contract-tables.json")
         cls.declarations = {
-            ref_key(field["ref"]): field for field in pv["catalog"]["definitions"]["fields"]
+            ref_key(field["ref"]): field
+            for pack in (evse, pv) for field in pack["catalog"]["definitions"]["fields"]
         }
         storage_specs = {field["id"]: field for field in storage["field_specs"]}
         cls.declarations.update({
@@ -91,8 +97,12 @@ class CatalogFieldMetadataContract(unittest.TestCase):
         }
         if kind == "quantity":
             row["unit"] = {"state": "declared", "ref": unit}
-            row["minimum"] = endpoint(field.get("bounds", {}), "minimum")
-            row["maximum"] = endpoint(field.get("bounds", {}), "maximum")
+            bounds = field.get("bounds", {})
+            # The EVSE pack requires positive curve duration. The PV bounds are closed.
+            row["minimum"] = endpoint(
+                bounds, "minimum", inclusive=field["id"] != EVSE_CURVE_DURATION
+            )
+            row["maximum"] = endpoint(bounds, "maximum", inclusive=True)
         elif kind in {"symbol", "symbols"}:
             pairs = [symbol.rsplit(".", 1) for symbol in field["symbols"]]
             row["symbols"] = {
@@ -117,6 +127,32 @@ class CatalogFieldMetadataContract(unittest.TestCase):
 
     def test_excerpt_matches_exact_pack_declarations(self):
         self.check_fields(self.example["field_metadata"])
+
+    def test_declared_bounds_require_correct_boolean_inclusivity(self):
+        cases = (
+            ("pv.energy.generated", "minimum", True),
+            ("pv.energy.generated", "maximum", True),
+            (EVSE_CURVE_DURATION, "minimum", False),
+        )
+        for field_id, member, inclusive in cases:
+            with self.subTest(field=field_id, bound=member):
+                rows = deepcopy(self.example["field_metadata"])
+                row = next((row for row in rows if row["definition"]["id"] == field_id), None)
+                self.assertIsNotNone(row)
+                bound = row[member]
+                self.assertIs(bound.get("inclusive"), inclusive)
+
+                bound["inclusive"] = not inclusive
+                with self.assertRaises(AssertionError):
+                    self.check_fields(rows)
+
+                bound["inclusive"] = int(inclusive)
+                with self.assertRaises(AssertionError):
+                    self.check_fields(rows)
+
+                del bound["inclusive"]
+                with self.assertRaises(AssertionError):
+                    self.check_fields(rows)
 
     def test_argument_and_parameters_join_through_the_existing_operation_references(self):
         rows = {ref_key(row["definition"]): row for row in self.example["field_metadata"]}
@@ -169,7 +205,7 @@ class CatalogFieldMetadataContract(unittest.TestCase):
             ("pv.energy.generated", "minimum", UNBOUNDED),
             ("pv.energy.generated", "maximum", {"state": "declared", "value": {
                 "coefficient": "36", "exponent10": 16,
-            }}),
+            }, "inclusive": True}),
             ("pv.status.operating", "symbols", {"state": "declared", "values": [
                 {"namespace": "pv.status.operating", "token": "generating"},
             ]}),
