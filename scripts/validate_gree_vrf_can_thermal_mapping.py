@@ -124,6 +124,39 @@ GRAPH = {
         _selector("receive_generation", NATIVE_SECTION, "graph:6.3:generation_never_rewrites_a_resource"),
     ],
 }
+FAULT_FACT = "thermal.status.terminal_unit_fault"
+# The managed read table maps the general indoor fault bit alone to the terminal unit.
+TERMINAL_FAULT = {
+    "native_name": "indoor_unit_fault",
+    "dictionary_label": "IDUTotalSta",
+    "point": {
+        "type": "1e",
+        "coordinate": "0000",
+        "kind": "bit",
+        "bit": 0,
+        "width": 1,
+        "unit": None,
+        "device_class": "indoor",
+    },
+    "signal": {"set": "Error", "clear": "Normal"},
+    "association": "equipment_anchor",
+    "target": {
+        "fact": FAULT_FACT,
+        "resource": TERMINAL,
+        "dimension": "thermal.dimension.terminal_unit",
+    },
+    "conversion": "bit_to_fault_symbol",
+    "symbols": {"set": f"{FAULT_FACT}.present", "clear": f"{FAULT_FACT}.clear"},
+    "provenance": {"origin": "OriginNativeObservation", "assertion": "AssertionObserved"},
+    "never_derived_from": [
+        "system_fault_with_shutdown",
+        "system_fault_without_shutdown",
+        "system_fault_unrecoverable",
+        "system_fault_recoverable",
+        "other_bits_of_the_container",
+    ],
+    "never_targets": [ZONE, "thermal.status.fault", "thermal.status.heat_generator_fault"],
+}
 DEFAULT_REASON = "native_owner_has_not_stated_the_relation_observable"
 REASONS = {
     "thermal.relation.circuit_zone": "circuit_membership_not_established_by_one_interface",
@@ -360,7 +393,67 @@ def validate_mapping(mapping, thermal, catalog):
     if len(points) != 5:
         raise ValueError("expected five distinct managed points")
     validate_graph(mapping, catalog)
+    validate_terminal_unit_fault(mapping, fields, catalog)
     return fields
+
+
+def _fault_members(catalog, target):
+    """Return the catalog fact, dimension and resource kind a fault target names."""
+    pack = {"id": "helianthus.pack.thermal", "version": "1.0.0"}
+    owner = {"kind": "pack", "pack": pack}
+    wanted = {
+        ("fact", target["fact"]): ("fact", owner),
+        ("dimension", target["dimension"]): ("dimension", owner),
+        ("resource_kind", target["resource"]): ("resource", None),
+    }
+    found = {}
+    for element in catalog["elements"]:
+        ref = element["ref"]
+        name, expected = wanted.get((element["element_kind"], ref["id"]), (None, None))
+        if (
+            name
+            and element["disposition"] == "member"
+            and ref["version"] == pack["version"]
+            and (expected is None or ref["owner"] == expected)
+        ):
+            found[name] = element
+    return found.get("fact"), found.get("dimension"), found.get("resource")
+
+
+def validate_terminal_unit_fault(mapping, fields, catalog):
+    """Check the indoor fault bit against the pack field, catalog fact and graph kind."""
+    entry = mapping.get("terminal_unit_fault")
+    if not same(entry, TERMINAL_FAULT):
+        raise ValueError("terminal_unit_fault: differs from the published indoor fault correspondence")
+    point = entry["point"]
+    key = (point["type"], point["coordinate"], point["kind"])
+    if key in {(row["point"]["type"], row["point"]["coordinate"], row["point"]["kind"]) for row in mapping["rows"]}:
+        raise ValueError(f"{key}: duplicate point")
+    target = entry["target"]
+    field = fields.get(target["fact"])
+    fact, dimension, resource = _fault_members(catalog, target)
+    if field is None or fact is None or dimension is None or resource is None:
+        raise ValueError(f"{key}: unknown thermal target")
+    subject = fact["attributes"]["subject"]
+    symbols = [entry["symbols"]["clear"], entry["symbols"]["set"]]
+    if (
+        field["kind"] != "symbol"
+        or field["dimension"] != target["dimension"]
+        or sorted(field["symbols"]) != sorted(symbols)
+        or fact["attributes"]["value_kind"] != "symbol"
+        or subject["status"] != "resolved"
+        or subject["dimension"] != dimension["ref"]
+        or subject["kind"] != target["resource"]
+        or dimension["attributes"]["resource_kind"] != target["resource"]
+    ):
+        raise ValueError(f"{key}: target subject, dimension or symbol mismatch")
+    homes = {
+        association: kind
+        for kind, home in IDENTITY["kinds"].items()
+        for association in home["associations"]
+    }
+    if homes.get(entry["association"]) != target["resource"]:
+        raise ValueError(f"{entry['association']}: association does not resolve to {target['resource']}")
 
 
 def bound(field, side):
@@ -437,10 +530,75 @@ def project(row, record, scope, placement, field):
     }
 
 
+def project_terminal_unit_fault(mapping, record, scope, equipment):
+    """Evaluate one synthetic indoor fault record for one configured indoor unit.
+
+    The equipment names the configured anchor, the decoded class and the declared
+    source priority. The subject is the terminal unit that anchor allocates. The
+    bit is read alone: no other flag, zone or system source supplies this value.
+    """
+    entry = mapping["terminal_unit_fault"]
+    point = entry["point"]
+    member = "point.{}.{}.{}.{}.{}".format(
+        scope["family"], scope["unit"], point["type"], point["coordinate"], point["kind"]
+    )
+    if (
+        record is None
+        or not isinstance(equipment, dict)
+        or scope["family"] not in {"data", "addressed_data"}
+        or not scope["receive_generation"]
+        or record.get("interface_instance") != scope["interface_instance"]
+        or record.get("member") != member
+        or record.get("receive_generation") != scope["receive_generation"]
+    ):
+        return None
+    anchor = equipment.get("anchor")
+    subject = resolve_resource(mapping, entry["association"], {"kind": TERMINAL, "operator_slot": anchor})
+    if (
+        subject is None
+        or not isinstance(anchor, str)
+        or not GREE_SLOT.fullmatch(anchor)
+        or equipment.get("class") != point["device_class"]
+        or type(equipment.get("priority")) is not int
+    ):
+        return None
+
+    body = record.get("body") or {}
+    raw = body.get("raw")
+    label = body.get("enumeration")
+    if (
+        body.get("validity") != "good"
+        or body.get("label_only") is not False
+        or body.get("conflict")
+        or body.get("device_class") != point["device_class"]
+        or body.get("unit", "") != ""
+        or not body.get("received_at")
+        or not isinstance(raw, list)
+        or len(raw) != point["width"]
+        or any(type(byte) is not int or not 0 <= byte <= 255 for byte in raw)
+        or body.get("value") not in ("0", "1")
+        or (raw[0] >> point["bit"]) & 1 != int(body["value"])
+        or label != entry["signal"]["set" if body["value"] == "1" else "clear"]
+    ):
+        return None
+    token = entry["symbols"]["set" if body["value"] == "1" else "clear"]
+    return {
+        "target": {**entry["target"], "symbol": token},
+        "subject": subject["key"],
+        "value": token,
+        "provenance": deepcopy(entry["provenance"]),
+        "native_record": deepcopy(record),
+        "association": entry["association"],
+    }
+
+
 def main():
     mapping = load(MAPPING)
     validate_mapping(mapping, load(THERMAL)["catalog"], load(CATALOG))
-    print("Gree VRF thermal correspondence: 5 managed point targets and configured air-supply graph checked")
+    print(
+        "Gree VRF thermal correspondence: 5 managed point targets, the indoor fault target "
+        "and configured air-supply graph checked"
+    )
 
 
 if __name__ == "__main__":
