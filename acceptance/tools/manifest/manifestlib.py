@@ -1742,6 +1742,9 @@ def _pins(
     return pins, canonical_fields
 
 
+_RECORD_MARKER = re.compile(r"MANIFEST_[A-Z_]+ ")
+
+
 def _parse_marked(
     output: str, prefix: str, *, exact: bool = False, structured: bool = False, json_raw: bool = False,
     canonical_fields: Collection[str] = (), specification_input: bool = False,
@@ -1754,7 +1757,14 @@ def _parse_marked(
     for line in lines:
         if prefix not in line:
             continue
-        payload = line[line.index(prefix) + len(prefix):].strip()
+        start = line.index(prefix)
+        if line_feed_only:
+            # A record begins at its own marker, after any log prefix. What follows
+            # is that record's payload, so marker text inside it is data, not a record.
+            first = _RECORD_MARKER.search(line)
+            if first is not None and first.start() != start:
+                continue
+        payload = line[start + len(prefix):].strip()
         if specification_input and payload.startswith(("{", "[")):
             try:
                 body = json.loads(payload)
@@ -2260,9 +2270,33 @@ def _checkout_routes(
         errors.append(f"checkout: {donor}")
     # Distinct repositories never share one directory, so one checkout cannot
     # certify two witnesses. Symlinked and equivalent spellings are one directory.
-    occupied: list[tuple[Any, Path]] = sorted(routes.items())
-    if ordinary and destination is not None and destination.is_dir():
-        occupied.append((donor_identity, destination))
+    # --destination serves the repositories that have ordinary work: the donor
+    # when it has any, and every repository an ordinary case names. A routed
+    # repository with ordinary work is one owner and keeps one directory.
+    ordinary_owners: set[Any] = set()
+    if _same_repository_destinations(manifest) or any(
+        entry.get("kind") in {"test", "assertion"} for entry in manifest["destinations"]
+    ):
+        ordinary_owners.add(donor_identity)
+    ordinary_owners.update(
+        _repository_identity(entry.get("repository")) for entry in manifest["destinations"]
+        if entry.get("kind") == "case" and entry.get("case") not in cross_cases
+        and _text_present(entry.get("repository"))
+    )
+    destination_ready = destination is not None and destination.is_dir()
+    shared: set[Any] = set()
+    for repository, path in sorted(routes.items()):
+        if repository in ordinary_owners and destination_ready and path.is_dir():
+            if os.path.samefile(path, destination):
+                shared.add(repository)
+            else:
+                errors.append(f"ambiguous-checkout: {repository}")
+    occupied: list[tuple[Any, Path]] = [
+        item for item in sorted(routes.items())
+        if item[0] not in shared and item[0] not in ordinary_owners
+    ]
+    if ordinary and destination_ready:
+        occupied.extend((owner, destination) for owner in sorted(ordinary_owners, key=str))
     colliding: set[Any] = set()
     for index, (first_name, first_path) in enumerate(occupied):
         for second_name, second_path in occupied[index + 1:]:
@@ -2271,7 +2305,7 @@ def _checkout_routes(
                 and os.path.samefile(first_path, second_path)
             ):
                 colliding.update((first_name, second_name))
-    for repository in sorted(name for name in colliding if name in routes):
+    for repository in sorted(name for name in colliding if name in routes and name not in ordinary_owners):
         errors.append(f"ambiguous-checkout: {repository}")
     return routes, errors
 
