@@ -2363,6 +2363,26 @@ class Matter161ProjectionPageTests(unittest.TestCase):
                 self.assertIn(ident, self.text)
         self.assertIn('Fixed Label', self.text)
 
+    def test_measured_boolean_uses_the_measurement_type_from_the_same_entry(self):
+        _, _, measured = self.text.partition('For the PV inverter and infrastructure meter,')
+        measured = ' '.join(measured.split('\n\n', 1)[0].split())
+        self.assertIn(
+            'the measured boolean is `ElectricalPowerMeasurement.Accuracy.Measured` or '
+            '`ElectricalEnergyMeasurement.Accuracy.Measured`, qualified by `MeasurementType` '
+            'in the same `Accuracy` entry',
+            measured,
+        )
+        self.assertNotIn('NumberOfMeasurementTypes', measured)
+
+    def test_measurement_type_count_is_a_separate_unsourced_endpoint_requirement(self):
+        _, _, pilot = self.text.partition('## Electrical Sensor pilot:')
+        pilot = pilot.split('\n## ', 1)[0]
+        _, _, count = pilot.partition('- `NumberOfMeasurementTypes`')
+        count = ' '.join(count.split('\n- ', 1)[0].split())
+        self.assertIn('a separate mandatory `uint8` count of measurement types', count)
+        self.assertIn('no catalog count and no recorded design sentence', count)
+        self.assertIn('gives no evidence of any measured flag', count)
+
     def test_unsourced_values_and_shape_are_stated(self):
         for text in ['electrical_sensor_pilot', 'declared_values', '`unsourced`',
                      'Power Topology `FeatureMap`',
@@ -2381,7 +2401,8 @@ class Matter161ProjectionPageTests(unittest.TestCase):
     def test_internal_table_names_are_not_cited_as_source(self):
         self.assertNotIn('PE03', self.text)
         self.assertNotIn('PE10', self.text)
-        self.assertIn('unverified', self.text)
+        self.assertIn('The ratio association remains unverified as a complete target projection.',
+                      self.text)
 
     def test_page_does_not_treat_unqualified_as_a_payload_guard(self):
         self.assertNotIn('unqualified', self.text)

@@ -80,17 +80,22 @@ events. `energy.service.subject` is unsupported, reason
 events. `equipment.service.unit` and `equipment.service.resource` are
 unsupported, reason `matter.service_not_requested_item.v1`.
 
-Measurement-type association, unverified. The Matter column recorded for the
-measurement-type dimension is `ElectricalPowerMeasurement.Accuracy`. For the
-measured boolean the recorded columns are `ElectricalPowerMeasurement.Accuracy`,
-`ElectricalPowerMeasurement.NumberOfMeasurementTypes` and
-`ElectricalEnergyMeasurement.Accuracy`; for the maximum ratio they are
-`ElectricalPowerMeasurement.Accuracy` and `ElectricalEnergyMeasurement.Accuracy`.
-No versioned public source is cited for these associations yet, so they are
-unverified. They are Matter columns, not one device type, cluster, attribute or
-conversion, and not a `MeasurementAccuracyStruct`. No row is `transformed` on
-this basis, and no struct is published. `pv.dimension.measurement_type` and
-`infrastructure.dimension.measurement_type` have no roster row.
+For the PV inverter and infrastructure meter, the measured boolean is
+`ElectricalPowerMeasurement.Accuracy.Measured` or
+`ElectricalEnergyMeasurement.Accuracy.Measured`, qualified by `MeasurementType`
+in the same `Accuracy` entry. See the electrical measurement accounting for
+[power](../../../acceptance/target-research/electrical.md#electricalpowermeasurement)
+and [energy](../../../acceptance/target-research/electrical.md#electricalenergymeasurement).
+
+For the maximum ratio, the candidate fields are
+`ElectricalPowerMeasurement.Accuracy.AccuracyRanges.PercentMax` and
+`ElectricalEnergyMeasurement.Accuracy.AccuracyRanges.PercentMax`. The catalog
+association is lossy and applies only when the measurement type has exactly one
+`AccuracyRanges` entry with `PercentMax` present. Multiple ranges are unsupported.
+The ratio association remains unverified as a complete target projection. Neither
+association establishes a `transformed` row, and no struct is published.
+`pv.dimension.measurement_type` and `infrastructure.dimension.measurement_type`
+have no roster row.
 
 The fed subject is the PV inverter. The catalog members are
 `pv.accuracy.measured`, `pv.accuracy.ratio_maximum`,
@@ -180,15 +185,17 @@ Unsourced, with the reason in the descriptor:
 - `PowerMode`: no catalog element states the current type of the measured
   subject. It is not derived from an `ac` or `dc` fact prefix, and no value is
   declared. The Unknown value of the specification is not selected here.
-- `NumberOfMeasurementTypes`: no catalog count and no recorded design sentence.
-  It is not derived from a count of accuracy entries.
+- `NumberOfMeasurementTypes`: a separate mandatory `uint8` count of measurement
+  types with no catalog count and no recorded design sentence. It gives no
+  evidence of any measured flag and is not derived from a count of accuracy
+  entries.
 - `MinMeasuredValue`, `MaxMeasuredValue`, `RangeMin` and `RangeMax`: the eight
   PV facts above serve active current and active power only, name no cited
   representation bounds, and no element exists for any other measurement type.
   The rows stay `unknown` with no target member.
 - `Accuracy.MeasurementType` and `Accuracy.Measured`: the dimension has no
-  roster row and the measured fact has no cited field mapping; the rows stay
-  `unknown`.
+  roster row. The same-entry field association above supplies no complete
+  projection, so the measured fact stays `unknown` with no target.
 - `ActivePower`: the catalog sign of `evse.ac.active_power` is
   `native_convention`, and no cited fact ties that sign to the sign rule of the
   attribute. The row stays `unknown`. The attribute is nullable, so
