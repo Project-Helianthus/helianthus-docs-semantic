@@ -33,6 +33,10 @@ UNSTATED = "native_owner_token_stability:unknown_until_the_native_owner_states_i
 NO_SCHEME = "identification_scheme:none_listed_for_family"
 ZONE = "resource.zone"
 GENERATOR = "resource.heat_generator"
+TERMINAL = "resource.terminal_unit"
+AIR_SUPPLY = "thermal.relation.air_supply"
+ZONE_EVIDENCE = "evidence.configuration.gree_zone"
+GREE_SLOT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:@-]*")
 # Section 6.3: an address, coordinate, display text or ordered position is never an anchor.
 NEVER_IDENTITY = [
     "interface_instance",
@@ -49,6 +53,7 @@ IDENTITY = {
     "kinds": {
         ZONE: {"associations": ["humidity_sensor_zone", "wired_remote_humidity_zone", "zones"]},
         GENERATOR: {"associations": ["module_anchor"]},
+        TERMINAL: {"associations": ["equipment_anchor"]},
     },
     "never_identity": NEVER_IDENTITY,
     "native_questions": [
@@ -94,8 +99,21 @@ GRAPH = {
     "resources": [
         _resource(ZONE, "function", "thermal.dimension.zone"),
         _resource(GENERATOR, "equipment", "thermal.dimension.heat_generator"),
+        _resource(TERMINAL, "equipment", "thermal.dimension.terminal_unit"),
     ],
-    "relations": [],
+    "relations": [{
+        "definition": AIR_SUPPLY,
+        "basis_class": "configuration",
+        "from_kind": TERMINAL,
+        "to_kind": ZONE,
+        "evidence": [f"operator_configuration:{ZONE_EVIDENCE}", "managed_driver:greeRecords:decoded_indoor_class"],
+        "validity_scope": {
+            "profile": "gree-vrf-can",
+            "version": "native.can/v1",
+            "rule_scope": "each_valid_explicit_unit_zone_declaration_for_a_configured_unit_decoded_as_indoor",
+        },
+        "absence_sides": [],
+    }],
     "relayed": [],
     "joins": [],
     "aggregates": [],
@@ -108,7 +126,6 @@ GRAPH = {
 }
 DEFAULT_REASON = "native_owner_has_not_stated_the_relation_observable"
 REASONS = {
-    "thermal.relation.air_supply": "indoor_unit_to_zone_not_established_natively",
     "thermal.relation.circuit_zone": "circuit_membership_not_established_by_one_interface",
     "thermal.relation.refrigerant_circuit_member": "outdoor_module_to_refrigerant_circuit_not_established",
     "thermal.relation.system_member": "system_membership_not_established_by_one_interface",
@@ -126,7 +143,7 @@ def same(left, right):
 
 
 def relation_dispositions(catalog):
-    """Every catalog relation that can name a published kind stays unknown, not absent."""
+    """Track every catalog relation that can name a published kind."""
     published = {resource["kind"] for resource in GRAPH["resources"]}
     rows = []
     for element in catalog["elements"]:
@@ -136,12 +153,19 @@ def relation_dispositions(catalog):
         attributes = element["attributes"]
         kinds = sorted(published & {*attributes["from_kinds"], *attributes["to_kinds"]})
         if kinds:
-            rows.append({
+            row = {
                 "definition": name,
                 "published_kinds": kinds,
                 "outcome": "unknown_not_absent",
                 "reason": REASONS.get(name, DEFAULT_REASON),
-            })
+            }
+            if name == AIR_SUPPLY:
+                row.update(
+                    outcome="configured_if_declared",
+                    reason="decoded_indoor_unit_with_explicit_zone_declaration",
+                    otherwise="unknown_not_absent",
+                )
+            rows.append(row)
     return sorted(rows, key=lambda row: row["definition"])
 
 
@@ -168,11 +192,11 @@ def validate_graph(mapping, catalog):
     if any(entry["classification"] != "provenance" for entry in graph["selectors"]):
         raise ValueError("graph: a selector is identity evidence only when its native owner says so")
     if not same(graph, GRAPH):
-        raise ValueError("graph: differs from the published zone and heat-generator hand-off")
+        raise ValueError("graph: differs from the published Gree resource and relation hand-off")
     if not same(mapping.get("identity"), IDENTITY):
         raise ValueError("identity: differs from the published identity basis and resolution")
     if not same(mapping.get("relation_dispositions"), relation_dispositions(catalog)):
-        raise ValueError("relation_dispositions: every catalog relation naming a published kind stays unknown")
+        raise ValueError("relation_dispositions: differs from the configured air-supply and unknown dispositions")
 
 
 def _encodable(text):
@@ -219,6 +243,52 @@ def resolve_resource(mapping, association, declaration):
         "system_membership": "unknown",
         "native_evidence": deepcopy(declaration.get("native") or {}),
     }
+
+
+def resolve_air_supply(mapping, unit, device_class):
+    """Evaluate synthetic unit-to-zone declarations within one configured instance.
+
+    The class belongs to the configured unit. Endpoint keys stand for resource
+    identities in this example. The driver validates the full instance
+    configuration and the gateway allocates the public ResourceIDs.
+    """
+    if device_class != "indoor" or not isinstance(unit, dict):
+        return []
+    anchor = unit.get("anchor")
+    declarations = unit.get("zones", [])
+    if not isinstance(anchor, str) or not GREE_SLOT.fullmatch(anchor) or not isinstance(declarations, list):
+        return []
+    equipment = resolve_resource(mapping, "equipment_anchor", {"kind": TERMINAL, "operator_slot": anchor})
+    if equipment is None:
+        return []
+
+    relations = []
+    zones = set()
+    for association in declarations:
+        if not isinstance(association, dict):
+            return []
+        slot = association.get("zone")
+        basis = association.get("basis")
+        if (
+            not isinstance(slot, str)
+            or not GREE_SLOT.fullmatch(slot)
+            or slot in zones
+            or not isinstance(basis, str)
+            or not basis
+        ):
+            return []
+        zone = resolve_resource(mapping, "zones", {"kind": ZONE, "operator_slot": slot})
+        if zone is None:
+            return []
+        zones.add(slot)
+        relations.append({
+            "definition": AIR_SUPPLY,
+            "from": equipment["key"],
+            "to": zone["key"],
+            "basis_class": "configuration",
+            "basis": {"kind": ZONE_EVIDENCE, "declaration": basis},
+        })
+    return relations
 
 
 def validate_target(row, field, units, key):
@@ -370,7 +440,7 @@ def project(row, record, scope, placement, field):
 def main():
     mapping = load(MAPPING)
     validate_mapping(mapping, load(THERMAL)["catalog"], load(CATALOG))
-    print("Gree VRF thermal correspondence: 5 managed point targets and the resource graph checked")
+    print("Gree VRF thermal correspondence: 5 managed point targets and configured air-supply graph checked")
 
 
 if __name__ == "__main__":

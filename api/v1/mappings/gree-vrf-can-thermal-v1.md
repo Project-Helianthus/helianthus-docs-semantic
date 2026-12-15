@@ -1,17 +1,18 @@
 ---
-status: "Partial read-only correspondence for five managed Gree VRF CAN points."
+status: "Partial read-only correspondence for five managed Gree VRF CAN points and configured indoor air supply."
 ---
 
 # Gree VRF CAN thermal correspondence
 
-`thermal.mapping.gree.vrf` describes five read-only correspondences to
-`helianthus.pack.thermal` 1.0.0. The [mapping record](gree-vrf-can-thermal-v1.json)
+`thermal.mapping.gree.vrf` describes five read-only correspondences and
+configured indoor air supply using `helianthus.pack.thermal` 1.0.0.
+The [mapping record](gree-vrf-can-thermal-v1.json)
 and its offline checks use the existing [thermal pack](../packs/thermal-hvac-v1.md)
 and [element catalog](../element-catalog-v1.json). This document adds no pack
 definition, write operation, plane assignment, runtime or acceptance vector.
 It leaves existing MCP and GraphQL contracts in place.
 The [resource identity section](#resource-identity-and-relationships) states
-the graph hand-off for the two target resource kinds.
+the graph hand-off for the observation subjects and the configured relation.
 
 ## Managed records
 
@@ -86,7 +87,8 @@ semantic observation.
 
 The mapping record's `graph` member applies the hand-off of
 [graph contract section 15](../graph.md#15-hand-off-from-native-owners) to the
-two resource kinds that the five correspondences name. The member is required.
+resource kinds named by the five observations and the air-supply relation.
+The member is required.
 `scripts/mapping_gate_graph_rules.py` checks it against the current
 [element catalog](../element-catalog-v1.json), and the Gree validator compares
 it with the published hand-off. A missing `graph` member fails this validator.
@@ -96,18 +98,21 @@ The shared checker reports a missing member only as `graph_not_stated`.
 | --- | --- | --- | --- | --- |
 | `resource.zone` | `function` | `operator_slot`, source `operator_label` | none listed | none stated |
 | `resource.heat_generator` | `equipment` | `operator_slot`, source `operator_label` | none listed | none stated |
+| `resource.terminal_unit` | `equipment` | `operator_slot`, source `operator_label` | none listed | none stated |
 
 The `zones`, `humidity_sensor_zone` and `wired_remote_humidity_zone`
 associations resolve to `resource.zone`. `module_anchor` resolves to
-`resource.heat_generator`. An association never resolves to the other kind. The
-gateway allocates each `ResourceID` from the anchor key, as
+`resource.heat_generator`. For a decoded indoor unit, the configured
+`GreeUnit.Anchor` is the equipment slot for `resource.terminal_unit`
+(`equipment_anchor` in the mapping record). The gateway allocates each
+`ResourceID` from the anchor key, as
 [graph contract section 6.3](../graph.md#63-allocation-identification-schemes-and-what-can-be-detected)
 states. The key is the kind, the absent parent and the slot text that the
 installer's configuration declares. A native observation is evidence for the
 resource and is not an allocation. The CAN interface instance, the unit
 coordinate, the position of an entry in a slot collection, the display label,
 the retained opaque identifier partition and the decoded device class never
-enter the key. None of them alone identifies a zone or a module, or proves
+enter the key. None of them alone identifies a zone or equipment, or proves
 membership of a system or a thermal circuit. A declaration that names a parent
 supplies no resource here, because this record states no parent kind. Two
 humidity associations that name one zone slot refer to one zone. Each keeps
@@ -118,6 +123,43 @@ record uses: interface instance, unit coordinate, decoded device class and
 receive generation. All four are classified as provenance. The native owner
 has not classified any of them as identity evidence.
 
+### Configured indoor air supply
+
+The managed Gree VRF CAN driver (`native.can/v1`) admits this edge for a
+configured unit whose class has decoded as indoor and whose own `zones`
+list explicitly names a zone and supplies a non-empty basis. The configured
+unit coordinate associates the decode with the equipment anchor. The driver
+validates the configuration, including valid anchor and zone tokens, unique
+unit coordinates and equipment anchors within the instance, and no repeated
+zone within one unit. It can publish the terminal unit as soon as the
+configured anchor has an indoor class, even before a zone is declared.
+Each valid `zones` entry supplies the zone resource and an edge from the
+terminal unit to that zone. A missing class, a non-indoor class, or a missing
+or invalid declaration supplies no air-supply edge.
+
+The edge uses `thermal.relation.air_supply` 1.0.0 with basis class
+`configuration`, operator origin, and `evidence.configuration.gree_zone`
+for the unit's declaration. Both endpoints are current resources with
+operator-slot anchors and their own configuration evidence. The driver
+constructs the endpoint references with `GreeEquipmentKey` and `ZoneKey`
+in the configured bridge and driver instance scope. The historical
+`thermal-system` segment of the driver's zone reference names a
+`resource.zone` here. The relation instance names both endpoints by
+`ResourceID`. Two indoor units with distinct equipment slots and the same
+zone slot in that scope supply two edges to one zone, as permitted by the
+catalog's many-to-many definition. Optional source priority and setting
+ownership serve their separate read and setting roles.
+
+The driver's `qualified` link state records admission of the declared edge.
+The [graph validity rules](../graph.md#73-rules) require current endpoints
+and govern withdrawal of the configured relation. Observation generation and
+point validity continue to govern fresh observations. A bus address,
+interface, display label, module state, or observed temperature cannot supply
+the edge. A `humidity_sensor_zone` or `wired_remote_humidity_zone`
+declaration can place its own measurement in a zone, including the same zone
+used by an air-supply declaration. Each humidity declaration independently
+leaves air supply unknown.
+
 ### What stays unknown
 
 The [native evidence](https://github.com/Project-Helianthus/helianthus-docs-canbus/pull/75)
@@ -126,17 +168,19 @@ whether an outdoor module's values belong to a system or to a refrigerant
 circuit, how an indoor, hot-water or tank unit relates to a system or circuit,
 and whether any field is a stable unit token. It grades the unit that supplies
 system aggregates as a Hypothesis. The `identity` member records these grades.
-No independent configuration supplies the relationship in this record. The
-default of section 15 therefore applies: two resources, no relation, and the
-relation unknown.
+For endpoints known independently without an explicit valid air-supply
+declaration, section 15 still applies. The resources stay distinct and the
+relation stays unknown.
 
-- `graph.relations`, `graph.relayed`, `graph.joins` and `graph.aggregates` are
-  empty. This record states no relation, relayed value, join or aggregate, no
-  plane membership, and no new resource kind or relation type.
+- `graph.relations` lists the configured indoor air-supply path and permits no
+  absence statement for either endpoint. `graph.relayed`, `graph.joins` and
+  `graph.aggregates` are empty.
 - `relation_dispositions` lists every catalog relation that can name one of
-  the two kinds, with the outcome `unknown_not_absent`. The validator derives
-  the list from the catalog, so a later relation naming either kind needs an
-  explicit disposition. Unknown is never absence.
+  the published kinds. Air supply is `configured_if_declared` within the
+  stated scope and `unknown_not_absent` otherwise. All other listed
+  relationships remain `unknown_not_absent`. The validator derives the list
+  from the catalog, so a later relation naming a published kind needs a
+  disposition.
 - Module state stays module state. The `31:85` status describes the one
   configured module and states nothing about a system, a circuit or another
   module.
@@ -188,3 +232,9 @@ paths from the repository root.
 - Gateway integration and publication acceptance remain under
   [helianthus-gateway#1535](https://github.com/Project-Helianthus/helianthus-gateway/issues/1535)
   and [helianthus-gateway#1536](https://github.com/Project-Helianthus/helianthus-gateway/issues/1536).
+- Configured air supply in the managed driver. In the tree produced by the
+  2026-12-14 merge at 23:49:13 UTC, see `driver/can_factory_gree_instance.go`
+  for `retainGree` class admission and `greeRecords` and `greeAirSupply`
+  relation construction, `driver/can_factory_gree.go` for `GreeUnits.Validate`
+  and `relationBasis`, and `driver/can_factory_identity_test.go` for the
+  two-unit identity test. [Managed driver PR #306](https://github.com/Project-Helianthus/helianthus-canbusreg/pull/306).
