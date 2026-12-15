@@ -9200,6 +9200,109 @@ class ResolverRequiredTest(unittest.TestCase):
 
 
 class TestManifestCaseOutput:
+    @pytest.mark.parametrize("before", [True, False])
+    @pytest.mark.parametrize("pinned", [True, False])
+    @pytest.mark.parametrize("incomplete", ["", " expected=2", " observed=2"])
+    def test_assigned_specification_rejects_incomplete_token_fields(
+        self, tmp_path, monkeypatch, capsys, before, pinned, incomplete,
+    ):
+        monkeypatch.syspath_prepend(str(TOOL))
+        import manifestlib
+
+        bounds = {"row": "row-a", "assertion": "assert-a"}
+        specification = {
+            "case": "sample", "kind": "specification", "inputs": {"raw": "aa"}, "rows": [bounds],
+            "references": [{
+                "role": "specification",
+                "projection": {"fields": {"kept": 1, **({"extra": 2} if pinned else {})}},
+            }],
+        }
+        source_key = {"selector": "blue"}
+        raw = json.dumps(source_key, separators=(",", ":"))
+        cross = self.local_move(raw)
+        cross.update(case="routed", kind="cross-repository", rows=[bounds])
+        cross["references"][0]["projection"].update(case="routed", source_key=source_key)
+        checkout = tmp_path / "owner"
+        checkout.mkdir()
+        witness = "witness_test.go"
+        (checkout / witness).write_text(
+            "package witness\nfunc TestSpec(t *testing.T) {}\nfunc TestPrior(t *testing.T) {}\n",
+            encoding="utf-8",
+        )
+        paths = manifestlib._seal({"owner": [witness]}, "synthetic")
+        manifestlib._write_lists(tmp_path, "move", paths)
+        manifest = {
+            "row": "move", "donor": {"repository": "donor", "sha": "synthetic"},
+            "expectations": [specification, cross], "paths": paths,
+            "patterns": [], "destinations": [
+                {"kind": "case", "repository": "owner", "path": witness,
+                 "case": case, "test": test, **bounds}
+                for case, test in (("sample", "TestSpec"), ("routed", "TestPrior"))
+            ],
+        }
+        manifest_path = tmp_path / "manifest.json"
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        monkeypatch.setattr(manifestlib, "_reload_reference", lambda _tool, ref: (ref["projection"], None))
+        kept = [
+            "MANIFEST_RESULT case=sample row=row-a assertion=assert-a",
+            "MANIFEST_INPUT raw=aa",
+            "MANIFEST_FIELD field=kept expected=1 observed=1",
+            "MANIFEST_FIELD field=empty expected= observed=",
+        ]
+        spec_records = kept + ["MANIFEST_FIELD field=extra expected=2 observed=2"]
+
+        def run(args, **kwargs):
+            if args[1] == "list":
+                return subprocess.CompletedProcess(args, 0, stdout=witness + "\n", stderr="")
+            test = args[args.index("-run") + 1].strip("^$")
+            records = spec_records if test == "TestSpec" else [
+                "MANIFEST_RESULT case=routed row=row-a assertion=assert-a",
+                f"MANIFEST_INPUT raw={raw}",
+                'MANIFEST_FIELD {"field":"value","expected":2,"observed":2}',
+            ]
+            events = [{"Action": "output", "Test": test, "Output": line + "\n"} for line in records]
+            events.append({"Action": "pass", "Test": test})
+            return subprocess.CompletedProcess(args, 0, stdout="\n".join(map(json.dumps, events)), stderr="")
+
+        monkeypatch.setattr(manifestlib.subprocess, "run", run)
+        assert manifestlib.compare(manifest_path, None, [("owner", checkout)]) == 0
+        assert "compare: ok" in capsys.readouterr().out
+
+        bad = "MANIFEST_FIELD field=extra" + incomplete
+        spec_records = [bad, *kept] if before else [*kept, bad]
+        status = manifestlib.compare(manifest_path, None, [("owner", checkout)])
+        output = capsys.readouterr().out
+        assert status != 0, output
+        assert (
+            "malformed-record case=sample row=row-a assertion=assert-a test=TestSpec "
+            "marker=MANIFEST_FIELD count=1"
+        ) in output
+        assert "case=routed row=row-a result=pass" in output
+
+    def test_specification_pin_conflicts_compare_nested_decimals_exactly(self, monkeypatch):
+        monkeypatch.syspath_prepend(str(TOOL))
+        import manifestlib
+
+        def reference(value):
+            blob = ('{"fields":{"value":' + value + '}}').encode()
+            return {"role": "specification", "projection": manifestlib._projection_for("specification", blob)}
+
+        def nested(number):
+            return '{"readings":[{"n":' + number + '}]}'
+
+        expectation = {"case": "sample", "kind": "specification"}
+        value = nested("1.0000000000000003")
+        baseline = reference(value)
+        expectation["references"] = [baseline, reference(nested("1.00000000000000030"))]
+        assert manifestlib._pin_conflict_errors(expectation) == []
+        for different in (
+            nested("1.00000000000000031"),
+            nested('"1.0000000000000003"'),
+            json.dumps(value),
+        ):
+            expectation["references"] = [baseline, reference(different)]
+            assert manifestlib._pin_conflict_errors(expectation) == ["conflicting-pin: sample field: value"]
+
     def run_case(self, tmp_path, monkeypatch, expectation, diagnostics, *, difference=None, listed=True):
         monkeypatch.syspath_prepend(str(TOOL))
         import manifestlib

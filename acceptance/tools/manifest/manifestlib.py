@@ -440,6 +440,18 @@ def _render_binding_field(value: Any) -> str:
     return _text(value)
 
 
+def _structured_specification_fields(expectation: dict[str, Any]) -> set[str]:
+    if expectation.get("kind") != "specification":
+        return set()
+    return {
+        name
+        for reference in expectation.get("references") or []
+        if reference.get("role") == "specification"
+        for name, value in ((reference.get("projection") or {}).get("fields") or {}).items()
+        if isinstance(value, (list, dict))
+    }
+
+
 def _field_pins(
     reference: dict[str, Any], *, render: Callable[[Any], str] = _text,
     canonical_fields: Collection[str] = (),
@@ -472,8 +484,9 @@ def _pin_conflict_errors(expectation: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     case = str(expectation.get("case", ""))
     render = _render_binding_field if _is_new_binding(expectation) else _text
+    canonical_fields = _structured_specification_fields(expectation)
     for reference in expectation.get("references") or []:
-        for field, value in _field_pins(reference, render=render).items():
+        for field, value in _field_pins(reference, render=render, canonical_fields=canonical_fields).items():
             previous = seen.get(field)
             if previous is None:
                 seen[field] = value
@@ -2059,7 +2072,9 @@ def _parse_marked(
                 # was the extracted JSON raw or a plain token.
                 repeated = True
             item[key] = value
-        if repeated and malformed is not None:
+        if line_feed_only and malformed is not None and (
+            repeated or (prefix == "MANIFEST_FIELD " and not {"field", "expected", "observed"} <= item.keys())
+        ):
             malformed.append(prefix.strip())
             continue
         if item.get("field", "") in canonical_fields:
@@ -2250,13 +2265,7 @@ def _run_case(
                         f"expected={template[key]} observed={meta.get(key, '')}"
                     )
                     failed = True
-    canonical_fields = approval_fields | {
-        name
-        for reference in expectation.get("references") or []
-        if specification and reference["role"] == "specification"
-        for name, value in ((reference.get("projection") or {}).get("fields") or {}).items()
-        if isinstance(value, (list, dict))
-    }
+    canonical_fields = approval_fields | _structured_specification_fields(expectation)
     malformed: list[str] = []
     fields = _parse_marked(
         output, "MANIFEST_FIELD ", exact=prior_case, structured=new_binding or specification,
