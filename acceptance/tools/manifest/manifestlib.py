@@ -8,6 +8,7 @@ import os
 import re
 import subprocess
 from collections.abc import Callable, Collection, Sequence
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -1756,6 +1757,44 @@ def _unique_members(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return dict(pairs)
 
 
+class _NonStandardNumber(ValueError):
+    """A bare NaN, Infinity or -Infinity, which JSON does not allow."""
+
+
+def _reject_constant(name: str) -> Any:
+    raise _NonStandardNumber(name)
+
+
+def _exact_number(value: Decimal) -> str:
+    """A decimal token's value, written so that distinct values never share a form.
+
+    A value that a binary float carries without loss keeps the form the pins use.
+    Any other value is written as its own exact decimal, never as the nearest float.
+    """
+    if value.is_finite():
+        as_float = float(value)
+        try:
+            if as_float == as_float and abs(as_float) != float("inf") and Decimal(repr(as_float)) == value:
+                return json.dumps(as_float)
+        except InvalidOperation:
+            pass
+    return str(value.normalize()) if value.is_finite() else str(value)
+
+
+def _exact_canonical(value: Any) -> str:
+    """patternlib.canonical for a routed record whose numbers were read as Decimal."""
+    if isinstance(value, Decimal):
+        return _exact_number(value)
+    if isinstance(value, dict):
+        members = sorted(value.items(), key=lambda item: item[0])
+        return "{" + ",".join(
+            f"{json.dumps(name, ensure_ascii=True)}:{_exact_canonical(member)}" for name, member in members
+        ) + "}"
+    if isinstance(value, list):
+        return "[" + ",".join(_exact_canonical(member) for member in value) + "]"
+    return patternlib.canonical(value)
+
+
 # A routed record is framed at the start of the actual message: at column zero as
 # fmt prints it, after TB.Output's four-space indent, or after the four-space indent
 # and the source.go:line: prefix that t.Log adds. Anything later is prose or payload.
@@ -1771,6 +1810,11 @@ def _parse_marked(
     # A routed record never repeats a member name, at any depth: the decoder would
     # otherwise keep only the last value and hide the first.
     hook = _unique_members if line_feed_only else None
+    # Its numbers keep their decimal value and bare NaN or Infinity is not JSON.
+    canon = _exact_canonical if line_feed_only else patternlib.canonical
+    decoding: dict[str, Any] = (
+        {"parse_float": Decimal, "parse_constant": _reject_constant} if line_feed_only else {}
+    )
     # A JSON string can contain Unicode characters that splitlines treats as line breaks.
     # A routed witness record ends at the producer's line feed and nowhere else.
     lines = output.split("\n") if specification_input or line_feed_only else output.splitlines()
@@ -1808,9 +1852,9 @@ def _parse_marked(
             continue
         if exact or ((structured or canonical_fields) and payload.startswith("{")):
             try:
-                body = json.loads(payload, object_pairs_hook=hook)
+                body = json.loads(payload, object_pairs_hook=hook, **decoding)
             except ValueError:
-                # A syntax error or a repeated member name.
+                # A syntax error, a repeated member name or a bare NaN or Infinity.
                 if line_feed_only and malformed is not None:
                     malformed.append(prefix.strip())
                 continue
@@ -1825,7 +1869,7 @@ def _parse_marked(
                 canonical = exact or body["field"] in canonical_fields
                 if not canonical and not structured:
                     continue
-                render = patternlib.canonical if canonical else _render_binding_field
+                render = canon if canonical else _render_binding_field
                 found.append({
                     key: value if key == "field" else render(value)
                     for key, value in body.items()
@@ -1835,11 +1879,18 @@ def _parse_marked(
         if json_raw and (raw := re.search(r"(?:^|\s)raw=", payload)):
             start = raw.end()
             try:
-                value, end = json.JSONDecoder(object_pairs_hook=hook).raw_decode(payload, start)
+                value, end = json.JSONDecoder(
+                    object_pairs_hook=hook, **decoding,
+                ).raw_decode(payload, start)
+            except _NonStandardNumber:
+                if line_feed_only and malformed is not None:
+                    malformed.append(prefix.strip())
+                    continue
+                end = start
             except ValueError:
                 end = start
             if end > start and (end == len(payload) or payload[end].isspace()):
-                item["raw"] = patternlib.canonical(value)
+                item["raw"] = canon(value)
                 payload = payload[:raw.start()] + payload[end:]
             elif line_feed_only and malformed is not None and payload[start:start + 1] in ("{", "[", '"'):
                 # A structured raw value that does not parse, repeats a member name

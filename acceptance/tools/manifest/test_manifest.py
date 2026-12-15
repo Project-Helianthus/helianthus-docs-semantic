@@ -389,6 +389,14 @@ class Repo:
                 "case": f"local-{key}", "source_key": {"selector": key},
                 "fields": fields, "status": 0,
             })
+        self.write_json("vec/local-precise.json", {
+            "case": "local-blue", "source_key": {"selector": "blue"},
+            "fields": {
+                "note": "prior blue row", "value": 2, "ratio": 1.0000000000000002,
+                "series": [0.5, {"edge": 1.0000000000000002}],
+            },
+            "status": 0,
+        })
         self.write_json("vec/direct-specification.json", {"fields": {"outcome": "refused"}})
         self.write_json("vec/modbus.json", {"fields": {"register": "holding", "value": "1"}, "inputs": {}, "selectors": selector_map(modbus, MODBUS)})
         self.write_json("vec/scalar.json", {"fields": {"completion": "no-completion"}, "inputs": {}, "selectors": selector_map(scalar, SCALAR)})
@@ -1681,14 +1689,16 @@ func TestProjection(t *testing.T) {
                 row, None, ("modbusreg", checkout(genuine_result + genuine_input + fields + prose)),
             ))
 
-    def _routed_probe(self, row: str) -> tuple[str, str, str, object]:
+    def _routed_probe(
+        self, row: str, vector: str = "vec/local-blue.json",
+    ) -> tuple[str, str, str, object]:
         cross = {
             "case": "local-blue", "kind": "cross-repository",
             "rows": [{
                 "row": "projection", "assertion": "row-output",
                 "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
             }],
-            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+            "references": [self.repo.ref("donor-output", vector)],
         }
         self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
         result = 'fmt.Println("MANIFEST_RESULT case=local-blue row=projection assertion=row-output")\n'
@@ -1752,6 +1762,86 @@ func TestProjection(t *testing.T) {
             )
             self.assert_fail(failed, "input-mismatch case=local-blue row=projection assertion=row-output")
             self.assertNotIn("compare: ok", failed.stdout)
+
+    def test_cross_repository_numbers_keep_their_decimal_value(self) -> None:
+        row = "cross-exact-number"
+        result, given, _fields, checkout = self._routed_probe(row, "vec/local-precise.json")
+        note = 'fmt.Println(`MANIFEST_FIELD {"field":"note","expected":"prior blue row","observed":"prior blue row"}`)\n'
+        value = 'fmt.Println(`MANIFEST_FIELD {"field":"value","expected":2,"observed":2}`)\n'
+
+        def record(ratio: str, edge: str = "1.0000000000000002", expected: str = "1.0000000000000002") -> str:
+            return (
+                note + value
+                + f'fmt.Println(`MANIFEST_FIELD {{"field":"ratio","expected":{expected},"observed":{ratio}}}`)\n'
+                + 'fmt.Println(`MANIFEST_FIELD {"field":"series","expected":[0.5,{"edge":1.0000000000000002}],'
+                + f'"observed":[0.5,{{"edge":{edge}}}]}}`)\n'
+            )
+
+        def run(body: str) -> subprocess.CompletedProcess[str]:
+            return self.repo.compare_routed(row, None, ("modbusreg", checkout(result + given + body)))
+
+        # Identical values pass, however the same number is spelled.
+        for ratio, edge in (
+            ("1.0000000000000002", "1.0000000000000002"),
+            ("1.00000000000000020", "1.0000000000000002e0"),
+            ("10000000000000002e-16", "0.10000000000000002e1"),
+        ):
+            with self.subTest(same=ratio):
+                self.assert_ok(run(record(ratio, edge)))
+        # A distinct decimal that rounds to the same binary float is a change.
+        for label, body in (
+            ("field", record("1.0000000000000003")),
+            ("nested", record("1.0000000000000002", edge="1.0000000000000003")),
+            ("expected", record("1.0000000000000002", expected="1.0000000000000003")),
+        ):
+            with self.subTest(close=label):
+                failed = run(body)
+                self.assert_fail(failed, "case=local-blue row=projection result=fail")
+                self.assertNotIn("result=pass", failed.stdout)
+                self.assertNotIn("compare: ok", failed.stdout)
+        # The diagnostic keeps the expected and the observed value apart.
+        changed = run(record("1.0000000000000003"))
+        self.assertIn("field assertion=row-output field=ratio expected=1.0000000000000002 observed=1.0000000000000003", changed.stdout)
+        # A quoted number is not the number.
+        failed = run(record('"1.0000000000000002"'))
+        self.assertNotIn("compare: ok", failed.stdout)
+
+    def test_cross_repository_record_with_a_bare_nonstandard_number_is_malformed(self) -> None:
+        row = "cross-nonstandard-number"
+        result, given, fields, checkout = self._routed_probe(row)
+        note = 'fmt.Println(`MANIFEST_FIELD {"field":"note","expected":"prior blue row","observed":"prior blue row"}`)\n'
+
+        def run(body: str) -> subprocess.CompletedProcess[str]:
+            return self.repo.compare_routed(row, None, ("modbusreg", checkout(body)))
+
+        # Controls: the same words as text are ordinary strings.
+        self.assert_ok(run(
+            result + given + note
+            + 'fmt.Println(`MANIFEST_FIELD {"field":"value","expected":2,"observed":2,"detail":"NaN Infinity -Infinity"}`)\n'
+        ))
+        for word in ("NaN", "Infinity", "-Infinity"):
+            for name, record in {
+                "extra member": f'{{"field":"value","expected":2,"observed":2,"detail":{word}}}',
+                "nested": f'{{"field":"value","expected":2,"observed":2,"detail":{{"a":[{word}]}}}}',
+                "observed": f'{{"field":"value","expected":2,"observed":{word}}}',
+            }.items():
+                with self.subTest(word=word, record=name):
+                    failed = run(result + given + note + f"fmt.Println(`MANIFEST_FIELD {record}`)\n")
+                    self.assert_fail(failed, "malformed-record case=local-blue row=projection assertion=row-output")
+                    self.assertNotIn("result=pass", failed.stdout)
+                    self.assertNotIn("compare: ok", failed.stdout)
+            for name, line in {
+                "bare": f"raw={word}",
+                "object": f'raw={{"selector":{word}}}',
+                "array": f"raw=[{word}]",
+            }.items():
+                with self.subTest(word=word, raw=name):
+                    failed = run(result + f"fmt.Println(`MANIFEST_INPUT {line}`)\n" + fields)
+                    self.assert_fail(
+                        failed, "malformed-record case=local-blue row=projection assertion=row-output",
+                        "marker=MANIFEST_INPUT count=1",
+                    )
+                    self.assertNotIn("compare: ok", failed.stdout)
 
     def test_cross_repository_input_record_names_each_key_once(self) -> None:
         row = "cross-input-keys"
