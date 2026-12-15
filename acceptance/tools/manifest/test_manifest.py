@@ -1286,6 +1286,89 @@ func TestProjection(t *testing.T) {
         excluded = checkout(witness("dest", build="//go:build never\n\n"), witness("dest_test"))
         self.assert_fail(self.repo.compare_routed(row, None, ("modbusreg", excluded)), "not-executed case=local-blue")
 
+    def test_cross_repository_parent_result_is_its_own_top_level_record(self) -> None:
+        row = "cross-parent"
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
+
+        def witness(finish: str) -> str:
+            return (
+                "package dest\n\n"
+                'import ("encoding/json"; "fmt"; "testing")\n\n'
+                "func TestProjection(t *testing.T) {\n"
+                '    fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n'
+                '    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+                '    for _, field := range []map[string]any{\n'
+                '        {"field": "note", "expected": "prior blue row", "observed": "prior blue row"},\n'
+                '        {"field": "value", "expected": 2, "observed": 2},\n'
+                '    } {\n'
+                '        data, err := json.Marshal(field)\n'
+                '        if err != nil { t.Fatal(err) }\n'
+                '        fmt.Printf("MANIFEST_FIELD %s\\n", data)\n'
+                '    }\n'
+                '    t.Run("probe", func(t *testing.T) {})\n' + finish +
+                '}\n'
+            )
+
+        def checkout(source: str) -> Path:
+            path = self.repo.private_dest()
+            plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+            plant(path, "projection_test.go", source)
+            return path
+
+        # The parent passes its child: the identical witness is accepted.
+        self.assert_ok(self.repo.compare_routed(row, None, ("modbusreg", checkout(witness("")))))
+        # The parent emits the same witness and passes its child, then skips: its own record is SKIP,
+        # and the child's PASS record cannot stand in for it.
+        skipped = self.repo.compare_routed(
+            row, None, ("modbusreg", checkout(witness('    t.Skip("parent skipped")\n'))),
+        )
+        self.assert_fail(
+            skipped, "not-executed case=local-blue row=projection assertion=row-output test=TestProjection",
+        )
+        self.assertNotIn("compare: ok", skipped.stdout)
+
+    def test_cross_repository_malformed_repository_key_is_a_diagnostic_and_retained_output_stays_sorted(self) -> None:
+        row = "cross-malformed"
+        bound = {
+            "row": "projection", "assertion": "row-output",
+            "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+        }
+        cross = {
+            "case": "local-blue", "kind": "cross-repository", "rows": [bound],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
+        modbus = self.repo.private_dest()
+        plant(modbus, "projection_test.go", 'package dest\n\nimport "testing"\n\nfunc TestProjection(t *testing.T) {}\n')
+        manifest = self.repo.manifest(row)
+        manifest["destinations"][0]["repository"] = ["modbusreg"]
+        path = self.repo.manifest_path(row).with_name("array-repository.json")
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        failed = self.repo.compare_routed(row, None, ("modbusreg", modbus), manifest=path)
+        self.assert_fail(failed, "invalid-destination case=local-blue row=projection assertion=row-output")
+        self.assertNotIn("Traceback", failed.stderr)
+
+        # A failing single-checkout comparison keeps its sorted, unique output.
+        retained_row = "retained-sorted"
+        retained = {
+            "case": "local-red", "kind": "retained",
+            "rows": [{**bound, "destination": {**bound["destination"], "repository": "gateway"}}],
+            "references": [self.repo.ref("donor-output", "vec/local-red.json")],
+        }
+        self.assert_ok(self.repo.generate(self.repo.base(retained_row, expectations=[retained])))
+        failing = self.repo.compare(retained_row, modbus)
+        self.assert_fail(failing, "outcome assertion=row-output")
+        lines = failing.stdout.splitlines()
+        self.assertEqual(lines, sorted(set(lines)), failing.stdout)
+
     def test_cross_repository_diagnostics_follow_the_documented_form(self) -> None:
         row = "cross-diagnostics"
         cross = {

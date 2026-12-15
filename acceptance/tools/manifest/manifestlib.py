@@ -1857,7 +1857,14 @@ def _run_case(
         f"outcome assertion={assertion} test={test} invocation-status={completed.returncode} "
         f"case={case} row={row}"
     ]
-    if "no tests to run" in output or (passed_marker not in output and failed_marker not in output):
+    if prior_case:
+        # The recorded test itself must end with exactly one top-level PASS or FAIL record.
+        # A subtest, a similarly prefixed name or an indented log cannot stand in for it.
+        terminal = _terminal_records(output, test)
+        ran_to_result = terminal == ["PASS"] or terminal == ["FAIL"]
+    else:
+        ran_to_result = passed_marker in output or failed_marker in output
+    if "no tests to run" in output or not ran_to_result:
         messages[0] += " result=fail"
         messages.append(f"not-executed {identity}")
         return messages
@@ -1966,6 +1973,17 @@ def _run_case(
         failed = True
     messages[0] += " result=fail" if failed or any(line.startswith(("input-mismatch", "not-executed", "template-mismatch", "unexecuted", "missing-field", "unapproved")) for line in messages[1:]) else " result=pass"
     return messages
+
+
+def _terminal_records(output: str, test: str) -> list[str]:
+    """The top-level terminal records of ``test``: PASS, FAIL or SKIP, in output order.
+
+    A record is a line that starts at column zero with ``--- <status>: <test>``
+    followed by the duration. Subtest records are indented and a longer name
+    does not continue after the full name, so neither is counted.
+    """
+    pattern = re.compile(rf"^--- (PASS|FAIL|SKIP): {re.escape(test)} \(", re.MULTILINE)
+    return [match.group(1) for match in pattern.finditer(output)]
 
 
 def _package_target(path: str) -> str:
@@ -2217,6 +2235,7 @@ def compare(
         f"absent: {entry.get('repository')}:{entry.get('path')}"
         for entry in manifest["destinations"]
         if entry.get("kind") == "case" and entry.get("case") in cross_cases
+        and _text_present(entry.get("repository"))
         and _repository_identity(entry.get("repository")) in routes
         and not _routed_file(routes[_repository_identity(entry.get("repository"))], entry.get("path"))
     )
@@ -2309,8 +2328,10 @@ def compare(
         sys.stdout.write("compare: ok\n")
         return 0
     if failed:
-        # Keep passing outcomes visible beside the failures, in run order so a
-        # route line stays before the outcome of its case.
+        # Keep passing outcomes visible beside the failures. Without a routed case the
+        # output keeps its sorted form; a route line stays before its case's outcome.
+        if not cross_cases:
+            return emit(messages) or 1
         ordered = list(dict.fromkeys(messages))
         import sys
         sys.stdout.write("".join(line + "\n" for line in ordered))
