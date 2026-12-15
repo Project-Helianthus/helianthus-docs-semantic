@@ -533,6 +533,13 @@ def project(row, record, scope, placement, field):
     }
 
 
+def _usable_generation(value):
+    """A receive generation is a non-blank string or a non-Boolean integer."""
+    if isinstance(value, str):
+        return bool(value.strip())
+    return type(value) is int
+
+
 def project_terminal_unit_fault(mapping, record, scope, equipment):
     """Evaluate one synthetic indoor fault record for one configured indoor unit.
 
@@ -545,6 +552,8 @@ def project_terminal_unit_fault(mapping, record, scope, equipment):
     """
     entry = mapping["terminal_unit_fault"]
     point = entry["point"]
+    if not isinstance(scope, dict):
+        return None
     unit = scope.get("unit")
     generation = scope.get("receive_generation")
     interface = scope.get("interface_instance")
@@ -555,9 +564,8 @@ def project_terminal_unit_fault(mapping, record, scope, equipment):
         or scope["family"] not in {"data", "addressed_data"}
         or not isinstance(unit, str)
         or not UNIT_COORDINATE.fullmatch(unit)
-        or not generation
-        or isinstance(generation, bool)
-        or isinstance(record.get("receive_generation"), bool)
+        or not _usable_generation(generation)
+        or not _usable_generation(record.get("receive_generation"))
         or not isinstance(interface, str)
         or not interface
     ):

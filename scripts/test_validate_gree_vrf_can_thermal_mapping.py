@@ -952,6 +952,27 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
                 bad["receive_generation"] = observed
                 self.assertIsNone(self.project(bad, {**scope, "receive_generation": current}))
 
+    def test_a_blank_or_structured_generation_supplies_no_value(self):
+        # Catches equal whitespace or object generations in the record and scope being accepted as current.
+        record, scope = self.inputs()
+        for generation in ("", " ", "\t\n", {}, {"n": 1}, [], [1], 1.5, None):
+            with self.subTest(generation=generation):
+                bad = deepcopy(record)
+                bad["receive_generation"] = generation
+                self.assertIsNone(self.project(bad, {**scope, "receive_generation": generation}))
+        for generation in ("2", 2, 0):
+            with self.subTest(generation=generation):
+                good = deepcopy(record)
+                good["receive_generation"] = generation
+                self.assertIsNotNone(self.project(good, {**scope, "receive_generation": generation}))
+
+    def test_an_unavailable_current_scope_supplies_no_value(self):
+        # Catches an AttributeError when the current scope is absent or not an object.
+        record, _ = self.inputs()
+        for scope in (None, [], "scope", 1):
+            with self.subTest(scope=scope):
+                self.assertIsNone(self.project(record, scope))
+
     def test_an_unresolved_reporting_unit_supplies_no_value(self):
         # Catches None == None between the scope and an equipment declaration without a unit.
         record, scope = self.inputs()
