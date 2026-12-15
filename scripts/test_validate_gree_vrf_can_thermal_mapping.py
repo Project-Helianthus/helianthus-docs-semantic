@@ -931,6 +931,39 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
         self.assertIsNone(self.project(record, scope, {k: v for k, v in self.equipment.items() if k != "priority"}))
         self.assertIsNotNone(self.project(record, scope, {**self.equipment, "priority": 3}))
 
+    def test_the_declared_source_priority_stays_with_the_projected_value(self):
+        # Catches a projection that drops the priority the page requires callers to retain.
+        record, scope = self.inputs()
+        seen = {
+            priority: self.project(record, scope, {**self.equipment, "priority": priority})
+            for priority in (0, 3)
+        }
+        self.assertEqual(seen[0]["source_priority"], 0)
+        self.assertEqual(seen[3]["source_priority"], 3)
+        self.assertNotEqual(seen[0], seen[3])
+
+    def test_a_missing_interface_instance_supplies_no_value(self):
+        # Catches two absent interfaces matching each other as the current interface.
+        record, scope = self.inputs()
+        for interface in (None, "", 1, True):
+            with self.subTest(interface=interface):
+                self.assertIsNone(self.project({**record, "interface_instance": interface}, {**scope, "interface_instance": interface}))
+        no_interface = {k: v for k, v in record.items() if k != "interface_instance"}
+        self.assertIsNone(self.project(no_interface, {**scope, "interface_instance": None}))
+
+    def test_a_receipt_must_be_a_nonempty_text(self):
+        # Catches a Boolean or numeric stand-in for the receipt timestamp.
+        record, scope = self.inputs()
+        for received_at in (True, 1, 1000, ["1000"], {}, None):
+            with self.subTest(received_at=received_at):
+                self.assertIsNone(self.project({**record, "body": {**record["body"], "received_at": received_at}}, scope))
+
+    def test_a_body_that_is_not_a_mapping_supplies_no_value(self):
+        record, scope = self.inputs()
+        for body in ([1], ["x"], "text", 1, True):
+            with self.subTest(body=body):
+                self.assertIsNone(self.project({**record, "body": body}, scope))
+
     def test_the_anchor_alone_names_the_subject(self):
         # Catches a subject built from the unit coordinate, the interface or the class.
         record, scope = self.inputs()

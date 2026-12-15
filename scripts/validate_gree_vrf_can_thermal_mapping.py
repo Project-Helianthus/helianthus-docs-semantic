@@ -548,6 +548,8 @@ def project_terminal_unit_fault(mapping, record, scope, equipment):
         or not isinstance(equipment, dict)
         or scope["family"] not in {"data", "addressed_data"}
         or not scope["receive_generation"]
+        or not isinstance(scope["interface_instance"], str)
+        or not scope["interface_instance"]
         or record.get("interface_instance") != scope["interface_instance"]
         or record.get("member") != member
         or record.get("receive_generation") != scope["receive_generation"]
@@ -565,7 +567,9 @@ def project_terminal_unit_fault(mapping, record, scope, equipment):
     ):
         return None
 
-    body = record.get("body") or {}
+    body = record.get("body")
+    if not isinstance(body, dict):
+        return None
     raw = body.get("raw")
     label = body.get("enumeration")
     if (
@@ -574,7 +578,8 @@ def project_terminal_unit_fault(mapping, record, scope, equipment):
         or body.get("conflict")
         or body.get("device_class") != point["device_class"]
         or body.get("unit", "") != ""
-        or not body.get("received_at")
+        or not isinstance(body.get("received_at"), str)
+        or not body["received_at"]
         or not isinstance(raw, list)
         or len(raw) != point["width"]
         or any(type(byte) is not int or not 0 <= byte <= 255 for byte in raw)
@@ -588,6 +593,7 @@ def project_terminal_unit_fault(mapping, record, scope, equipment):
         "target": {**entry["target"], "symbol": token},
         "subject": subject["key"],
         "value": token,
+        "source_priority": equipment["priority"],
         "provenance": deepcopy(entry["provenance"]),
         "native_record": deepcopy(record),
         "association": entry["association"],
