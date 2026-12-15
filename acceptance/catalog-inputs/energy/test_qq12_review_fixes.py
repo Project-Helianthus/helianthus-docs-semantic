@@ -1,6 +1,7 @@
 """Pins the QQ12 review fixes for subject, quantity, limit-curve input, and unconfirmed vendors."""
 
 import csv
+import re
 from pathlib import Path
 
 ENERGY = Path(__file__).resolve().parent
@@ -40,11 +41,40 @@ UNCONFIRMED_RESEARCH = {
         "configured maximum active, apparent and reactive power of an inverter",
         "detailed inverter operating states",
         "irradiance and module temperature of a PV array",
+        "inverter temperatures by sensor position",
+        "inverter heat sink temperature position",
+        "inverter transformer temperature position",
+        "inverter other temperature position",
+        "inverter temperature unit and scale",
+        "inverter temperature native register association",
     },
     "pe10-two-vendor-research.tsv": {
         "reactive energy per quadrant",
     },
 }
+
+GEN24 = "Fronius GEN24 Primo/Symo Integer+SF Inverter Model register map with Smart Meter, ROW"
+DATAMANAGER = "Fronius Datamanager Register Map: Integer Inverter Model (101, 102, 103)"
+HUAWEI = (
+    "Huawei SUN2000 (8KTL–28KTL) User Manual EDOC1100022053, "
+    "section 7.2.1 Viewing System Operating Information, LCD step 13"
+)
+TEMPERATURE_POSITIONS = {
+    "cabinet": ("inverter cabinet temperature position", "40103", "TmpCab", True, "cabinet"),
+    "heat_sink": ("inverter heat sink temperature position", "40104", "TmpSnk", False, "heat sink"),
+    "transformer": ("inverter transformer temperature position", "40105", "TmpTrns", False, "transformer"),
+    "other": ("inverter other temperature position", "40106", "TmpOt", False, "other"),
+}
+TEMPERATURE_OVERALL = "inverter temperatures by sensor position"
+RESEARCH_COLUMNS = [
+    "concept",
+    "vendor_a",
+    "vendor_b",
+    "correspondence",
+    "verification_level",
+    "source",
+    "review",
+]
 
 
 def _rows(name):
@@ -626,12 +656,6 @@ def test_unconfirmed_vendor_research_stays_unconfirmed():
             assert row["review"] == "second vendor unconfirmed"
             assert row["correspondence"].startswith("unconfirmed correspondence")
             assert not row["correspondence"].startswith("same role")
-    temperatures = next(
-        row
-        for row in _rows("pe03-two-vendor-research.tsv")
-        if row["concept"] == "inverter temperatures by sensor position"
-    )
-    assert temperatures["verification_level"] == "specification"
 
 
 def test_allocated_current_withholds_enable_charging():
@@ -1117,3 +1141,163 @@ def test_measured_flags_use_accuracy_measured():
         assert "uint8" in row["review"]
         assert "not this boolean" in row["review"]
         assert row["verification_level"] == "specification"
+
+
+def _temperature_research():
+    rows = _rows("pe03-two-vendor-research.tsv")
+    for row in rows:
+        assert None not in row and None not in row.values()
+    return {row["concept"]: row for row in rows}
+
+
+def _fronius_clauses(row):
+    gen24, datamanager = row["vendor_a"].split("; ")
+    assert gen24.startswith(GEN24)
+    assert datamanager.startswith(DATAMANAGER)
+    return gen24, datamanager
+
+
+def test_temperature_research_keeps_every_source_fact_per_position():
+    rows = _temperature_research()
+    assert list(csv.reader(
+        (ENERGY / "pe03-two-vendor-research.tsv").open(newline="", encoding="utf-8"),
+        delimiter="\t",
+    ))[0] == RESEARCH_COLUMNS
+    for symbol, (concept, register, name, gen24_supported, phrase) in TEMPERATURE_POSITIONS.items():
+        row = rows[concept]
+        gen24, datamanager = _fronius_clauses(row)
+        others = [
+            (other_register, other_name)
+            for other_symbol, (_, other_register, other_name, _, _) in TEMPERATURE_POSITIONS.items()
+            if other_symbol != symbol
+        ]
+        for clause in (gen24, datamanager):
+            assert f"register {register} {name} " in clause
+            for other_register, other_name in others:
+                assert other_register not in clause
+                assert other_name not in clause
+        assert ("not supported" in gen24) is (not gen24_supported)
+        assert datamanager.endswith("marked not supported")
+        assert row["vendor_b"].startswith(HUAWEI)
+        assert re.search(r"\b\d{5}\b", row["vendor_b"]) is None
+        assert row["source"] == f"vendor A: {row['vendor_a']}; vendor B: {row['vendor_b']}"
+        if gen24_supported:
+            assert row["verification_level"] == "specification"
+            assert row["correspondence"].startswith("same role")
+            assert "the Cabinet Temp. screen shows the internal temperature" in row["vendor_b"]
+            assert "no register address" in row["vendor_b"]
+            assert "establishes no register address" in row["correspondence"]
+            assert "Datamanager map marks this position not supported" in row["correspondence"]
+            assert "heat sink" not in row["vendor_b"] + row["correspondence"]
+            assert "transformer" not in row["vendor_b"] + row["correspondence"]
+        else:
+            assert row["verification_level"] == "second vendor unconfirmed"
+            assert row["review"] == "second vendor unconfirmed"
+            assert row["correspondence"].startswith("unconfirmed correspondence")
+            assert "a named register alone does not establish support" in row["correspondence"]
+            assert f"names no {phrase} position" in row["vendor_b"]
+            assert "shows the internal temperature" not in row["vendor_b"]
+
+
+def test_temperature_research_does_not_claim_both_products_supply_all_positions():
+    rows = _temperature_research()
+    supported = {
+        symbol
+        for symbol, (concept, _, _, _, _) in TEMPERATURE_POSITIONS.items()
+        if rows[concept]["verification_level"] == "specification"
+    }
+    assert supported == {"cabinet"}
+    gen24_supported = {
+        symbol
+        for symbol, (concept, _, _, _, _) in TEMPERATURE_POSITIONS.items()
+        if "not supported" not in _fronius_clauses(rows[concept])[0]
+    }
+    datamanager_supported = {
+        symbol
+        for symbol, (concept, _, _, _, _) in TEMPERATURE_POSITIONS.items()
+        if "not supported" not in _fronius_clauses(rows[concept])[1]
+    }
+    assert gen24_supported == {"cabinet"}
+    assert datamanager_supported == set()
+    overall = rows[TEMPERATURE_OVERALL]
+    assert overall["verification_level"] == "second vendor unconfirmed"
+    assert overall["review"] == "second vendor unconfirmed"
+    assert overall["correspondence"].startswith("unconfirmed correspondence of the four positions")
+    assert not overall["correspondence"].startswith("same role")
+    assert "only the cabinet position is common to both vendors" in overall["correspondence"]
+    assert "heat sink, transformer and other positions are not supplied by both vendors" in overall["correspondence"]
+    assert "independent of per-device support" in overall["correspondence"]
+    assert "GEN24 Primo/Symo" in overall["vendor_a"] and "Datamanager" in overall["vendor_a"]
+    assert "SUN2000 (8KTL–28KTL)" in overall["vendor_b"] and "EDOC1100022053" in overall["vendor_b"]
+    assert "SunSpec model 103" not in overall["vendor_a"] + overall["source"]
+
+
+def test_temperature_unit_and_register_gaps_stay_unresolved():
+    rows = _temperature_research()
+    unit = rows["inverter temperature unit and scale"]
+    gen24, datamanager = _fronius_clauses(unit)
+    assert "register 40103 lists unit C" in gen24
+    assert "scale register 40107 Tmp_SF, value -1" in gen24
+    assert "not supported" not in gen24
+    assert "scale register 40107 Tmp_SF" in datamanager
+    assert datamanager.endswith("marked not supported")
+    assert unit["vendor_b"].startswith(HUAWEI)
+    assert unit["vendor_b"].endswith("states no unit")
+    assert re.search(r"\b\d{5}\b", unit["vendor_b"]) is None
+    assert unit["correspondence"].startswith("unconfirmed correspondence of SI unit")
+    assert unit["verification_level"] == unit["review"] == "second vendor unconfirmed"
+    binding = rows["inverter temperature native register association"]
+    gen24, datamanager = _fronius_clauses(binding)
+    assert "registers 40103–40106 hold the four positions" in gen24
+    assert "only 40103 carries no support exclusion" in gen24
+    assert "registers 40103–40107 are all marked not supported" in datamanager
+    assert binding["vendor_b"].startswith(HUAWEI)
+    assert binding["vendor_b"].endswith("names no register")
+    assert re.search(r"\b\d{5}\b", binding["vendor_b"]) is None
+    assert "a display description does not establish a register address" in binding["correspondence"]
+    assert "no protocol binding is implied" in binding["correspondence"]
+    assert binding["verification_level"] == binding["review"] == "second vendor unconfirmed"
+
+
+def test_temperature_field_and_dimension_keep_generic_symbols_and_carry_the_evidence():
+    overall = _temperature_research()[TEMPERATURE_OVERALL]
+    field = next(row for row in _rows("pe03-fields.tsv") if row["id"] == "pv.temperature.sensor")
+    dimension = next(
+        row
+        for row in _rows("pe03-qualifier-dimensions.tsv")
+        if row["id"] == "pv.dimension.temperature_sensor"
+    )
+    assert field["value_kind"] == "quantity"
+    assert field["unit"] == "unit.kelvin"
+    assert field["minimum"] == "" and field["maximum"] == ""
+    assert field["direction"] == "not_applicable"
+    assert field["subject_dimension"] == "pv.dimension.inverter"
+    assert field["qualifiers"] == "pv.dimension.temperature_sensor"
+    assert field["admission"] == "two_vendors (inverter_temperatures)"
+    assert field["verification_level"] == "second vendor unconfirmed"
+    assert field["review"] == "second vendor unconfirmed"
+    assert "bound not in specification" in field["source"]
+    assert "TemperatureMeasurement.MeasuredValue" in field["source"]
+    assert overall["source"] in field["source"]
+    assert "only the cabinet position is common to both vendors" in field["source"]
+    assert dimension["attributes"] == (
+        "value kind symbol; symbols cabinet, heat_sink, transformer, other"
+    )
+    assert dimension["attributes"].split("symbols ")[1].split(", ") == list(TEMPERATURE_POSITIONS)
+    assert dimension["admission"] == "two_vendors (inverter_temperatures)"
+    assert dimension["verification_level"] == "second vendor unconfirmed"
+    assert dimension["review"] == "second vendor unconfirmed"
+    assert "independent of per-device support" in dimension["note"]
+    assert "only cabinet is common to both vendors" in dimension["note"]
+    assert overall["source"] in dimension["source"]
+    assert "matter.unmapped.v1" in dimension["source"]
+    assert "eebus.unmapped.v1" in dimension["source"]
+
+
+def test_temperature_correction_leaves_unrelated_research_rows_in_place():
+    rows = _temperature_research()
+    assert set(rows) == (
+        set(UNCONFIRMED_RESEARCH["pe03-two-vendor-research.tsv"])
+        | {TEMPERATURE_POSITIONS["cabinet"][0]}
+    )
+    assert len(rows) == 11
