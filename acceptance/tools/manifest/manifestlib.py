@@ -2373,11 +2373,16 @@ def _list_test_files(destination: Path, target: str, environment: dict[str, str]
     )
 
 
-def _run_transferred(destination: Path, entry: dict[str, Any], move: str) -> tuple[list[str], bool]:
+def _run_transferred(
+    destination: Path, entry: dict[str, Any], move: str, routed: bool = False,
+) -> tuple[list[str], bool]:
     """Run one transferred assertion's destination test.
 
     An empty patterns list does not skip this. The invocation counts as
     executed only when that test runs and its own output names the assertion.
+    In a routed checkout the recorded file must also be a build-participating
+    file that is the only active declaration of the test, so a sibling file of
+    the package cannot stand in for it.
     """
     name = str(entry.get("name") or "")
     test = str(entry.get("test") or "")
@@ -2411,6 +2416,16 @@ def _run_transferred(destination: Path, entry: dict[str, Any], move: str) -> tup
         "MANIFEST_PROVENANCE": "",
         "MANIFEST_PINNED_FIELDS": "{}",
     })
+    if routed:
+        listed = _list_test_files(destination, _package_target(entry["path"]), environment)
+        recorded = Path(entry["path"])
+        if (
+            listed.returncode != 0 or recorded.name not in listed.stdout.splitlines()
+            or _active_declarations(
+                destination / recorded.parent, listed.stdout.splitlines(), test,
+            ) != [recorded.name]
+        ):
+            return [f"not-executed {identity}"], False
     completed = subprocess.run(
         ["go", "test", "-count=1", "-v", "-run", f"^{test}$", _package_target(entry["path"])],
         cwd=str(destination),
@@ -2601,15 +2616,15 @@ def _checkout_routes(
         )
     # Distinct repositories never share one directory, so one checkout cannot
     # certify two witnesses. Symlinked and equivalent spellings are one directory.
-    if not users and destination_ready:
-        # No other owner uses --destination, so it belongs to the routed owners
-        # of ordinary work: naming a second directory for one of them conflicts.
-        for repository, path in sorted(routes.items()):
-            if (
-                repository in ordinary_owners and path.is_dir()
-                and not os.path.samefile(path, destination)
-            ):
-                errors.append(f"ambiguous-checkout: {repository}")
+    routed_ordinary = sorted(name for name in routes if name in ordinary_owners)
+    if not users and destination_ready and len(routed_ordinary) == 1:
+        # No other owner uses --destination, so it can only be a second checkout
+        # of the single routed owner of ordinary work, which conflicts. With
+        # several assigned owners it belongs to none of them and is ignored.
+        repository = routed_ordinary[0]
+        path = routes[repository]
+        if path.is_dir() and not os.path.samefile(path, destination):
+            errors.append(f"ambiguous-checkout: {repository}")
     occupied: list[tuple[Any, Path]] = sorted(routes.items())
     if destination_ready:
         occupied.extend((owner, destination) for owner in sorted(users, key=str))
@@ -2712,8 +2727,9 @@ def compare(
             ran = True
             continue
         if entry.get("kind") == "assertion":
+            checkout = _entry_checkout(manifest, entry, routes, destination)
             lines, did_run = _run_transferred(
-                _entry_checkout(manifest, entry, routes, destination), entry, move,
+                checkout, entry, move, routed=checkout is not destination,
             )
             messages.extend(lines)
             if did_run:

@@ -3200,6 +3200,149 @@ func TestProjection(t *testing.T) {
                 done = self.repo.compare_routed("cross-owner-alias-one", *args)
                 self.assertNotIn("ambiguous-checkout", done.stdout)
 
+    def test_routed_transferred_assertion_needs_its_recorded_file_to_define_the_test(self) -> None:
+        # A package-wide go test cannot tell which file supplied the assertion. In an assigned
+        # checkout the recorded file must take part in the build and be the only active
+        # declaration of the test, so a sibling file cannot stand in for it.
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        witness = (
+            'package dest\n\nimport ("encoding/json"; "fmt"; "testing")\n\n'
+            "func TestProjection(t *testing.T) {\n"
+            '    fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n'
+            '    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+            '    for _, field := range []map[string]any{\n'
+            '        {"field": "note", "expected": "prior blue row", "observed": "prior blue row"},\n'
+            '        {"field": "value", "expected": 2, "observed": 2},\n'
+            '    } {\n'
+            '        data, err := json.Marshal(field)\n'
+            '        if err != nil { t.Fatal(err) }\n'
+            '        fmt.Printf("MANIFEST_FIELD %s\\n", data)\n'
+            '    }\n'
+            '}\n'
+        )
+        spec = self.repo.base(
+            "routed-sibling",
+            moves=[self.repo.move("closure/split/moved.go", "engine/split.go")],
+            assertions=[{
+                "function": FN, "name": name, "destination_repository": "modbusreg",
+                "destination_path": "dest/echo_test.go", "test": "TestEcho",
+            } for name in ("transaction-event", "observed-symbol")], expectations=[cross],
+        )
+        self.assert_ok(self.repo.generate(spec))
+        row = spec["row"]
+        sibling = (
+            'package dest\n\nimport ("fmt"; "os"; "testing")\n\n'
+            "func TestEcho(t *testing.T) {\n"
+            '    fmt.Printf("MANIFEST_RESULT case= row=%s assertion=%s\\n", '
+            'os.Getenv("MANIFEST_ROW"), os.Getenv("MANIFEST_ASSERTION"))\n'
+            "}\n"
+        )
+
+        def checkout() -> Path:
+            target = self.repo.private_dest()
+            plant(target, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+            plant(target, "projection_test.go", witness)
+            return target
+
+        # The real definition in the recorded file passes.
+        real = checkout()
+        self.assert_ok(self.repo.compare_routed(row, None, ("modbusreg", real)))
+        # The recorded file is present but no longer defines the test; a sibling does, and emits
+        # the same assertion. The package run succeeds, yet the declared test is not in the file.
+        moved = checkout()
+        echo = moved / "dest" / "echo_test.go"
+        echo.write_text(
+            echo.read_text(encoding="utf-8").replace(
+                "func TestEcho(t *testing.T)    { report(t, false) }\n", "", 1,
+            ), encoding="utf-8",
+        )
+        plant(moved, "sibling_test.go", sibling)
+        failed = self.repo.compare_routed(row, None, ("modbusreg", moved))
+        self.assert_fail(failed, "not-executed assertion=transaction-event", "not-executed assertion=observed-symbol")
+        self.assertNotIn("compare: ok", failed.stdout)
+        self.assertNotIn("test=TestEcho invocation-status", failed.stdout)
+        # The recorded file is excluded from this build while the sibling defines the test.
+        excluded = checkout()
+        echo = excluded / "dest" / "echo_test.go"
+        echo.write_text("//go:build never\n\n" + echo.read_text(encoding="utf-8"), encoding="utf-8")
+        plant(excluded, "sibling_test.go", sibling)
+        failed = self.repo.compare_routed(row, None, ("modbusreg", excluded))
+        self.assert_fail(failed, "not-executed assertion=transaction-event", "not-executed assertion=observed-symbol")
+        self.assertNotIn("compare: ok", failed.stdout)
+        self.assertNotIn("test=TestEcho invocation-status", failed.stdout)
+        # Two active declarations of the name are not attributable to the recorded file.
+        twice = checkout()
+        plant(twice, "sibling_test.go", sibling)
+        failed = self.repo.compare_routed(row, None, ("modbusreg", twice))
+        self.assert_fail(failed, "not-executed assertion=transaction-event")
+        self.assertNotIn("compare: ok", failed.stdout)
+
+    def test_spare_destination_is_ignored_when_several_ordinary_owners_are_assigned(self) -> None:
+        # Two assigned ordinary owners and a cross-repository case, no work for --destination: a
+        # spare --destination cannot be a second checkout of either owner, so it changes nothing.
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        witness = (
+            'package dest\n\nimport ("encoding/json"; "fmt"; "testing")\n\n'
+            "func TestProjection(t *testing.T) {\n"
+            '    fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n'
+            '    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+            '    for _, field := range []map[string]any{\n'
+            '        {"field": "note", "expected": "prior blue row", "observed": "prior blue row"},\n'
+            '        {"field": "value", "expected": 2, "observed": 2},\n'
+            '    } {\n'
+            '        data, err := json.Marshal(field)\n'
+            '        if err != nil { t.Fatal(err) }\n'
+            '        fmt.Printf("MANIFEST_FIELD %s\\n", data)\n'
+            '    }\n'
+            '}\n'
+        )
+
+        def ordinary(case: str, repository: str) -> dict:
+            bound = self.repo.bound(case, "refused-read", "TestEcho")
+            bound["destination"]["repository"] = repository
+            return self.repo.expectation(
+                case, "specification", [bound], {},
+                [self.repo.ref("specification", "vec/direct-specification.json")],
+            )
+
+        row = "two-owners-spare"
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[
+            ordinary("refusal", "modbusreg"), ordinary("refusal-matter", "matterreg"), cross,
+        ])))
+        modbus, matter, spare = self.repo.private_dest(), self.repo.private_dest(), self.repo.private_dest()
+        plant(modbus, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+        plant(modbus, "projection_test.go", witness)
+        assigned = (("modbusreg", modbus), ("matterreg", matter))
+        without = self.repo.compare_routed(row, None, *assigned)
+        self.assert_ok(without)
+        with_spare = self.repo.compare_routed(row, spare, *assigned)
+        self.assertNotIn("ambiguous-checkout", with_spare.stdout)
+        self.assert_ok(with_spare)
+        self.assertEqual(without.stdout, with_spare.stdout)
+        # Owners that share one directory still collide, with or without the spare argument.
+        for destination in (None, spare):
+            failed = self.repo.compare_routed(row, destination, ("modbusreg", modbus), ("matterreg", modbus))
+            self.assert_fail(failed, "ambiguous-checkout:")
+        # One owner with two different directories is still ambiguous.
+        failed = self.repo.compare_routed(
+            row, spare, ("modbusreg", modbus), ("modbusreg", spare), ("matterreg", matter),
+        )
+        self.assert_fail(failed, "ambiguous-checkout: modbusreg")
+
     def test_ordinary_owner_of_a_run_is_the_repository_its_destination_names(self) -> None:
         # A whole-test comparison and a transferred assertion name their destination repository,
         # so with a routed witness in that repository they follow the same rule as an ordinary case.
