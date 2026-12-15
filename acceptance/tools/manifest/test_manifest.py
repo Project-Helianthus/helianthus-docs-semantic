@@ -1601,6 +1601,83 @@ func TestProjection(t *testing.T) {
                 self.assertNotIn("result=pass", failed.stdout)
                 self.assertNotIn("compare: ok", failed.stdout)
 
+    def test_cross_repository_records_are_framed_at_the_start_of_the_message(self) -> None:
+        row = "cross-framed"
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
+        result = "MANIFEST_RESULT case=local-blue row=projection assertion=row-output"
+        genuine_result = f'fmt.Printf("{result}\\n")\n'
+        genuine_input = 'fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+        fields = (
+            'fmt.Println(`MANIFEST_FIELD {"field":"note","expected":"prior blue row","observed":"prior blue row"}`)\n'
+            'fmt.Println(`MANIFEST_FIELD {"field":"value","expected":2,"observed":2}`)\n'
+        )
+
+        def checkout(body: str) -> Path:
+            path = self.repo.private_dest()
+            plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+            plant(path, "projection_test.go", (
+                'package dest\n\nimport ("fmt"; "testing")\n\nvar _ = fmt.Sprint\n\n'
+                "func TestProjection(t *testing.T) {\n" + body + "}\n"
+            ))
+            return path
+
+        # Controls: column zero, the four-space indent and the t.Log source prefix are framed.
+        for label, head in (
+            ("plain", genuine_result),
+            ("indent", f'fmt.Println("    {result}")\n'),
+            ("log prefix", f't.Log("{result}")\n'),
+        ):
+            with self.subTest(genuine=label):
+                self.assert_ok(self.repo.compare_routed(
+                    row, None, ("modbusreg", checkout(head + genuine_input + fields)),
+                ))
+        # A diagnostic or continuation that spells a result marker is not the result record.
+        for label, head in (
+            ("plain prose", f'fmt.Println("no result produced, expected: {result}")\n'),
+            ("logged prose", f't.Log("no result produced, expected: {result}")\n'),
+            ("continuation", f't.Log("first line\\n{result}")\n'),
+            ("quoted payload", f't.Log("MANIFEST_NOTE {result}")\n'),
+        ):
+            with self.subTest(prose=label):
+                failed = self.repo.compare_routed(row, None, ("modbusreg", checkout(head + genuine_input + fields)))
+                self.assert_fail(failed, "not-executed case=local-blue row=projection assertion=row-output")
+                self.assertNotIn("result=pass", failed.stdout)
+                self.assertNotIn("compare: ok", failed.stdout)
+        # A framed field record that is broken fails the comparison even beside every pinned field.
+        broken = {
+            "invalid json": 'MANIFEST_FIELD {"field":"extra","expected":',
+            "wrong shape": 'MANIFEST_FIELD ["extra"]',
+            "no field name": 'MANIFEST_FIELD {"expected":"a","observed":"b"}',
+            "no observed": 'MANIFEST_FIELD {"field":"extra","expected":"a"}',
+        }
+        for name, line in broken.items():
+            for label, emit in (
+                ("plain", f"fmt.Println(`{line}`)\n"),
+                ("log prefix", f"t.Log(`{line}`)\n"),
+            ):
+                with self.subTest(broken=name, output=label):
+                    failed = self.repo.compare_routed(
+                        row, None,
+                        ("modbusreg", checkout(genuine_result + genuine_input + fields + emit)),
+                    )
+                    self.assert_fail(failed, "malformed-record case=local-blue row=projection assertion=row-output")
+                    self.assertNotIn("result=pass", failed.stdout)
+                    self.assertNotIn("compare: ok", failed.stdout)
+        # A broken-looking text that is not framed stays prose and does not fail the comparison.
+        with self.subTest(broken="prose"):
+            prose = 'fmt.Println("see MANIFEST_FIELD {broken")\n'
+            self.assert_ok(self.repo.compare_routed(
+                row, None, ("modbusreg", checkout(genuine_result + genuine_input + fields + prose)),
+            ))
+
     def test_cross_repository_and_specification_cases_of_one_repository_share_its_checkout(self) -> None:
         row = "cross-owner"
         test_path = "dest/projection_test.go"

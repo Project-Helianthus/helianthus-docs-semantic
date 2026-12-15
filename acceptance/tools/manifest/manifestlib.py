@@ -1749,28 +1749,33 @@ def _pins(
     return pins, canonical_fields
 
 
-_RECORD_MARKER = re.compile(r"MANIFEST_[A-Z_]+ ")
+# A routed record is framed at the start of the actual message: at column zero as
+# fmt prints it, after TB.Output's four-space indent, or after the four-space indent
+# and the source.go:line: prefix that t.Log adds. Anything later is prose or payload.
+_ROUTED_FRAME = re.compile(r"(?: {4})?(?:(?:[^\s:]+\.go|\?\?\?):\d+: )?")
 
 
 def _parse_marked(
     output: str, prefix: str, *, exact: bool = False, structured: bool = False, json_raw: bool = False,
     canonical_fields: Collection[str] = (), specification_input: bool = False,
-    line_feed_only: bool = False,
+    line_feed_only: bool = False, malformed: list[str] | None = None,
 ) -> list[dict[str, str]]:
     found = []
     # A JSON string can contain Unicode characters that splitlines treats as line breaks.
     # A routed witness record ends at the producer's line feed and nowhere else.
     lines = output.split("\n") if specification_input or line_feed_only else output.splitlines()
     for line in lines:
-        if prefix not in line:
-            continue
-        start = line.index(prefix)
         if line_feed_only:
-            # A record begins at its own marker, after any log prefix. What follows
-            # is that record's payload, so marker text inside it is data, not a record.
-            first = _RECORD_MARKER.search(line)
-            if first is not None and first.start() != start:
+            # Only a line framed at the start of its message is a record. Marker text
+            # in prose, in an eight-space continuation or in a payload is data.
+            frame = _ROUTED_FRAME.match(line)
+            if frame is None or not line.startswith(prefix, frame.end()):
                 continue
+            start = frame.end()
+        else:
+            if prefix not in line:
+                continue
+            start = line.index(prefix)
         payload = line[start + len(prefix):].strip()
         if specification_input and payload.startswith(("{", "[")):
             try:
@@ -1789,6 +1794,15 @@ def _parse_marked(
             try:
                 body = json.loads(payload)
             except json.JSONDecodeError:
+                if line_feed_only and malformed is not None:
+                    malformed.append(prefix.strip())
+                continue
+            if line_feed_only and malformed is not None and not (
+                isinstance(body, dict) and isinstance(body.get("field"), str)
+                and "expected" in body and "observed" in body
+            ):
+                # A framed record that is broken counts as a failure, never as absent.
+                malformed.append(prefix.strip())
                 continue
             if isinstance(body, dict) and isinstance(body.get("field"), str):
                 canonical = exact or body["field"] in canonical_fields
@@ -1821,6 +1835,8 @@ def _parse_marked(
                     item[key] = patternlib.canonical(item[key])
         if item:
             found.append(item)
+        elif line_feed_only and malformed is not None:
+            malformed.append(prefix.strip())
     return found
 
 
@@ -1982,11 +1998,15 @@ def _run_case(
         for name, value in ((reference.get("projection") or {}).get("fields") or {}).items()
         if isinstance(value, (list, dict))
     }
+    malformed: list[str] = []
     fields = _parse_marked(
         output, "MANIFEST_FIELD ", exact=prior_case, structured=new_binding or specification,
         canonical_fields=canonical_fields,
-        line_feed_only=routed,
+        line_feed_only=routed, malformed=malformed,
     )
+    if malformed:
+        messages.append(f"malformed-record {identity} marker=MANIFEST_FIELD count={len(malformed)}")
+        failed = True
     by_name = {item.get("field", ""): item for item in fields}
     if prior_case and len(by_name) != len(fields):
         messages.append(f"duplicate-field {identity}")
