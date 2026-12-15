@@ -2317,11 +2317,36 @@ class Matter161ProjectionPageTests(unittest.TestCase):
     def setUp(self):
         self.text = self.PAGE.read_text()
 
-    def test_chemistry_pair_stays_out_and_pilot_facts_are_unknown(self):
-        for ident in ['storage.attribute.chemistry', 'storage.configuration.battery_type']:
-            with self.subTest(ident=ident):
-                self.assertIn(ident, self.text)
-        self.assertIn('are not added', self.text)
+    def test_chemistry_gap_is_distinct_from_the_eebus_battery_type(self):
+        chemistry = 'storage.attribute.chemistry'
+        battery_type = 'storage.configuration.battery_type'
+        catalog = {element['ref']['id']: element
+                   for element in load(CATALOG)['elements']}
+        roster = {}
+        for row in load(LEDGER)['rows']:
+            roster.setdefault(row['ref']['id'], []).append(row)
+        self.assertNotIn(chemistry, catalog)
+        self.assertNotIn(chemistry, roster)
+        self.assertEqual(catalog[battery_type]['disposition'], 'member')
+        self.assertEqual(catalog[battery_type]['admission']['arm'], 'eebus')
+        self.assertEqual(len(roster[battery_type]), 1)
+        row = roster[battery_type][0]
+        self.assertEqual(row['disposition'], 'unknown')
+        self.assertEqual(row['reason'], 'matter.unmapped.v1')
+        self.assertNotIn('target', row)
+        self.assertEqual(row['loss'][0]['source_items'], [battery_type])
+        flat = ' '.join(self.text.split())
+        self.assertIn('The pilot added neither `%s` nor `%s`.' % (chemistry, battery_type),
+                      flat)
+        self.assertIn('`%s` is still not a catalog member and has no roster row, '
+                      'so the CAN chemistry gap remains.' % chemistry, flat)
+        self.assertIn('`%s` was admitted later and separately through the eeBUS arm.'
+                      % battery_type, flat)
+        self.assertIn('It is a catalog member with one `unknown` row, reason '
+                      '`matter.unmapped.v1`, and no target member.', flat)
+        self.assertIn('Neither id substitutes for the other, and chemistry is not '
+                      'inferred from the battery type.', flat)
+        self.assertNotIn('are not added', flat)
         for ident in ['storage.limit.charge_current', 'storage.limit.discharge_current',
                       'pv.accuracy.measured', 'pv.accuracy.ratio_maximum',
                       'infrastructure.accuracy.measured', 'infrastructure.accuracy.ratio_maximum',
