@@ -293,6 +293,18 @@ class GreeResourceGraphTest(unittest.TestCase):
             },
         )
 
+    def test_the_native_evidence_is_cited_at_a_merged_revision_not_a_branch(self):
+        # Catches a reference that reads the native section from a moving branch,
+        # so the cited identity grades could change while this record stays.
+        page = MAPPING.with_suffix(".md").read_text(encoding="utf-8")
+        native = "github.com/Project-Helianthus/helianthus-docs-canbus/"
+        links = [part.split(")")[0] for part in page.split(native)[1:]]
+        self.assertTrue(links)
+        for link in links:
+            with self.subTest(link=link):
+                self.assertFalse(link.startswith(("blob/main", "tree/main", "raw/main")))
+        self.assertIn(native + "pull/75", page)
+
     def test_a_repeated_member_is_rejected_when_the_record_is_read(self):
         # Catches a loader where the last of two equal names silently replaces the first.
         text = MAPPING.read_text(encoding="utf-8")

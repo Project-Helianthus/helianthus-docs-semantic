@@ -120,8 +120,8 @@ has not classified any of them as identity evidence.
 
 ### What stays unknown
 
-The [native evidence](https://github.com/Project-Helianthus/helianthus-docs-canbus/blob/main/protocols/gree/vrf-canbus.md#what-one-interface-establishes)
-grades these questions as Unknown: whether one interface carries one system,
+The [native evidence](https://github.com/Project-Helianthus/helianthus-docs-canbus/pull/75)
+(section **What one interface establishes**, see the references) grades these questions as Unknown: whether one interface carries one system,
 whether an outdoor module's values belong to a system or to a refrigerant
 circuit, how an indoor, hot-water or tank unit relates to a system or circuit,
 and whether any field is a stable unit token. It grades the unit that supplies
@@ -160,8 +160,12 @@ paths from the repository root.
   See also [native contract issue #64](https://github.com/Project-Helianthus/helianthus-docs-canbus/issues/64)
   and [native documentation PR #89](https://github.com/Project-Helianthus/helianthus-docs-canbus/pull/89).
 - Native identity and system-membership statements: section **What one
-  interface establishes** of `protocols/gree/vrf-canbus.md`, read on the
-  `main` branch of [helianthus-docs-canbus](https://github.com/Project-Helianthus/helianthus-docs-canbus/blob/main/protocols/gree/vrf-canbus.md#what-one-interface-establishes).
+  interface establishes** of `protocols/gree/vrf-canbus.md`, read in the tree
+  produced by the 2026-11-22 merge at 14:11:09 UTC of
+  [native documentation PR #75](https://github.com/Project-Helianthus/helianthus-docs-canbus/pull/75).
+  That section was introduced by
+  [native documentation PR #70](https://github.com/Project-Helianthus/helianthus-docs-canbus/pull/70)
+  and is unchanged by later merges.
   Their open work remains under
   [native contract issue #64](https://github.com/Project-Helianthus/helianthus-docs-canbus/issues/64).
 - Managed read bindings (`driver/rows/gree/read.go`), factory admission
