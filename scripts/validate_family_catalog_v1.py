@@ -38,10 +38,96 @@ PACK_RULES = [
     "for every accepted mapping gate of a family, the row's packs (`semantic_pack`"
     " and every entry of `further_semantic_packs`) include the gate's pack",
 ]
+ASSOCIATION_RULES = [
+    "an accepted mapping gate names its pack but no `family_id`",
+    "A gate is associated with a family by three inputs together: the native owner,",
+    "the registered `family_id`,",
+    "and the profile, selector or source binding that the gate documents for that family",
+    "A gate may associate with several families, and a family with several gates",
+    "A pack that two families both declare supplies no evidence of an association",
+]
+INCLUSION_RULES = [
+    "for each association, exactly one declaration matches the native owner and the `family_id`",
+    "its packs include the gate's exact versioned `PackRef`",
+    "A missing declaration,",
+    "a repeated declaration,",
+    "a declaration of the same `family_id` under another native owner,",
+    "a declaration of another family of the same native owner,",
+    "a missing pack,",
+    "and the same pack at another version each fail the check",
+    "A common pack alone is insufficient",
+]
+SCOPE_RULES = [
+    "where a gate names no single pack, the packs that own the gate's accepted facts are"
+    " each required",
+    "a separate qualified source binding of the same family adds the pack that binding names",
+    "Additional valid families, and additional valid packs on a family, are allowed",
+    "The check reads pack membership only: it does not reorder packs and it states no"
+    " qualification, composition or verification",
+    "so canonical order, `state` and `composition` stay as this page defines them",
+    "a mapping with only a partial or candidate disposition, such as the partial Gree VRF"
+    " read-only correspondence or the candidate eBUS companion mapping, supplies no"
+    " required pack association",
+    "A row with an empty `native_owner`, such as the local infrastructure row, carries no"
+    " native gate association and no gate pack is required of it",
+]
 PACK_FORBIDDEN = [
     "1 through 4",
     "The bound follows from the five accepted capability packs",
 ]
+STATUS_RULES = [
+    "The SemReg decoder on its main branch has since adopted them",
+    "implements the mapping-gate cross-check",
+    "the revision above is the earlier comparison base, not the revision of that adoption",
+    "The SemReg decoder on its main branch accepts it",
+]
+STATUS_FORBIDDEN = [
+    "adopt them separately",
+    "until the SemReg fixture, decoder and mapping-gate cross-check adopt it",
+]
+UNRESOLVED_FORBIDDEN = [
+    "adopt the members and vocabularies revised in place above",
+    "names its pack but no `family_id`",
+    "is for the SemReg cross-check to state",
+    "this page does not decide it",
+]
+FALSIFIER_RULES = [
+    "a row is accepted whose packs leave out the pack of an accepted mapping gate of its family",
+    "a gate is associated with a family by a shared pack alone, or by a native owner or a"
+    " `family_id` alone",
+    "a check accepts a missing or repeated declaration of an associated family, or a"
+    " declaration that holds the gate's pack only at another version",
+]
+VALIDATION_SECTION = "Validation and limits"
+VALIDATION_RULES = [
+    "including the association and the exact pack inclusion rule of"
+    " [Packs of a row](#packs-of-a-row)",
+    "they do not read the SemReg fixture, the exported declarations or the mapping inventory",
+    "The page check confirms that the wording of the rule is present and has not been reversed",
+    "It does not run the cross-check against any declaration; that is the SemReg conformance"
+    " test below",
+    "this repository holds no copy of its inventory and imports nothing from SemReg at run time",
+    "It reads three separate inputs, and none of them stands in for another",
+    "The local infrastructure fixture: the one row in SemReg's own catalog fixture, with an"
+    " empty `native_owner`",
+    "The exported registered driver declarations: the native owner, `family_id` and complete"
+    " ordered pack list of every family",
+    "The independent accepted mapping inventory: the gates, their native owners, the"
+    " associations that bind each gate to a registered family, and the pack each gate requires",
+    "The test first checks that inventory against a reviewed list of associations",
+    "it then applies the inclusion rule to the declarations",
+    "The inventory is owned and checked in SemReg. This page does not restate it",
+    "The conformance test establishes pack membership of the declarations only",
+]
+SEMREG_TESTS = "https://github.com/Project-Helianthus/helianthus-semreg/blob/main/semreg/v1/catalog/"
+VALIDATION_LINKS = [
+    SEMREG_TESTS + "mapping_gate_coverage_test.go",
+    SEMREG_TESTS + "testdata/mapping-gates/README.md",
+    SEMREG_TESTS + "testdata/mapping-gates/factory-descriptors.json",
+    SEMREG_TESTS + "testdata/mapping-gates/accepted-mappings.json",
+    "https://github.com/Project-Helianthus/helianthus-semreg/pull/321",
+]
+SEMREG_REFERENCE = re.compile(r"helianthus-semreg/(?:blob|tree)/([^/\s)]+)")
 STATE_SECTION = "State"
 STATE_RULES = [
     "A state value keeps its meaning: `unsupported` and `rejected` forbid a value,"
@@ -117,7 +203,8 @@ def check_packs(text: str) -> list[str]:
     errors = [] if SEMANTIC_PACK_ROW in family_row.splitlines() else ["semantic_pack row differs from the contract"]
     errors += [f"family row statement missing: {rule}" for rule in missing(family_row, FAMILY_ROW_RULES)]
     packs = section(text, PACKS_SECTION)
-    errors += [f"packs-of-a-row statement missing: {rule}" for rule in missing(packs, PACK_RULES)]
+    for rules in (PACK_RULES, ASSOCIATION_RULES, INCLUSION_RULES, SCOPE_RULES):
+        errors += [f"packs-of-a-row statement missing: {rule}" for rule in missing(packs, rules)]
     errors += [f"packs-of-a-row statement restored: {rule}" for rule in present(packs, PACK_FORBIDDEN)]
     return errors
 
@@ -126,6 +213,26 @@ def present(text: str, statements: list[str]) -> list[str]:
     """Return the statements found in the whitespace-normalized text."""
     flat = " ".join(text.split())
     return [statement for statement in statements if statement in flat]
+
+
+def check_adoption(text: str) -> list[str]:
+    """Check the adoption statements, the gate wording of the closing sections and the links."""
+    head = text.split("\n## ", 1)[0]
+    errors = [f"status statement missing: {rule}" for rule in missing(head, STATUS_RULES)]
+    errors += [f"status statement restored: {rule}" for rule in present(head, STATUS_FORBIDDEN)]
+    unresolved = section(text, "Unresolved questions")
+    errors += [f"unresolved question restored: {rule}" for rule in present(unresolved, UNRESOLVED_FORBIDDEN)]
+    falsifiers = section(text, "Falsifiers")
+    errors += [f"falsifier missing: {rule}" for rule in missing(falsifiers, FALSIFIER_RULES)]
+    validation = section(text, VALIDATION_SECTION)
+    errors += [f"validation statement missing: {rule}" for rule in missing(validation, VALIDATION_RULES)]
+    errors += [f"validation statement restored: {rule}" for rule in present(validation, UNRESOLVED_FORBIDDEN[1:])]
+    errors += [f"SemReg reference missing: {link}" for link in VALIDATION_LINKS if link not in validation]
+    errors += [
+        f"SemReg reference is pinned to {ref}, not the main branch"
+        for ref in SEMREG_REFERENCE.findall(validation) if ref != "main"
+    ]
+    return errors
 
 
 def check_state(text: str) -> list[str]:
@@ -211,6 +318,7 @@ def check(text: str) -> list[str]:
         if rule not in flat:
             errors.append(f"required statement missing: {rule}")
     errors.extend(check_packs(text))
+    errors.extend(check_adoption(text))
     errors.extend(check_state(text))
     for heading in SECTIONS:
         if not section(text, heading).strip():
