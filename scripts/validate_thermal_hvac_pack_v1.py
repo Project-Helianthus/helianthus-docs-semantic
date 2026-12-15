@@ -860,14 +860,22 @@ def validate_catalog(catalog):
     if set(catalog.get("loss_dispositions", [])) != LOSS:
         raise ValueError("projection-loss coverage")
     mappings = {x.get("id"): x for x in catalog.get("candidate_mappings", []) if isinstance(x, dict)}
-    candidates = {
-        "thermal.mapping.ebus.companion": ("helianthus-docs-ebus", "no_exact_profile_subject_binding"),
-        "thermal.mapping.gree.vrf": ("helianthus-docs-canbus", "indoor_and_outdoor_subject_mapping_pending"),
-    }
-    for mapping_id, (owner, missing_operand) in candidates.items():
-        row = mappings.get(mapping_id, {})
-        if (row.get("native_owner"), row.get("state"), row.get("qualification")) != (owner, "candidate", missing_operand):
-            raise ValueError("native mapping boundary")
+    ebus = mappings.get("thermal.mapping.ebus.companion", {})
+    if (ebus.get("native_owner"), ebus.get("state"), ebus.get("qualification")) != (
+        "helianthus-docs-ebus", "candidate", "no_exact_profile_subject_binding",
+    ):
+        raise ValueError("native mapping boundary")
+    # See api/v1/mappings/gree-vrf-can-thermal-v1.md for the two configured subject kinds.
+    exact(mappings.get("thermal.mapping.gree.vrf"), {
+        "id": "thermal.mapping.gree.vrf",
+        "native_owner": "helianthus-docs-canbus",
+        "state": "candidate",
+        "qualification": (
+            "configured_indoor_zone_and_outdoor_module_observations_"
+            "system_source_unresolved_system_and_circuit_membership_unknown"
+        ),
+        "loss": "unknown",
+    }, "Gree candidate mapping")
     eebus = mappings.get("thermal.mapping.eebus", {})
     if (eebus.get("native_owner"), eebus.get("state"), eebus.get("qualification")) != (
         "helianthus-docs-eebus", "qualified", "declared_by_specification",
