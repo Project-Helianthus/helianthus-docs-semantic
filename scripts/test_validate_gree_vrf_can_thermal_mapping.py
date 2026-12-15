@@ -306,6 +306,15 @@ class GreeResourceGraphTest(unittest.TestCase):
                 self.assertFalse(link.startswith(("blob/main", "tree/main", "raw/main")))
         self.assertIn(native + "pull/75", page)
 
+    def test_configured_air_supply_cites_a_dated_driver_merge(self):
+        page = MAPPING.with_suffix(".md").read_text(encoding="utf-8")
+        driver = "github.com/Project-Helianthus/helianthus-canbusreg/"
+        self.assertNotRegex(page, driver + r"(?:blob|tree|raw)/main(?:[)\s/])")
+        _, _, evidence = page.partition("- Configured air supply in the managed driver.")
+        evidence = evidence.partition("\n- ")[0]
+        self.assertRegex(evidence, r"\d{4}-\d{2}-\d{2} merge at \d{2}:\d{2}:\d{2} UTC")
+        self.assertRegex(evidence, driver + r"pull/[1-9]\d*\)")
+
     def test_mapping_page_has_no_source_line_anchors(self):
         page = MAPPING.with_suffix(".md").read_text(encoding="utf-8")
         self.assertNotRegex(page, r"#L[0-9]+")

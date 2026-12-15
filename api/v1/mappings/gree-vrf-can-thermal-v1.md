@@ -232,8 +232,9 @@ paths from the repository root.
 - Gateway integration and publication acceptance remain under
   [helianthus-gateway#1535](https://github.com/Project-Helianthus/helianthus-gateway/issues/1535)
   and [helianthus-gateway#1536](https://github.com/Project-Helianthus/helianthus-gateway/issues/1536).
-- Configured air supply in the managed driver. See
-  [`retainGree` class admission](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_gree_instance.go),
-  [`greeRecords` and `greeAirSupply`](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_gree_instance.go),
-  [`GreeUnits.Validate` and `relationBasis`](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_gree.go)
-  and the [two-unit identity test](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_identity_test.go).
+- Configured air supply in the managed driver. In the tree produced by the
+  2026-12-14 merge at 23:49:13 UTC, see `driver/can_factory_gree_instance.go`
+  for `retainGree` class admission and `greeRecords` and `greeAirSupply`
+  relation construction, `driver/can_factory_gree.go` for `GreeUnits.Validate`
+  and `relationBasis`, and `driver/can_factory_identity_test.go` for the
+  two-unit identity test. [Managed driver PR #306](https://github.com/Project-Helianthus/helianthus-canbusreg/pull/306).
