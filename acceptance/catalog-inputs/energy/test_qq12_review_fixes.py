@@ -1232,6 +1232,37 @@ def test_temperature_research_does_not_claim_both_products_supply_all_positions(
     assert "SunSpec model 103" not in overall["vendor_a"] + overall["source"]
 
 
+def test_temperature_research_names_the_two_fronius_pdf_editions_without_inventing_revisions():
+    rows = _temperature_research()
+    overall = rows[TEMPERATURE_OVERALL]
+    text = overall["vendor_a"]
+    gen24_part, datamanager_part = text.split("; Datamanager ")
+    assert "id_pk=571" in gen24_part and "downloadable document 571" in gen24_part
+    assert "page 2 of 10" in gen24_part
+    assert "CreationDate 2025-11-07 13:03:51 +01:00" in gen24_part
+    assert "ModDate 2026-01-26 14:24:06 +01:00" in gen24_part
+    assert "taphome.com/compatibility/devices/fronius-symo/manufacturer/inverter-register-map.pdf" in datamanager_part
+    assert "page 1 of 4" in datamanager_part
+    assert "Inverter_Register_Map_Int&SF_v1.0__with_SYMOHYBRID_MODEL_124.xlsx" in datamanager_part
+    assert "CreationDate and ModDate 2020-04-02 21:30:22 +02:00" in datamanager_part
+    assert "2020-04-02" not in gen24_part and "2025-11-07" not in datamanager_part
+    assert "not manufacturer publication dates or document revisions" in text
+    assert "different product lines with different support columns" in text
+    assert "hash" not in text.lower() and "sha" not in text.lower()
+    for concept, _, _, _, _ in TEMPERATURE_POSITIONS.values():
+        gen24, datamanager = _fronius_clauses(rows[concept])
+        assert "(PDF edition with metadata dates 2025-11-07 and 2026-01-26, page 2 of 10)" in gen24
+        assert "(PDF edition with metadata date 2020-04-02, page 1 of 4)" in datamanager
+    for concept in (
+        "inverter temperature unit and scale",
+        "inverter temperature native register association",
+    ):
+        gen24, datamanager = _fronius_clauses(rows[concept])
+        assert "page 2 of 10" in gen24 and "page 1 of 4" in datamanager
+    field = next(row for row in _rows("pe03-fields.tsv") if row["id"] == "pv.temperature.sensor")
+    assert "id_pk=571" in field["source"] and "page 1 of 4" in field["source"]
+
+
 def test_temperature_unit_and_register_gaps_stay_unresolved():
     rows = _temperature_research()
     unit = rows["inverter temperature unit and scale"]
