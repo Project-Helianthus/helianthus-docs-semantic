@@ -407,6 +407,7 @@ A witness value that itself contains quote characters, such as the string `"upda
 A numeric witness change from 2 to 3 is approved with `old: "2"` and `new: "3"`; that approval never covers the string values `"2"` and `"3"`.
 A field addition compares the exact JSON-typed value and takes the approved string as written: the approval `null` matches the added string `"null"` and never the JSON null, and the approval `3` matches the added string `"3"` and never the number 3.
 Structured approvals, which carry a JSON value rather than a string, are unchanged.
+A receipt reads an added output line the same way: the approval `null` matches the line `field="null"` and never the line `field=null`, and the approval `3` matches `field="3"` and never `field=3`. A line that is not JSON, such as `field=present`, is the string it spells.
 When a receipt removes a string field with `new: null`, the old line uses the original string and the new output omits that field occurrence.
 Each occurrence of a repeated field is compared on its own, so a later copy does not replace an earlier one.
 Every added, removed or changed field must be named by an approved vector that covers the result case, with that field's old presence, old value and new value, and every other output line must be identical.

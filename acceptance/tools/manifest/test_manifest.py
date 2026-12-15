@@ -3461,6 +3461,43 @@ func TestProjection(t *testing.T) {
         self.assert_fail(failed, "not-executed assertion=transaction-event")
         self.assertNotIn("compare: ok", failed.stdout)
 
+    def test_routed_transferred_assertion_reports_a_failed_go_listing(self) -> None:
+        # The listing of an assigned checkout can fail before any test is chosen, for instance for a
+        # module that is not available. The verdict stays not-executed and Go's own error is shown
+        # beside it, so the cause is not mistaken for a missing declaration. No other witness runs.
+        if str(TOOL) not in sys.path:
+            sys.path.insert(0, str(TOOL))
+        import manifestlib
+
+        entry = {
+            "name": "transaction-event", "function": FN, "test": "TestEcho",
+            "path": "dest/echo_test.go", "repository": "modbusreg",
+        }
+        healthy = self.repo.private_dest()
+        lines, ran = manifestlib._run_transferred(healthy, entry, "row", routed=True)
+        self.assertTrue(ran, lines)
+        self.assertRegex(lines[0], r"result=pass")
+        broken = self.repo.private_dest()
+        module = broken / "go.mod"
+        module.write_text(module.read_text(encoding="utf-8") + "\nrequire not a requirement\n", encoding="utf-8")
+        lines, ran = manifestlib._run_transferred(broken, entry, "row", routed=True)
+        self.assertFalse(ran)
+        self.assertTrue(lines[0].startswith("not-executed assertion=transaction-event "), lines)
+        self.assertTrue(any("go.mod" in line for line in lines[1:]), lines)
+        self.assertFalse(any("result=pass" in line for line in lines), lines)
+        # A missing declaration stays a plain not-executed without a Go error of its own.
+        undeclared = self.repo.private_dest()
+        echo = undeclared / "dest" / "echo_test.go"
+        echo.write_text(
+            echo.read_text(encoding="utf-8").replace(
+                "func TestEcho(t *testing.T)    { report(t, false) }\n", "", 1,
+            ), encoding="utf-8",
+        )
+        lines, ran = manifestlib._run_transferred(undeclared, entry, "row", routed=True)
+        self.assertFalse(ran)
+        self.assertEqual(len(lines), 1, lines)
+        self.assertTrue(lines[0].startswith("not-executed assertion=transaction-event "), lines)
+
     def _cross_projection(self) -> tuple[dict, str]:
         cross = {
             "case": "local-blue", "kind": "cross-repository",
@@ -3550,6 +3587,88 @@ func TestProjection(t *testing.T) {
                 self.assert_fail(failed, malformed)
                 self.assertNotIn("compare: ok", failed.stdout)
                 self.assertRegex(failed.stdout, r"case=refusal row=refusal result=fail")
+
+    def test_assigned_case_rejects_a_field_recorded_twice_in_either_order(self) -> None:
+        # The decoder of a field record keeps the last one of a name, so a first value that
+        # disagrees with the pin was hidden when a later record agreed with it. One field
+        # identity holds for an assigned prior-output case and an assigned specification
+        # case: two records of one field have no single value, whichever comes first.
+        row = "assigned-duplicate-field"
+        bound = self.repo.bound("refusal", "refused-read", "TestEcho")
+        bound["destination"]["repository"] = "modbusreg"
+        owner_specification = self.repo.expectation(
+            "refusal", "specification", [bound], {},
+            [self.repo.ref("specification", "vec/direct-specification.json")],
+        )
+        donor_specification = self.repo.expectation(
+            "refusal-donor", "specification",
+            [self.repo.bound("refusal-donor", "refused-read-donor", "TestEcho")], {},
+            [self.repo.ref("specification", "vec/direct-specification.json")],
+        )
+        cross, witness = self._cross_projection()
+        self.assert_ok(self.repo.generate(self.repo.base(
+            row, expectations=[donor_specification, owner_specification, cross],
+        )))
+        echo_line = "func TestEcho(t *testing.T)    { report(t, false) }\n"
+        helper = (
+            "\nfunc fieldRecords(t *testing.T, mode string) {\n"
+            "    wrong := func() {\n"
+            '        fmt.Printf("MANIFEST_FIELD field=outcome expected=refused observed=other\\n")\n'
+            "    }\n"
+            "    switch mode {\n"
+            '    case "wrong-first": wrong(); report(t, false)\n'
+            '    case "wrong-last": report(t, false); wrong()\n'
+            '    default: report(t, false)\n'
+            "    }\n"
+            "}\n"
+        )
+        value_line = '        {"field": "value", "expected": 2, "observed": 2},\n'
+        wrong_value = '        {"field": "value", "expected": 2, "observed": 3},\n'
+        witness_lines = {
+            "single": value_line,
+            "wrong-first": wrong_value + value_line,
+            "wrong-last": value_line + wrong_value,
+        }
+
+        def owner(mode: str) -> Path:
+            path = self.repo.private_dest()
+            plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+            plant(path, "projection_test.go", witness.replace(value_line, witness_lines[mode], 1))
+            echo = path / "dest" / "echo_test.go"
+            text = echo.read_text(encoding="utf-8")
+            self.assertIn(echo_line, text)
+            echo.write_text(
+                text.replace(echo_line, f'func TestEcho(t *testing.T) {{ fieldRecords(t, "{mode}") }}\n', 1)
+                + helper, encoding="utf-8",
+            )
+            return path
+
+        # Control: one record of each field passes, for the specification and the prior-output case.
+        single = self.repo.compare_routed(row, self.repo.private_dest(), ("modbusreg", owner("single")))
+        self.assert_ok(single)
+        self.assertRegex(single.stdout, r"case=refusal row=refusal result=pass")
+        for mode in ("wrong-first", "wrong-last"):
+            with self.subTest(records=mode):
+                failed = self.repo.compare_routed(row, self.repo.private_dest(), ("modbusreg", owner(mode)))
+                self.assert_fail(
+                    failed,
+                    "duplicate-field case=refusal row=refusal assertion=refused-read test=TestEcho",
+                    "duplicate-field case=local-blue row=projection assertion=row-output test=TestProjection",
+                )
+                self.assertNotIn("compare: ok", failed.stdout)
+                self.assertRegex(failed.stdout, r"case=refusal row=refusal result=fail")
+                self.assertRegex(failed.stdout, r"case=local-blue row=projection result=fail")
+        # Unassigned single-checkout work keeps its meaning: the donor-side case is not routed.
+        donor = self.repo.private_dest()
+        echo = donor / "dest" / "echo_test.go"
+        echo.write_text(
+            echo.read_text(encoding="utf-8").replace(
+                echo_line, 'func TestEcho(t *testing.T) { fieldRecords(t, "wrong-first") }\n', 1,
+            ) + helper, encoding="utf-8",
+        )
+        done = self.repo.compare_routed(row, donor, ("modbusreg", owner("single")))
+        self.assert_ok(done)
+        self.assertNotIn("duplicate-field", done.stdout)
 
     def test_routed_transferred_assertion_rejects_a_repeated_result_key(self) -> None:
         # The routed marker parser keeps the last value of a repeated key unless it is told to collect
@@ -9513,6 +9632,79 @@ class TestManifestCaseOutput:
         rejected = {**result, "new_output": f"value={wrong_type}"}
         assert manifestlib.receipt(path, rejected, checkouts) == 1
         assert path.read_bytes() == before
+
+    @pytest.mark.parametrize(("approved", "matching", "wrong"), [
+        ("null", '"null"', ["null", '"nul"', "x"]),
+        ("true", '"true"', ["true", '"false"']),
+        ("3", '"3"', ["3", "3.0", '"4"']),
+        ("present", "present", ['"other"', "other"]),
+        ("a b", '"a b"', ["a b x"]),
+    ])
+    def test_receipt_field_addition_matches_the_same_typed_value_as_a_comparison(
+        self, tmp_path, monkeypatch, approved, matching, wrong,
+    ):
+        # The comparison reads an added value as its exact JSON type and takes the approved string as
+        # written: the approval `null` is the string "null", never the JSON null. The receipt reads the
+        # added line the same way, so the line `x="null"` matches and the line `x=null` does not.
+        monkeypatch.syspath_prepend(str(TOOL))
+        import manifestlib
+
+        difference = {"case": "sample", "field": "added", "old_present": False, "old": None, "new": approved}
+        vector = {**difference, "source": "synthetic output record", "approval": "approved addition"}
+        manifest = {
+            "donor": {"repository": "donor", "sha": "prior"},
+            "destinations": [{"kind": "case", "repository": "destination", "path": "witness_test.go"}],
+            "expected_differences": [{**vector, "reference": {"projection": vector}}],
+        }
+        result = {
+            "repository": "destination", "kind": "row", "case": "sample", "commit": "destination",
+            "tested_donor_sha": "prior", "tested_destination_commit": "destination",
+            "old_status": 0, "new_status": 0, "old_output": "kept=1",
+            "new_output": f"kept=1\nadded={matching}", "differences": [difference],
+        }
+        monkeypatch.setattr(manifestlib, "_reload_reference", lambda _tool, ref: (ref["projection"], None))
+        monkeypatch.setattr(manifestlib.gitstore, "path_exists", lambda *_args: True)
+        path = tmp_path / "receipt.json"
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        checkouts = {"destination": tmp_path}
+
+        for text in wrong:
+            before = path.read_bytes()
+            rejected = {**result, "new_output": f"kept=1\nadded={text}"}
+            assert manifestlib.receipt(path, rejected, checkouts) == 1, text
+            assert path.read_bytes() == before
+        assert manifestlib.receipt(path, result, checkouts) == 0
+        recorded = json.loads(path.read_text(encoding="utf-8"))
+        assert recorded["receipts"][0]["outcome"] == "approved-difference"
+
+    def test_receipt_field_addition_keeps_a_number_approval_exact(self, tmp_path, monkeypatch):
+        # A structured approval carries the JSON value itself: the number 3 matches the line `added=3`
+        # and never the string line `added="3"`, and the string approval keeps the opposite meaning.
+        monkeypatch.syspath_prepend(str(TOOL))
+        import manifestlib
+
+        for approved, matching, wrong in ((3, "3", '"3"'), (None, "null", '"null"')):
+            difference = {"case": "sample", "field": "added", "old_present": False, "old": None, "new": approved}
+            vector = {**difference, "source": "synthetic output record", "approval": "approved addition"}
+            manifest = {
+                "donor": {"repository": "donor", "sha": "prior"},
+                "destinations": [{"kind": "case", "repository": "destination", "path": "witness_test.go"}],
+                "expected_differences": [{**vector, "reference": {"projection": vector}}],
+            }
+            result = {
+                "repository": "destination", "kind": "row", "case": "sample", "commit": "destination",
+                "tested_donor_sha": "prior", "tested_destination_commit": "destination",
+                "old_status": 0, "new_status": 0, "old_output": "kept=1",
+                "new_output": f"kept=1\nadded={matching}", "differences": [difference],
+            }
+            monkeypatch.setattr(manifestlib, "_reload_reference", lambda _tool, ref: (ref["projection"], None))
+            monkeypatch.setattr(manifestlib.gitstore, "path_exists", lambda *_args: True)
+            path = tmp_path / f"receipt-{matching}.json"
+            path.write_text(json.dumps(manifest), encoding="utf-8")
+            checkouts = {"destination": tmp_path}
+            rejected = {**result, "new_output": f"kept=1\nadded={wrong}"}
+            assert manifestlib.receipt(path, rejected, checkouts) == 1, wrong
+            assert manifestlib.receipt(path, result, checkouts) == 0, matching
 
     def test_receipt_preserves_string_field_removal(self, tmp_path, monkeypatch):
         monkeypatch.syspath_prepend(str(TOOL))

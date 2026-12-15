@@ -2267,7 +2267,9 @@ def _run_case(
         messages.append(f"malformed-record {identity} marker=MANIFEST_FIELD count={len(malformed)}")
         failed = True
     by_name = {item.get("field", ""): item for item in fields}
-    if prior_case and len(by_name) != len(fields):
+    # One field identity for every case of an assigned checkout: a prior-output,
+    # specification or binding record that names a field twice has no single value.
+    if (prior_case or assigned) and len(by_name) != len(fields):
         messages.append(f"duplicate-field {identity}")
         failed = True
     for name, pin in pins.items():
@@ -2445,8 +2447,13 @@ def _run_transferred(
     if routed:
         listed = _list_test_files(destination, _package_target(entry["path"]), environment)
         recorded = Path(entry["path"])
+        if listed.returncode != 0:
+            # The listing itself failed, for instance for a module that is not
+            # available: keep Go's own error beside the verdict. It is not a
+            # missing declaration, and no other witness is run.
+            return [f"not-executed {identity}", *listed.stderr.splitlines()], False
         if (
-            listed.returncode != 0 or recorded.name not in listed.stdout.splitlines()
+            recorded.name not in listed.stdout.splitlines()
             or _active_declarations(
                 destination / recorded.parent, listed.stdout.splitlines(), test,
             ) != [recorded.name]
@@ -2929,6 +2936,20 @@ def _difference_matches(diff: dict[str, Any], change: dict[str, Any]) -> bool:
     approved_old = diff.get("old")
     if new is None and isinstance(approved_old, str):
         return diff.get("new") is None and old == approved_old
+    if not old_present and isinstance(diff.get("new"), str) and isinstance(new, str):
+        # A string approval for an added field is the exact approved string, as in a
+        # comparison. A line that is a JSON value is that typed value: `null` is the
+        # JSON null and `"null"` is the string, so the approval `null` takes the
+        # second. Text that is not JSON is the string it spells.
+        try:
+            added: Any = _decode(
+                new, object_pairs_hook=_unique_members, parse_constant=_reject_constant,
+            )
+        except DuplicateMember:
+            return False
+        except ValueError:
+            added = new
+        return _canonical(added) == _canonical(diff["new"])
     if _structured_difference(diff):
         try:
             old = loads_unique(old) if old is not None else None
