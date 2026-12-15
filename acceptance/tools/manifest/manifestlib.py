@@ -1749,6 +1749,13 @@ def _pins(
     return pins, canonical_fields
 
 
+def _unique_members(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    names = [name for name, _value in pairs]
+    if len(set(names)) != len(names):
+        raise ValueError("duplicate member name")
+    return dict(pairs)
+
+
 # A routed record is framed at the start of the actual message: at column zero as
 # fmt prints it, after TB.Output's four-space indent, or after the four-space indent
 # and the source.go:line: prefix that t.Log adds. Anything later is prose or payload.
@@ -1761,6 +1768,9 @@ def _parse_marked(
     line_feed_only: bool = False, malformed: list[str] | None = None,
 ) -> list[dict[str, str]]:
     found = []
+    # A routed record never repeats a member name, at any depth: the decoder would
+    # otherwise keep only the last value and hide the first.
+    hook = _unique_members if line_feed_only else None
     # A JSON string can contain Unicode characters that splitlines treats as line breaks.
     # A routed witness record ends at the producer's line feed and nowhere else.
     lines = output.split("\n") if specification_input or line_feed_only else output.splitlines()
@@ -1768,15 +1778,21 @@ def _parse_marked(
         if line_feed_only:
             # Only a line framed at the start of its message is a record. Marker text
             # in prose, in an eight-space continuation or in a payload is data.
+            # The whole marker token counts, with or without a payload after it;
+            # a longer token such as MANIFEST_FIELDS is a different marker.
             frame = _ROUTED_FRAME.match(line)
-            if frame is None or not line.startswith(prefix, frame.end()):
+            token = prefix.strip()
+            if frame is None or not line.startswith(token, frame.end()):
                 continue
-            start = frame.end()
+            after = line[frame.end() + len(token):]
+            if after and after[0] not in " \t":
+                continue
+            payload = after.strip()
         else:
             if prefix not in line:
                 continue
             start = line.index(prefix)
-        payload = line[start + len(prefix):].strip()
+            payload = line[start + len(prefix):].strip()
         if specification_input and payload.startswith(("{", "[")):
             try:
                 body = json.loads(payload)
@@ -1792,8 +1808,9 @@ def _parse_marked(
             continue
         if exact or ((structured or canonical_fields) and payload.startswith("{")):
             try:
-                body = json.loads(payload)
-            except json.JSONDecodeError:
+                body = json.loads(payload, object_pairs_hook=hook)
+            except ValueError:
+                # A syntax error or a repeated member name.
                 if line_feed_only and malformed is not None:
                     malformed.append(prefix.strip())
                 continue
@@ -1818,8 +1835,8 @@ def _parse_marked(
         if json_raw and (raw := re.search(r"(?:^|\s)raw=", payload)):
             start = raw.end()
             try:
-                value, end = json.JSONDecoder().raw_decode(payload, start)
-            except json.JSONDecodeError:
+                value, end = json.JSONDecoder(object_pairs_hook=hook).raw_decode(payload, start)
+            except ValueError:
                 end = start
             if end > start and (end == len(payload) or payload[end].isspace()):
                 item["raw"] = patternlib.canonical(value)
@@ -1948,20 +1965,29 @@ def _run_case(
         messages[0] += " result=fail"
         messages.append(f"not-executed {identity}")
         return messages
-    results = _parse_marked(output, "MANIFEST_RESULT ", line_feed_only=routed)
+    bad_results: list[str] = []
+    results = _parse_marked(output, "MANIFEST_RESULT ", line_feed_only=routed, malformed=bad_results)
     matched = [
         item for item in results
         if item.get("case") == case and item.get("row") == row and item.get("assertion") == assertion
     ]
-    if not matched or (prior_case and len(results) != 1):
+    if bad_results or not matched or (prior_case and len(results) != 1):
         messages[0] += " result=fail"
+        if bad_results:
+            messages.append(
+                f"malformed-record {identity} marker=MANIFEST_RESULT count={len(bad_results)}"
+            )
         messages.append(f"not-executed {identity}")
         return messages
     failed = False
+    bad_inputs: list[str] = []
     inputs = _parse_marked(
         output, "MANIFEST_INPUT ", json_raw=prior_case, specification_input=specification,
-        line_feed_only=routed,
+        line_feed_only=routed, malformed=bad_inputs,
     )
+    if bad_inputs:
+        messages.append(f"malformed-record {identity} marker=MANIFEST_INPUT count={len(bad_inputs)}")
+        failed = True
     if inputs and (not prior_case or len(inputs) == 1):
         observed_input = inputs[-1]
         for key in INPUT_KEYS:
@@ -1974,7 +2000,11 @@ def _run_case(
     else:
         messages.append(f"input-mismatch {identity}")
         failed = True
-    metas = _parse_marked(output, "MANIFEST_META ", line_feed_only=routed)
+    bad_metas: list[str] = []
+    metas = _parse_marked(output, "MANIFEST_META ", line_feed_only=routed, malformed=bad_metas)
+    if bad_metas:
+        messages.append(f"malformed-record {identity} marker=MANIFEST_META count={len(bad_metas)}")
+        failed = True
     if template_free_binding and metas:
         messages.append(f"template-mismatch {identity} missing caller-template reference")
         failed = True
@@ -2234,20 +2264,72 @@ def _run_test_comparison(destination: Path, entry: dict[str, Any], move: str) ->
     return messages
 
 
+def _ordinary_owners(manifest: dict[str, Any], donor_identity: Any) -> set[Any]:
+    """The repositories that have ordinary (not cross-repository) work.
+
+    The ordinary owner of a destination is the repository it actually names.
+    A destination without a repository belongs to the donor, as before.
+    """
+    cross_cases = {
+        item["case"] for item in manifest["expectations"] if _is_cross_repository(item)
+    }
+    owners: set[Any] = set()
+    if _same_repository_destinations(manifest):
+        owners.add(donor_identity)
+    for entry in manifest["destinations"]:
+        if entry.get("kind") in {"test", "assertion"} or (
+            entry.get("kind") == "case" and entry.get("case") not in cross_cases
+        ):
+            owners.add(
+                _repository_identity(entry.get("repository"))
+                if _text_present(entry.get("repository")) else donor_identity
+            )
+    return owners
+
+
+def _entry_checkout(
+    manifest: dict[str, Any], entry: dict[str, Any], routes: dict[str, Path], destination: Path | None,
+) -> Path | None:
+    """The one checkout where a destination entry's file is checked and its test runs.
+
+    A cross-repository case runs in its destination repository's checkout. In a
+    routed comparison an ordinary case, test or assertion of a repository that
+    has an explicit assignment runs there too. The donor, files without a
+    repository and unassigned ordinary work use ``destination``.
+    """
+    donor_identity = _repository_identity((manifest.get("donor") or {}).get("repository"))
+    cross_cases = {
+        item["case"] for item in manifest["expectations"] if _is_cross_repository(item)
+    }
+    owner = (
+        _repository_identity(entry.get("repository")) if _text_present(entry.get("repository"))
+        else donor_identity
+    )
+    if entry.get("kind") == "case" and entry.get("case") in cross_cases:
+        return routes.get(owner)
+    if cross_cases and owner != donor_identity and owner in routes:
+        return routes[owner]
+    return destination
+
+
 def _checkout_routes(
     manifest: dict[str, Any], destination: Path | None, assignments: Sequence[tuple[str, Path]],
 ) -> tuple[dict[str, Path], list[str]]:
-    """Resolve the checkout of each repository that a cross-repository case names.
+    """Resolve the checkout of each repository that a routed comparison names.
 
     A repository has exactly one assignment. The donor-side checkout is
-    ``destination`` and takes no assignment, and an assignment that no
-    cross-repository case names is not accepted.
+    ``destination`` and takes no assignment. A cross-repository case needs the
+    assignment of its destination repository. In a routed comparison the
+    ordinary work of a repository with an assignment uses that checkout too,
+    and the donor, files without a repository and unassigned ordinary work use
+    ``destination``. An assignment that nothing names is not accepted.
     """
     donor = (manifest.get("donor") or {}).get("repository")
     donor_identity = _repository_identity(donor)
     cross_cases = {
         item["case"] for item in manifest["expectations"] if _is_cross_repository(item)
     }
+    ordinary_owners = _ordinary_owners(manifest, donor_identity)
     needed = {
         _repository_identity(entry.get("repository")) for entry in manifest["destinations"]
         if entry.get("kind") == "case" and entry.get("case") in cross_cases
@@ -2261,6 +2343,11 @@ def _checkout_routes(
     })
     errors.extend(f"invalid-repository: {repository}" for repository in invalid)
     assignments = [item for item in assignments if item[0] not in invalid]
+    if cross_cases:
+        # Only a routed comparison sends ordinary work to an assigned checkout;
+        # without a routed case the assignment is unused, as before.
+        named = {_repository_identity(repository) for repository, _path in assignments}
+        needed |= (ordinary_owners - {donor_identity}) & named
     # A directory is checked as supplied: resolving first would collapse a
     # trailing ``..`` of a missing directory onto its existing parent.
     absent_checkouts: set[str] = set()
@@ -2288,44 +2375,29 @@ def _checkout_routes(
     for repository, path in sorted(routes.items()):
         if not path.is_dir():
             errors.append(f"checkout: {repository}")
-    # The ordinary owner of a destination is the repository it actually names.
-    # A destination without a repository belongs to the donor, as before.
-    ordinary_owners: set[Any] = set()
-    if _same_repository_destinations(manifest):
-        ordinary_owners.add(donor_identity)
-    for entry in manifest["destinations"]:
-        if entry.get("kind") in {"test", "assertion"} or (
-            entry.get("kind") == "case" and entry.get("case") not in cross_cases
-        ):
-            ordinary_owners.add(
-                _repository_identity(entry.get("repository"))
-                if _text_present(entry.get("repository")) else donor_identity
-            )
-    ordinary = bool(ordinary_owners)
-    if ordinary and (destination is None or not destination.is_dir()):
+    # --destination serves the donor and every ordinary owner without an
+    # assignment in this comparison, each judged by the destination it names.
+    users = {owner for owner in ordinary_owners if owner == donor_identity or owner not in needed}
+    destination_ready = destination is not None and destination.is_dir()
+    if users and not destination_ready:
         errors.extend(
             f"checkout: {donor if owner == donor_identity else owner}"
-            for owner in sorted(ordinary_owners, key=str)
+            for owner in sorted(users, key=str)
         )
     # Distinct repositories never share one directory, so one checkout cannot
     # certify two witnesses. Symlinked and equivalent spellings are one directory.
-    # --destination serves every repository that has ordinary work, each judged
-    # by the destination it names. A routed repository with ordinary work is
-    # one owner and keeps one directory.
-    destination_ready = destination is not None and destination.is_dir()
-    shared: set[Any] = set()
-    for repository, path in sorted(routes.items()):
-        if repository in ordinary_owners and destination_ready and path.is_dir():
-            if os.path.samefile(path, destination):
-                shared.add(repository)
-            else:
+    if not users and destination_ready:
+        # No other owner uses --destination, so it belongs to the routed owners
+        # of ordinary work: naming a second directory for one of them conflicts.
+        for repository, path in sorted(routes.items()):
+            if (
+                repository in ordinary_owners and path.is_dir()
+                and not os.path.samefile(path, destination)
+            ):
                 errors.append(f"ambiguous-checkout: {repository}")
-    occupied: list[tuple[Any, Path]] = [
-        item for item in sorted(routes.items())
-        if item[0] not in shared and item[0] not in ordinary_owners
-    ]
-    if ordinary and destination_ready:
-        occupied.extend((owner, destination) for owner in sorted(ordinary_owners, key=str))
+    occupied: list[tuple[Any, Path]] = sorted(routes.items())
+    if destination_ready:
+        occupied.extend((owner, destination) for owner in sorted(users, key=str))
     colliding: set[Any] = set()
     for index, (first_name, first_path) in enumerate(occupied):
         for second_name, second_path in occupied[index + 1:]:
@@ -2334,8 +2406,8 @@ def _checkout_routes(
                 and os.path.samefile(first_path, second_path)
             ):
                 colliding.update((first_name, second_name))
-    # A routed repository that also has ordinary work still collides with any
-    # other owner sharing its directory, so ordinary work cannot hide the alias.
+    # A routed repository still collides with any other owner sharing its
+    # directory, so ordinary work cannot hide the alias.
     for repository in sorted(name for name in colliding if name in routes):
         if f"ambiguous-checkout: {repository}" not in errors:
             errors.append(f"ambiguous-checkout: {repository}")
@@ -2398,14 +2470,15 @@ def compare(
             if not (destination / path).is_file()
         )
     cross_cases = {item["case"] for item in manifest["expectations"] if _is_cross_repository(item)}
-    reference_errors.extend(
-        f"absent: {entry.get('repository')}:{entry.get('path')}"
-        for entry in manifest["destinations"]
-        if entry.get("kind") == "case" and entry.get("case") in cross_cases
-        and _text_present(entry.get("repository"))
-        and _repository_identity(entry.get("repository")) in routes
-        and not _routed_file(routes[_repository_identity(entry.get("repository"))], entry.get("path"))
-    )
+    # The file check and the invocation use one checkout: the routed one for a
+    # cross-repository case and for ordinary work of an assigned repository.
+    for entry in manifest["destinations"]:
+        if entry.get("kind") not in {"case", "test", "assertion"} or not _text_present(entry.get("repository")):
+            continue
+        routed = routes.get(_repository_identity(entry.get("repository")))
+        if routed is not None and _entry_checkout(manifest, entry, routes, destination) == routed:
+            if not _routed_file(routed, entry.get("path")):
+                reference_errors.append(f"absent: {entry.get('repository')}:{entry.get('path')}")
     if reference_errors:
         return emit(reference_errors)
     expectations = {item["case"]: item for item in manifest["expectations"]}
@@ -2418,11 +2491,15 @@ def compare(
     move = str(manifest.get("row") or "")
     for entry in manifest["destinations"]:
         if entry.get("kind") == "test":
-            messages.extend(_run_test_comparison(destination, entry, move))
+            messages.extend(_run_test_comparison(
+                _entry_checkout(manifest, entry, routes, destination), entry, move,
+            ))
             ran = True
             continue
         if entry.get("kind") == "assertion":
-            lines, did_run = _run_transferred(destination, entry, move)
+            lines, did_run = _run_transferred(
+                _entry_checkout(manifest, entry, routes, destination), entry, move,
+            )
             messages.extend(lines)
             if did_run:
                 executed.add((
@@ -2438,9 +2515,8 @@ def compare(
         if expectation is None:
             messages.append(f"row: {entry['row']}")
             continue
-        checkout = destination
+        checkout = _entry_checkout(manifest, entry, routes, destination)
         if _is_cross_repository(expectation):
-            checkout = routes[_repository_identity(entry["repository"])]
             messages.append(
                 f"route case={entry['case']} row={entry['row']} assertion={entry['assertion']} "
                 f"repository={entry['repository']}"
