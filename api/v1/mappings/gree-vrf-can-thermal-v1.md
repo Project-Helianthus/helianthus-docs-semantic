@@ -10,6 +10,8 @@ and its offline checks use the existing [thermal pack](../packs/thermal-hvac-v1.
 and [element catalog](../element-catalog-v1.json). This document adds no pack
 definition, write operation, plane assignment, runtime or acceptance vector.
 It leaves existing MCP and GraphQL contracts in place.
+The [resource identity section](#resource-identity-and-relationships) states
+the graph hand-off for the two target resource kinds.
 
 ## Managed records
 
@@ -80,6 +82,65 @@ and the native provider's last complete point and receipt, subject to its
 existing validity and generation fences. A fenced point supplies no fresh
 semantic observation.
 
+## Resource identity and relationships
+
+The mapping record's `graph` member applies the hand-off of
+[graph contract section 15](../graph.md#15-hand-off-from-native-owners) to the
+two resource kinds that the five correspondences name. The member is required.
+`scripts/mapping_gate_graph_rules.py` checks it against the current
+[element catalog](../element-catalog-v1.json), and the Gree validator compares
+it with the published hand-off. A missing `graph` member fails this validator.
+The shared checker reports a missing member only as `graph_not_stated`.
+
+| Kind | Anchor class | Anchor basis and source | Scheme | Parent kind |
+| --- | --- | --- | --- | --- |
+| `resource.zone` | `function` | `operator_slot`, source `operator_label` | none listed | none stated |
+| `resource.heat_generator` | `equipment` | `operator_slot`, source `operator_label` | none listed | none stated |
+
+The `zones`, `humidity_sensor_zone` and `wired_remote_humidity_zone`
+associations resolve to `resource.zone`. `module_anchor` resolves to
+`resource.heat_generator`. An association never resolves to the other kind. The
+gateway allocates each `ResourceID` from the anchor key, as
+[graph contract section 6.3](../graph.md#63-allocation-identification-schemes-and-what-can-be-detected)
+states. The key is the kind, the absent parent and the slot text that the
+installer's configuration declares. A native observation is evidence for the
+resource and is not an allocation. The CAN interface instance, the unit
+coordinate, the position of an entry in a slot collection, the display label,
+the retained opaque identifier partition and the decoded device class never
+enter the key. None of them alone identifies a zone or a module, or proves
+membership of a system or a thermal circuit. A declaration that names a parent
+supplies no resource here, because this record states no parent kind. Two
+humidity associations that name one zone slot refer to one zone. Each keeps
+its own point, receipt and configuration evidence.
+
+The `graph.selectors` member lists the four interpretation selectors this
+record uses: interface instance, unit coordinate, decoded device class and
+receive generation. All four are classified as provenance. The native owner
+has not classified any of them as identity evidence.
+
+### What stays unknown
+
+The [native evidence](https://github.com/Project-Helianthus/helianthus-docs-canbus/blob/main/protocols/gree/vrf-canbus.md#what-one-interface-establishes)
+grades these questions as Unknown: whether one interface carries one system,
+whether an outdoor module's values belong to a system or to a refrigerant
+circuit, how an indoor, hot-water or tank unit relates to a system or circuit,
+and whether any field is a stable unit token. It grades the unit that supplies
+system aggregates as a Hypothesis. The `identity` member records these grades.
+No independent configuration supplies the relationship in this record. The
+default of section 15 therefore applies: two resources, no relation, and the
+relation unknown.
+
+- `graph.relations`, `graph.relayed`, `graph.joins` and `graph.aggregates` are
+  empty. This record states no relation, relayed value, join or aggregate, no
+  plane membership, and no new resource kind or relation type.
+- `relation_dispositions` lists every catalog relation that can name one of
+  the two kinds, with the outcome `unknown_not_absent`. The validator derives
+  the list from the catalog, so a later relation naming either kind needs an
+  explicit disposition. Unknown is never absence.
+- Module state stays module state. The `31:85` status describes the one
+  configured module and states nothing about a system, a circuit or another
+  module.
+
 ## Evidence and open work
 
 The correspondence is proven by the managed bindings and offline examples
@@ -98,6 +159,11 @@ paths from the repository root.
   2026-12-14 merge at 19:22:01 UTC. [Native documentation PR #92](https://github.com/Project-Helianthus/helianthus-docs-canbus/pull/92).
   See also [native contract issue #64](https://github.com/Project-Helianthus/helianthus-docs-canbus/issues/64)
   and [native documentation PR #89](https://github.com/Project-Helianthus/helianthus-docs-canbus/pull/89).
+- Native identity and system-membership statements: section **What one
+  interface establishes** of `protocols/gree/vrf-canbus.md`, read on the
+  `main` branch of [helianthus-docs-canbus](https://github.com/Project-Helianthus/helianthus-docs-canbus/blob/main/protocols/gree/vrf-canbus.md#what-one-interface-establishes).
+  Their open work remains under
+  [native contract issue #64](https://github.com/Project-Helianthus/helianthus-docs-canbus/issues/64).
 - Managed read bindings (`driver/rows/gree/read.go`), factory admission
   (`driver/can_factory_gree_instance.go`), publication tests
   (`driver/rows/gree/factory_publication_test.go`), and synthetic reads
@@ -109,6 +175,10 @@ paths from the repository root.
   continue to track their existing field review.
 - Canonical resource identity and relationships remain under
   [#69](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/69).
+  The remaining full-family work is a native token for each unit, native
+  system membership, and any relation between units, zones, systems and
+  circuits. Each needs a native statement or an independent configuration
+  before a relation, join or aggregate can leave unknown.
 - SemReg's family-level acceptance remains under
   [helianthus-semreg#89](https://github.com/Project-Helianthus/helianthus-semreg/issues/89).
 - Gateway integration and publication acceptance remain under

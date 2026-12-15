@@ -127,5 +127,267 @@
         }
       }
     }
+  ],
+  "identity": {
+    "allocator": "gateway",
+    "native_observation_is_allocation": false,
+    "resolution": "operator_configuration_names_the_slot",
+    "kinds": {
+      "resource.zone": {
+        "associations": [
+          "humidity_sensor_zone",
+          "wired_remote_humidity_zone",
+          "zones"
+        ]
+      },
+      "resource.heat_generator": {
+        "associations": [
+          "module_anchor"
+        ]
+      }
+    },
+    "never_identity": [
+      "interface_instance",
+      "unit_coordinate",
+      "slot_position",
+      "display_label",
+      "opaque_partition",
+      "device_class"
+    ],
+    "native_questions": [
+      {
+        "question": "one_system_per_bus",
+        "grade": "Unknown"
+      },
+      {
+        "question": "outdoor_module_belongs_to_system",
+        "grade": "Unknown"
+      },
+      {
+        "question": "indoor_unit_relation_to_system_and_refrigerant_circuit",
+        "grade": "Unknown"
+      },
+      {
+        "question": "stable_unit_token_and_canonical_form",
+        "grade": "Unknown"
+      },
+      {
+        "question": "unit_supplying_system_aggregates",
+        "grade": "Hypothesis"
+      }
+    ],
+    "system_membership": "unknown",
+    "circuit_membership": "unknown",
+    "stable_unit_token": "unknown"
+  },
+  "graph": {
+    "resources": [
+      {
+        "kind": "resource.zone",
+        "anchor_class": "function",
+        "anchor_basis": "operator_slot",
+        "anchor_source": "operator_label",
+        "identification_scheme": "none_listed",
+        "parent_kind": null,
+        "evidence": [
+          "native_contract:protocols/gree/vrf-canbus.md#what-one-interface-establishes",
+          "native_owner_token_stability:unknown_until_the_native_owner_states_it",
+          "identification_scheme:none_listed_for_family",
+          "catalog_subject:thermal.dimension.zone",
+          "operator_configuration:slot_declared_by_the_installer"
+        ]
+      },
+      {
+        "kind": "resource.heat_generator",
+        "anchor_class": "equipment",
+        "anchor_basis": "operator_slot",
+        "anchor_source": "operator_label",
+        "identification_scheme": "none_listed",
+        "parent_kind": null,
+        "evidence": [
+          "native_contract:protocols/gree/vrf-canbus.md#what-one-interface-establishes",
+          "native_owner_token_stability:unknown_until_the_native_owner_states_it",
+          "identification_scheme:none_listed_for_family",
+          "catalog_subject:thermal.dimension.heat_generator",
+          "operator_configuration:slot_declared_by_the_installer"
+        ]
+      }
+    ],
+    "relations": [],
+    "relayed": [],
+    "joins": [],
+    "aggregates": [],
+    "selectors": [
+      {
+        "selector": "interface_instance",
+        "classification": "provenance",
+        "evidence": [
+          "native_contract:protocols/gree/vrf-canbus.md#what-one-interface-establishes",
+          "graph:6.3:an_interface_name_is_never_an_anchor",
+          "graph:6.3:selector_is_provenance_until_native_owner_states_otherwise"
+        ]
+      },
+      {
+        "selector": "unit_coordinate",
+        "classification": "provenance",
+        "evidence": [
+          "native_contract:protocols/gree/vrf-canbus.md#what-one-interface-establishes",
+          "native_contract:unit7_is_a_coordinate_never_an_identity_anchor",
+          "graph:6.3:selector_is_provenance_until_native_owner_states_otherwise"
+        ]
+      },
+      {
+        "selector": "device_class",
+        "classification": "provenance",
+        "evidence": [
+          "native_contract:protocols/gree/vrf-canbus.md#what-one-interface-establishes",
+          "native_contract:class_admits_the_point_and_names_no_unit",
+          "graph:6.3:selector_is_provenance_until_native_owner_states_otherwise"
+        ]
+      },
+      {
+        "selector": "receive_generation",
+        "classification": "provenance",
+        "evidence": [
+          "native_contract:protocols/gree/vrf-canbus.md#what-one-interface-establishes",
+          "graph:6.3:generation_never_rewrites_a_resource",
+          "graph:6.3:selector_is_provenance_until_native_owner_states_otherwise"
+        ]
+      }
+    ]
+  },
+  "relation_dispositions": [
+    {
+      "definition": "relation.electrical_supply",
+      "published_kinds": [
+        "resource.heat_generator"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "native_owner_has_not_stated_the_relation_observable"
+    },
+    {
+      "definition": "relation.meter_measures",
+      "published_kinds": [
+        "resource.heat_generator"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "native_owner_has_not_stated_the_relation_observable"
+    },
+    {
+      "definition": "relation.relays",
+      "published_kinds": [
+        "resource.heat_generator"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "native_owner_has_not_stated_the_relation_observable"
+    },
+    {
+      "definition": "relation.thermal_control",
+      "published_kinds": [
+        "resource.heat_generator",
+        "resource.zone"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "native_owner_has_not_stated_the_relation_observable"
+    },
+    {
+      "definition": "thermal.relation.air_supply",
+      "published_kinds": [
+        "resource.zone"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "indoor_unit_to_zone_not_established_natively"
+    },
+    {
+      "definition": "thermal.relation.circuit_zone",
+      "published_kinds": [
+        "resource.zone"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "circuit_membership_not_established_by_one_interface"
+    },
+    {
+      "definition": "thermal.relation.detector_member",
+      "published_kinds": [
+        "resource.zone"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "native_owner_has_not_stated_the_relation_observable"
+    },
+    {
+      "definition": "thermal.relation.fan_member",
+      "published_kinds": [
+        "resource.heat_generator"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "native_owner_has_not_stated_the_relation_observable"
+    },
+    {
+      "definition": "thermal.relation.fluid_supply",
+      "published_kinds": [
+        "resource.heat_generator",
+        "resource.zone"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "native_owner_has_not_stated_the_relation_observable"
+    },
+    {
+      "definition": "thermal.relation.generator_compressor",
+      "published_kinds": [
+        "resource.heat_generator"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "native_owner_has_not_stated_the_relation_observable"
+    },
+    {
+      "definition": "thermal.relation.pump_member",
+      "published_kinds": [
+        "resource.heat_generator"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "native_owner_has_not_stated_the_relation_observable"
+    },
+    {
+      "definition": "thermal.relation.refrigerant_circuit_member",
+      "published_kinds": [
+        "resource.heat_generator"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "outdoor_module_to_refrigerant_circuit_not_established"
+    },
+    {
+      "definition": "thermal.relation.system_member",
+      "published_kinds": [
+        "resource.heat_generator",
+        "resource.zone"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "system_membership_not_established_by_one_interface"
+    },
+    {
+      "definition": "thermal.relation.valve_member",
+      "published_kinds": [
+        "resource.heat_generator",
+        "resource.zone"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "native_owner_has_not_stated_the_relation_observable"
+    },
+    {
+      "definition": "thermal.relation.water_tank_member",
+      "published_kinds": [
+        "resource.heat_generator"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "native_owner_has_not_stated_the_relation_observable"
+    },
+    {
+      "definition": "thermal.relation.zone_room",
+      "published_kinds": [
+        "resource.zone"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "native_owner_has_not_stated_the_relation_observable"
+    }
   ]
 }

@@ -2,11 +2,19 @@
 """Check the partial Gree correspondence against the local v1 contracts."""
 
 import hashlib
+import importlib.util
 import json
 import re
+import unicodedata
 from copy import deepcopy
 from fractions import Fraction
 from pathlib import Path
+
+_GRAPH_SPEC = importlib.util.spec_from_file_location(
+    "mapping_gate_graph_rules", Path(__file__).resolve().parent / "mapping_gate_graph_rules.py"
+)
+graph_rules = importlib.util.module_from_spec(_GRAPH_SPEC)
+_GRAPH_SPEC.loader.exec_module(graph_rules)
 
 API = Path(__file__).resolve().parents[1] / "api/v1"
 MAPPING = API / "mappings/gree-vrf-can-thermal-v1.json"
@@ -20,8 +28,182 @@ CONVERSIONS = {
 }
 
 
+NATIVE_SECTION = "native_contract:protocols/gree/vrf-canbus.md#what-one-interface-establishes"
+UNSTATED = "native_owner_token_stability:unknown_until_the_native_owner_states_it"
+NO_SCHEME = "identification_scheme:none_listed_for_family"
+ZONE = "resource.zone"
+GENERATOR = "resource.heat_generator"
+# Section 6.3: an address, coordinate, display text or ordered position is never an anchor.
+NEVER_IDENTITY = [
+    "interface_instance",
+    "unit_coordinate",
+    "slot_position",
+    "display_label",
+    "opaque_partition",
+    "device_class",
+]
+IDENTITY = {
+    "allocator": "gateway",
+    "native_observation_is_allocation": False,
+    "resolution": "operator_configuration_names_the_slot",
+    "kinds": {
+        ZONE: {"associations": ["humidity_sensor_zone", "wired_remote_humidity_zone", "zones"]},
+        GENERATOR: {"associations": ["module_anchor"]},
+    },
+    "never_identity": NEVER_IDENTITY,
+    "native_questions": [
+        {"question": "one_system_per_bus", "grade": "Unknown"},
+        {"question": "outdoor_module_belongs_to_system", "grade": "Unknown"},
+        {"question": "indoor_unit_relation_to_system_and_refrigerant_circuit", "grade": "Unknown"},
+        {"question": "stable_unit_token_and_canonical_form", "grade": "Unknown"},
+        {"question": "unit_supplying_system_aggregates", "grade": "Hypothesis"},
+    ],
+    "system_membership": "unknown",
+    "circuit_membership": "unknown",
+    "stable_unit_token": "unknown",
+}
+
+
+def _resource(kind, anchor_class, subject):
+    return {
+        "kind": kind,
+        "anchor_class": anchor_class,
+        "anchor_basis": "operator_slot",
+        "anchor_source": "operator_label",
+        "identification_scheme": "none_listed",
+        "parent_kind": None,
+        "evidence": [
+            NATIVE_SECTION,
+            UNSTATED,
+            NO_SCHEME,
+            f"catalog_subject:{subject}",
+            "operator_configuration:slot_declared_by_the_installer",
+        ],
+    }
+
+
+def _selector(name, *evidence):
+    return {
+        "selector": name,
+        "classification": "provenance",
+        "evidence": [*evidence, "graph:6.3:selector_is_provenance_until_native_owner_states_otherwise"],
+    }
+
+
+GRAPH = {
+    "resources": [
+        _resource(ZONE, "function", "thermal.dimension.zone"),
+        _resource(GENERATOR, "equipment", "thermal.dimension.heat_generator"),
+    ],
+    "relations": [],
+    "relayed": [],
+    "joins": [],
+    "aggregates": [],
+    "selectors": [
+        _selector("interface_instance", NATIVE_SECTION, "graph:6.3:an_interface_name_is_never_an_anchor"),
+        _selector("unit_coordinate", NATIVE_SECTION, "native_contract:unit7_is_a_coordinate_never_an_identity_anchor"),
+        _selector("device_class", NATIVE_SECTION, "native_contract:class_admits_the_point_and_names_no_unit"),
+        _selector("receive_generation", NATIVE_SECTION, "graph:6.3:generation_never_rewrites_a_resource"),
+    ],
+}
+DEFAULT_REASON = "native_owner_has_not_stated_the_relation_observable"
+REASONS = {
+    "thermal.relation.air_supply": "indoor_unit_to_zone_not_established_natively",
+    "thermal.relation.circuit_zone": "circuit_membership_not_established_by_one_interface",
+    "thermal.relation.refrigerant_circuit_member": "outdoor_module_to_refrigerant_circuit_not_established",
+    "thermal.relation.system_member": "system_membership_not_established_by_one_interface",
+}
+
+
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def relation_dispositions(catalog):
+    """Every catalog relation that can name a published kind stays unknown, not absent."""
+    published = {resource["kind"] for resource in GRAPH["resources"]}
+    rows = []
+    for element in catalog["elements"]:
+        if element["element_kind"] != "relation" or element["disposition"] != "member":
+            continue
+        name = element["ref"]["id"]
+        attributes = element["attributes"]
+        kinds = sorted(published & {*attributes["from_kinds"], *attributes["to_kinds"]})
+        if kinds:
+            rows.append({
+                "definition": name,
+                "published_kinds": kinds,
+                "outcome": "unknown_not_absent",
+                "reason": REASONS.get(name, DEFAULT_REASON),
+            })
+    return sorted(rows, key=lambda row: row["definition"])
+
+
+def validate_graph(mapping, catalog):
+    """Require the graph member and check it against section 15 and the catalog."""
+    if "graph" not in mapping:
+        raise ValueError("graph: member is required")
+    failures = graph_rules.check(mapping, catalog)
+    if failures:
+        raise ValueError("graph: " + "; ".join(f"{error} {path}" for error, path in failures))
+    graph = mapping["graph"]
+    kinds = {resource["kind"] for resource in graph["resources"]}
+    homes = {
+        association: kind
+        for kind, entry in IDENTITY["kinds"].items()
+        for association in entry["associations"]
+    }
+    for row in mapping["rows"]:
+        resource = row["target"]["resource"]
+        if resource not in kinds:
+            raise ValueError(f"{resource}: target resource is not published by the graph")
+        if homes.get(row["association"]) != resource:
+            raise ValueError(f"{row['association']}: association does not resolve to {resource}")
+    if any(entry["classification"] != "provenance" for entry in graph["selectors"]):
+        raise ValueError("graph: a selector is identity evidence only when its native owner says so")
+    if graph != GRAPH:
+        raise ValueError("graph: differs from the published zone and heat-generator hand-off")
+    if mapping.get("identity") != IDENTITY:
+        raise ValueError("identity: differs from the published identity basis and resolution")
+    if mapping.get("relation_dispositions") != relation_dispositions(catalog):
+        raise ValueError("relation_dispositions: every catalog relation naming a published kind stays unknown")
+
+
+def resolve_resource(mapping, association, declaration):
+    """Return the anchor an installer declaration names for an association, else None.
+
+    The gateway allocates the ResourceID from this anchor. A native observation
+    (interface, unit coordinate, slot position, display label) is retained as
+    evidence and never enters the key. A declared parent would state a system or
+    circuit membership this gate does not publish, so it supplies no resource.
+    """
+    homes = {
+        name: kind
+        for kind, entry in mapping["identity"]["kinds"].items()
+        for name in entry["associations"]
+    }
+    kind = homes.get(association)
+    slot = declaration.get("operator_slot")
+    if (
+        kind is None
+        or declaration.get("kind") != kind
+        or declaration.get("parent") is not None
+        or not isinstance(slot, str)
+        or not 0 < len(slot.encode("utf-8")) <= 128
+        or unicodedata.normalize("NFC", slot) != slot
+        or any(unicodedata.category(char) == "Cc" for char in slot)
+    ):
+        return None
+    return {
+        "kind": kind,
+        "anchor_basis": "operator_slot",
+        "anchor_source": "operator_label",
+        "parent": None,
+        "slot": slot,
+        "key": (kind, None, slot),
+        "system_membership": "unknown",
+        "native_evidence": deepcopy(declaration.get("native") or {}),
+    }
 
 
 def validate_target(row, field, units, key):
@@ -92,6 +274,7 @@ def validate_mapping(mapping, thermal, catalog):
         validate_target(row, field, CONVERSIONS.get(row["conversion"]), key)
     if len(points) != 5:
         raise ValueError("expected five distinct managed points")
+    validate_graph(mapping, catalog)
     return fields
 
 
@@ -172,7 +355,7 @@ def project(row, record, scope, placement, field):
 def main():
     mapping = load(MAPPING)
     validate_mapping(mapping, load(THERMAL)["catalog"], load(CATALOG))
-    print("Gree VRF thermal correspondence: 5 managed point targets checked")
+    print("Gree VRF thermal correspondence: 5 managed point targets and the resource graph checked")
 
 
 if __name__ == "__main__":
