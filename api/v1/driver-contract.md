@@ -599,6 +599,100 @@ other. A reader never builds the catalog by joining independent `Snapshot` or
 - Unknown: the SemReg version that first carries the method. This page
   names no version until a released one exists.
 
+### 2.3 Scoped application recovery before host startup
+
+This additive embedding contract is pending implementation in SemReg. The
+embedding application owns restoration of its committed state. It supplies
+the optional field on `host.Config`, and `host.Open` forwards it through
+`runtime.HostOptions` to `runtime.OpenHost`.
+
+```go
+RestoreBeforeStart func(context.Context) ([]life.Ref, error) `json:"-"`
+```
+
+The field is process-local and has no serialized form. The host keeps its
+existing store, lifecycle decisions, and protocol-neutral inputs. A nil hook
+preserves the existing startup behavior.
+
+#### Ordering and error scope
+
+With a hook supplied, lifecycle startup runs the existing host recovery and
+installation steps first, then invokes the hook once before admission or any
+lifecycle executor call. With committed host material, registry restoration
+precedes installation even when registry restoration reports a scoped error.
+With an empty host store, the empty restoration precedes installation, which
+runs only if the empty restoration succeeds. Both recovery paths invoke the
+application hook, including when host recovery reports a failure that the
+lifecycle service can handle. A startup that fails before entering recovery
+does not call the hook. The hook receives the startup context. Its work must
+honor cancellation, and a canceled startup during recovery returns the
+cancellation cause without admitting or starting instances. Factories, later
+transitions, and reads never rerun the hook.
+
+On success the host ignores the returned references and retains any native
+failure. On error the host resolves each `life.Ref` against the active plan
+using both its `Driver` kind and its `Instance` key. Repeated matches name
+one instance. An empty list or a list containing any reference outside the
+active plan leaves the full affected scope uncertain. The host withholds the
+entire active plan in that case, including peers whose references were not
+returned. If the plan is empty, the host still surfaces the error.
+
+The host retains the native causes and their existing affected scopes,
+including the host recovery material's instance IDs for an unscoped native
+error, or the whole plan when neither a native scope nor material IDs are
+available. When native and application recovery both fail, the host supplies
+one `life.RestoreError` with the union of the affected instance IDs and keeps
+all underlying causes in its error chain. The lifecycle service reads the
+scope from the first matching `RestoreError`, so joining separate scoped
+wrappers without forming that union can leave an affected instance admitted.
+
+#### Lifecycle outcome and verification
+
+An otherwise eligible instance affected by the restore failure reports
+`FAILED` with `DEPENDENCY_UNAVAILABLE`, even if its committed desired value
+is `STOPPED`. Existing disabled and internal-failure observations keep their
+precedence. Subject to the earlier decision checks, START and RESTART for an
+affected instance are refused at row 7 with `FAILED_PRECONDITION`. No affected
+endpoint opens, and withholding and refusal leave the durable desired value
+and revision intact. Healthy peers eligible to run still reconcile and start.
+The caller can inspect the `Start` error chain for `life.SemanticError` with
+operation `restore` and the affected instance ID, and can inspect the scoped
+`life.RestoreError` and underlying causes. An unrelated fatal startup error
+continues to prevent admission and is reported through the existing fatal
+startup path.
+
+These are conformance cases for the SemReg implementation and its embedding
+caller. Use a synthetic executor to observe native start and check the
+committed desired values and revisions before and after the refusals.
+
+| Recovery case | Required outcome |
+| --- | --- |
+| Successful hook with empty or populated host recovery | The ordered trace shows host recovery, applicable installation, one hook call, then the first native start. Subsequent reads and transitions leave the hook count at one. |
+| Native failure and successful hook | The native cause and scope remain visible. Returned references from the successful hook do not withhold peers. |
+| Application failure for an enabled instance with committed `STOPPED` | The instance is `FAILED` with `DEPENDENCY_UNAVAILABLE`. START and RESTART with current revisions refuse at row 7. Its endpoint never opens and `STOPPED` and its revision are preserved. An eligible peer starts. |
+| Native and application failures for different instances | Both causes are discoverable and both instances are withheld, including one with committed `RUNNING`. The withheld instances' desired values and revisions remain intact and an unrelated eligible peer starts. |
+| References that differ only by driver kind or only by instance key | Each error with a valid scope withholds only the exact references in the plan. A peer sharing either coordinate remains eligible. |
+| Failed hook with empty, wholly unknown, or mixed known and unknown references | The full active plan is withheld and the cause is visible. No native start occurs. An empty plan still surfaces the cause. |
+| Canceled recovery, unrelated fatal startup error, or nil hook | The hook receives the startup context and cancellation during recovery prevents startup. A fatal error before recovery returns without invoking the hook. With nil, startup follows the existing recovery and installation path. |
+| Serialized host configuration | The callback is omitted and cannot be supplied by configuration data. |
+
+The baseline is the source tree produced by the merge of
+[SemReg pull request #325](https://github.com/Project-Helianthus/helianthus-semreg/pull/325).
+The following paths and line ranges refer to that merge result.
+
+| Source path and lines | Existing behavior |
+| --- | --- |
+| `semreg/runtime/host_open.go`, 93–113 | `hostRecovery.Restore` and `hostRecovery.RestoreEmpty` order registry recovery and installation. |
+| `semreg/runtime/life/service.go`, 449–516 | `(*Service).start` scopes restoration failures and withholds affected instances before it starts eligible reconcilers. |
+| `semreg/runtime/life/service.go`, 852–866 | `(*Service).planner` refuses admission at row 7 for a recovery-blocked instance. |
+| `semreg/runtime/life/recovery.go`, 44–57 | `RestoreError` carries the affected instance IDs and exposes the underlying cause through `Unwrap`. |
+| `semreg/host/host.go`, 166–208 | `run` uses `ownerScoped` to distinguish owner-scoped startup errors from fatal errors. |
+
+The cases above specify the pending application hook and its composition with
+this baseline. The first SemReg release with the hook is unknown. ZS228 uses
+the contract to address the startup failure in
+[Gateway #1888](https://github.com/Project-Helianthus/helianthus-gateway/issues/1888#issuecomment-7737947673).
+
 ## 3. Qualification
 
 - `qualified` means the native owner declares the mapping from the protocol
