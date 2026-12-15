@@ -306,6 +306,10 @@ class GreeResourceGraphTest(unittest.TestCase):
                 self.assertFalse(link.startswith(("blob/main", "tree/main", "raw/main")))
         self.assertIn(native + "pull/75", page)
 
+    def test_mapping_page_has_no_source_line_anchors(self):
+        page = MAPPING.with_suffix(".md").read_text(encoding="utf-8")
+        self.assertNotRegex(page, r"#L[0-9]+")
+
     def test_a_repeated_member_is_rejected_when_the_record_is_read(self):
         # Catches a loader where the last of two equal names silently replaces the first.
         text = MAPPING.read_text(encoding="utf-8")

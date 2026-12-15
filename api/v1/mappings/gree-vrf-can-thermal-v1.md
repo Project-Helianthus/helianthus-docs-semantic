@@ -233,7 +233,7 @@ paths from the repository root.
   [helianthus-gateway#1535](https://github.com/Project-Helianthus/helianthus-gateway/issues/1535)
   and [helianthus-gateway#1536](https://github.com/Project-Helianthus/helianthus-gateway/issues/1536).
 - Configured air supply in the managed driver. See
-  [`retainGree` class admission](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_gree_instance.go#L141-L179),
-  [`greeRecords` and `greeAirSupply`](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_gree_instance.go#L708-L808),
+  [`retainGree` class admission](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_gree_instance.go),
+  [`greeRecords` and `greeAirSupply`](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_gree_instance.go),
   [`GreeUnits.Validate` and `relationBasis`](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_gree.go)
-  and the [two-unit identity test](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_identity_test.go#L128-L146).
+  and the [two-unit identity test](https://github.com/Project-Helianthus/helianthus-canbusreg/blob/main/driver/can_factory_identity_test.go).
