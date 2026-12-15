@@ -1,9 +1,12 @@
 """Offline examples and rejection cases for the documented Gree correspondence."""
 
 import hashlib
+import json
+import tempfile
 import unittest
 from copy import deepcopy
 from fractions import Fraction
+from pathlib import Path
 
 from validate_gree_vrf_can_thermal_mapping import (
     CATALOG,
@@ -290,6 +293,26 @@ class GreeResourceGraphTest(unittest.TestCase):
             },
         )
 
+    def test_a_repeated_member_is_rejected_when_the_record_is_read(self):
+        # Catches a loader where the last of two equal names silently replaces the first.
+        text = MAPPING.read_text(encoding="utf-8")
+        repeated = text.replace('"relations": [],', '"relations": [{"x": 1}], "relations": [],', 1)
+        repeated_graph = text.replace('"graph": {', '"graph": {"resources": [], ', 1)
+        for name, body in (("relations", repeated), ("graph", repeated_graph)):
+            with self.subTest(member=name):
+                self.assertNotEqual(body, text)
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / "mapping.json"
+                    path.write_text(body, encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+                        load(path)
+
+    def test_a_number_never_stands_for_a_boolean_in_the_identity(self):
+        # Catches a comparison where 0 equals false.
+        mapping = self.mutated("identity.native_observation_is_allocation", 0)
+        self.assertEqual(mapping["identity"]["native_observation_is_allocation"], False)
+        self.rejected(mapping, "identity: differs")
+
     def test_absent_graph_is_required_even_though_the_shared_checker_only_reports_it(self):
         mapping = deepcopy(self.mapping)
         del mapping["graph"]
@@ -500,6 +523,10 @@ class GreeResolutionTest(unittest.TestCase):
         self.assertIsNone(self.declare("module_anchor"))
         self.assertIsNone(self.declare("unknown_association"))
         self.assertIsNone(self.declare(kind="resource.thermal_system"))
+
+    def test_a_slot_that_cannot_be_encoded_supplies_no_resource(self):
+        # Catches a lone surrogate raising instead of returning no resource.
+        self.assertIsNone(self.declare(operator_slot=json.loads('"\\ud800"')))
 
     def test_a_declared_parent_supplies_no_resource(self):
         # Catches a resolver that accepts a system or circuit parent this gate does not publish.

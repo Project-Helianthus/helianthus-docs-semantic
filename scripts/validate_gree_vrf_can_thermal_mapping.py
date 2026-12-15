@@ -116,7 +116,13 @@ REASONS = {
 
 
 def load(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    """Read a JSON file, rejecting a repeated member as the shared checker does."""
+    return graph_rules.load_json(path)
+
+
+def same(left, right):
+    """Equal in value and type, so 0 never stands for false."""
+    return json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
 
 
 def relation_dispositions(catalog):
@@ -161,12 +167,20 @@ def validate_graph(mapping, catalog):
             raise ValueError(f"{row['association']}: association does not resolve to {resource}")
     if any(entry["classification"] != "provenance" for entry in graph["selectors"]):
         raise ValueError("graph: a selector is identity evidence only when its native owner says so")
-    if graph != GRAPH:
+    if not same(graph, GRAPH):
         raise ValueError("graph: differs from the published zone and heat-generator hand-off")
-    if mapping.get("identity") != IDENTITY:
+    if not same(mapping.get("identity"), IDENTITY):
         raise ValueError("identity: differs from the published identity basis and resolution")
-    if mapping.get("relation_dispositions") != relation_dispositions(catalog):
+    if not same(mapping.get("relation_dispositions"), relation_dispositions(catalog)):
         raise ValueError("relation_dispositions: every catalog relation naming a published kind stays unknown")
+
+
+def _encodable(text):
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
 
 
 def resolve_resource(mapping, association, declaration):
@@ -189,6 +203,7 @@ def resolve_resource(mapping, association, declaration):
         or declaration.get("kind") != kind
         or declaration.get("parent") is not None
         or not isinstance(slot, str)
+        or not _encodable(slot)
         or not 0 < len(slot.encode("utf-8")) <= 128
         or unicodedata.normalize("NFC", slot) != slot
         or any(unicodedata.category(char) == "Cc" for char in slot)
