@@ -728,10 +728,10 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
         self.catalog = load(CATALOG)
         self.fields = validate_mapping(self.mapping, self.thermal, self.catalog)
         self.equipment = {
-            "anchor": "unit-a", "interface_instance": "example", "unit": "8", "class": "indoor", "priority": 0,
+            "anchor": "unit-a", "interface_instance": "example", "unit": "08", "class": "indoor", "priority": 0,
         }
 
-    def inputs(self, signal=FAULT_SET, family="data", unit="8", generation="2", **body):
+    def inputs(self, signal=FAULT_SET, family="data", unit="08", generation="2", **body):
         scope = {"interface_instance": "example", "family": family, "unit": unit, "receive_generation": generation}
         record = {
             "interface_instance": "example",
@@ -832,11 +832,11 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
         record, scope = self.inputs()
         different = {
             "interface": {"interface_instance": "other"},
-            "family": {"member": "point.addressed_data.8.1e.0000.bit"},
-            "unit": {"member": "point.data.9.1e.0000.bit"},
-            "type": {"member": "point.data.8.1d.0000.bit"},
-            "coordinate": {"member": "point.data.8.1e.0001.bit"},
-            "kind": {"member": "point.data.8.1e.0000.byte"},
+            "family": {"member": "point.addressed_data.08.1e.0000.bit"},
+            "unit": {"member": "point.data.09.1e.0000.bit"},
+            "type": {"member": "point.data.08.1d.0000.bit"},
+            "coordinate": {"member": "point.data.08.1e.0001.bit"},
+            "kind": {"member": "point.data.08.1e.0000.byte"},
             "generation": {"receive_generation": "1"},
         }
         for component, change in different.items():
@@ -909,25 +909,25 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIsNone(project_terminal_unit_fault(self.mapping, record, scope, equipment))
         # A unit coordinate or interface alone never stands for the anchor.
-        native = {"class": "indoor", "priority": 0, "unit": "8", "interface_instance": "example"}
+        native = {"class": "indoor", "priority": 0, "unit": "08", "interface_instance": "example"}
         self.assertIsNone(project_terminal_unit_fault(self.mapping, record, scope, native))
 
     def test_the_equipment_must_be_the_unit_that_reported(self):
         # Catches an observation from one unit reaching another unit's anchor.
-        record, scope = self.inputs(unit="8")
-        other = {**self.equipment, "anchor": "unit-b", "unit": "9"}
+        record, scope = self.inputs(unit="08")
+        other = {**self.equipment, "anchor": "unit-b", "unit": "09"}
         self.assertIsNone(self.project(record, scope, other))
-        other_record, other_scope = self.inputs(unit="9")
+        other_record, other_scope = self.inputs(unit="09")
         self.assertIsNone(self.project(other_record, other_scope))
         self.assertEqual(self.project(other_record, other_scope, other)["subject"], ("resource.terminal_unit", None, "unit-b"))
-        for unit in (None, "", 8, "08"):
+        for unit in (None, "", 8, "8", "0x08"):
             with self.subTest(unit=unit):
                 self.assertIsNone(self.project(record, scope, {**self.equipment, "unit": unit}))
         self.assertIsNone(self.project(record, scope, {k: v for k, v in self.equipment.items() if k != "unit"}))
 
     def test_the_equipment_must_be_on_the_interface_that_reported(self):
         # Catches interface A's observation reaching interface B's unit with the same coordinate.
-        record, scope = self.inputs(unit="8")
+        record, scope = self.inputs(unit="08")
         other = {**self.equipment, "anchor": "unit-b", "interface_instance": "other"}
         self.assertIsNone(self.project(record, scope, other))
         for interface in (None, "", 1):
@@ -936,7 +936,7 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
         self.assertIsNone(
             self.project(record, scope, {k: v for k, v in self.equipment.items() if k != "interface_instance"})
         )
-        other_record, other_scope = self.inputs(unit="8")
+        other_record, other_scope = self.inputs(unit="08")
         other_record["interface_instance"] = other_scope["interface_instance"] = "other"
         self.assertEqual(self.project(other_record, other_scope, other)["subject"], ("resource.terminal_unit", None, "unit-b"))
 
@@ -989,12 +989,22 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
         record["member"] = "point.data..1e.0000.bit"
         self.assertIsNone(self.project(record, scope, {**self.equipment, "unit": ""}))
 
-    def test_a_unit_coordinate_that_is_not_one_member_segment_supplies_no_value(self):
-        # Catches "8.9" on both sides matching a member whose segments are ambiguous.
-        for unit in ("8.9", "8 ", " ", "8\t9"):
-            with self.subTest(unit=unit):
-                record, scope = self.inputs(unit=unit)
-                self.assertIsNone(self.project(record, scope, {**self.equipment, "unit": unit}))
+    def test_the_unit_coordinate_is_two_lowercase_hex_digits_in_the_seven_bit_range(self):
+        # Catches a unit grammar broader than [0-7][0-9a-f], or one that normalises a malformed
+        # string, when the record, scope and equipment all repeat the same string.
+        for family in ("data", "addressed_data"):
+            for unit in ("00", "08", "09", "1f", "7f"):
+                with self.subTest(family=family, unit=unit):
+                    record, scope = self.inputs(family=family, unit=unit)
+                    result = self.project(record, scope, {**self.equipment, "unit": unit})
+                    self.assertEqual(result["value"], "thermal.status.terminal_unit_fault.present")
+            for unit in (
+                "80", "ff", "7F", "0A", "1F", "8", "0", "008", "0x08", "+8", "-1", "not-an-address",
+                "8.9", "08 ", " 08", "0 8", "08\n", "", " ", "\t", "０８", "٠٨", "unit-a", "g0",
+            ):
+                with self.subTest(family=family, unit=unit):
+                    record, scope = self.inputs(family=family, unit=unit)
+                    self.assertIsNone(self.project(record, scope, {**self.equipment, "unit": unit}))
 
     def test_a_blank_receipt_timestamp_supplies_no_value(self):
         record, scope = self.inputs()
@@ -1060,9 +1070,9 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
         # Catches a subject built from the unit coordinate, the interface or the class.
         record, scope = self.inputs()
         base = self.project(record, scope)
-        other_unit_record, other_unit_scope = self.inputs(unit="9")
+        other_unit_record, other_unit_scope = self.inputs(unit="09")
         self.assertEqual(
-            self.project(other_unit_record, other_unit_scope, {**self.equipment, "unit": "9"})["subject"],
+            self.project(other_unit_record, other_unit_scope, {**self.equipment, "unit": "09"})["subject"],
             base["subject"],
         )
         other = self.project(record, scope, {**self.equipment, "anchor": "unit-b"})
@@ -1075,10 +1085,10 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
     def test_other_error_flags_do_not_supply_this_value(self):
         # Each system fault flag carries its own coordinate; none is read as the indoor fault.
         for name, member in (
-            ("system_fault_with_shutdown", "point.data.8.1e.0051.bit"),
-            ("system_fault_without_shutdown", "point.data.8.1e.0052.bit"),
-            ("system_fault_unrecoverable", "point.data.8.1d.0073.bit"),
-            ("system_fault_recoverable", "point.data.8.1d.0074.bit"),
+            ("system_fault_with_shutdown", "point.data.08.1e.0051.bit"),
+            ("system_fault_without_shutdown", "point.data.08.1e.0052.bit"),
+            ("system_fault_unrecoverable", "point.data.08.1d.0073.bit"),
+            ("system_fault_recoverable", "point.data.08.1d.0074.bit"),
         ):
             with self.subTest(name=name):
                 record, scope = self.inputs()

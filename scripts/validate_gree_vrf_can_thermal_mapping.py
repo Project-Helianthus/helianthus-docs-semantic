@@ -36,8 +36,9 @@ GENERATOR = "resource.heat_generator"
 TERMINAL = "resource.terminal_unit"
 AIR_SUPPLY = "thermal.relation.air_supply"
 ZONE_EVIDENCE = "evidence.configuration.gree_zone"
-# A unit coordinate is one member segment: a dot or a blank would make the member ambiguous.
-UNIT_COORDINATE = re.compile(r"[^.\s]+")
+# A unit coordinate is the seven-bit native address as two lowercase hex digits. It is
+# matched literally and never normalised, so a malformed string identifies no unit.
+UNIT_COORDINATE = re.compile(r"[0-7][0-9a-f]")
 GREE_SLOT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:@-]*")
 # Section 6.3: an address, coordinate, display text or ordered position is never an anchor.
 NEVER_IDENTITY = [

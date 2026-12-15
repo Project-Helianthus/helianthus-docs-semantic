@@ -221,6 +221,12 @@ states. Evaluate it with an exact observation and four conditions:
   another unit's coordinate, or from the same coordinate on another interface
   instance, never reaches this anchor. The unit coordinate and the interface
   name never stand for the anchor.
+- The `<unit>` segment of the member is the seven-bit native address as two
+  lowercase hexadecimal digits, `00` through `7f`, without a prefix. Match it
+  literally. A malformed string, such as an unpadded `8`, an uppercase digit,
+  `80` or a name that is not an address, supplies no value even when the
+  record, the scope and the equipment repeat it. It is never normalised or
+  converted into a configured anchor.
 - The point has complete, good evidence with its decoded value, its enumeration
   label and its receipt. The retained container byte carries the bit. A bit
   that is clear in a byte whose other bits are set reads `clear`.
