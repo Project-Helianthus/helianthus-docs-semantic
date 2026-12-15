@@ -1841,11 +1841,25 @@ def _parse_marked(
             if end > start and (end == len(payload) or payload[end].isspace()):
                 item["raw"] = patternlib.canonical(value)
                 payload = payload[:raw.start()] + payload[end:]
+            elif line_feed_only and malformed is not None and payload[start:start + 1] in ("{", "[", '"'):
+                # A structured raw value that does not parse, repeats a member name
+                # or runs into trailing text is a broken record. It never falls
+                # through to a token reading of the same bytes.
+                malformed.append(prefix.strip())
+                continue
+        repeated = False
         for part in payload.split():
             if "=" not in part:
                 continue
             key, value = part.split("=", 1)
+            if line_feed_only and key in item:
+                # A routed record names each key once, whether the earlier value
+                # was the extracted JSON raw or a plain token.
+                repeated = True
             item[key] = value
+        if repeated and malformed is not None:
+            malformed.append(prefix.strip())
+            continue
         if item.get("field", "") in canonical_fields:
             for key in ("expected", "observed"):
                 if key in item:

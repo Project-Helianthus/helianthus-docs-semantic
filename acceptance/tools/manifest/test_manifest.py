@@ -1753,6 +1753,150 @@ func TestProjection(t *testing.T) {
             self.assert_fail(failed, "input-mismatch case=local-blue row=projection assertion=row-output")
             self.assertNotIn("compare: ok", failed.stdout)
 
+    def test_cross_repository_input_record_names_each_key_once(self) -> None:
+        row = "cross-input-keys"
+        result, _given, fields, checkout = self._routed_probe(row)
+
+        def run(line: str) -> subprocess.CompletedProcess[str]:
+            body = result + f"fmt.Println(`MANIFEST_INPUT {line}`)\n" + fields
+            return self.repo.compare_routed(row, None, ("modbusreg", checkout(body)))
+
+        # Controls: the pinned key, with spaces inside the JSON, a plain extra token and a
+        # structured value that only looks like a second key, are one record each.
+        for line in (
+            'raw={"selector":"blue"}',
+            'raw={"selector": "blue"}',
+            'raw={ "selector" : "blue" } extra=1',
+            'extra=1 raw={"selector":"blue"}',
+        ):
+            with self.subTest(positive=line):
+                done = run(line)
+                self.assert_ok(done)
+                self.assertNotIn("malformed-record", done.stdout)
+        # Nested keys and key-like text in strings are part of the parsed JSON, not a second token:
+        # the value differs from the pin, but the record is well formed.
+        for line in (
+            'raw={"selector":"blue","inner":{"selector":"red"}}',
+            'raw={"selector":"blue raw={\\"selector\\":\\"red\\"} note=1 note=2"}',
+        ):
+            with self.subTest(literal=line):
+                failed = run(line)
+                self.assert_fail(failed, "input-mismatch case=local-blue row=projection assertion=row-output")
+                self.assertNotIn("malformed-record", failed.stdout)
+        # A repeated key is malformed, whichever token comes first, and never passes.
+        for line in (
+            'raw={"selector":"red"} raw={"selector":"blue"}',
+            'raw={"selector":"blue"} raw={"selector":"red"}',
+            'raw=red raw={"selector":"blue"}',
+            'raw={"selector":"blue"} raw=red',
+            'raw={"selector":"blue"} extra=1 extra=2',
+            'raw={"selector":"blue"}  raw={"selector":"blue"}',
+            'raw={"selector":"blue"} raw= ',
+            'raw=red raw=blue',
+        ):
+            with self.subTest(repeated=line):
+                failed = run(line)
+                self.assert_fail(
+                    failed,
+                    "malformed-record case=local-blue row=projection assertion=row-output",
+                    "marker=MANIFEST_INPUT count=1",
+                )
+                self.assertNotIn("result=pass", failed.stdout)
+                self.assertNotIn("compare: ok", failed.stdout)
+        # A structured raw value that does not parse never falls back to a token reading.
+        for line in (
+            'raw={"selector":"blue"',
+            'raw={"selector":"blue"}x',
+            'raw={"selector":"blue","selector":"blue"}',
+            'raw={"selector":"blue"} raw={"selector":',
+            'raw=["blue"',
+        ):
+            with self.subTest(invalid=line):
+                failed = run(line)
+                self.assert_fail(
+                    failed,
+                    "malformed-record case=local-blue row=projection assertion=row-output",
+                    "marker=MANIFEST_INPUT count=1",
+                )
+                self.assertNotIn("compare: ok", failed.stdout)
+
+    def test_assigned_checkout_is_the_only_one_for_the_specification_and_routed_cases_of_an_owner(self) -> None:
+        # modbusreg has a specification case and a routed case; the donor has its own. The directory given
+        # to --destination holds a decoy of the same test, so the owner's result shows where it ran.
+        row = "owner-one-checkout"
+        bound = self.repo.bound("refusal", "refused-read", "TestEcho")
+        bound["destination"]["repository"] = "modbusreg"
+        owner_specification = self.repo.expectation(
+            "refusal", "specification", [bound], {},
+            [self.repo.ref("specification", "vec/direct-specification.json")],
+        )
+        donor_specification = self.repo.expectation(
+            "refusal-donor", "specification",
+            [self.repo.bound("refusal-donor", "refused-read-donor", "TestEcho")], {},
+            [self.repo.ref("specification", "vec/direct-specification.json")],
+        )
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        self.assert_ok(self.repo.generate(self.repo.base(
+            row, expectations=[donor_specification, owner_specification, cross],
+        )))
+        witness = (
+            "package dest\n\n"
+            'import ("encoding/json"; "fmt"; "testing")\n\n'
+            "func TestProjection(t *testing.T) {\n"
+            '    fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n'
+            '    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+            '    for _, field := range []map[string]any{\n'
+            '        {"field": "note", "expected": "prior blue row", "observed": "prior blue row"},\n'
+            '        {"field": "value", "expected": 2, "observed": 2},\n'
+            '    } {\n'
+            '        data, err := json.Marshal(field)\n'
+            '        if err != nil { t.Fatal(err) }\n'
+            '        fmt.Printf("MANIFEST_FIELD %s\\n", data)\n'
+            '    }\n'
+            '}\n'
+        )
+
+        def owner() -> Path:
+            path = self.repo.private_dest()
+            plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+            plant(path, "projection_test.go", witness)
+            return path
+
+        # Control: a healthy owner checkout and a healthy donor-side directory pass.
+        donor_side = self.repo.private_dest()
+        assigned = owner()
+        self.assert_ok(self.repo.compare_routed(row, donor_side, ("modbusreg", assigned)))
+        # The assigned witness passes while the decoy in --destination would fail the owner's
+        # specification: the owner's case is judged only where it is assigned.
+        plant(donor_side, "fail-assertion", "refused-read")
+        done = self.repo.compare_routed(row, donor_side, ("modbusreg", assigned))
+        self.assert_ok(done)
+        self.assertNotIn("result=fail", done.stdout)
+        self.assertNotIn("not-executed", done.stdout)
+        # Inverse: the assigned witness fails while the decoy in --destination would pass.
+        donor_side = self.repo.private_dest()
+        assigned = owner()
+        plant(assigned, "fail-assertion", "refused-read")
+        failed = self.repo.compare_routed(row, donor_side, ("modbusreg", assigned))
+        self.assert_fail(failed, "case=refusal ")
+        self.assertNotIn("compare: ok", failed.stdout)
+        self.assertNotIn("case=refusal-donor row=refusal-donor assertion=refused-read-donor test=TestEcho result=fail", failed.stdout)
+        # The donor-side case keeps judging --destination: failing there fails only the donor case.
+        donor_side = self.repo.private_dest()
+        assigned = owner()
+        plant(donor_side, "fail-assertion", "refused-read-donor")
+        failed = self.repo.compare_routed(row, donor_side, ("modbusreg", assigned))
+        self.assert_fail(failed, "case=refusal-donor ")
+        # Without an assignment the owner has no checkout, and --destination is not a stand-in for it.
+        self.assert_fail(self.repo.compare_routed(row, self.repo.private_dest()), "checkout: modbusreg")
+
     def test_cross_repository_bare_marker_is_a_malformed_record(self) -> None:
         row = "cross-bare-marker"
         result, given, fields, checkout = self._routed_probe(row)
