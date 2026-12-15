@@ -1572,11 +1572,16 @@ def _direct_case_problems(manifest: dict[str, Any]) -> list[str]:
                 continue
             required.remove(key)
             repository = entry.get("repository")
-            donor_side = _repository_identity(repository) == _repository_identity(
-                manifest["donor"]["repository"]
-            )
+            # Retained and local-move keep the literal donor key, as before.
+            # Only a cross-repository case is routed by repository identity.
+            if _is_cross_repository(expectation):
+                wrong_side = _repository_identity(repository) == _repository_identity(
+                    manifest["donor"]["repository"]
+                )
+            else:
+                wrong_side = prior_case and repository != manifest["donor"]["repository"]
             if (
-                (prior_case and donor_side == _is_cross_repository(expectation))
+                wrong_side
                 or (_is_cross_repository(expectation) and not _contained_path(entry.get("path")))
                 or (prior_case and _expanding_selector(entry.get("path")))
                 or not _text_present(repository) or entry.get("path") not in sealed.get(repository, set())
@@ -2151,8 +2156,15 @@ def _checkout_routes(
     })
     errors.extend(f"invalid-repository: {repository}" for repository in invalid)
     assignments = [item for item in assignments if item[0] not in invalid]
+    # A directory is checked as supplied: resolving first would collapse a
+    # trailing ``..`` of a missing directory onto its existing parent.
+    absent_checkouts: set[str] = set()
     for repository, path in assignments:
-        assigned.setdefault(_repository_identity(repository), set()).add(path.resolve())
+        identity = _repository_identity(repository)
+        if not path.is_dir() and (identity == donor_identity or identity in needed):
+            absent_checkouts.add(identity)
+            continue
+        assigned.setdefault(identity, set()).add(path.resolve())
     routes: dict[str, Path] = {}
     for repository, paths in sorted(assigned.items()):
         if len(paths) > 1 or (
@@ -2163,8 +2175,11 @@ def _checkout_routes(
             errors.append(f"unused-checkout: {repository}")
         else:
             routes[repository] = next(iter(paths))
-    for repository in sorted(needed - set(routes) - set(assigned)):
+    for repository in sorted(needed - set(routes) - set(assigned) - absent_checkouts):
         errors.append(f"checkout: {repository}")
+    for repository in sorted(absent_checkouts):
+        errors.append(f"checkout: {repository}")
+        routes.pop(repository, None)
     for repository, path in sorted(routes.items()):
         if not path.is_dir():
             errors.append(f"checkout: {repository}")

@@ -1647,6 +1647,110 @@ func TestProjection(t *testing.T) {
         self.assertTrue((self.repo.root / "acceptance" / "manifests" / f"{row}.synthetic.repo.lst").is_file())
         self.assert_ok(self.repo.check(row))
 
+    def test_cross_repository_checkout_is_checked_as_supplied_before_paths_collapse(self) -> None:
+        test_path = "dest/projection_test.go"
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": test_path, "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        row = "cross-supplied-directory"
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
+        modbus = self.repo.private_dest()
+        marker = modbus / "witness-ran"
+        plant(modbus, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+        plant(modbus, "projection_test.go", (
+            'package dest\n\nimport ("fmt"; "os"; "testing")\n\n'
+            'func TestProjection(t *testing.T) {\n'
+            f'    os.WriteFile({json.dumps(str(marker))}, nil, 0o644)\n'
+            '    note, value := Moved("blue")\n'
+            '    fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n'
+            '    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+            '    fmt.Printf("MANIFEST_FIELD {\\"field\\":\\"note\\",\\"expected\\":\\"prior blue row\\",\\"observed\\":%q}\\n", note)\n'
+            '    fmt.Printf("MANIFEST_FIELD {\\"field\\":\\"value\\",\\"expected\\":2,\\"observed\\":%d}\\n", value)\n'
+            '}\n'
+        ))
+        # An ordinary real path with a parent component, and a link to a real directory, still work.
+        through = modbus / "dest" / ".."
+        link = self.repo.root.parent / "modbus-link"
+        link.symlink_to(modbus, target_is_directory=True)
+        for spelling in (through, link):
+            with self.subTest(real=str(spelling.name)):
+                self.assert_ok(self.repo.compare_routed(row, None, ("modbusreg", spelling)))
+                self.assertTrue(marker.exists())
+                marker.unlink()
+
+        # A missing directory followed by ``..`` is not a directory as supplied.
+        missing = modbus / "missing-directory" / ".."
+        self.assertFalse(missing.is_dir())
+        for assignments in (
+            (("modbusreg", missing),),
+            (("modbusreg", modbus), ("modbusreg", missing)),
+            (("modbusreg", missing), ("modbusreg", modbus)),
+        ):
+            with self.subTest(assignments=len(assignments)):
+                failed = self.repo.compare_routed(row, None, *assignments)
+                self.assert_fail(failed, "checkout: modbusreg")
+                self.assertNotIn("route case=", failed.stdout)
+                self.assertNotIn("Traceback", failed.stderr)
+                self.assertFalse(marker.exists())
+
+    def test_retained_destination_keeps_the_literal_donor_key_and_only_routing_uses_identity(self) -> None:
+        test_path = "dest/projection_test.go"
+
+        def prior(case: str, repository: str, kind: str = "retained") -> dict:
+            return {
+                "case": case, "kind": kind,
+                "rows": [{
+                    "row": "projection", "assertion": "row-output",
+                    "destination": {"repository": repository, "path": test_path, "test": "TestProjection"},
+                }],
+                "references": [self.repo.ref("donor-output", f"vec/{case}.json")],
+            }
+
+        # The public name of the donor is not the literal donor key of a retained case.
+        for name, expectations in (
+            ("literal-single", [prior("local-red", "helianthus-gateway")]),
+            ("literal-pair", [prior("local-red", "gateway"), prior("local-blue", "helianthus-gateway")]),
+            ("literal-mixed", [
+                prior("local-red", "gateway"), prior("local-blue", "helianthus-gateway"),
+            ]),
+        ):
+            with self.subTest(manifest=name):
+                if name == "literal-mixed":
+                    expectations = [*expectations, {**prior("local-green", "modbusreg"), "kind": "cross-repository"}]
+                    expectations[-1]["references"] = [self.repo.ref("donor-output", "vec/local-blue.json")]
+                self.assert_fail(
+                    self.repo.generate(self.repo.base(name, expectations=expectations)),
+                    "invalid-destination case=",
+                )
+                self.assert_absent(name)
+
+        # A manifest edited to the public name is refused by check and compare before any witness runs.
+        row = "literal-edited"
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[prior("local-red", "gateway")])))
+        checkout = self.repo.private_dest()
+        marker = checkout / "witness-ran"
+        plant(checkout, "projection_test.go", (
+            'package dest\n\nimport ("os"; "testing")\n\n'
+            f'func TestProjection(t *testing.T) {{ os.WriteFile({json.dumps(str(marker))}, nil, 0o644) }}\n'
+        ))
+        changed = self.repo.manifest(row)
+        changed["destinations"][0]["repository"] = "helianthus-gateway"
+        for item in changed["paths"]:
+            if item["repository"] == "gateway":
+                item["repository"] = "helianthus-gateway"
+        edited = self.repo.manifest_path(row).with_name("literal-edited-public.json")
+        edited.write_text(json.dumps(changed), encoding="utf-8")
+        compared = self.repo.compare_routed(row, checkout, manifest=edited)
+        self.assert_fail(compared, "invalid-destination case=local-red row=projection assertion=row-output")
+        self.assertFalse(marker.exists())
+        self.assertNotIn("Traceback", compared.stderr)
+        self.assertEqual(list(self.repo.root.glob("acceptance/receipts/*literal-edited*")), [])
+
     def test_cross_repository_package_selector_never_expands_to_another_package(self) -> None:
         row = "selector"
         test_path = "dest/one/projection_test.go"

@@ -264,7 +264,8 @@ python3 acceptance/tools/manifest/main.py compare --manifest acceptance/manifest
   --repository-checkout <second-repository>=<second-checkout>
 ```
 
-`--destination` may be left out when the manifest holds no other case, transferred assertion or whole-test comparison.
+`--destination` may be left out when the manifest holds no other case, transferred assertion, whole-test comparison or donor-side symbol destination. A manifest that has any of these needs `--destination` even when its runnable case is cross-repository, and `compare` stops with `checkout: <donor-repository>` without it. Each checkout directory is checked as it is written: a path such as `missing-directory/..` is not a directory, so it is `checkout: <repository>` even though it would resolve to an existing parent, while a real path with `..` or a link to an existing directory is accepted.
+For `retained` and `local-move` the destination repository must equal the donor key literally; only the routing and donor exclusion of a `cross-repository` case use the repository identity.
 
 ### Repository key format
 
