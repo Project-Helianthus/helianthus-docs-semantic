@@ -503,15 +503,18 @@ reaches, so a reader that resynchronizes from a fresh catalog resumes with the
 existing event read and does not meet the same gap again. A catalog never
 carries the cursor that the gap invalidated, even when that cursor belongs to
 the newest event emitted. A reader that finds a cursor unreachable on a fresh
-catalog's own cursor first calls `WatchLifecycleCatalog` again. If that
-catalog's signal paired with the earlier sample has closed, or the new catalog
-shows a different revision or `EventCursor`, a later publication, possibly a
-second gap, landed between the sample and the event read. That is a valid
-sample that has been overtaken, and the reader resynchronizes again from the
-new catalog. Only when the new catalog shows the same revision and
-`EventCursor` as the sample, so that nothing was published since, does the
-reader treat the unreachable cursor as a defect of the view, and it does not
-loop on it.
+catalog's own cursor first calls `WatchLifecycleCatalog` again. The reader
+decides only by comparing the new catalog with the earlier sample, and never
+by whether the earlier sample's signal has closed, since a closed signal can be
+a spurious wake. If the new catalog shows a different revision or
+`EventCursor`, a later publication, possibly a second gap, landed between the
+sample and the event read. That is a valid sample that has been overtaken, and
+the reader resynchronizes again from the new catalog. Only when the new
+catalog shows the same revision and `EventCursor` as the sample, so that
+nothing was published since, does the reader treat the unreachable cursor as a
+defect of the view, and it does not loop on it, even when the earlier signal
+has closed. A nil signal on that second call means that watching has ended, and
+the reader stops as for any other nil signal and does not report a defect.
 
 #### Read path
 

@@ -58,6 +58,7 @@ RULES = [
      and "A reader never counts wakes" in b),
     ("single-use signal",
      lambda b: "Each signal is single-use" in b
+     and "never reuses a closed channel" in b
      and "never sends a value on it" in b),
     ("no missed change",
      lambda b: "no publication falls between them" in b
@@ -89,7 +90,10 @@ RULES = [
      and "the reader resynchronizes again from the new catalog" in b
      and "Only when the new catalog shows the same revision and `EventCursor` "
      "as the sample" in b
-     and "treat the unreachable cursor as a defect of the view" in b),
+     and "treat the unreachable cursor as a defect of the view" in b
+     and "never by whether the earlier sample's signal has closed" in b
+     and "even when the earlier signal has closed" in b
+     and "A nil signal on that second call means that watching has ended" in b),
     ("deferred other-revision publication closes signal",
      lambda b: "closes the signal when it finally publishes a view other than "
      "the one the sample shows" in b),
@@ -177,6 +181,17 @@ class LifecycleCatalogWatchContract(unittest.TestCase):
             "overtaken sample is resynchronized not a defect": (
                 "the reader resynchronizes again from the new catalog",
                 "the reader treats the view as defective"),
+            "overtaken sample is resynchronized not a defect (closed signal)": (
+                "never by whether the earlier sample's signal has closed",
+                "by whether the earlier sample's signal has closed"),
+            "overtaken sample is resynchronized not a defect (same sample)": (
+                "even when the earlier signal has closed",
+                "unless the earlier signal has closed"),
+            "overtaken sample is resynchronized not a defect (nil signal)": (
+                "A nil signal on that second call means that watching has ended",
+                "A nil signal on that second call means a defect"),
+            "single-use signal": ("The host never reuses a closed channel",
+                                  "The host may reuse a closed channel"),
             "deferred other-revision publication closes signal": (
                 "closes the signal when it finally publishes a view other than "
                 "the one the sample shows",
@@ -189,7 +204,7 @@ class LifecycleCatalogWatchContract(unittest.TestCase):
             with self.subTest(rule=name):
                 self.assertIn(old, normalize(self.body))
                 mutated = normalize(self.body).replace(old, new)
-                self.assertIn(name, failures(mutated))
+                self.assertIn(name.split(" (")[0], failures(mutated))
 
     def test_negative_missing_section_is_rejected(self):
         self.assertTrue(failures(""))
