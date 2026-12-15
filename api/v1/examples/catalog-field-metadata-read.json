@@ -1,0 +1,174 @@
+{
+  "digest": "sha256:0b4f01fa058d39345e16031aa5fa6423522a99703fd649e2bb6ffaaff8c4dca0",
+  "field_metadata": [
+    {
+      "definition": {
+        "pack": {
+          "id": "helianthus.pack.pv",
+          "version": "1.0.0"
+        },
+        "id": "pv.accuracy.ratio_maximum",
+        "version": "1.0.0"
+      },
+      "value_kind": "quantity",
+      "unit": {
+        "state": "declared",
+        "ref": {
+          "pack": {
+            "id": "helianthus.pack.pv",
+            "version": "1.0.0"
+          },
+          "id": "unit.ratio",
+          "version": "1.0.0"
+        }
+      },
+      "minimum": {
+        "state": "unbounded"
+      },
+      "maximum": {
+        "state": "unbounded"
+      },
+      "symbols": {
+        "state": "not_applicable"
+      }
+    },
+    {
+      "definition": {
+        "pack": {
+          "id": "helianthus.pack.pv",
+          "version": "1.0.0"
+        },
+        "id": "pv.energy.generated",
+        "version": "1.0.0"
+      },
+      "value_kind": "quantity",
+      "unit": {
+        "state": "declared",
+        "ref": {
+          "pack": {
+            "id": "helianthus.pack.pv",
+            "version": "1.0.0"
+          },
+          "id": "unit.joule",
+          "version": "1.0.0"
+        }
+      },
+      "minimum": {
+        "state": "declared",
+        "value": {
+          "coefficient": "0",
+          "exponent10": 0
+        }
+      },
+      "maximum": {
+        "state": "declared",
+        "value": {
+          "coefficient": "36",
+          "exponent10": 17
+        }
+      },
+      "symbols": {
+        "state": "not_applicable"
+      }
+    },
+    {
+      "definition": {
+        "pack": {
+          "id": "helianthus.pack.pv",
+          "version": "1.0.0"
+        },
+        "id": "pv.limit.active_power",
+        "version": "1.0.0"
+      },
+      "value_kind": "quantity",
+      "unit": {
+        "state": "declared",
+        "ref": {
+          "pack": {
+            "id": "helianthus.pack.pv",
+            "version": "1.0.0"
+          },
+          "id": "unit.watt",
+          "version": "1.0.0"
+        }
+      },
+      "minimum": {
+        "state": "declared",
+        "value": {
+          "coefficient": "0",
+          "exponent10": 0
+        }
+      },
+      "maximum": {
+        "state": "declared",
+        "value": {
+          "coefficient": "1",
+          "exponent10": 7
+        }
+      },
+      "symbols": {
+        "state": "not_applicable"
+      }
+    },
+    {
+      "definition": {
+        "pack": {
+          "id": "helianthus.pack.pv",
+          "version": "1.0.0"
+        },
+        "id": "pv.status.operating",
+        "version": "1.0.0"
+      },
+      "value_kind": "symbol",
+      "unit": {
+        "state": "not_applicable"
+      },
+      "minimum": {
+        "state": "not_applicable"
+      },
+      "maximum": {
+        "state": "not_applicable"
+      },
+      "symbols": {
+        "state": "declared",
+        "values": [
+          {
+            "namespace": "pv.status.operating",
+            "token": "generating"
+          },
+          {
+            "namespace": "pv.status.operating",
+            "token": "idle"
+          },
+          {
+            "namespace": "pv.status.operating",
+            "token": "standby"
+          }
+        ]
+      }
+    },
+    {
+      "definition": {
+        "pack": {
+          "id": "helianthus.pack.storage",
+          "version": "1.1.0"
+        },
+        "id": "storage.setpoint.active",
+        "version": "1.1.0"
+      },
+      "value_kind": "boolean",
+      "unit": {
+        "state": "not_applicable"
+      },
+      "minimum": {
+        "state": "not_applicable"
+      },
+      "maximum": {
+        "state": "not_applicable"
+      },
+      "symbols": {
+        "state": "not_applicable"
+      }
+    }
+  ]
+}
