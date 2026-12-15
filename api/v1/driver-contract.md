@@ -437,6 +437,140 @@ critical path. Ordering and retention are the existing process-local ones.
 Decisions are historical evidence for their original starts and give no
 authority over a successor lifetime.
 
+### 2.2 Coherent lifecycle catalog reads and publication notifications
+
+This process-local host read is a contract pending implementation in SemReg.
+No released SemReg type or method provides it yet. It adds one method to
+`host.Site` next to `Snapshot` and `Watch`:
+
+```go
+func (s *Site) WatchLifecycleCatalog() (life.Catalog, <-chan struct{})
+```
+
+The method takes no reference, context or option, and returns no error. It
+passes the lifecycle service's cached view and a signal for its next
+publication through unchanged. It is additive: instance decisions, `SetDesired`,
+`Snapshot`, `Watch`, external tools and lifecycle events keep their meaning,
+and no existing signature changes. The current service already holds the
+coherent view and serves it to `List` and to the per-instance reads; the
+published owner sources are evidence of that current service and not of the new
+method:
+[`helianthus-semreg:semreg/runtime/life/service.go`](https://github.com/Project-Helianthus/helianthus-semreg/blob/master/semreg/runtime/life/service.go)
+and
+[`helianthus-semreg:semreg/host/host.go`](https://github.com/Project-Helianthus/helianthus-semreg/blob/master/semreg/host/host.go).
+
+#### Catalog value
+
+The returned `life.Catalog` is one view and carries three things:
+
+| Field | Meaning |
+| --- | --- |
+| `Revision` | The one catalog revision of this view. Every entry carries the same value. |
+| `Drivers` | Every served instance, each by its full `InstanceID` exactly as configured, ordered bytewise by that identity. No display name, prefix or shortened form stands in for it. |
+| `EventCursor` | The cursor of the newest lifecycle event emitted at or before this view. |
+
+The value is detached: the caller owns the entry slice and the host keeps no
+alias to it, so a later publication or a caller's edit changes neither.
+Entries are the existing `life.DriverStatus` values. Their fields, including
+each instance's `DesiredRevision`, keep the meaning they have for `Snapshot`.
+
+The catalog revision orders views. It is not a desired-state precondition. The
+`precondition` operand of `SetDesired` is the target instance's own desired
+revision, and a caller takes it from that instance's entry, never from the
+catalog revision. The catalog revision can advance for an observed transition
+that leaves every desired revision unchanged. A view whose revision is equal to
+an earlier one has the same content. Nothing in the catalog read grants,
+reserves or checks admission for a later request.
+
+The catalog is also not the embedding application's own publication. An
+application that combines it with other state, for example its own identities
+or availability, owns that combined publication and its consistency. The host
+read makes no claim that the catalog and any application state were sampled
+together, and it adds no field for the application's data.
+
+`EventCursor` lets a reader continue from this view with the existing event
+read: events after that cursor are the ones this view does not yet show. The
+read adds no event of its own. When the retained event window no longer
+reaches a reader's cursor, the existing resynchronization rule applies and the
+reader continues from the cursor of a fresh catalog.
+
+#### Read path
+
+The read serves the cached view that the lifecycle service publishes. It makes
+no store write, no store read, no wait for a reconciler, a decision, an
+executor or a recovery adapter, and it starts no work. It does not create a
+view when none has been published and does not repair or refresh one. It
+reports what the service has published at the moment of the read.
+
+#### Pairing with the change signal
+
+The returned channel closes on the next publication of the view after the one
+the catalog shows. The two results are one sample: the catalog and the signal
+are taken so that no publication falls between them. A publication that
+completes before the sample is in the catalog and does not close the signal.
+A publication after the sample closes the signal. There is no instant at which
+a change is missed between sampling the view and subscribing to the signal.
+
+- A new view is visible to `WatchLifecycleCatalog` before any signal for it
+  fires. A reader woken by the signal and rereading finds a view at least as
+  new as the one that woke it.
+- Publications may coalesce. One closed signal can stand for several
+  publications, and the reread shows the latest. A reader never counts wakes
+  or derives intermediate views from them. A wake can also be spurious: the
+  reread can show content equal to the sampled view, and the reader compares
+  instead of assuming a change.
+- Each signal is single-use. After it closes, a reader calls
+  `WatchLifecycleCatalog` again for the next catalog and the next signal.
+  The host never reuses a closed channel, and never sends a value on it.
+
+The existing event wake is not enough for this. Today it fires only when a
+publication appends an event or marks a gap, and the initial view and a view
+re-exposed after a failed or deferred publication can be published with no
+event. The new signal must close for every publication of a changed or first
+view, whether or not the publication carried an event. The contract does not
+require a wake for an unchanged re-exposure at the same revision. Where the
+implementation does wake, the reader treats it as a spurious wake.
+
+| Situation | Contract |
+| --- | --- |
+| Empty view | A view with no entries is valid and has an empty `Drivers`. Zero entries is not evidence that no instance is configured. The signal still closes when the view first gains entries. |
+| Initial publication | The first view the service publishes closes the signal paired with an earlier empty read, though it carries no event. A reader that sampled before startup completed sees it. |
+| Deferred publication | A view whose publication failed and is retried later closes the signal when it finally publishes, even when the retried publication appends no event. Before then the read keeps showing the last published view. |
+| Read-only view or unavailable control state | The host serves the view the service published. A read-only or unavailable store yields the service's own withheld view, with entries it already carries, and the read adds no entry, status or failure to it. The reader does not infer a desired state, or a recovery, from the read. |
+| Shutdown of the watch | When the host stops, a waiting reader is released so that it does not wait forever. That release is a wake and not a publication. The next call returns a nil signal. |
+| No fabrication | The read adds no event, no failure, no status, no refusal reason and no revision. It reports no error for a stopped host; a nil signal is the only end-of-watch indication. |
+
+A nil signal means that watching has ended, and the reader must not wait on it.
+The catalog returned with it is the last published view, detached as usual. The
+reread, and not the wake, tells a reader that watching has ended: a reader
+released at shutdown calls again, finds the nil signal and stops. It does not
+treat the end of watching as a change, a failure or a reason for any lifecycle
+request, and the host fabricates no event, status or failure for it.
+
+#### Per-reference Watch stays distinct
+
+`Watch(ref)` keeps its behavior. It reports one instance and closes when that
+instance's state next changes. A catalog publication that changes only other
+instances, or only the catalog revision, does not close it. The catalog
+signal closes for any publication of a changed view. A caller that needs a
+single instance reads the catalog or `Watch(ref)`, and one does not replace the
+other. A reader never builds the catalog by joining independent `Snapshot` or
+`Watch` results, since those reads can come from different views.
+
+#### Status
+
+- Pending implementation: the method, the nil signal, the wake for a
+  publication without an event, and the detached copy. A claim that they are
+  delivered needs the SemReg implementation and its tests. No test is cited
+  here for them.
+- Unknown: whether a revision-zero empty view is distinguishable by value from
+  a configured set of zero instances. A reader uses the signal and the first
+  non-empty view, and does not decide this from the value.
+- Unknown: the bound on how long a failed publication stays deferred. The
+  contract fixes only that a retry that publishes closes the signal.
+- Unknown: the SemReg version that first carries the method. This page
+  names no version until a released one exists.
+
 ## 3. Qualification
 
 - `qualified` means the native owner declares the mapping from the protocol
