@@ -1669,6 +1669,92 @@ func TestProjection(t *testing.T) {
             "ambiguous-checkout: modbusreg",
         )
 
+    def test_ordinary_owner_of_a_run_is_the_repository_its_destination_names(self) -> None:
+        # A whole-test comparison and a transferred assertion name their destination repository,
+        # so with a routed witness in that repository they follow the same rule as an ordinary case.
+        package = "closure/mixed"
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        passing = 'package dest\nimport "testing"\nfunc %s(t *testing.T) {}\n'
+        witness = (
+            'package dest\n\nimport ("encoding/json"; "fmt"; "testing")\n\n'
+            "func TestProjection(t *testing.T) {\n"
+            '    fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n'
+            '    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+            '    for _, field := range []map[string]any{\n'
+            '        {"field": "note", "expected": "prior blue row", "observed": "prior blue row"},\n'
+            '        {"field": "value", "expected": 2, "observed": 2},\n'
+            '    } {\n'
+            '        data, err := json.Marshal(field)\n'
+            '        if err != nil { t.Fatal(err) }\n'
+            '        fmt.Printf("MANIFEST_FIELD %s\\n", data)\n'
+            '    }\n'
+            '}\n'
+        )
+        retained = {
+            "name": "TestHostComposition", "file": f"{package}/host_test.go",
+            "repository": "modbusreg", "path": "dest/retained_test.go", "test": "TestRetained",
+        }
+        forms = {
+            "test": self.repo.base("owner-test", symbol_moves=[
+                self.repo.symbol(package, f"{package}/moved.go", "Moved", "engine/moved.go"),
+            ], new_files=[{"repository": "modbusreg", "path": retained["path"]}],
+                test_comparisons=[retained], expectations=[cross]),
+            "assertion": self.repo.base(
+                "owner-assertion",
+                moves=[self.repo.move("closure/split/moved.go", "engine/split.go")],
+                assertions=[{
+                    "function": FN, "name": name, "destination_repository": "modbusreg",
+                    "destination_path": "dest/echo_test.go", "test": "TestEcho",
+                } for name in ("transaction-event", "observed-symbol")], expectations=[cross],
+            ),
+        }
+        for form, spec in forms.items():
+            row = spec["row"]
+            with self.subTest(form=form):
+                self.assert_ok(self.repo.generate(spec))
+                ordinary = [item for item in self.repo.manifest(row)["destinations"] if item["kind"] == form]
+                self.assertEqual({item["repository"] for item in ordinary}, {"modbusreg"})
+
+                def checkout() -> Path:
+                    path = self.repo.private_dest()
+                    plant(path, "retained_test.go", passing % "TestRetained")
+                    plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+                    plant(path, "projection_test.go", witness)
+                    return path
+
+                modbus, other = checkout(), checkout()
+                # Positive control: one directory for the one owner, and the donor needs none.
+                self.assert_ok(self.repo.compare_routed(row, modbus, ("modbusreg", modbus)))
+                self.assert_ok(self.repo.compare_routed(row, modbus, ("modbusreg", self._link(modbus))))
+                # Two directories for that one owner are ambiguous, and nothing runs.
+                failed = self.repo.compare_routed(row, modbus, ("modbusreg", other))
+                self.assert_fail(failed, "ambiguous-checkout: modbusreg")
+                self.assertNotIn("outcome assertion=", failed.stdout)
+                self.assertNotIn("result=pass", failed.stdout)
+                # The ordinary run still needs a real --destination, named by its owner.
+                self.assert_fail(
+                    self.repo.compare_routed(row, None, ("modbusreg", modbus)), "checkout: modbusreg",
+                )
+                self.assert_fail(
+                    self.repo.compare_routed(row, modbus), "checkout: modbusreg",
+                )
+                # A missing ordinary test file in the owner's directory still fails.
+                empty = self.repo.private_dest()
+                plant(empty, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+                plant(empty, "projection_test.go", witness)
+                for entry in ordinary:
+                    (empty / entry["path"]).unlink(missing_ok=True)
+                failed = self.repo.compare_routed(row, empty, ("modbusreg", empty))
+                self.assert_fail(failed)
+                self.assertNotIn("compare: ok", failed.stdout)
+
     def test_cross_repository_witness_keeps_a_field_whose_value_holds_a_unicode_line_break(self) -> None:
         row = "cross-nel"
         cross = {
@@ -1745,6 +1831,18 @@ func TestProjection(t *testing.T) {
             "donor-repository: missing",
         )
         self.assert_absent(row)
+        # An absent, array-valued or numeric donor is the same diagnostic, not a traceback.
+        for label, donor in (("absent", None), ("array", ["gateway"]), ("number", 3)):
+            with self.subTest(generate_donor=label):
+                spec = self.repo.base(row, expectations=[cross])
+                if donor is None:
+                    del spec["donor_repository"]
+                else:
+                    spec["donor_repository"] = donor
+                failed = self.repo.generate(spec)
+                self.assert_fail(failed, "donor-repository: missing")
+                self.assertNotIn("Traceback", failed.stderr)
+                self.assert_absent(row)
         self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
         manifest = self.repo.manifest(row)
         modbus = self.repo.private_dest()
@@ -1983,10 +2081,12 @@ func TestProjection(t *testing.T) {
             f'func TestProjection(t *testing.T) {{ os.WriteFile({json.dumps(str(marker))}, nil, 0o644) }}\n'
         ))
         assignment = ("modbusreg", modbus)
-        # A missing donor-side checkout is reported before any routed witness runs.
+        # A missing --destination is reported, naming the repository of the ordinary case that
+        # needs it, before any routed witness runs.
         absent = self.repo.root.parent / "absent-donor-checkout"
         failed = self.repo.compare_routed(row, absent, assignment)
-        self.assert_fail(failed, "checkout: gateway")
+        self.assert_fail(failed, "checkout: ebusgo")
+        self.assertNotIn("checkout: gateway", failed.stdout)
         self.assertNotIn("route case=", failed.stdout)
         self.assertNotIn("Traceback", failed.stderr)
         self.assertFalse(marker.exists())

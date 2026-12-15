@@ -264,7 +264,7 @@ python3 acceptance/tools/manifest/main.py compare --manifest acceptance/manifest
   --repository-checkout <second-repository>=<second-checkout>
 ```
 
-`--destination` may be left out when the manifest holds no other case, transferred assertion, whole-test comparison or donor-side symbol destination. A manifest that has any of these needs `--destination` even when its runnable case is cross-repository, and `compare` stops with `checkout: <donor-repository>` without it. Each checkout directory is checked as it is written: a path such as `missing-directory/..` is not a directory, so it is `checkout: <repository>` even though it would resolve to an existing parent, while a real path with `..` or a link to an existing directory is accepted.
+`--destination` may be left out when the manifest holds no other case, transferred assertion, whole-test comparison or donor-side symbol destination. A manifest that has any of these needs `--destination` even when its runnable case is cross-repository, and `compare` stops with `checkout: <repository>` without it, naming the repository each such destination names (the donor repository for a donor-side symbol destination). A transferred assertion or whole-test comparison belongs to the repository it names, so when that is a routed repository the same directory serves both and the donor needs no checkout of its own. Each checkout directory is checked as it is written: a path such as `missing-directory/..` is not a directory, so it is `checkout: <repository>` even though it would resolve to an existing parent, while a real path with `..` or a link to an existing directory is accepted.
 For `retained` and `local-move` the destination repository must equal the donor key literally; only the routing and donor exclusion of a `cross-repository` case use the repository identity.
 
 ### Repository key format
@@ -278,7 +278,7 @@ These fail the command before any test runs:
 
 | Line | Cause |
 | --- | --- |
-| `checkout: <repository>` | A cross-repository case names a repository with no assignment, or the assigned directory does not exist; or `--destination` is missing for a manifest that has any donor-side destination (named by the donor repository) |
+| `checkout: <repository>` | A cross-repository case names a repository with no assignment, or the assigned directory does not exist; or `--destination` is missing for a manifest that has an ordinary destination (named by the repository that destination names) |
 | `ambiguous-checkout: <repository>` | One repository is assigned two different directories, the donor repository is assigned a directory other than `--destination`, or two different repositories resolve to one directory (symlinks and `..` spellings included) |
 | `unused-checkout: <repository>` | An assignment names a repository that no cross-repository case uses |
 | `ambiguous-destination: <repository>` | `generate`, `check` and `compare` refuse a manifest that has a cross-repository case and uses two spellings of one repository (for example `modbusreg` and `helianthus-modbusreg`) as destination or sealed path keys. The keys stay distinct for receipts, so compare does not merge them into one checkout. A manifest that uses one spelling takes either name in `--repository-checkout` |

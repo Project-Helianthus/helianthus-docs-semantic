@@ -1004,6 +1004,12 @@ def _repositories(spec: dict[str, Any]) -> dict[str, list[str]]:
 
 
 def build_manifest(donor: Path, tool: Path, spec: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
+    expectations_input = spec.get("expectations")
+    if isinstance(expectations_input, list) and any(
+        isinstance(item, dict) and item.get("kind") == "cross-repository" for item in expectations_input
+    ) and (not isinstance(spec.get("donor_repository"), str) or not spec["donor_repository"].strip()):
+        # A routed case cannot be bound without an identified donor.
+        return None, ["donor-repository: missing"]
     if not gitstore.commit_exists(donor, spec["donor_sha"]):
         return None, [f"unavailable: {spec['donor_sha']}:"]
     accounted, errors = _accounting(donor, spec)
@@ -2261,28 +2267,30 @@ def _checkout_routes(
     for repository, path in sorted(routes.items()):
         if not path.is_dir():
             errors.append(f"checkout: {repository}")
-    ordinary = bool(_same_repository_destinations(manifest)) or any(
-        entry.get("kind") in {"test", "assertion"}
-        or (entry.get("kind") == "case" and entry.get("case") not in cross_cases)
-        for entry in manifest["destinations"]
-    )
+    # The ordinary owner of a destination is the repository it actually names.
+    # A destination without a repository belongs to the donor, as before.
+    ordinary_owners: set[Any] = set()
+    if _same_repository_destinations(manifest):
+        ordinary_owners.add(donor_identity)
+    for entry in manifest["destinations"]:
+        if entry.get("kind") in {"test", "assertion"} or (
+            entry.get("kind") == "case" and entry.get("case") not in cross_cases
+        ):
+            ordinary_owners.add(
+                _repository_identity(entry.get("repository"))
+                if _text_present(entry.get("repository")) else donor_identity
+            )
+    ordinary = bool(ordinary_owners)
     if ordinary and (destination is None or not destination.is_dir()):
-        errors.append(f"checkout: {donor}")
+        errors.extend(
+            f"checkout: {donor if owner == donor_identity else owner}"
+            for owner in sorted(ordinary_owners, key=str)
+        )
     # Distinct repositories never share one directory, so one checkout cannot
     # certify two witnesses. Symlinked and equivalent spellings are one directory.
-    # --destination serves the repositories that have ordinary work: the donor
-    # when it has any, and every repository an ordinary case names. A routed
-    # repository with ordinary work is one owner and keeps one directory.
-    ordinary_owners: set[Any] = set()
-    if _same_repository_destinations(manifest) or any(
-        entry.get("kind") in {"test", "assertion"} for entry in manifest["destinations"]
-    ):
-        ordinary_owners.add(donor_identity)
-    ordinary_owners.update(
-        _repository_identity(entry.get("repository")) for entry in manifest["destinations"]
-        if entry.get("kind") == "case" and entry.get("case") not in cross_cases
-        and _text_present(entry.get("repository"))
-    )
+    # --destination serves every repository that has ordinary work, each judged
+    # by the destination it names. A routed repository with ordinary work is
+    # one owner and keeps one directory.
     destination_ready = destination is not None and destination.is_dir()
     shared: set[Any] = set()
     for repository, path in sorted(routes.items()):
