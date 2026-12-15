@@ -1249,6 +1249,36 @@ CASES = {
     "missing_effect": (lambda d: definitions(d).update(effect_rules=[]), "effect rule"),
     "invalid_bounds": (set_bounds, "unordered numeric bounds"),
     "eebus_conformance": (lambda d: d["catalog"]["candidate_mappings"][2].update(qualification="conformant"), "eeBUS mapping"),
+    "gree_blanket_pending": (
+        lambda d: d["catalog"]["candidate_mappings"][1].update(
+            qualification="indoor_and_outdoor_subject_mapping_pending"),
+        "Gree candidate mapping"),
+    "gree_family_promoted": (
+        lambda d: d["catalog"]["candidate_mappings"][1].update(state="qualified"),
+        "Gree candidate mapping"),
+    "gree_system_absence_claimed": (
+        lambda d: d["catalog"]["candidate_mappings"][1].update(
+            qualification=(
+                "configured_indoor_zone_and_outdoor_module_observations_"
+                "system_source_absent_system_and_circuit_membership_unknown"
+            )),
+        "Gree candidate mapping"),
+    "gree_membership_absence_claimed": (
+        lambda d: d["catalog"]["candidate_mappings"][1].update(
+            qualification=(
+                "configured_indoor_zone_and_outdoor_module_observations_"
+                "system_source_unresolved_system_and_circuit_membership_absent"
+            )),
+        "Gree candidate mapping"),
+    "gree_loss_cleared": (
+        lambda d: d["catalog"]["candidate_mappings"][1].update(loss="none"),
+        "Gree candidate mapping"),
+    "gree_wrong_owner": (
+        lambda d: d["catalog"]["candidate_mappings"][1].update(native_owner="helianthus-docs-ebus"),
+        "Gree candidate mapping"),
+    "gree_wrong_id": (
+        lambda d: d["catalog"]["candidate_mappings"][1].update(id="thermal.mapping.gree.other"),
+        "Gree candidate mapping"),
     "non_kernel_kind": (lambda d: definitions(d)["fields"][0].update(kind="decimal"), "non-kernel ValueKind"),
     "missing_owner": (lambda d: definitions(d)["services"][0].pop("ref"), "DefinitionRef owner/version"),
     "arbitrary_extension": (lambda d: append_field(d, "thermal.vendor.extension"), "field catalog"),
