@@ -2147,7 +2147,9 @@ def _run_case(
         ) != [path.name]:
             # One execution must supply the witness and it must be the recorded test.
             return [f"not-executed {identity}"]
-    routed = _is_cross_repository(expectation)
+    # A routed case and any work sent to an assigned checkout read the named
+    # test's own events; only unassigned single-checkout work reads the log.
+    routed = _is_cross_repository(expectation) or assigned
     completed = subprocess.run(
         ["go", "test", *(["-json"] if routed else ["-v"]), "-count=1", "-run", f"^{re.escape(test)}$", target],
         cwd=str(destination),
@@ -2160,21 +2162,24 @@ def _run_case(
         # Only the events of the exact named test supply the witness. Package
         # setup and teardown, subtests and stderr are not part of its output.
         output, events = _named_test_events(completed.stdout, test)
+        named_terminal = _terminal_actions(events)
     else:
         output = completed.stdout + "\n" + completed.stderr
+        named_terminal = []
     passed_marker = f"--- PASS: {test}"
     failed_marker = f"--- FAIL: {test}"
     messages = [
         f"outcome assertion={assertion} test={test} invocation-status={completed.returncode} "
         f"case={case} row={row}"
     ]
-    if prior_case:
+    if routed:
+        # Exactly one pass or fail of the exact test. A skip, a duplicate or a
+        # conflicting pair is no result, and a marker spelled in text is data.
+        ran_to_result = named_terminal in (["pass"], ["fail"])
+    elif prior_case:
         # The recorded test itself must end with exactly one top-level PASS or FAIL record.
         # A subtest, a similarly prefixed name or an indented log cannot stand in for it.
-        terminal = (
-            [action.upper() for action in events if action in ("pass", "fail", "skip")]
-            if routed else _terminal_records(output, test)
-        )
+        terminal = _terminal_records(output, test)
         ran_to_result = terminal == ["PASS"] or terminal == ["FAIL"]
     else:
         ran_to_result = passed_marker in output or failed_marker in output
@@ -2303,6 +2308,13 @@ def _run_case(
             f"field {identity} field=execution_status expected={old_status} observed={completed.returncode}"
         )
         failed |= completed.returncode != old_status
+        if routed and named_terminal == ["fail"] and completed.returncode == 0:
+            # A zero status cannot erase a failing test, whatever status is pinned.
+            messages.append(f"test-failed {identity}")
+            failed = True
+    elif routed and named_terminal == ["fail"]:
+        messages.append(f"test-failed {identity}")
+        failed = True
     elif completed.returncode != 0 and not failed:
         messages.append(f"invocation-failed {identity}")
         failed = True
@@ -2332,6 +2344,11 @@ def _named_test_events(stdout: str, test: str) -> tuple[str, list[str]]:
         elif isinstance(event.get("Action"), str):
             actions.append(event["Action"])
     return "".join(chunks), actions
+
+
+def _terminal_actions(events: Sequence[str]) -> list[str]:
+    """The terminal actions among the actions of one test, in stream order."""
+    return [action for action in events if action in ("pass", "fail", "skip")]
 
 
 def _terminal_records(output: str, test: str) -> list[str]:
@@ -2431,24 +2448,33 @@ def _run_transferred(
         ):
             return [f"not-executed {identity}"], False
     completed = subprocess.run(
-        ["go", "test", "-count=1", "-v", "-run", f"^{test}$", _package_target(entry["path"])],
+        ["go", "test", *(["-json"] if routed else ["-v"]), "-count=1", "-run", f"^{test}$",
+         _package_target(entry["path"])],
         cwd=str(destination),
         capture_output=True,
         text=True,
         env=environment,
         check=False,
     )
-    output = completed.stdout + "\n" + completed.stderr
     passed_marker = f"--- PASS: {test}"
     failed_marker = f"--- FAIL: {test}"
+    if routed:
+        # In an assigned checkout only the events of the exact test count.
+        output, events = _named_test_events(completed.stdout, test)
+        terminal = _terminal_actions(events)
+        ran = terminal in (["pass"], ["fail"])
+        test_failed = terminal == ["fail"]
+    else:
+        output = completed.stdout + "\n" + completed.stderr
+        ran = "no tests to run" not in output and (passed_marker in output or failed_marker in output)
+        test_failed = failed_marker in output
     named = any(
         item.get("assertion") == name
-        for item in _parse_marked(output, "MANIFEST_RESULT ")
+        for item in _parse_marked(output, "MANIFEST_RESULT ", line_feed_only=routed)
     )
-    ran = "no tests to run" not in output and (passed_marker in output or failed_marker in output)
     if not ran or not named:
         return [outcome.format(status=completed.returncode), f"not-executed {identity}"], False
-    if completed.returncode != 0 or failed_marker in output:
+    if completed.returncode != 0 or test_failed:
         return [outcome.format(status=completed.returncode)], True
     return [
         (
@@ -2481,14 +2507,7 @@ def _run_test_comparison(destination: Path, entry: dict[str, Any], move: str) ->
         ["go", "test", "-json", "-count=1", "-run", f"^{re.escape(test)}$", target],
         cwd=destination, capture_output=True, text=True, env=environment, check=False,
     )
-    terminal = []
-    for line in completed.stdout.splitlines():
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if event.get("Test") == test and event.get("Action") in ("pass", "fail", "skip"):
-            terminal.append(event["Action"])
+    terminal = _terminal_actions(_named_test_events(completed.stdout, test)[1])
     result = "pass" if terminal == ["pass"] and completed.returncode == 0 else "fail"
     messages = [f"test-outcome {identity} invocation-status={completed.returncode} result={result}"]
     if terminal not in (["pass"], ["fail"]):
