@@ -1752,7 +1752,7 @@ def _pins(
 # A routed record is framed at the start of the actual message: at column zero as
 # fmt prints it, after TB.Output's four-space indent, or after the four-space indent
 # and the source.go:line: prefix that t.Log adds. Anything later is prose or payload.
-_ROUTED_FRAME = re.compile(r"(?: {4})?(?:(?:[^\s:]+\.go|\?\?\?):\d+: )?")
+_ROUTED_FRAME = re.compile(r"(?: {4}(?:(?:[^\s:]+\.go|\?\?\?):\d+: )?)?")
 
 
 def _parse_marked(

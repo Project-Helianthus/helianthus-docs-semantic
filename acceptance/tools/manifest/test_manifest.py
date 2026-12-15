@@ -1634,6 +1634,7 @@ func TestProjection(t *testing.T) {
             ("plain", genuine_result),
             ("indent", f'fmt.Println("    {result}")\n'),
             ("log prefix", f't.Log("{result}")\n'),
+            ("indented location", f'fmt.Println("    witness_test.go:35: {result}")\n'),
         ):
             with self.subTest(genuine=label):
                 self.assert_ok(self.repo.compare_routed(
@@ -1641,6 +1642,8 @@ func TestProjection(t *testing.T) {
                 ))
         # A diagnostic or continuation that spells a result marker is not the result record.
         for label, head in (
+            ("unindented location", f'fmt.Println("witness_test.go:35: {result}")\n'),
+            ("unindented unknown location", f'fmt.Println("???:35: {result}")\n'),
             ("plain prose", f'fmt.Println("no result produced, expected: {result}")\n'),
             ("logged prose", f't.Log("no result produced, expected: {result}")\n'),
             ("continuation", f't.Log("first line\\n{result}")\n'),
