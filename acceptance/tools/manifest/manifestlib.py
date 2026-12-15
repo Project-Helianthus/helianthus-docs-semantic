@@ -1878,7 +1878,12 @@ def _exact_number(value: Decimal) -> str:
     while len(trimmed) > 1 and trimmed[-1] == 0:
         trimmed.pop()
         exponent += 1
-    return str(Decimal((sign, tuple(trimmed), exponent)))
+    text = str(Decimal((sign, tuple(trimmed), exponent)))
+    # A decimal token stays a decimal token: trimming fractional zeros must not turn
+    # 9007199254740993.0 into the integer token 9007199254740993.
+    if text.lstrip("-").isdigit():
+        text += ".0"
+    return text
 
 
 def _canonical(value: Any) -> str:

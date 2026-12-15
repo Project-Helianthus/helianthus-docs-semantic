@@ -413,6 +413,25 @@ class Repo:
             '  "tenth": 0.1, "fine": 0.100000000000000000000000000001, "huge": 1e400, "whole": 7,\n'
             '  "series": [0.5, {"edge": 1.0000000000000003}]}, "status": 0}\n'
         ))
+        # Literal donor bytes: an integer pin and a decimal pin of one mathematical value beyond binary float.
+        for name, token in (
+            ("int", "9007199254740993"), ("dec", "9007199254740993.0"),
+            ("neg-int", "-9007199254740993"), ("neg-dec", "-9007199254740993.0"),
+        ):
+            self.write(f"vec/local-big-{name}.json", (
+                '{"case": "local-blue", "source_key": {"selector": "blue"},\n'
+                f' "fields": {{"note": "prior blue row", "value": 2, "big": {token}}}, "status": 0}}\n'
+            ))
+        for name, old, new in (
+            ("int-dec", "9007199254740993", "9007199254740993.0"),
+            ("dec-int", "9007199254740993.0", "9007199254740993"),
+            ("neg-int-dec", "-9007199254740993", "-9007199254740993.0"),
+            ("neg-dec-int", "-9007199254740993.0", "-9007199254740993"),
+        ):
+            self.write(f"vec/diff-big-{name}.json", (
+                '{"approval": "approved-transition", "case": "local-blue", "field": "big",\n'
+                f' "new": {new}, "old": {old}, "old_present": true, "source": "synthetic output record"}}\n'
+            ))
         # Literal donor bytes that name one member twice: the first value must not be lost.
         self.write("vec/local-duplicate-field.json", (
             '{"case": "local-blue", "source_key": {"selector": "blue"},\n'
@@ -2099,6 +2118,150 @@ func TestProjection(t *testing.T) {
                     failed = run(text)
                     self.assert_fail(failed, "input-mismatch case=local-blue row=projection assertion=row-output")
                     self.assertNotIn("compare: ok", failed.stdout)
+
+    def test_a_decimal_token_beyond_a_float_never_becomes_an_integer_token(self) -> None:
+        import decimal
+
+        if str(TOOL) not in sys.path:
+            sys.path.insert(0, str(TOOL))
+        import manifestlib
+
+        # The canonical form and the manifest encoder keep the token class, for every spelling.
+        for text, canonical in (
+            ("9007199254740993.0", "9007199254740993.0"),
+            ("9007199254740993.000", "9007199254740993.0"),
+            ("900719925474099.30e1", "9007199254740993.0"),
+            ("90071992547409930e-1", "9007199254740993.0"),
+            ("-9007199254740993.00", "-9007199254740993.0"),
+            ("9007199254740993", "9007199254740993"),
+            ("-9007199254740993", "-9007199254740993"),
+            ("7", "7"),
+            ("7.0", "7.0"),
+        ):
+            for precision in (1, 28):
+                with self.subTest(token=text, precision=precision), decimal.localcontext() as context:
+                    context.prec = precision
+                    value = manifestlib._decode(text)
+                    self.assertEqual(manifestlib._canonical(value), canonical)
+                    self.assertEqual(manifestlib._canonical(manifestlib._decode(manifestlib.dump(value))), canonical)
+        self.assertNotEqual(
+            manifestlib._canonical(manifestlib._decode("9007199254740993")),
+            manifestlib._canonical(manifestlib._decode("9007199254740993.0")),
+        )
+
+        result = 'fmt.Println("MANIFEST_RESULT case=local-blue row=projection assertion=row-output")\n'
+        given = 'fmt.Println(`MANIFEST_INPUT raw={"selector":"blue"}`)\n'
+        note = 'fmt.Println(`MANIFEST_FIELD {"field":"note","expected":"prior blue row","observed":"prior blue row"}`)\n'
+        value = 'fmt.Println(`MANIFEST_FIELD {"field":"value","expected":2,"observed":2}`)\n'
+
+        def witness(pin: str, observed: str) -> str:
+            return (
+                result + given + note + value
+                + f'fmt.Println(`MANIFEST_FIELD {{"field":"big","expected":{pin},"observed":{observed}}}`)\n'
+            )
+
+        for kind in ("retained", "local-move", "cross-repository"):
+            for sign in ("", "-"):
+                row = f"big-{kind}{'-neg' if sign else ''}"
+                number = f"{sign}9007199254740993"
+                expectations = {}
+                for form, pin in (("int", number), ("dec", number + ".0")):
+                    expectation, moves = self._prior_exact_case(kind, f"{row}-{form}", f"vec/local-big-{sign and 'neg-'}{form}.json")
+                    self.assert_ok(self.repo.generate(self.repo.base(
+                        f"{row}-{form}", expectations=[expectation], symbol_moves=moves,
+                    )))
+                    expectations[form] = (f"{row}-{form}", pin)
+
+                def run(form: str, pin: str, observed: str, kind: str = kind) -> subprocess.CompletedProcess[str]:
+                    path = self.repo.private_dest()
+                    plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+                    plant(path, "projection_test.go", (
+                        'package dest\n\nimport ("fmt"; "testing")\n\nvar _ = fmt.Sprint\n\n'
+                        "func TestProjection(t *testing.T) {\n" + witness(pin, observed) + "}\n"
+                    ))
+                    manifest_row = expectations[form][0]
+                    if kind == "cross-repository":
+                        return self.repo.compare_routed(manifest_row, None, ("modbusreg", path))
+                    return self.repo.compare(manifest_row, path)
+
+                decimals = (number + ".0", number + ".000", number + ".0e0")
+                if not sign:
+                    decimals += ("900719925474099.30e1", "90071992547409930e-1")
+                with self.subTest(kind=kind, sign=sign, control="identical"):
+                    self.assert_ok(run("int", number, number))
+                # An identical decimal, however it is spelled, is the same value.
+                for spelling in decimals:
+                    with self.subTest(kind=kind, sign=sign, decimal=spelling):
+                        self.assert_ok(run("dec", spelling, spelling))
+                        self.assert_ok(run("dec", number + ".0", spelling))
+                # An integer pin is not a decimal, and a decimal pin is not an integer.
+                for spelling in decimals:
+                    with self.subTest(kind=kind, sign=sign, integer_pin_decimal_observed=spelling):
+                        failed = run("int", number, spelling)
+                        self.assert_fail(failed, "case=local-blue row=projection result=fail", "field=big")
+                        self.assertNotIn("compare: ok", failed.stdout)
+                with self.subTest(kind=kind, sign=sign, decimal_pin_integer_observed=True):
+                    failed = run("dec", number + ".0", number)
+                    self.assert_fail(failed, "case=local-blue row=projection result=fail", "field=big")
+                    self.assertNotIn("compare: ok", failed.stdout)
+                with self.subTest(kind=kind, sign=sign, neighbour=True):
+                    failed = run("dec", number + ".0", f"{sign}9007199254740992.0")
+                    self.assert_fail(failed, "case=local-blue row=projection result=fail", "field=big")
+
+    def test_receipt_approval_keeps_an_integer_and_a_decimal_token_apart(self) -> None:
+        def generate(row: str, vector: str) -> None:
+            self.assert_ok(self.repo.generate(self.repo.base(
+                row, moves=[self.repo.move("closure/closed/moved.go", "engine/moved.go")],
+                expected_differences=[self.repo.difference(vector)],
+            )))
+
+        def receipt(row: str, old: str, new: str, output: tuple[str, str] = ("same", "same")) -> subprocess.CompletedProcess[str]:
+            body = self.repo.result("ebusgo", "row", self.repo.merged, differences=[
+                {"case": "local-blue", "field": "big", "old_present": True, "old": "@old@", "new": "@new@"},
+            ])
+            body.update(case="local-blue", old_output=output[0], new_output=output[1])
+            # The receipt carries the literal digits; a Python float would already have been rounded.
+            text = json.dumps(body).replace('"@old@"', old).replace('"@new@"', new)
+            path = self.repo.root / "specs" / f"receipt-{row}-{hashlib.sha256(text.encode()).hexdigest()[:12]}.json"
+            path.write_text(text, encoding="utf-8")
+            return self.repo.run(
+                "receipt", "--manifest", str(self.repo.manifest_path(row)), "--input", str(path),
+                "--repository-checkout", f"ebusgo={self.repo.dest}",
+            )
+
+        for sign in ("", "-"):
+            number = f"{sign}9007199254740993"
+            decimal_forms = (number + ".0", number + ".00", number + ".0e0")
+            for name, old, new in (
+                ("int-dec", number, number + ".0"),
+                ("dec-int", number + ".0", number),
+            ):
+                row = f"receipt-big-{sign and 'neg-'}{name}"
+                generate(row, f"vec/diff-big-{sign and 'neg-'}{name}.json")
+                before = self.repo.manifest_path(row).read_bytes()
+                spellings = (
+                    [(old, new)]
+                    + ([(old, d) for d in decimal_forms] if name == "int-dec" else [(d, new) for d in decimal_forms])
+                )
+                for given_old, given_new in spellings:
+                    with self.subTest(approved=name, old=given_old, new=given_new):
+                        self.repo.manifest_path(row).write_bytes(before)
+                        self.assert_ok(receipt(row, given_old, given_new))
+                        self.assertEqual(self.repo.manifest(row)["receipts"][0]["outcome"], "approved-difference")
+                # The approval covers that transition and no other: same token class, reversed, or both integer.
+                for label, given_old, given_new in (
+                    ("same class old", old, old),
+                    ("same class new", new, new),
+                    ("reversed", new, old),
+                    ("integer neighbour", number[:-1] + "2", new if name == "int-dec" else old),
+                    ("decimal neighbour", old if name == "int-dec" else number + ".0", number[:-1] + "2.0"),
+                ):
+                    with self.subTest(refused=label, transition=name):
+                        self.repo.manifest_path(row).write_bytes(before)
+                        failed = receipt(row, given_old, given_new)
+                        self.assertNotEqual(failed.returncode, 0, detail(failed))
+                        self.assertIn("unapproved-difference", failed.stdout)
+                        self.assertEqual(self.repo.manifest_path(row).read_bytes(), before)
 
     def test_prior_output_reference_with_a_repeated_member_name_is_refused(self) -> None:
         for kind in ("retained", "local-move", "cross-repository"):
