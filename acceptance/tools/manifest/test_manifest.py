@@ -1115,8 +1115,12 @@ func TestProjection(t *testing.T) {
         plant(matter, "projection.go", projection)
         plant(matter, Path(test_path).name, witness)
         self.assert_ok(self.repo.compare_routed("cross-two", None, assignment, ("matterreg", matter)))
+        # The wrong checkout is a separate checkout with the other repository's content.
+        wrong = self.repo.private_dest()
+        plant(wrong, "projection.go", modbus_projection)
+        plant(wrong, Path(test_path).name, witness)
         self.assert_fail(
-            self.repo.compare_routed("cross-two", None, assignment, ("matterreg", modbus)),
+            self.repo.compare_routed("cross-two", None, assignment, ("matterreg", wrong)),
             "case=local-red row=projection result=fail",
         )
 
@@ -1226,6 +1230,139 @@ func TestProjection(t *testing.T) {
         )
         self.assert_ok(self.repo.generate(matching))
         self.assert_ok(self.repo.compare_routed("cross-approved-own", gateway, assignment))
+
+    def test_cross_repository_distinct_repositories_never_share_one_checkout(self) -> None:
+        row = "cross-shared"
+        test_path = "dest/projection_test.go"
+
+        def bound(repository: str) -> dict:
+            return {
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": repository, "path": test_path, "test": "TestProjection"},
+            }
+
+        retained = {
+            "case": "local-red", "kind": "retained", "rows": [bound("gateway")],
+            "references": [self.repo.ref("donor-output", "vec/local-red.json")],
+        }
+        cross = {
+            "case": "local-blue", "kind": "cross-repository", "rows": [bound("modbusreg")],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        second = {**cross, "case": "local-red", "rows": [bound("matterreg")],
+                  "references": [self.repo.ref("donor-output", "vec/local-red.json")]}
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[retained, cross])))
+        self.assert_ok(self.repo.generate(self.repo.base("cross-shared-two", expectations=[cross, second])))
+        witness = r'''package dest
+
+import ("encoding/json"; "fmt"; "os"; "testing")
+
+func TestProjection(t *testing.T) {
+    key := "red"
+    var expected any
+    if os.Getenv("MANIFEST_CASE") == "local-blue" {
+        key, expected = "blue", 2
+    }
+    note, value := Moved(key)
+    fmt.Printf("MANIFEST_RESULT case=local-%s row=projection assertion=row-output\n", key)
+    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\n", "selector", key)
+    for _, field := range []map[string]any{
+        {"field": "note", "expected": "prior " + key + " row", "observed": note},
+        {"field": "value", "expected": expected, "observed": value},
+    } {
+        data, err := json.Marshal(field)
+        if err != nil { t.Fatal(err) }
+        fmt.Printf("MANIFEST_FIELD %s\n", data)
+    }
+}
+'''
+        projection = LOCAL_PROJECTION.replace("package local", "package dest")
+
+        def checkout() -> Path:
+            path = self.repo.private_dest()
+            plant(path, "projection.go", projection)
+            plant(path, Path(test_path).name, witness)
+            return path
+
+        gateway, modbus, matter = checkout(), checkout(), checkout()
+        # Positive control: the same test path and name in separate real checkouts.
+        self.assert_ok(self.repo.compare_routed(row, gateway, ("modbusreg", modbus)))
+        # One checkout for the donor and a routed repository is refused before any test runs.
+        for label, args in (
+            ("same directory", (gateway, ("modbusreg", gateway))),
+            ("symlink", (gateway, ("modbusreg", self._link(gateway)))),
+            ("dotted spelling", (gateway, ("modbusreg", gateway / "dest" / ".."))),
+        ):
+            with self.subTest(donor_collision=label):
+                failed = self.repo.compare_routed(row, *args[:1], args[1])
+                self.assert_fail(failed, "ambiguous-checkout: modbusreg")
+                self.assertNotIn("outcome assertion=", failed.stdout)
+                self.assertNotIn("route case=", failed.stdout)
+        # Two routed repositories in one directory are refused, directly or by symlink.
+        for label, other in (("same directory", modbus), ("symlink", self._link(modbus))):
+            with self.subTest(routed_collision=label):
+                failed = self.repo.compare_routed(
+                    "cross-shared-two", None, ("modbusreg", modbus), ("matterreg", other),
+                )
+                self.assert_fail(failed, "ambiguous-checkout: modbusreg", "ambiguous-checkout: matterreg")
+                self.assertNotIn("outcome assertion=", failed.stdout)
+        self.assert_ok(self.repo.compare_routed(
+            "cross-shared-two", None, ("modbusreg", modbus), ("matterreg", matter),
+        ))
+        # Two spellings of one repository assigned to one checkout stay one valid assignment.
+        self.assert_ok(self.repo.compare_routed(
+            row, gateway, ("modbusreg", modbus), ("helianthus-modbusreg", self._link(modbus)),
+        ))
+        # A nonexistent assignment is still reported as a missing checkout.
+        self.assert_fail(
+            self.repo.compare_routed(row, gateway, ("modbusreg", self.repo.root.parent / "absent-checkout")),
+            "checkout: modbusreg",
+        )
+
+    def _link(self, target: Path) -> Path:
+        link = self.repo.root.parent / f"link-{len(list(self.repo.root.parent.glob('link-*')))}"
+        link.symlink_to(target, target_is_directory=True)
+        return link
+
+    def test_cross_repository_pinned_phrase_is_data_and_a_missing_test_is_not_executed(self) -> None:
+        row = "cross-phrase"
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
+        records = (
+            'fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n'
+            'fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+            'fmt.Println(`MANIFEST_FIELD {"field":"note","expected":"prior blue row","observed":"prior blue row"}`)\n'
+            'fmt.Println(`MANIFEST_FIELD {"field":"value","expected":2,"observed":2}`)\n'
+        )
+
+        def checkout(body: str, name: str = "TestProjection") -> Path:
+            path = self.repo.private_dest()
+            plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+            plant(path, "projection_test.go", (
+                'package dest\n\nimport ("fmt"; "testing")\n\nvar _ = fmt.Sprint\n\n'
+                f"func {name}(t *testing.T) {{\n" + body + "}\n"
+            ))
+            return path
+
+        phrase = 'fmt.Println(`MANIFEST_NOTE {"field":"detail","observed":"no tests to run"}`)\n'
+        passed = self.repo.compare_routed(row, None, ("modbusreg", checkout(phrase + records)))
+        self.assert_ok(passed)
+        self.assertIn("case=local-blue row=projection result=pass", passed.stdout)
+        # Controls: the same body under another name, or skipped, was not executed.
+        for label, path in (
+            ("renamed", checkout(phrase + records, "TestOther")),
+            ("skipped", checkout('t.Skip("synthetic")\n' + phrase + records)),
+        ):
+            with self.subTest(control=label):
+                failed = self.repo.compare_routed(row, None, ("modbusreg", path))
+                self.assert_fail(failed, "not-executed case=local-blue row=projection assertion=row-output")
 
     def test_cross_repository_witness_belongs_to_the_recorded_test(self) -> None:
         row = "cross-namesake"

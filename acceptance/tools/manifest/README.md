@@ -279,7 +279,7 @@ These fail the command before any test runs:
 | Line | Cause |
 | --- | --- |
 | `checkout: <repository>` | A cross-repository case names a repository with no assignment, or the assigned directory does not exist; or `--destination` is missing for a manifest that has any donor-side destination (named by the donor repository) |
-| `ambiguous-checkout: <repository>` | One repository is assigned two different directories, or the donor repository is assigned a directory other than `--destination` |
+| `ambiguous-checkout: <repository>` | One repository is assigned two different directories, the donor repository is assigned a directory other than `--destination`, or two different repositories resolve to one directory (symlinks and `..` spellings included) |
 | `unused-checkout: <repository>` | An assignment names a repository that no cross-repository case uses |
 | `ambiguous-destination: <repository>` | `generate`, `check` and `compare` refuse a manifest that has a cross-repository case and uses two spellings of one repository (for example `modbusreg` and `helianthus-modbusreg`) as destination or sealed path keys. The keys stay distinct for receipts, so compare does not merge them into one checkout. A manifest that uses one spelling takes either name in `--repository-checkout` |
 | `invalid-repository: <key>` | A donor, sealed path or destination key is not a plain repository id (see Repository key format); raised by `generate`, `check` and `compare` alike |

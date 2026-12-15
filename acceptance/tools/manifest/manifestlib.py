@@ -1907,7 +1907,9 @@ def _run_case(
         ran_to_result = terminal == ["PASS"] or terminal == ["FAIL"]
     else:
         ran_to_result = passed_marker in output or failed_marker in output
-    if "no tests to run" in output or not ran_to_result:
+    # A routed case reads execution from the named test's own events, so a
+    # pinned field that spells the phrase is data. Other modes read the log.
+    if (not routed and "no tests to run" in output) or not ran_to_result:
         messages[0] += " result=fail"
         messages.append(f"not-executed {identity}")
         return messages
@@ -2251,6 +2253,21 @@ def _checkout_routes(
     )
     if ordinary and (destination is None or not destination.is_dir()):
         errors.append(f"checkout: {donor}")
+    # Distinct repositories never share one directory, so one checkout cannot
+    # certify two witnesses. Symlinked and equivalent spellings are one directory.
+    occupied: list[tuple[Any, Path]] = sorted(routes.items())
+    if ordinary and destination is not None and destination.is_dir():
+        occupied.append((donor_identity, destination))
+    colliding: set[Any] = set()
+    for index, (first_name, first_path) in enumerate(occupied):
+        for second_name, second_path in occupied[index + 1:]:
+            if (
+                first_name != second_name and first_path.is_dir() and second_path.is_dir()
+                and os.path.samefile(first_path, second_path)
+            ):
+                colliding.update((first_name, second_name))
+    for repository in sorted(name for name in colliding if name in routes):
+        errors.append(f"ambiguous-checkout: {repository}")
     return routes, errors
 
 
