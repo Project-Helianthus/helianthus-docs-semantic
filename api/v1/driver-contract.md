@@ -469,7 +469,7 @@ The returned `life.Catalog` is one view and carries three things:
 | --- | --- |
 | `Revision` | The one catalog revision of this view. Every entry carries the same value. |
 | `Drivers` | Every served instance, each by its full `InstanceID` exactly as configured, ordered bytewise by that identity. No display name, prefix or shortened form stands in for it. |
-| `EventCursor` | The cursor of the newest lifecycle event emitted at or before this view. |
+| `EventCursor` | The cursor of the newest lifecycle event emitted at or before this view, provided the retained event window still reaches it. After a publication that marked a gap, it is instead a cursor the retained event window reaches, as set out below. |
 
 The value is detached: the caller owns the entry slice and the host keeps no
 alias to it, so a later publication or a caller's edit changes neither.
@@ -501,9 +501,17 @@ is still a publication of a changed view, and it closes the signal. The
 `EventCursor` of the view that follows it is a cursor the retained event window
 reaches, so a reader that resynchronizes from a fresh catalog resumes with the
 existing event read and does not meet the same gap again. A catalog never
-carries the cursor that the gap invalidated. A reader that finds a cursor
-unreachable on a fresh catalog's own cursor treats that as a defect of the
-view and does not loop on it.
+carries the cursor that the gap invalidated, even when that cursor belongs to
+the newest event emitted. A reader that finds a cursor unreachable on a fresh
+catalog's own cursor first calls `WatchLifecycleCatalog` again. If that
+catalog's signal paired with the earlier sample has closed, or the new catalog
+shows a different revision or `EventCursor`, a later publication, possibly a
+second gap, landed between the sample and the event read. That is a valid
+sample that has been overtaken, and the reader resynchronizes again from the
+new catalog. Only when the new catalog shows the same revision and
+`EventCursor` as the sample, so that nothing was published since, does the
+reader treat the unreachable cursor as a defect of the view, and it does not
+loop on it.
 
 #### Read path
 

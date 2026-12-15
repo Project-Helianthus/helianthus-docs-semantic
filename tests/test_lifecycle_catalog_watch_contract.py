@@ -72,11 +72,24 @@ RULES = [
      lambda b: "#### Per-reference Watch stays distinct" in b
      and "`Watch(ref)` keeps its behavior" in b),
     ("gap-only publication wakes",
-     lambda b: "marks a gap in the event window without appending an event" in b
-     and "closes the signal" in b),
+     lambda b: "marks a gap in the event window without appending an event "
+     "is still a publication of a changed view, and it closes the signal" in b),
     ("cursor after gap is resumable",
      lambda b: "is a cursor the retained event window reaches" in b
      and "never carries the cursor that the gap invalidated" in b),
+    ("event cursor never names an invalidated cursor",
+     lambda b: "| `EventCursor` | The cursor of the newest lifecycle event emitted "
+     "at or before this view, provided the retained event window still reaches "
+     "it. After a publication that marked a gap, it is instead a cursor the "
+     "retained event window reaches" in b
+     and "even when that cursor belongs to the newest event emitted" in b),
+    ("overtaken sample is resynchronized not a defect",
+     lambda b: "a later publication, possibly a second gap, landed between the "
+     "sample and the event read" in b
+     and "the reader resynchronizes again from the new catalog" in b
+     and "Only when the new catalog shows the same revision and `EventCursor` "
+     "as the sample" in b
+     and "treat the unreachable cursor as a defect of the view" in b),
     ("deferred other-revision publication closes signal",
      lambda b: "closes the signal when it finally publishes a view other than "
      "the one the sample shows" in b),
@@ -153,11 +166,17 @@ class LifecycleCatalogWatchContract(unittest.TestCase):
                 "may leave the signal open or close it",
                 "leaves the signal open"),
             "gap-only publication wakes": (
-                "marks a gap in the event window without appending an event",
-                "marks a gap in the event window"),
+                "and it closes the signal. The `EventCursor`",
+                "and it leaves the signal open. The `EventCursor`"),
             "cursor after gap is resumable": (
                 "never carries the cursor that the gap invalidated",
                 "may carry the cursor that the gap invalidated"),
+            "event cursor never names an invalidated cursor": (
+                "provided the retained event window still reaches it",
+                "whether or not the retained event window reaches it"),
+            "overtaken sample is resynchronized not a defect": (
+                "the reader resynchronizes again from the new catalog",
+                "the reader treats the view as defective"),
             "deferred other-revision publication closes signal": (
                 "closes the signal when it finally publishes a view other than "
                 "the one the sample shows",
