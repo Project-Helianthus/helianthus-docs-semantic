@@ -8,22 +8,24 @@ the row's own vectors and against the inverse the signature names.
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, Callable
 
 
 def canonical(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
-def same_signature(left: Any, right: Any) -> bool:
-    return canonical(left) == canonical(right)
+def same_signature(left: Any, right: Any, encode: Callable[[Any], str] = canonical) -> bool:
+    """Equal canonical forms. A caller that reads exact decimals passes its own encoder."""
+    return encode(left) == encode(right)
 
 
-def parse_rows(blob: bytes) -> list[dict[str, Any]]:
+def parse_rows(blob: bytes, decode: Callable[[str], Any] = json.loads) -> list[dict[str, Any]]:
+    """Rows of a pattern file. A caller that keeps exact decimals passes its own decoder."""
     text = blob.decode(errors="replace")
     stripped = text.lstrip()
     if stripped.startswith("{") or stripped.startswith("["):
-        data = json.loads(text)
+        data = decode(text)
         if isinstance(data, dict) and isinstance(data.get("rows"), dict):
             rows = []
             for key, value in data["rows"].items():
@@ -42,14 +44,16 @@ def parse_rows(blob: bytes) -> list[dict[str, Any]]:
         if marker not in line:
             continue
         payload = line.split(marker, 1)[1].strip()
-        rows.append(json.loads(payload))
+        rows.append(decode(payload))
     return rows
 
 
-def operand_problem(signature: dict[str, Any], operands: dict[str, Any]) -> str | None:
+def operand_problem(
+    signature: dict[str, Any], operands: dict[str, Any], encode: Callable[[Any], str] = canonical,
+) -> str | None:
     """Return a short reason when concrete operands break the inverse."""
     inverse = signature.get("inverse")
-    described = canonical(inverse) if inverse is not None else ""
+    described = encode(inverse) if inverse is not None else ""
     if "same-keyed-disable" in described:
         selected = operands.get("limit_id")
         inverse_limit = operands.get("inverse_limit_id", operands.get("disable_key"))

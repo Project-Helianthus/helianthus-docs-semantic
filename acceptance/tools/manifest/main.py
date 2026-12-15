@@ -33,7 +33,7 @@ def _move(value: str) -> dict[str, str]:
 
 def _spec_from_flags(args: argparse.Namespace) -> dict:
     if args.input:
-        spec = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        spec = manifestlib.loads(Path(args.input).read_text(encoding="utf-8"))
     else:
         if not args.row or not args.donor_repository or not args.donor_sha:
             raise SystemExit(
@@ -74,7 +74,8 @@ def main(argv: list[str] | None = None) -> int:
 
     compare = commands.add_parser("compare")
     compare.add_argument("--manifest", required=True)
-    compare.add_argument("--destination", required=True)
+    compare.add_argument("--destination")
+    compare.add_argument("--repository-checkout", action="append", default=[])
 
     receipt = commands.add_parser("receipt")
     receipt.add_argument("--manifest", required=True)
@@ -91,9 +92,19 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "check":
         return manifestlib.check(Path(args.manifest), Path(args.donor))
     if args.command == "compare":
-        return manifestlib.compare(Path(args.manifest), Path(args.destination))
+        assignments = []
+        for item in args.repository_checkout:
+            repository, separator, path = item.partition("=")
+            if not separator or not repository or not path:
+                raise SystemExit("repository checkout must be <repository>=<path>")
+            assignments.append((repository, Path(path)))
+        destination = Path(args.destination) if args.destination else None
+        return manifestlib.compare(Path(args.manifest), destination, assignments)
     if args.command == "receipt":
-        result = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        try:
+            result = manifestlib.loads_unique(Path(args.input).read_text(encoding="utf-8"))
+        except manifestlib.DuplicateMember:
+            return manifestlib.emit(["duplicate-member: receipt"])
         checkouts = {}
         for item in args.repository_checkout:
             repository, separator, path = item.partition("=")
