@@ -1,5 +1,5 @@
 ---
-status: "Partial read-only correspondence for five managed Gree VRF CAN points and configured indoor air supply."
+status: "Partial read-only correspondence for five managed Gree VRF CAN points, the indoor-unit fault bit and configured indoor air supply."
 ---
 
 # Gree VRF CAN thermal correspondence
@@ -10,7 +10,9 @@ The [mapping record](gree-vrf-can-thermal-v1.json)
 and its offline checks use the existing [thermal pack](../packs/thermal-hvac-v1.md)
 and [element catalog](../element-catalog-v1.json). This document adds no pack
 definition, write operation, plane assignment, runtime or acceptance vector.
-It leaves existing MCP and GraphQL contracts in place.
+It leaves existing MCP and GraphQL contracts in place. The
+[terminal-unit fault](#terminal-unit-fault) is a sixth, separate member of the
+record and leaves the five correspondences unchanged.
 The [resource identity section](#resource-identity-and-relationships) states
 the graph hand-off for the observation subjects and the configured relation.
 
@@ -185,6 +187,79 @@ relation stays unknown.
   configured module and states nothing about a system, a circuit or another
   module.
 
+## Terminal-unit fault
+
+The managed read table maps one further native point to the terminal unit. The
+mapping record keeps it in its own `terminal_unit_fault` member, apart from the
+five `rows`, because it names a configured equipment anchor and no zone.
+
+| Native point name | Native point | Signal | Semantic target |
+| --- | --- | --- | --- |
+| `indoor_unit_fault` | `1e:00` bit 0, member type `1e`, coordinate `0000`, kind `bit` | `IDUTotalSta`: set reads `Error`, clear reads `Normal` | `thermal.status.terminal_unit_fault` |
+
+The set bit selects `thermal.status.terminal_unit_fault.present`. The clear bit
+selects `thermal.status.terminal_unit_fault.clear`. The native point name and
+the signal come from the typed-point and dictionary documents cited below. The
+fact, its two symbols and the dimension `thermal.dimension.terminal_unit` come
+from the existing thermal pack and element catalog. The managed read table
+supplies the same two symbols for the point. The mapping record states
+`OriginNativeObservation` and `AssertionObserved`, with no certification
+statement, because the native signal is read as stated.
+
+The observation reaches the subject kind `resource.terminal_unit` through the
+`equipment_anchor` association. The configured `GreeUnit.Anchor` is the slot
+text, as the [resource identity section](#resource-identity-and-relationships)
+states. Evaluate it with an exact observation and four conditions:
+
+- The member is the exact `point.<family>.<unit>.1e.0000.bit` of the current
+  interface instance, and its receive generation equals the current one. A
+  generation that differs supplies no fresh value.
+- The decoded device class is `indoor`, on the observation and on the
+  configured unit. Another or an unresolved class supplies no value.
+- The configured unit has a valid equipment anchor, and that unit is the one
+  whose interface instance and coordinate the observation carries. A record from
+  another unit's coordinate, or from the same coordinate on another interface
+  instance, never reaches this anchor. The unit coordinate and the interface
+  name never stand for the anchor.
+- The `<unit>` segment of the member is the seven-bit native address as two
+  lowercase hexadecimal digits, `00` through `7f`, without a prefix. Match it
+  literally. A malformed string, such as an unpadded `8`, an uppercase digit,
+  `80` or a name that is not an address, supplies no value even when the
+  record, the scope and the equipment repeat it. It is never normalised or
+  converted into a configured anchor.
+- The point has complete, good evidence with its decoded value, its enumeration
+  label and its receipt. The retained container byte carries the bit. A bit
+  that is clear in a byte whose other bits are set reads `clear`.
+
+The managed factory also needs a declared source priority for the unit. It
+takes that priority from the unit's declared zone priorities and publishes none
+when they are absent or differ. This is a source-priority condition. The fault
+is not placed in a zone, and the declaration is not an air-supply basis for it.
+A missing priority supplies no value.
+
+Absent data, an absent point, a stale generation, a wrong or unresolved class
+or a missing equipment anchor each withhold the fault. The previous good
+evidence of unrelated points stays as the
+[provenance and withholding](#provenance-and-withholding) section states.
+
+The value stays the one reported by the reporting indoor unit:
+
+- Do not derive it from another error flag. `system_fault_with_shutdown`,
+  `system_fault_without_shutdown`, `system_fault_unrecoverable` and
+  `system_fault_recoverable` are four separate system flags at their own
+  coordinates. The other bits of the container never supply it. The native
+  dictionary states that the bit is not defined as the combination of every
+  fault bit.
+- Do not attach it to a zone. A zone declaration, a humidity declaration and
+  the air-supply relation never carry it.
+- Do not turn it into a system alarm. `thermal.status.fault` and
+  `thermal.status.heat_generator_fault` take no value from it, and it states
+  nothing about a system, a circuit or another unit.
+
+An indoor unit that reports a clear bit supplies `clear` for that unit alone.
+It does not supply `clear` for any aggregate. An absent point supplies no
+default.
+
 ## Evidence and open work
 
 The correspondence is proven by the managed bindings and offline examples
@@ -238,3 +313,22 @@ paths from the repository root.
   relation construction, `driver/can_factory_gree.go` for `GreeUnits.Validate`
   and `relationBasis`, and `driver/can_factory_identity_test.go` for the
   two-unit identity test. [Managed driver PR #306](https://github.com/Project-Helianthus/helianthus-canbusreg/pull/306).
+- Terminal-unit fault: native point name `indoor_unit_fault`, signal
+  `IDUTotalSta` and its set and clear labels. Use the typed-point and
+  dictionary pages `protocols/gree/gree-vrf-can-typed-point-mcp-v1.md` and
+  `protocols/gree/gree-vrf-can-dictionary.md`, and the entry for type `1e`
+  under `protocols/gree/dictionary/`, in the tree produced by the 2026-12-15
+  merge at 02:56:43 UTC. [Native documentation PR #96](https://github.com/Project-Helianthus/helianthus-docs-canbus/pull/96).
+- Terminal-unit fault in the managed driver. The read table
+  `driver/rows/gree/read.go` binds `1e:00` bit 0 to the indoor class and the
+  terminal unit. The synthetic read `driver/rows/gree/testdata/reads.json`
+  and the factory `driver/can_factory_gree_instance.go` supply the example and
+  the class, equipment and priority admission. Read them in the tree produced
+  by the 2026-12-14 merge at 23:49:13 UTC. [Managed driver PR #306](https://github.com/Project-Helianthus/helianthus-canbusreg/pull/306).
+  The zone and module rows keep their earlier reference above. The synthetic
+  read example covers the set bit. The clear case here follows the native
+  `Normal` label and the managed read table's `clear` symbol.
+- The system source, the remaining fault flags and the full-family work stay
+  open under [#66](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/66).
+  This correspondence adds no pack definition, no admission or release policy,
+  no operation, no runtime change and no live qualification.

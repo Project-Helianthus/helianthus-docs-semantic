@@ -17,6 +17,7 @@ from validate_gree_vrf_can_thermal_mapping import (
     graph_rules,
     load,
     project,
+    project_terminal_unit_fault,
     relation_dispositions,
     resolve_air_supply,
     resolve_resource,
@@ -711,6 +712,561 @@ class GreeAirSupplyTest(unittest.TestCase):
         self.assertEqual(self.resolve(native), [])
         self.assertEqual(self.resolve({**native, "anchor": "unit-a"}), [])
         self.assertEqual(self.resolve({**native, **self.unit}), self.resolve(self.unit))
+
+
+FAULT_SET = {"raw": [1], "value": "1", "enumeration": "Error"}
+FAULT_CLEAR = {"raw": [0], "value": "0", "enumeration": "Normal"}
+FAULT_POINT = ("1e", "0000", "bit")
+
+
+class GreeTerminalUnitFaultTest(unittest.TestCase):
+    """The general indoor fault bit reaches the terminal unit alone."""
+
+    def setUp(self):
+        self.mapping = load(MAPPING)
+        self.thermal = load(THERMAL)["catalog"]
+        self.catalog = load(CATALOG)
+        self.fields = validate_mapping(self.mapping, self.thermal, self.catalog)
+        self.equipment = {
+            "anchor": "unit-a", "interface_instance": "example", "unit": "08", "class": "indoor", "priority": 0,
+        }
+
+    def inputs(self, signal=FAULT_SET, family="data", unit="08", generation="2", **body):
+        scope = {"interface_instance": "example", "family": family, "unit": unit, "receive_generation": generation}
+        record = {
+            "interface_instance": "example",
+            "member": f"point.{family}.{unit}.1e.0000.bit",
+            "receive_generation": generation,
+            "body": {
+                "device_class": "indoor", "unit": "", "received_at": "1000",
+                "label_only": False, "validity": "good", **deepcopy(signal), **body,
+            },
+        }
+        return record, scope
+
+    def project(self, record, scope, equipment=None):
+        return project_terminal_unit_fault(
+            self.mapping, record, scope, self.equipment if equipment is None else equipment
+        )
+
+    def test_the_record_matches_the_native_dictionary_and_managed_factory_values(self):
+        # The literals restate the native dictionary entry, the typed-point name and the
+        # managed read table row, so a record edit alone cannot move the correspondence.
+        entry = self.mapping["terminal_unit_fault"]
+        self.assertEqual(entry["native_name"], "indoor_unit_fault")
+        self.assertEqual(entry["dictionary_label"], "IDUTotalSta")
+        self.assertEqual(entry["signal"], {"set": "Error", "clear": "Normal"})
+        self.assertEqual(entry["point"], {
+            "type": f"{0x1e:02x}", "coordinate": f"{0:04x}", "kind": "bit", "bit": 0,
+            "width": 1, "unit": None, "device_class": "indoor",
+        })
+        self.assertEqual(entry["target"], {
+            "fact": "thermal.status.terminal_unit_fault", "resource": "resource.terminal_unit",
+            "dimension": "thermal.dimension.terminal_unit",
+        })
+        self.assertEqual(entry["symbols"], {
+            "clear": "thermal.status.terminal_unit_fault.clear",
+            "set": "thermal.status.terminal_unit_fault.present",
+        })
+        self.assertEqual(entry["association"], "equipment_anchor")
+        self.assertEqual(entry["provenance"], {
+            "origin": "OriginNativeObservation", "assertion": "AssertionObserved",
+        })
+        self.assertNotIn("certification", entry["provenance"])
+
+    def test_the_pack_field_and_catalog_fact_state_the_same_two_symbols(self):
+        field = self.fields["thermal.status.terminal_unit_fault"]
+        self.assertEqual(field["kind"], "symbol")
+        self.assertEqual(field["dimension"], "thermal.dimension.terminal_unit")
+        self.assertEqual(field["symbols"], [
+            "thermal.status.terminal_unit_fault.clear", "thermal.status.terminal_unit_fault.present",
+        ])
+        fact, = (
+            element for element in self.catalog["elements"]
+            if element["ref"]["id"] == "thermal.status.terminal_unit_fault" and element["element_kind"] == "fact"
+        )
+        self.assertEqual(fact["attributes"]["subject"]["kind"], "resource.terminal_unit")
+        self.assertEqual(fact["attributes"]["value_kind"], "symbol")
+
+    def test_set_and_clear_for_the_declared_indoor_unit(self):
+        for family in ("data", "addressed_data"):
+            for name, signal, symbol in (
+                ("set", FAULT_SET, "present"), ("clear", FAULT_CLEAR, "clear"),
+            ):
+                with self.subTest(family=family, signal=name):
+                    record, scope = self.inputs(signal, family)
+                    result = self.project(record, scope)
+                    token = f"thermal.status.terminal_unit_fault.{symbol}"
+                    self.assertEqual(result["value"], token)
+                    self.assertEqual(result["target"], {
+                        "fact": "thermal.status.terminal_unit_fault",
+                        "dimension": "thermal.dimension.terminal_unit",
+                        "resource": "resource.terminal_unit", "symbol": token,
+                    })
+                    self.assertEqual(result["subject"], ("resource.terminal_unit", None, "unit-a"))
+                    self.assertEqual(result["association"], "equipment_anchor")
+                    self.assertEqual(result["provenance"], {
+                        "origin": "OriginNativeObservation", "assertion": "AssertionObserved",
+                    })
+                    self.assertEqual(result["native_record"], record)
+                    self.assertIsNot(result["native_record"]["body"], record["body"])
+
+    def test_only_bit_zero_of_the_container_is_read(self):
+        # Catches a decode that treats any non-zero container byte as a fault.
+        record, scope = self.inputs(raw=[0xFE], value="0", enumeration="Normal")
+        self.assertEqual(self.project(record, scope)["value"], "thermal.status.terminal_unit_fault.clear")
+        record, scope = self.inputs(raw=[0xFF], value="1", enumeration="Error")
+        self.assertEqual(self.project(record, scope)["value"], "thermal.status.terminal_unit_fault.present")
+        # Catches a decoded value that the retained raw byte does not carry.
+        for signal in (
+            {"raw": [0xFE], "value": "1", "enumeration": "Error"},
+            {"raw": [1], "value": "0", "enumeration": "Normal"},
+        ):
+            with self.subTest(signal=signal):
+                record, scope = self.inputs(signal)
+                self.assertIsNone(self.project(record, scope))
+
+    def test_each_member_and_generation_component_must_match(self):
+        # Fields: interface, family, unit, type, coordinate, kind, generation.
+        # A production mutation that drops one comparison lets the matching case pass.
+        record, scope = self.inputs()
+        different = {
+            "interface": {"interface_instance": "other"},
+            "family": {"member": "point.addressed_data.08.1e.0000.bit"},
+            "unit": {"member": "point.data.09.1e.0000.bit"},
+            "type": {"member": "point.data.08.1d.0000.bit"},
+            "coordinate": {"member": "point.data.08.1e.0001.bit"},
+            "kind": {"member": "point.data.08.1e.0000.byte"},
+            "generation": {"receive_generation": "1"},
+        }
+        for component, change in different.items():
+            with self.subTest(component=component):
+                self.assertIsNone(self.project({**record, **change}, scope))
+        # Catches a missing family gate: record and scope agree, yet the family is not a data family.
+        for family in ("container", "request", ""):
+            with self.subTest(family=family):
+                other, other_scope = self.inputs(family=family)
+                self.assertIsNone(self.project(other, other_scope))
+        record["receive_generation"] = scope["receive_generation"] = None
+        self.assertIsNone(self.project(record, scope))
+
+    def test_absent_stale_or_unusable_evidence_supplies_no_value(self):
+        record, scope = self.inputs()
+        cases = {
+            "missing record": None,
+            "missing value": {**record, "body": {k: v for k, v in record["body"].items() if k != "value"}},
+            "missing label": {**record, "body": {k: v for k, v in record["body"].items() if k != "enumeration"}},
+            "missing receipt": {**record, "body": {**record["body"], "received_at": ""}},
+            "empty body": {**record, "body": {}},
+            "no body": {k: v for k, v in record.items() if k != "body"},
+            "wide raw": {**record, "body": {**record["body"], "raw": [1, 0]}},
+            "empty raw": {**record, "body": {**record["body"], "raw": []}},
+            "out of range raw": {**record, "body": {**record["body"], "raw": [256]}},
+            "boolean raw": {**record, "body": {**record["body"], "raw": [True]}},
+            "numeric decode": {**record, "body": {**record["body"], "value": "2"}},
+            "boolean decode": {**record, "body": {**record["body"], "value": True}},
+            "decode without sign": {**record, "body": {**record["body"], "value": "1/1"}},
+            "wrong label": {**record, "body": {**record["body"], "enumeration": "Normal"}},
+            "clear label on a set bit": {**record, "body": {**record["body"], "enumeration": "clear"}},
+            "unit present": {**record, "body": {**record["body"], "unit": "℃"}},
+            "conflict": {**record, "body": {**record["body"], "conflict": "synthetic"}},
+            "label only": {**record, "body": {**record["body"], "label_only": True}},
+        }
+        for status in ("absent", "invalid", "conflict", "label_only", "stale", ""):
+            cases[f"validity {status}"] = {**record, "body": {**record["body"], "validity": status}}
+        for name, bad in cases.items():
+            with self.subTest(name=name):
+                before = deepcopy(bad)
+                self.assertIsNone(self.project(bad, scope))
+                self.assertEqual(bad, before)
+
+    def test_wrong_or_unresolved_class_supplies_no_value(self):
+        # Fields: the decoded class on the observation and the class of the configured unit.
+        for device_class in ("outdoor", "hot_water", "water_tank", "unknown", "", None):
+            with self.subTest(observation=device_class):
+                record, scope = self.inputs(device_class=device_class)
+                self.assertIsNone(self.project(record, scope))
+            with self.subTest(configured=device_class):
+                record, scope = self.inputs()
+                self.assertIsNone(self.project(record, scope, {**self.equipment, "class": device_class}))
+        record, scope = self.inputs()
+        self.assertIsNone(self.project(record, scope, {k: v for k, v in self.equipment.items() if k != "class"}))
+
+    def test_a_missing_or_invalid_equipment_anchor_supplies_no_value(self):
+        record, scope = self.inputs()
+        for name, equipment in (
+            ("none", None),
+            ("not a mapping", "unit-a"),
+            ("empty", {}),
+            ("class only", {"class": "indoor", "priority": 0}),
+            ("empty anchor", {**self.equipment, "anchor": ""}),
+            ("null anchor", {**self.equipment, "anchor": None}),
+            ("numeric anchor", {**self.equipment, "anchor": 8}),
+            ("separator", {**self.equipment, "anchor": "unit/a"}),
+            ("leading dash", {**self.equipment, "anchor": "-unit"}),
+            ("too long", {**self.equipment, "anchor": "x" * 129}),
+        ):
+            with self.subTest(name=name):
+                self.assertIsNone(project_terminal_unit_fault(self.mapping, record, scope, equipment))
+        # A unit coordinate or interface alone never stands for the anchor.
+        native = {"class": "indoor", "priority": 0, "unit": "08", "interface_instance": "example"}
+        self.assertIsNone(project_terminal_unit_fault(self.mapping, record, scope, native))
+
+    def test_the_equipment_must_be_the_unit_that_reported(self):
+        # Catches an observation from one unit reaching another unit's anchor.
+        record, scope = self.inputs(unit="08")
+        other = {**self.equipment, "anchor": "unit-b", "unit": "09"}
+        self.assertIsNone(self.project(record, scope, other))
+        other_record, other_scope = self.inputs(unit="09")
+        self.assertIsNone(self.project(other_record, other_scope))
+        self.assertEqual(self.project(other_record, other_scope, other)["subject"], ("resource.terminal_unit", None, "unit-b"))
+        for unit in (None, "", 8, "8", "0x08"):
+            with self.subTest(unit=unit):
+                self.assertIsNone(self.project(record, scope, {**self.equipment, "unit": unit}))
+        self.assertIsNone(self.project(record, scope, {k: v for k, v in self.equipment.items() if k != "unit"}))
+
+    def test_the_equipment_must_be_on_the_interface_that_reported(self):
+        # Catches interface A's observation reaching interface B's unit with the same coordinate.
+        record, scope = self.inputs(unit="08")
+        other = {**self.equipment, "anchor": "unit-b", "interface_instance": "other"}
+        self.assertIsNone(self.project(record, scope, other))
+        for interface in (None, "", 1):
+            with self.subTest(interface=interface):
+                self.assertIsNone(self.project(record, scope, {**self.equipment, "interface_instance": interface}))
+        self.assertIsNone(
+            self.project(record, scope, {k: v for k, v in self.equipment.items() if k != "interface_instance"})
+        )
+        other_record, other_scope = self.inputs(unit="08")
+        other_record["interface_instance"] = other_scope["interface_instance"] = "other"
+        self.assertEqual(self.project(other_record, other_scope, other)["subject"], ("resource.terminal_unit", None, "unit-b"))
+
+    def test_a_malformed_family_or_boolean_generation_supplies_no_value(self):
+        # Catches an unhashable family raising, and Boolean true standing for generation 1.
+        record, scope = self.inputs()
+        for family in (["data"], {"data": 1}, None, 1):
+            with self.subTest(family=family):
+                self.assertIsNone(self.project(record, {**scope, "family": family}))
+        for observed, current in ((True, 1), (1, True), (True, True)):
+            with self.subTest(observed=observed, current=current):
+                bad = deepcopy(record)
+                bad["receive_generation"] = observed
+                self.assertIsNone(self.project(bad, {**scope, "receive_generation": current}))
+
+    def test_a_blank_or_structured_generation_supplies_no_value(self):
+        # Catches equal whitespace or object generations in the record and scope being accepted as current.
+        record, scope = self.inputs()
+        for generation in ("", " ", "\t\n", {}, {"n": 1}, [], [1], 1.5, None):
+            with self.subTest(generation=generation):
+                bad = deepcopy(record)
+                bad["receive_generation"] = generation
+                self.assertIsNone(self.project(bad, {**scope, "receive_generation": generation}))
+        for generation in ("2", 2, 0):
+            with self.subTest(generation=generation):
+                good = deepcopy(record)
+                good["receive_generation"] = generation
+                self.assertIsNotNone(self.project(good, {**scope, "receive_generation": generation}))
+
+    def test_an_unavailable_current_scope_supplies_no_value(self):
+        # Catches an AttributeError when the current scope is absent or not an object.
+        record, _ = self.inputs()
+        for scope in (None, [], "scope", 1):
+            with self.subTest(scope=scope):
+                self.assertIsNone(self.project(record, scope))
+
+    def test_an_unresolved_reporting_unit_supplies_no_value(self):
+        # Catches None == None between the scope and an equipment declaration without a unit.
+        record, scope = self.inputs()
+        scope["unit"] = None
+        record["member"] = "point.data.None.1e.0000.bit"
+        undeclared = {k: v for k, v in self.equipment.items() if k != "unit"}
+        for name, equipment in (
+            ("no unit", undeclared), ("null unit", {**self.equipment, "unit": None}),
+            ("empty unit", {**self.equipment, "unit": ""}),
+        ):
+            with self.subTest(name=name):
+                self.assertIsNone(self.project(record, scope, equipment))
+        scope["unit"] = ""
+        record["member"] = "point.data..1e.0000.bit"
+        self.assertIsNone(self.project(record, scope, {**self.equipment, "unit": ""}))
+
+    def test_the_unit_coordinate_is_two_lowercase_hex_digits_in_the_seven_bit_range(self):
+        # Catches a unit grammar broader than [0-7][0-9a-f], or one that normalises a malformed
+        # string, when the record, scope and equipment all repeat the same string.
+        for family in ("data", "addressed_data"):
+            for unit in ("00", "08", "09", "1f", "7f"):
+                with self.subTest(family=family, unit=unit):
+                    record, scope = self.inputs(family=family, unit=unit)
+                    result = self.project(record, scope, {**self.equipment, "unit": unit})
+                    self.assertEqual(result["value"], "thermal.status.terminal_unit_fault.present")
+            for unit in (
+                "80", "ff", "7F", "0A", "1F", "8", "0", "008", "0x08", "+8", "-1", "not-an-address",
+                "8.9", "08 ", " 08", "0 8", "08\n", "", " ", "\t", "０８", "٠٨", "unit-a", "g0",
+            ):
+                with self.subTest(family=family, unit=unit):
+                    record, scope = self.inputs(family=family, unit=unit)
+                    self.assertIsNone(self.project(record, scope, {**self.equipment, "unit": unit}))
+
+    def test_a_blank_receipt_timestamp_supplies_no_value(self):
+        record, scope = self.inputs()
+        for received_at in (" ", "\t", " \n"):
+            with self.subTest(received_at=received_at):
+                self.assertIsNone(self.project({**record, "body": {**record["body"], "received_at": received_at}}, scope))
+
+    def test_a_record_that_is_not_an_object_supplies_no_value(self):
+        _, scope = self.inputs()
+        for record in ([], ["x"], "record", 1, True):
+            with self.subTest(record=record):
+                self.assertIsNone(self.project(record, scope))
+
+    def test_an_incomplete_scope_supplies_no_value(self):
+        # Catches a scope without a component raising instead of withholding.
+        record, scope = self.inputs()
+        for key in ("interface_instance", "family", "unit", "receive_generation"):
+            with self.subTest(missing=key):
+                self.assertIsNone(self.project(record, {k: v for k, v in scope.items() if k != key}))
+
+    def test_a_missing_source_priority_supplies_no_value(self):
+        record, scope = self.inputs()
+        for priority in (None, "0", 0.0, True):
+            with self.subTest(priority=priority):
+                self.assertIsNone(self.project(record, scope, {**self.equipment, "priority": priority}))
+        self.assertIsNone(self.project(record, scope, {k: v for k, v in self.equipment.items() if k != "priority"}))
+        self.assertIsNotNone(self.project(record, scope, {**self.equipment, "priority": 3}))
+
+    def test_the_declared_source_priority_stays_with_the_projected_value(self):
+        # Catches a projection that drops the priority the page requires callers to retain.
+        record, scope = self.inputs()
+        seen = {
+            priority: self.project(record, scope, {**self.equipment, "priority": priority})
+            for priority in (0, 3)
+        }
+        self.assertEqual(seen[0]["source_priority"], 0)
+        self.assertEqual(seen[3]["source_priority"], 3)
+        self.assertNotEqual(seen[0], seen[3])
+
+    def test_a_missing_interface_instance_supplies_no_value(self):
+        # Catches two absent interfaces matching each other as the current interface.
+        record, scope = self.inputs()
+        for interface in (None, "", 1, True):
+            with self.subTest(interface=interface):
+                self.assertIsNone(self.project({**record, "interface_instance": interface}, {**scope, "interface_instance": interface}))
+        no_interface = {k: v for k, v in record.items() if k != "interface_instance"}
+        self.assertIsNone(self.project(no_interface, {**scope, "interface_instance": None}))
+
+    def test_a_receipt_must_be_a_nonempty_text(self):
+        # Catches a Boolean or numeric stand-in for the receipt timestamp.
+        record, scope = self.inputs()
+        for received_at in (True, 1, 1000, ["1000"], {}, None):
+            with self.subTest(received_at=received_at):
+                self.assertIsNone(self.project({**record, "body": {**record["body"], "received_at": received_at}}, scope))
+
+    def test_a_body_that_is_not_a_mapping_supplies_no_value(self):
+        record, scope = self.inputs()
+        for body in ([1], ["x"], "text", 1, True):
+            with self.subTest(body=body):
+                self.assertIsNone(self.project({**record, "body": body}, scope))
+
+    def test_the_anchor_alone_names_the_subject(self):
+        # Catches a subject built from the unit coordinate, the interface or the class.
+        record, scope = self.inputs()
+        base = self.project(record, scope)
+        other_unit_record, other_unit_scope = self.inputs(unit="09")
+        self.assertEqual(
+            self.project(other_unit_record, other_unit_scope, {**self.equipment, "unit": "09"})["subject"],
+            base["subject"],
+        )
+        other = self.project(record, scope, {**self.equipment, "anchor": "unit-b"})
+        self.assertEqual(other["subject"], ("resource.terminal_unit", None, "unit-b"))
+        self.assertNotEqual(other["subject"], base["subject"])
+        same_text = self.project(record, scope, {**self.equipment, "anchor": "living"})
+        zone = resolve_resource(self.mapping, "zones", {"kind": "resource.zone", "operator_slot": "living"})
+        self.assertNotEqual(same_text["subject"], zone["key"])
+
+    def test_other_error_flags_do_not_supply_this_value(self):
+        # Each system fault flag carries its own coordinate; none is read as the indoor fault.
+        for name, member in (
+            ("system_fault_with_shutdown", "point.data.08.1e.0051.bit"),
+            ("system_fault_without_shutdown", "point.data.08.1e.0052.bit"),
+            ("system_fault_unrecoverable", "point.data.08.1d.0073.bit"),
+            ("system_fault_recoverable", "point.data.08.1d.0074.bit"),
+        ):
+            with self.subTest(name=name):
+                record, scope = self.inputs()
+                record["member"] = member
+                self.assertIsNone(self.project(record, scope))
+        record, scope = self.inputs(FAULT_CLEAR)
+        self.assertEqual(self.project(record, scope)["value"], "thermal.status.terminal_unit_fault.clear")
+
+    def test_the_value_stays_on_the_terminal_unit_and_makes_no_zone_or_system_fact(self):
+        record, scope = self.inputs()
+        result = self.project(record, scope)
+        self.assertEqual(result["target"]["resource"], "resource.terminal_unit")
+        self.assertNotEqual(result["target"]["fact"], "thermal.status.fault")
+        self.assertNotEqual(result["target"]["fact"], "thermal.status.heat_generator_fault")
+        self.assertEqual(result["subject"][0], "resource.terminal_unit")
+        self.assertEqual(self.mapping["terminal_unit_fault"]["association"], "equipment_anchor")
+        # The fault supplies neither an air-supply edge nor a zone.
+        self.assertEqual(resolve_air_supply(self.mapping, {"anchor": "unit-a"}, "indoor"), [])
+        link, = resolve_air_supply(self.mapping, {"anchor": "unit-a", "zones": [{"zone": "zone-a", "basis": "x"}]}, "indoor")
+        self.assertEqual(link["from"], result["subject"])
+        self.assertNotEqual(link["to"], result["subject"])
+
+    def test_the_earlier_correspondences_and_relations_are_unchanged(self):
+        self.assertEqual(len(self.mapping["rows"]), 5)
+        self.assertNotIn(FAULT_POINT, {
+            (row["point"]["type"], row["point"]["coordinate"], row["point"]["kind"]) for row in self.mapping["rows"]
+        })
+        self.assertEqual(self.mapping["graph"], GRAPH)
+        self.assertEqual(self.mapping["identity"], IDENTITY)
+        self.assertEqual(self.mapping["status"], "partial_read_only")
+
+    def rejected(self, mapping, pattern, catalog=None):
+        with self.assertRaisesRegex(ValueError, pattern):
+            validate_mapping(mapping, self.thermal, self.catalog if catalog is None else catalog)
+
+    def test_every_member_of_the_record_is_checked(self):
+        # Each case changes one member; the validator must reject it.
+        cases = {
+            "native_name": "outdoor_unit_fault",
+            "dictionary_label": "SysTotalSta",
+            "point.type": "1d",
+            "point.coordinate": "0051",
+            "point.kind": "byte",
+            "point.bit": 1,
+            "point.width": 2,
+            "point.unit": "%",
+            "point.device_class": "outdoor",
+            "signal.set": "Normal",
+            "signal.clear": "Error",
+            "association": "zones",
+            "target.fact": "thermal.status.fault",
+            "target.resource": "resource.zone",
+            "target.dimension": "thermal.dimension.zone",
+            "conversion": "positive_capacity",
+            "symbols.set": "thermal.status.terminal_unit_fault.clear",
+            "symbols.clear": "thermal.status.terminal_unit_fault.present",
+            "provenance.origin": "OriginDeclared",
+            "provenance.assertion": "AssertionInferred",
+            "provenance.certification": {"owner": "driver.canbusreg"},
+            "never_derived_from": [],
+            "never_targets": ["resource.thermal_system"],
+        }
+        for path, value in cases.items():
+            with self.subTest(path=path):
+                mapping = deepcopy(self.mapping)
+                edit(mapping, f"terminal_unit_fault.{path}", value)
+                self.rejected(mapping, "terminal_unit_fault: differs")
+        # A number never stands for a boolean-like member or the bit position.
+        mapping = deepcopy(self.mapping)
+        edit(mapping, "terminal_unit_fault.point.bit", False)
+        self.rejected(mapping, "terminal_unit_fault: differs")
+        mapping = deepcopy(self.mapping)
+        mapping["terminal_unit_fault"]["aggregate"] = "system"
+        self.rejected(mapping, "terminal_unit_fault: differs")
+        mapping = deepcopy(self.mapping)
+        del mapping["terminal_unit_fault"]
+        self.rejected(mapping, "terminal_unit_fault: differs")
+
+    def test_the_forbidden_sources_and_targets_stay_listed(self):
+        entry = self.mapping["terminal_unit_fault"]
+        self.assertEqual(set(entry["never_derived_from"]), {
+            "system_fault_with_shutdown", "system_fault_without_shutdown",
+            "system_fault_unrecoverable", "system_fault_recoverable", "other_bits_of_the_container",
+        })
+        self.assertEqual(set(entry["never_targets"]), {
+            "resource.zone", "thermal.status.fault", "thermal.status.heat_generator_fault",
+        })
+
+    def test_the_pack_and_catalog_must_admit_the_fault_target(self):
+        for member in ("thermal.status.terminal_unit_fault", "thermal.dimension.terminal_unit"):
+            with self.subTest(member=member):
+                catalog = {**self.catalog, "elements": [
+                    entry for entry in self.catalog["elements"] if entry["ref"]["id"] != member
+                ]}
+                with self.assertRaises(ValueError):
+                    validate_mapping(self.mapping, self.thermal, catalog)
+        thermal = deepcopy(self.thermal)
+        thermal["definitions"]["fields"] = [
+            field for field in thermal["definitions"]["fields"] if field["id"] != "thermal.status.terminal_unit_fault"
+        ]
+        with self.assertRaisesRegex(ValueError, "unknown thermal target"):
+            validate_mapping(self.mapping, thermal, self.catalog)
+
+    def test_the_pack_field_must_keep_its_dimension_kind_and_symbols(self):
+        for name, change in (
+            ("dimension", {"dimension": "thermal.dimension.system"}),
+            ("kind", {"kind": "quantity"}),
+            ("symbols", {"symbols": ["thermal.status.terminal_unit_fault.present"]}),
+            ("swapped symbol", {"symbols": [
+                "thermal.status.terminal_unit_fault.clear", "thermal.status.terminal_unit_fault.alarm",
+            ]}),
+        ):
+            with self.subTest(name=name):
+                thermal = deepcopy(self.thermal)
+                for field in thermal["definitions"]["fields"]:
+                    if field["id"] == "thermal.status.terminal_unit_fault":
+                        field.update(change)
+                with self.assertRaisesRegex(ValueError, "target subject, dimension or symbol mismatch"):
+                    validate_mapping(self.mapping, thermal, self.catalog)
+
+    def test_the_catalog_fact_must_keep_its_subject(self):
+        for path, value in (
+            ("attributes.subject.kind", "resource.zone"),
+            ("attributes.subject.status", "unresolved"),
+            ("attributes.value_kind", "quantity"),
+        ):
+            with self.subTest(path=path):
+                catalog = deepcopy(self.catalog)
+                for element in catalog["elements"]:
+                    if element["ref"]["id"] == "thermal.status.terminal_unit_fault" and element["element_kind"] == "fact":
+                        edit(element, path, value)
+                with self.assertRaises(ValueError):
+                    validate_mapping(self.mapping, self.thermal, catalog)
+
+    def test_the_catalog_resource_must_keep_its_core_owner(self):
+        # Catches a resource kind re-owned by the thermal pack.
+        catalog = deepcopy(self.catalog)
+        for element in catalog["elements"]:
+            if element["ref"]["id"] == "resource.terminal_unit" and element["element_kind"] == "resource_kind":
+                edit(element, "ref.owner", {
+                    "kind": "pack", "pack": {"id": "helianthus.pack.thermal", "version": "1.0.0"},
+                })
+        with self.assertRaises(ValueError):
+            validate_mapping(self.mapping, self.thermal, catalog)
+
+    def test_the_fault_point_cannot_repeat_an_earlier_point(self):
+        mapping = deepcopy(self.mapping)
+        mapping["rows"][0]["point"].update(type="1e", coordinate="0000", kind="bit")
+        self.rejected(mapping, "duplicate point")
+
+    def test_the_page_names_the_point_the_signal_and_dated_sources(self):
+        page = MAPPING.with_suffix(".md").read_text(encoding="utf-8")
+        _, _, section = page.partition("## Terminal-unit fault")
+        section = section.partition("\n## ")[0]
+        for text in (
+            "`indoor_unit_fault`", "`IDUTotalSta`", "`1e:00` bit 0", "`thermal.status.terminal_unit_fault`",
+            "`thermal.status.terminal_unit_fault.present`", "`thermal.status.terminal_unit_fault.clear`",
+            "`equipment_anchor`", "`Error`", "`Normal`",
+        ):
+            with self.subTest(text=text):
+                self.assertIn(text, section)
+        self.assertRegex(page, r"helianthus-docs-canbus/pull/96\)")
+        self.assertRegex(page, r"2026-12-15\s+merge at 02:56:43 UTC")
+        self.assertRegex(page, r"helianthus-canbusreg/pull/306\)")
+        # The terminal-unit driver reference is its own line, apart from the air-supply one.
+        driver = [
+            part for part in page.split("\n- ")
+            if part.startswith("Terminal-unit fault in the managed driver.")
+        ]
+        self.assertEqual(len(driver), 1)
+        for text in (
+            "driver/rows/gree/read.go", "driver/rows/gree/testdata/reads.json",
+            "driver/can_factory_gree_instance.go", "helianthus-canbusreg/pull/306)",
+        ):
+            with self.subTest(driver_reference=text):
+                self.assertIn(text, driver[0])
+        self.assertNotRegex(page, r"\b[0-9a-f]{40}\b")
+        self.assertNotRegex(page, r"#L[0-9]+")
 
 
 if __name__ == "__main__":

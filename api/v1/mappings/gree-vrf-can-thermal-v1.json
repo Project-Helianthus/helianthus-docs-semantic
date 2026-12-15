@@ -128,6 +128,50 @@
       }
     }
   ],
+  "terminal_unit_fault": {
+    "native_name": "indoor_unit_fault",
+    "dictionary_label": "IDUTotalSta",
+    "point": {
+      "type": "1e",
+      "coordinate": "0000",
+      "kind": "bit",
+      "bit": 0,
+      "width": 1,
+      "unit": null,
+      "device_class": "indoor"
+    },
+    "signal": {
+      "set": "Error",
+      "clear": "Normal"
+    },
+    "association": "equipment_anchor",
+    "target": {
+      "fact": "thermal.status.terminal_unit_fault",
+      "resource": "resource.terminal_unit",
+      "dimension": "thermal.dimension.terminal_unit"
+    },
+    "conversion": "bit_to_fault_symbol",
+    "symbols": {
+      "set": "thermal.status.terminal_unit_fault.present",
+      "clear": "thermal.status.terminal_unit_fault.clear"
+    },
+    "provenance": {
+      "origin": "OriginNativeObservation",
+      "assertion": "AssertionObserved"
+    },
+    "never_derived_from": [
+      "system_fault_with_shutdown",
+      "system_fault_without_shutdown",
+      "system_fault_unrecoverable",
+      "system_fault_recoverable",
+      "other_bits_of_the_container"
+    ],
+    "never_targets": [
+      "resource.zone",
+      "thermal.status.fault",
+      "thermal.status.heat_generator_fault"
+    ]
+  },
   "identity": {
     "allocator": "gateway",
     "native_observation_is_allocation": false,
