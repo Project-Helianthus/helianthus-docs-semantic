@@ -268,9 +268,10 @@ def _expanding_selector(path: Any) -> bool:
     """A path whose package selector would carry Go's ``...`` expansion.
 
     The package of a recorded file is selected by its directory. A directory
-    spelled with ``...`` would select other packages, so it is never run.
+    spelled with ``...`` would select other packages, so it is never run. A
+    file name is not part of the selector, so ``...`` inside it is only a name.
     """
-    return isinstance(path, str) and "..." in path
+    return isinstance(path, str) and "..." in path.rpartition("/")[0]
 
 
 def _contained_path(path: Any) -> bool:
@@ -2313,8 +2314,11 @@ def _checkout_routes(
                 and os.path.samefile(first_path, second_path)
             ):
                 colliding.update((first_name, second_name))
-    for repository in sorted(name for name in colliding if name in routes and name not in ordinary_owners):
-        errors.append(f"ambiguous-checkout: {repository}")
+    # A routed repository that also has ordinary work still collides with any
+    # other owner sharing its directory, so ordinary work cannot hide the alias.
+    for repository in sorted(name for name in colliding if name in routes):
+        if f"ambiguous-checkout: {repository}" not in errors:
+            errors.append(f"ambiguous-checkout: {repository}")
     return routes, errors
 
 

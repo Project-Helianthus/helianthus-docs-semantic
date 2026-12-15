@@ -1669,6 +1669,67 @@ func TestProjection(t *testing.T) {
             "ambiguous-checkout: modbusreg",
         )
 
+    def test_ordinary_work_of_a_routed_repository_cannot_hide_a_cross_owner_alias(self) -> None:
+        # A donor-side case, an ordinary case of modbusreg and a cross-repository case of modbusreg:
+        # one directory for both checkouts is two owners in one place, and ordinary modbusreg work
+        # must not suppress that error.
+        row = "cross-owner-alias"
+        bound = self.repo.bound("refusal", "refused-read", "TestEcho")
+        bound["destination"]["repository"] = "modbusreg"
+        ordinary_modbus = self.repo.expectation(
+            "refusal", "specification", [bound], {},
+            [self.repo.ref("specification", "vec/direct-specification.json")],
+        )
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        donor_side = self.repo.expectation(
+            "refusal-donor", "specification", [self.repo.bound("refusal-donor", "refused-read", "TestEcho")], {},
+            [self.repo.ref("specification", "vec/direct-specification.json")],
+        )
+        self.assert_ok(self.repo.generate(self.repo.base(
+            row, expectations=[donor_side, ordinary_modbus, cross],
+        )))
+        shared = self.repo.private_dest()
+        alias = self.repo.root / ".tmp" / "alias-of-shared"
+        alias.parent.mkdir(parents=True, exist_ok=True)
+        if alias.is_symlink() or alias.exists():
+            alias.unlink()
+        alias.symlink_to(shared, target_is_directory=True)
+        for label, args in (
+            ("same spelling", (shared, ("modbusreg", shared))),
+            ("symlink spelling", (shared, ("modbusreg", alias))),
+            ("symlinked destination", (alias, ("modbusreg", shared))),
+        ):
+            with self.subTest(alias=label):
+                failed = self.repo.compare_routed(row, *args)
+                self.assert_fail(failed, "ambiguous-checkout: modbusreg")
+                self.assertNotIn("compare: ok", failed.stdout)
+                self.assertNotIn("route case=", failed.stdout)
+        # The same error is reported exactly once, and with distinct directories only the
+        # ordinary owner's two-directory rule applies, as before.
+        failed = self.repo.compare_routed(row, shared, ("modbusreg", shared))
+        self.assertEqual(failed.stdout.count("ambiguous-checkout: modbusreg"), 1)
+        self.assert_fail(
+            self.repo.compare_routed(row, shared, ("modbusreg", self.repo.private_dest())),
+            "ambiguous-checkout: modbusreg",
+        )
+        # One owner using its own directory under both spellings is not a collision.
+        owner_only = self.repo.base("cross-owner-alias-one", expectations=[ordinary_modbus, cross])
+        self.assert_ok(self.repo.generate(owner_only))
+        for label, args in (
+            ("same spelling", (shared, ("modbusreg", shared))),
+            ("symlink spelling", (shared, ("modbusreg", alias))),
+        ):
+            with self.subTest(single_owner=label):
+                done = self.repo.compare_routed("cross-owner-alias-one", *args)
+                self.assertNotIn("ambiguous-checkout", done.stdout)
+
     def test_ordinary_owner_of_a_run_is_the_repository_its_destination_names(self) -> None:
         # A whole-test comparison and a transferred assertion name their destination repository,
         # so with a routed witness in that repository they follow the same rule as an ordinary case.
@@ -2361,6 +2422,39 @@ func TestProjection(t *testing.T) {
         self.assert_fail(failed, "invalid-destination case=local-blue row=projection assertion=row-output")
         self.assertNotIn("route case=", failed.stdout)
         self.assertFalse(marker.exists())
+
+    def test_ellipsis_in_a_file_name_is_not_an_expanding_selector(self) -> None:
+        # Only the directory part of a path is the Go package selector.
+        if str(TOOL) not in sys.path:
+            sys.path.insert(0, str(TOOL))
+        import manifestlib
+
+        self.assertTrue(manifestlib._expanding_selector("dest/.../projection_test.go"))
+        self.assertTrue(manifestlib._expanding_selector("dest/a.../projection_test.go"))
+        self.assertTrue(manifestlib._expanding_selector(".../projection_test.go"))
+        self.assertFalse(manifestlib._expanding_selector("dest/projection..._test.go"))
+        self.assertFalse(manifestlib._expanding_selector("projection..._test.go"))
+        self.assertTrue(manifestlib._contained_path("dest/projection..._test.go"))
+        self.assertFalse(manifestlib._contained_path("dest/.../projection_test.go"))
+        self.assertFalse(manifestlib._contained_path("dest/../projection_test.go"))
+        test_path = "dest/projection..._test.go"
+        expectation = {
+            "case": "local-blue", "kind": "retained",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "gateway", "path": test_path, "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        row = "ellipsis-name"
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[expectation])))
+        self.assert_ok(self.repo.check(row))
+        bad = json.loads(json.dumps(expectation))
+        bad["rows"][0]["destination"]["path"] = "dest/.../projection_test.go"
+        self.assert_fail(
+            self.repo.generate(self.repo.base("ellipsis-dir", expectations=[bad])),
+            "invalid-destination case=local-blue row=projection assertion=row-output",
+        )
 
     def test_cross_repository_validation_is_shared_by_generate_check_and_compare(self) -> None:
         test_path = "dest/projection_test.go"
