@@ -1796,7 +1796,7 @@ their equality; helianthus-docs owns the field-level pages.
 | Listing (ENT-2) | `semantic_resources` | `semantic_v1_resources_list` |
 | Traversal (section 27) | `semantic_traversal` | `semantic_v1_traverse` |
 | Lens retrieval (section 28) | `semantic_lens` | `semantic_v1_lens_get` |
-| Element catalog (planes, lenses, entries, digest) | `semantic_element_catalog` | `semantic_v1_catalog_get` |
+| Element catalog (planes, lenses, entries, digest, declared field metadata in section 30.1) | `semantic_element_catalog` | `semantic_v1_catalog_get` |
 | Per-asset detail (ENT-3) | `semantic_snapshot` (kept) | `semantic_v1_snapshot_get` (kept) |
 
 - **API-1 Names.** No semantic field or tool is called `planes`, `plane`,
@@ -1820,6 +1820,80 @@ their equality; helianthus-docs owns the field-level pages.
 - **API-5 Refusals are explicit.** A request beyond a bound, for an unknown
   lens, or pinned to a cut that is gone is rejected with the stable error of
   sections 25 to 27; an empty result is not an error.
+
+### 30.1 Declared field metadata
+
+This v1 amendment specifies an additive result member for the existing element
+catalog read. SemReg and the Gateway still need to implement it.
+
+- **API-6 Exact field declarations.** The result MUST include a
+  `field_metadata` array, empty when no declarations are available. Each entry
+  contains `definition`, `value_kind`, `unit`, `minimum`, `maximum` and
+  `symbols`. The `definition` is the kernel's exact
+  [`DefinitionRef`](kernel.md#type-definitionref). Join it to a pack-owned
+  fact's `ref`, or to the `argument` and each `parameters` entry in an
+  operation's attributes, by matching the owner pack identifier and version
+  and the field identifier and version. Include a field with an available pack
+  declaration of its kind once, even if several entries reference it. Omit a
+  field whose definition or kind is unavailable. Sort by the bytewise
+  `(pack id, pack version, definition id, definition version)` order of
+  [pack metadata](pack-metadata-v1.md#data-and-ordering). The `value_kind`
+  is the declared kernel [`ValueKind`](kernel.md#type-value).
+- **API-7 Presence and applicability.** The remaining members are required
+  objects using the following states. Each state other than `declared` has only
+  the `state` member. The
+  [canonical serialization rules](serialization.md#field-presence-and-unknown-data)
+  apply.
+
+| Member | Declared value | Other states |
+|---|---|---|
+| `unit` | `{"state":"declared","ref":DefinitionRef}` with the exact canonical unit reference, including its pack | `unknown` when a quantity's unit declaration is unavailable, `not_applicable` for a non-quantity |
+| `minimum`, `maximum` | `{"state":"declared","value":Decimal,"inclusive":boolean}` with the exact endpoint in the declared canonical unit | `unknown` when the endpoint value or its inclusivity cannot be supplied from the declaration, `unbounded` when the pack explicitly leaves that side unbounded, `not_applicable` for a non-quantity |
+| `symbols` | `{"state":"declared","values":[{"namespace":DefinitionID,"token":string}]}` with the complete declared vocabulary in unique bytewise `(namespace, token)` order | `unknown` when the vocabulary for `symbol` or `symbols` is unavailable or incomplete, `not_applicable` for other kinds |
+
+  Endpoints use the kernel's exact [`Decimal`](kernel.md#type-decimal) encoding.
+  Each declared endpoint MUST supply `inclusive`. This boolean is `true` when
+  equality satisfies that bound and `false` when the value must be strictly
+  greater than the minimum or strictly less than the maximum.
+  A dimensionless quantity keeps its declared unit reference, for example
+  `unit.ratio`. An unavailable declaration carries no assertion about the
+  field. Observed values and symbols, their `known` flags, and units of fact
+  qualifiers supply no field declaration. Capability-specific ranges and
+  qualified owner bounds apply to their instances. Release literals,
+  operation admission, route selection and authority retain their own rules.
+
+- **API-8 One served view.** SemReg supplies the metadata from the declarations
+  of the validators in the same immutable served view as the catalog. Packs
+  own those declarations because they define the values the validators accept.
+  SemReg MUST reject conflicting declarations for that view under CAT-2
+  (`invalid_value`). A repeated graph attribute, including any symbol
+  vocabulary it declares, MUST agree with the pack. The section 10 document
+  continues to own catalog entries and membership. The result's existing
+  `digest` identifies the same exact section 10 catalog bytes. Readers take
+  metadata from their result and cannot use digest equality to establish
+  metadata equality.
+- **API-9 Transport and consumer responsibilities.** The Gateway serves the
+  same canonical catalog result for a given served view through local GraphQL,
+  remote M2M GraphQL and MCP, using one SemReg catalog read per request as
+  required by API-3. Home Assistant joins by exact reference, consumes
+  declared metadata from that result and keeps unknown metadata unknown.
+  The result change requires coordinated rollout to consumers that validate
+  a closed result shape.
+
+Check: the [catalog read excerpt](examples/catalog-field-metadata-read.json)
+and `tests/test_catalog_field_metadata_contract.py` check the catalog digest
+and exact joins to the [pack metadata](pack-metadata-v1.json),
+[PV field declarations](packs/pv-inverter-acceptance-vectors.json),
+[storage field declarations](packs/storage-bms-contract-tables.json) and the
+[EVSE curve duration declaration](packs/evse-acceptance-vectors.json). The PV
+energy minimum includes zero. The EVSE curve duration minimum excludes zero
+because the [EVSE pack](packs/evse-v1.md) requires positive duration. The excerpt
+includes selected metadata entries and omits the other catalog members.
+SemReg conformance tests must check exact reference resolution,
+unknown declarations, conflicts, deterministic ordering, view coherence and
+caller isolation. Gateway conformance tests must compare canonical results
+for one served view across all three read surfaces. Home Assistant integration
+tests must consume an actual served result.
 
 ## 31. Portal
 
