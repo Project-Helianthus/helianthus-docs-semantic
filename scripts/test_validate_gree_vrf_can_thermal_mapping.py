@@ -968,6 +968,25 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
         record["member"] = "point.data..1e.0000.bit"
         self.assertIsNone(self.project(record, scope, {**self.equipment, "unit": ""}))
 
+    def test_a_unit_coordinate_that_is_not_one_member_segment_supplies_no_value(self):
+        # Catches "8.9" on both sides matching a member whose segments are ambiguous.
+        for unit in ("8.9", "8 ", " ", "8\t9"):
+            with self.subTest(unit=unit):
+                record, scope = self.inputs(unit=unit)
+                self.assertIsNone(self.project(record, scope, {**self.equipment, "unit": unit}))
+
+    def test_a_blank_receipt_timestamp_supplies_no_value(self):
+        record, scope = self.inputs()
+        for received_at in (" ", "\t", " \n"):
+            with self.subTest(received_at=received_at):
+                self.assertIsNone(self.project({**record, "body": {**record["body"], "received_at": received_at}}, scope))
+
+    def test_a_record_that_is_not_an_object_supplies_no_value(self):
+        _, scope = self.inputs()
+        for record in ([], ["x"], "record", 1, True):
+            with self.subTest(record=record):
+                self.assertIsNone(self.project(record, scope))
+
     def test_an_incomplete_scope_supplies_no_value(self):
         # Catches a scope without a component raising instead of withholding.
         record, scope = self.inputs()

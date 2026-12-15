@@ -36,6 +36,8 @@ GENERATOR = "resource.heat_generator"
 TERMINAL = "resource.terminal_unit"
 AIR_SUPPLY = "thermal.relation.air_supply"
 ZONE_EVIDENCE = "evidence.configuration.gree_zone"
+# A unit coordinate is one member segment: a dot or a blank would make the member ambiguous.
+UNIT_COORDINATE = re.compile(r"[^.\s]+")
 GREE_SLOT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:@-]*")
 # Section 6.3: an address, coordinate, display text or ordered position is never an anchor.
 NEVER_IDENTITY = [
@@ -547,12 +549,12 @@ def project_terminal_unit_fault(mapping, record, scope, equipment):
     generation = scope.get("receive_generation")
     interface = scope.get("interface_instance")
     if (
-        record is None
+        not isinstance(record, dict)
         or not isinstance(equipment, dict)
         or not isinstance(scope.get("family"), str)
         or scope["family"] not in {"data", "addressed_data"}
         or not isinstance(unit, str)
-        or not unit
+        or not UNIT_COORDINATE.fullmatch(unit)
         or not generation
         or isinstance(generation, bool)
         or isinstance(record.get("receive_generation"), bool)
@@ -594,7 +596,7 @@ def project_terminal_unit_fault(mapping, record, scope, equipment):
         or body.get("device_class") != point["device_class"]
         or body.get("unit", "") != ""
         or not isinstance(body.get("received_at"), str)
-        or not body["received_at"]
+        or not body["received_at"].strip()
         or not isinstance(raw, list)
         or len(raw) != point["width"]
         or any(type(byte) is not int or not 0 <= byte <= 255 for byte in raw)
