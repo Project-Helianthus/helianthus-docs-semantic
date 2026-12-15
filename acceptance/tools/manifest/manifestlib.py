@@ -90,6 +90,22 @@ def loads(text: str) -> Any:
     return _decode(text)
 
 
+class DuplicateMember(ValueError):
+    """An object that names one member twice, at any depth."""
+
+
+def _unique_members(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    names = [name for name, _value in pairs]
+    if len(set(names)) != len(names):
+        raise DuplicateMember("duplicate member name")
+    return dict(pairs)
+
+
+def loads_unique(text: str) -> Any:
+    """loads that refuses an object naming one member twice, at any depth."""
+    return _decode(text, object_pairs_hook=_unique_members)
+
+
 def _encode_exact(value: Any, indent: str) -> str:
     """json.dumps(indent=2, ensure_ascii=True) that writes a Decimal as its exact token."""
     if isinstance(value, Decimal):
@@ -151,8 +167,19 @@ def _blob(repo: Path, revision: str, path: str) -> bytes:
         raise KeyError(f"unavailable: {revision}:{path}") from error
 
 
+_UNAMBIGUOUS_ROLES = frozenset({"donor-output", "expected-difference"})
+
+
 def _projection_for(role: str, blob: bytes, *, prior_case: bool = False) -> dict[str, Any]:
-    data = _decode(blob.decode())
+    if role in _UNAMBIGUOUS_ROLES:
+        # The recorded output and the approval are read once, by one rule: a
+        # repeated member name would keep only the last value and hide the first.
+        try:
+            data = loads_unique(blob.decode())
+        except DuplicateMember:
+            raise ValueError(f"duplicate-member: {role}") from None
+    else:
+        data = _decode(blob.decode())
     if not isinstance(data, dict):
         raise ValueError(f"reference {role} is not an object")
     if role == "donor-native":
@@ -1834,13 +1861,6 @@ def _pins(
     return pins, canonical_fields
 
 
-def _unique_members(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    names = [name for name, _value in pairs]
-    if len(set(names)) != len(names):
-        raise ValueError("duplicate member name")
-    return dict(pairs)
-
-
 def _exact_number(value: Decimal) -> str:
     """A decimal token's value, written so that distinct values never share a form.
 
@@ -1890,11 +1910,13 @@ def _parse_marked(
     # A routed record never repeats a member name, at any depth: the decoder would
     # otherwise keep only the last value and hide the first.
     hook = _unique_members if line_feed_only else None
-    # Its numbers keep their decimal value and bare NaN or Infinity is not JSON.
+    # Every JSON value read here keeps its exact decimal value, whatever the framing
+    # of the record, so a pin and the evidence compared with it share one rule.
+    # Only a routed record also refuses a bare NaN or Infinity, which JSON lacks.
     canon = _canonical
-    decoding: dict[str, Any] = (
-        {"parse_float": _decimal_token, "parse_constant": _reject_constant} if line_feed_only else {}
-    )
+    decoding: dict[str, Any] = {"parse_float": _decimal_token}
+    if line_feed_only:
+        decoding["parse_constant"] = _reject_constant
     # A JSON string can contain Unicode characters that splitlines treats as line breaks.
     # A routed witness record ends at the producer's line feed and nowhere else.
     lines = output.split("\n") if specification_input or line_feed_only else output.splitlines()
@@ -2806,9 +2828,10 @@ def _difference_matches(diff: dict[str, Any], change: dict[str, Any]) -> bool:
         return diff.get("new") is None and old == approved_old
     if _structured_difference(diff):
         try:
-            old = json.loads(old) if old is not None else None
-            new = json.loads(new) if new is not None else None
-        except json.JSONDecodeError:
+            old = loads_unique(old) if old is not None else None
+            new = loads_unique(new) if new is not None else None
+        except ValueError:
+            # Not JSON, or an object that names a member twice: it approves nothing.
             return False
     return _difference_values_match(diff, old, new)
 

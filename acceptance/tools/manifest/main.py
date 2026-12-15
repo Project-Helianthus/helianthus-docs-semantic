@@ -101,7 +101,10 @@ def main(argv: list[str] | None = None) -> int:
         destination = Path(args.destination) if args.destination else None
         return manifestlib.compare(Path(args.manifest), destination, assignments)
     if args.command == "receipt":
-        result = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        try:
+            result = manifestlib.loads_unique(Path(args.input).read_text(encoding="utf-8"))
+        except manifestlib.DuplicateMember:
+            return manifestlib.emit(["duplicate-member: receipt"])
         checkouts = {}
         for item in args.repository_checkout:
             repository, separator, path = item.partition("=")

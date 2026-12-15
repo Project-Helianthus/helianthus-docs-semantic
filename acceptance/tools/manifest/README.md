@@ -225,6 +225,8 @@ Use `kind: "retained"` to compare behavior that stays in the donor repository. U
 Both kinds reference a single existing `donor-output` record with its exact `case`, `source_key` object, `fields` object and integer `status`. Generation supplies the compact JSON source key as `inputs.raw` when it is omitted. The destination witness reports the key it actually used as `MANIFEST_INPUT raw=<key>` and the matching case, row and assertion as `MANIFEST_RESULT`. Use a JSON payload for each `MANIFEST_FIELD` line so strings with spaces, numbers and nulls retain their types.
 `compare` canonicalizes the reported JSON source key before comparing it and requires the recorded test file to participate in the Go test build.
 
+In every prior-output kind a number keeps its exact decimal value on both sides of the comparison: in the `donor-output` record, in the reported source key and fields, and in an approved difference and the receipt that applies it. A number that a binary float cannot carry is never rounded to the nearest float, so `1.0000000000000003` and `1.0000000000000002` are different values. A `donor-output` or approval file that names an object member twice, at any depth, is refused (`duplicate-member: donor-output`, `duplicate-member: expected-difference`) at generation and again when a manifest is reloaded. A `receipt` input file that names a member twice is refused with `duplicate-member: receipt`.
+
 ```
 MANIFEST_FIELD {"field":"value","expected":null,"observed":null}
 ```

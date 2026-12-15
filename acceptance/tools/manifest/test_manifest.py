@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -411,6 +412,29 @@ class Repo:
             ' "fields": {"note": "prior blue row", "value": 2, "ratio": 1.0000000000000003,\n'
             '  "tenth": 0.1, "fine": 0.100000000000000000000000000001, "huge": 1e400, "whole": 7,\n'
             '  "series": [0.5, {"edge": 1.0000000000000003}]}, "status": 0}\n'
+        ))
+        # Literal donor bytes that name one member twice: the first value must not be lost.
+        self.write("vec/local-duplicate-field.json", (
+            '{"case": "local-blue", "source_key": {"selector": "blue"},\n'
+            ' "fields": {"note": "prior blue row", "v": 999, "v": 2}, "status": 0}\n'
+        ))
+        self.write("vec/local-duplicate-nested.json", (
+            '{"case": "local-blue", "source_key": {"selector": "blue"},\n'
+            ' "fields": {"note": "prior blue row", "series": [0.5, {"edge": 999, "edge": 2}]}, "status": 0}\n'
+        ))
+        self.write("vec/local-duplicate-key.json", (
+            '{"case": "local-blue", "source_key": {"selector": "red", "selector": "blue"},\n'
+            ' "fields": {"note": "prior blue row"}, "status": 0}\n'
+        ))
+        self.write("vec/diff-object-up.json", (
+            '{"approval": "approved-transition", "case": "local-blue", "field": "obj",\n'
+            ' "new": {"v": 1.0000000000000004}, "old": {"v": 1.0000000000000003}, "old_present": true,\n'
+            ' "source": "synthetic output record"}\n'
+        ))
+        self.write("vec/diff-duplicate.json", (
+            '{"approval": "approved-transition", "case": "local-blue", "field": "obj",\n'
+            ' "new": {"v": 999, "v": 2}, "old": {"v": 1}, "old_present": true,\n'
+            ' "source": "synthetic output record"}\n'
         ))
         self.write("vec/local-nan.json", (
             '{"case": "local-blue", "source_key": {"selector": "blue"},\n'
@@ -1983,6 +2007,238 @@ func TestProjection(t *testing.T) {
                 failed = run(row, approval, ratio)
                 self.assert_fail(failed, "case=local-blue row=projection result=fail")
                 self.assertNotIn("compare: ok", failed.stdout)
+
+    def _prior_exact_case(self, kind: str, row: str, vector: str = "vec/local-exact.json") -> tuple[dict, list]:
+        """One prior-output case of the given kind and the symbol move that kind needs."""
+        repository = "modbusreg" if kind == "cross-repository" else "gateway"
+        expectation = {
+            "case": "local-blue", "kind": kind,
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": repository, "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", vector)],
+        }
+        moves = [self.repo.symbol(
+            "local", "local/projection.go", "Moved", "dest/projection.go", repository="gateway",
+        )] if kind == "local-move" else []
+        return expectation, moves
+
+    def test_prior_output_numbers_decode_exactly_in_every_comparison_mode(self) -> None:
+        result = 'fmt.Println("MANIFEST_RESULT case=local-blue row=projection assertion=row-output")\n'
+        given = 'fmt.Println(`MANIFEST_INPUT raw={"selector":"blue","tags":[{"id":1.0000000000000003}]}`)\n'
+        note = 'fmt.Println(`MANIFEST_FIELD {"field":"note","expected":"prior blue row","observed":"prior blue row"}`)\n'
+
+        def body(
+            ratio: str = "1.0000000000000003", edge: str = "1.0000000000000003",
+            expected: str = "1.0000000000000003", source: str = "1.0000000000000003",
+        ) -> str:
+            def field(name: str, expected_value: str, observed: str) -> str:
+                return (
+                    f'fmt.Println(`MANIFEST_FIELD {{"field":"{name}","expected":{expected_value},'
+                    f'"observed":{observed}}}`)\n'
+                )
+
+            return (
+                result + given.replace("1.0000000000000003", source) + note
+                + field("value", "2", "2") + field("ratio", expected, ratio)
+                + field("tenth", "0.1", "0.1") + field("fine", "0.100000000000000000000000000001", "0.100000000000000000000000000001")
+                + field("huge", "1e400", "1e400") + field("whole", "7", "7")
+                + 'fmt.Println(`MANIFEST_FIELD {"field":"series","expected":[0.5,{"edge":1.0000000000000003}],'
+                + f'"observed":[0.5,{{"edge":{edge}}}]}}`)\n'
+            )
+
+        # One table for retained, local-move and cross-repository: the same decimal rule on both sides.
+        passing = {
+            "identical": body(),
+            "respelled": body(ratio="1.00000000000000030", edge="10000000000000003e-16"),
+        }
+        failing = {
+            "field below": (body(ratio="1.0000000000000002"), "field=ratio"),
+            "field above": (body(ratio="1.0000000000000004"), "field=ratio"),
+            "nested below": (body(edge="1.0000000000000002"), "field=series"),
+            "nested above": (body(edge="1.0000000000000004"), "field=series"),
+            "expected below": (body(expected="1.0000000000000002"), "field=ratio"),
+            "quoted": (body(ratio='"1.0000000000000003"'), "field=ratio"),
+        }
+        source_failing = {
+            "source key below": body(source="1.0000000000000002"),
+            "source key above": body(source="1.0000000000000004"),
+        }
+        for kind in ("retained", "local-move", "cross-repository"):
+            row = f"exact-{kind}"
+            expectation, moves = self._prior_exact_case(kind, row)
+            self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[expectation], symbol_moves=moves)))
+            self.assert_ok(self.repo.check(row))
+            stored = self.repo.manifest_path(row).read_text(encoding="utf-8")
+            self.assertIn('"ratio": 1.0000000000000003', stored)
+            self.assertIn('"edge": 1.0000000000000003', stored)
+            self.assertIn('\\"id\\":1.0000000000000003', stored)
+
+            def run(text: str, kind: str = kind, row: str = row) -> subprocess.CompletedProcess[str]:
+                path = self.repo.private_dest()
+                plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+                plant(path, "projection_test.go", (
+                    'package dest\n\nimport ("fmt"; "testing")\n\nvar _ = fmt.Sprint\n\n'
+                    "func TestProjection(t *testing.T) {\n" + text + "}\n"
+                ))
+                if kind == "cross-repository":
+                    return self.repo.compare_routed(row, None, ("modbusreg", path))
+                return self.repo.compare(row, path)
+
+            for label, text in passing.items():
+                with self.subTest(kind=kind, same=label):
+                    self.assert_ok(run(text))
+            for label, (text, needle) in failing.items():
+                with self.subTest(kind=kind, different=label):
+                    failed = run(text)
+                    self.assert_fail(failed, "case=local-blue row=projection result=fail", needle)
+                    self.assertNotIn("compare: ok", failed.stdout)
+            for label, text in source_failing.items():
+                with self.subTest(kind=kind, different=label):
+                    failed = run(text)
+                    self.assert_fail(failed, "input-mismatch case=local-blue row=projection assertion=row-output")
+                    self.assertNotIn("compare: ok", failed.stdout)
+
+    def test_prior_output_reference_with_a_repeated_member_name_is_refused(self) -> None:
+        for kind in ("retained", "local-move", "cross-repository"):
+            for label in ("field", "nested", "key"):
+                row = f"duplicate-{label}-{kind}"
+                expectation, moves = self._prior_exact_case(kind, row, f"vec/local-duplicate-{label}.json")
+                with self.subTest(kind=kind, duplicate=label):
+                    self.assert_fail(
+                        self.repo.generate(self.repo.base(row, expectations=[expectation], symbol_moves=moves)),
+                        "duplicate-member: donor-output",
+                    )
+                    self.assert_absent(row)
+        # A manifest that already points at such a reference is refused on reload too.
+        for kind in ("retained", "local-move", "cross-repository"):
+            row = f"duplicate-reload-{kind}"
+            expectation, moves = self._prior_exact_case(kind, row)
+            self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[expectation], symbol_moves=moves)))
+            self.assert_ok(self.repo.check(row))
+            for label in ("field", "nested", "key"):
+                path = f"vec/local-duplicate-{label}.json"
+                manifest = self.repo.manifest(row)
+                reference = manifest["expectations"][0]["references"][0]
+                reference["path"] = path
+                reference["blob_sha256"] = hashlib.sha256((self.repo.root / path).read_bytes()).hexdigest()
+                changed = self.repo.root / "specs" / f"{row}-{label}.json"
+                changed.write_text(json.dumps(manifest), encoding="utf-8")
+                with self.subTest(kind=kind, reload=label):
+                    checked = self.repo.check(row, manifest=changed)
+                    self.assert_fail(checked, "duplicate-member: donor-output")
+                    compared = self.repo.run(
+                        "compare", "--manifest", str(changed), "--destination", str(self.repo.dest),
+                        "--repository-checkout", f"modbusreg={self.repo.dest}",
+                    )
+                    self.assert_fail(compared, "duplicate-member: donor-output")
+                    self.assertNotIn("compare: ok", compared.stdout)
+
+    def test_receipt_compares_exact_numbers_in_an_approved_transition(self) -> None:
+        def generate(row: str, vector: str) -> None:
+            self.assert_ok(self.repo.generate(self.repo.base(
+                row, moves=[self.repo.move("closure/closed/moved.go", "engine/moved.go")],
+                expected_differences=[self.repo.difference(vector)],
+            )))
+
+        def receipt(row: str, differences: list[dict], old: str = "same", new: str = "same") -> subprocess.CompletedProcess[str]:
+            body = self.repo.result("ebusgo", "row", self.repo.merged, differences=differences)
+            body.update(case="local-blue", old_output=old, new_output=new)
+            # The receipt carries the literal digits; a Python float would already have been rounded.
+            text = json.dumps(body)
+            for token in set(re.findall(r'"@[0-9.]+@"', text)):
+                text = text.replace(token, token.strip('"@'))
+            path = self.repo.root / "specs" / f"receipt-{row}-{hashlib.sha256(text.encode()).hexdigest()[:12]}.json"
+            path.write_text(text, encoding="utf-8")
+            return self.repo.run(
+                "receipt", "--manifest", str(self.repo.manifest_path(row)), "--input", str(path),
+                "--repository-checkout", f"ebusgo={self.repo.dest}",
+            )
+
+        def change(field: str, old: object, new: object, present: bool = True) -> dict:
+            return {"case": "local-blue", "field": field, "old_present": present, "old": old, "new": new}
+
+        row = "receipt-exact"
+        generate(row, "vec/diff-ratio-up.json")
+        before = self.repo.manifest_path(row).read_bytes()
+        # Approved: 1.0000000000000003 -> 1.0000000000000004, written as JSON numbers.
+        for label, differences, old, new in (
+            ("field", [change("ratio", "@1.0000000000000003@", "@1.0000000000000004@")], "same", "same"),
+            ("output", [change("ratio", "@1.0000000000000003@", "@1.0000000000000004@")],
+             "ratio=1.0000000000000003\n", "ratio=1.0000000000000004\n"),
+        ):
+            with self.subTest(approved=label):
+                self.repo.manifest_path(row).write_bytes(before)
+                completed = receipt(row, differences, old, new)
+                self.assert_ok(completed)
+                stored = self.repo.manifest_path(row).read_text(encoding="utf-8")
+                self.assertIn('"old": 1.0000000000000003', stored)
+                self.assertIn('"new": 1.0000000000000004', stored)
+                self.assertEqual(self.repo.manifest(row)["receipts"][0]["outcome"], "approved-difference")
+        # Neighbouring, reversed, quoted or absent values are not that approval.
+        for label, differences, old, new in (
+            ("new below", [change("ratio", "@1.0000000000000003@", "@1.0000000000000002@")], "same", "same"),
+            ("new above", [change("ratio", "@1.0000000000000003@", "@1.0000000000000005@")], "same", "same"),
+            ("old below", [change("ratio", "@1.0000000000000002@", "@1.0000000000000004@")], "same", "same"),
+            ("old above", [change("ratio", "@1.0000000000000004@", "@1.0000000000000004@")], "same", "same"),
+            ("quoted", [change("ratio", "1.0000000000000003", "1.0000000000000004")], "same", "same"),
+            ("old absent", [change("ratio", None, "@1.0000000000000004@", present=False)], "same", "same"),
+            ("other field", [change("other", "@1.0000000000000003@", "@1.0000000000000004@")], "same", "same"),
+            ("output new below", [change("ratio", "@1.0000000000000003@", "@1.0000000000000004@")],
+             "ratio=1.0000000000000003\n", "ratio=1.0000000000000002\n"),
+            ("output old below", [change("ratio", "@1.0000000000000003@", "@1.0000000000000004@")],
+             "ratio=1.0000000000000002\n", "ratio=1.0000000000000004\n"),
+            ("output unapproved", [], "ratio=1.0000000000000003\n", "ratio=1.0000000000000004\n"),
+        ):
+            with self.subTest(refused=label):
+                self.repo.manifest_path(row).write_bytes(before)
+                failed = receipt(row, differences, old, new)
+                self.assertNotEqual(failed.returncode, 0, detail(failed))
+                self.assertIn("unapproved-difference", failed.stdout)
+                self.assertEqual(self.repo.manifest_path(row).read_bytes(), before)
+
+        # A structured approval compares the numbers inside it, and a repeated member is no approval.
+        object_row = "receipt-exact-object"
+        generate(object_row, "vec/diff-object-up.json")
+        object_before = self.repo.manifest_path(object_row).read_bytes()
+        approved = [change("obj", {"v": "@1.0000000000000003@"}, {"v": "@1.0000000000000004@"})]
+        with self.subTest(object="approved"):
+            self.assert_ok(receipt(object_row, approved, 'obj={"v":1.0000000000000003}\n', 'obj={"v":1.0000000000000004}\n'))
+        for label, old, new in (
+            ("rounded old", 'obj={"v":1.0000000000000002}\n', 'obj={"v":1.0000000000000004}\n'),
+            ("rounded new", 'obj={"v":1.0000000000000003}\n', 'obj={"v":1.0000000000000002}\n'),
+            ("repeated member", 'obj={"v":1.0000000000000003}\n', 'obj={"v":999,"v":1.0000000000000004}\n'),
+        ):
+            with self.subTest(object=label):
+                self.repo.manifest_path(object_row).write_bytes(object_before)
+                failed = receipt(object_row, approved, old, new)
+                self.assertNotEqual(failed.returncode, 0, detail(failed))
+                self.assertIn("unapproved-difference", failed.stdout)
+                self.assertEqual(self.repo.manifest_path(object_row).read_bytes(), object_before)
+
+        # A receipt that names a member twice fails through a diagnostic, never a traceback.
+        self.repo.manifest_path(row).write_bytes(before)
+        path = self.repo.root / "specs" / "receipt-duplicate.json"
+        body = json.dumps(self.repo.result("ebusgo", "row", self.repo.merged))
+        path.write_text(body[:-1] + ', "old_status": 1}', encoding="utf-8")
+        duplicated = self.repo.run(
+            "receipt", "--manifest", str(self.repo.manifest_path(row)), "--input", str(path),
+            "--repository-checkout", f"ebusgo={self.repo.dest}",
+        )
+        self.assert_fail(duplicated, "duplicate-member: receipt")
+        self.assertNotIn("Traceback", duplicated.stderr)
+        self.assertEqual(self.repo.manifest_path(row).read_bytes(), before)
+
+        # An approval file that names a member twice is refused before any manifest is written.
+        self.assert_fail(
+            self.repo.generate(self.repo.base(
+                "receipt-duplicate-approval", moves=[self.repo.move("closure/closed/moved.go", "engine/moved.go")],
+                expected_differences=[self.repo.difference("vec/diff-duplicate.json")],
+            )),
+            "duplicate-member: expected-difference",
+        )
+        self.assert_absent("receipt-duplicate-approval")
 
     def test_cross_repository_donor_with_a_bare_nonstandard_number_is_refused(self) -> None:
         cross = {
