@@ -144,6 +144,11 @@
         "associations": [
           "module_anchor"
         ]
+      },
+      "resource.terminal_unit": {
+        "associations": [
+          "equipment_anchor"
+        ]
       }
     },
     "never_identity": [
@@ -211,9 +216,41 @@
           "catalog_subject:thermal.dimension.heat_generator",
           "operator_configuration:slot_declared_by_the_installer"
         ]
+      },
+      {
+        "kind": "resource.terminal_unit",
+        "anchor_class": "equipment",
+        "anchor_basis": "operator_slot",
+        "anchor_source": "operator_label",
+        "identification_scheme": "none_listed",
+        "parent_kind": null,
+        "evidence": [
+          "native_contract:protocols/gree/vrf-canbus.md#what-one-interface-establishes",
+          "native_owner_token_stability:unknown_until_the_native_owner_states_it",
+          "identification_scheme:none_listed_for_family",
+          "catalog_subject:thermal.dimension.terminal_unit",
+          "operator_configuration:slot_declared_by_the_installer"
+        ]
       }
     ],
-    "relations": [],
+    "relations": [
+      {
+        "definition": "thermal.relation.air_supply",
+        "basis_class": "configuration",
+        "from_kind": "resource.terminal_unit",
+        "to_kind": "resource.zone",
+        "evidence": [
+          "operator_configuration:evidence.configuration.gree_zone",
+          "managed_driver:greeRecords:decoded_indoor_class"
+        ],
+        "validity_scope": {
+          "profile": "gree-vrf-can",
+          "version": "native.can/v1",
+          "rule_scope": "each_valid_explicit_unit_zone_declaration_for_a_configured_unit_decoded_as_indoor"
+        },
+        "absence_sides": []
+      }
+    ],
     "relayed": [],
     "joins": [],
     "aggregates": [],
@@ -260,7 +297,8 @@
     {
       "definition": "relation.electrical_supply",
       "published_kinds": [
-        "resource.heat_generator"
+        "resource.heat_generator",
+        "resource.terminal_unit"
       ],
       "outcome": "unknown_not_absent",
       "reason": "native_owner_has_not_stated_the_relation_observable"
@@ -268,7 +306,8 @@
     {
       "definition": "relation.meter_measures",
       "published_kinds": [
-        "resource.heat_generator"
+        "resource.heat_generator",
+        "resource.terminal_unit"
       ],
       "outcome": "unknown_not_absent",
       "reason": "native_owner_has_not_stated_the_relation_observable"
@@ -276,7 +315,8 @@
     {
       "definition": "relation.relays",
       "published_kinds": [
-        "resource.heat_generator"
+        "resource.heat_generator",
+        "resource.terminal_unit"
       ],
       "outcome": "unknown_not_absent",
       "reason": "native_owner_has_not_stated_the_relation_observable"
@@ -285,6 +325,7 @@
       "definition": "relation.thermal_control",
       "published_kinds": [
         "resource.heat_generator",
+        "resource.terminal_unit",
         "resource.zone"
       ],
       "outcome": "unknown_not_absent",
@@ -293,10 +334,12 @@
     {
       "definition": "thermal.relation.air_supply",
       "published_kinds": [
+        "resource.terminal_unit",
         "resource.zone"
       ],
-      "outcome": "unknown_not_absent",
-      "reason": "indoor_unit_to_zone_not_established_natively"
+      "outcome": "configured_if_declared",
+      "reason": "decoded_indoor_unit_with_explicit_zone_declaration",
+      "otherwise": "unknown_not_absent"
     },
     {
       "definition": "thermal.relation.circuit_zone",
@@ -317,7 +360,16 @@
     {
       "definition": "thermal.relation.fan_member",
       "published_kinds": [
-        "resource.heat_generator"
+        "resource.heat_generator",
+        "resource.terminal_unit"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "native_owner_has_not_stated_the_relation_observable"
+    },
+    {
+      "definition": "thermal.relation.filter_member",
+      "published_kinds": [
+        "resource.terminal_unit"
       ],
       "outcome": "unknown_not_absent",
       "reason": "native_owner_has_not_stated_the_relation_observable"
@@ -326,6 +378,7 @@
       "definition": "thermal.relation.fluid_supply",
       "published_kinds": [
         "resource.heat_generator",
+        "resource.terminal_unit",
         "resource.zone"
       ],
       "outcome": "unknown_not_absent",
@@ -350,7 +403,8 @@
     {
       "definition": "thermal.relation.refrigerant_circuit_member",
       "published_kinds": [
-        "resource.heat_generator"
+        "resource.heat_generator",
+        "resource.terminal_unit"
       ],
       "outcome": "unknown_not_absent",
       "reason": "outdoor_module_to_refrigerant_circuit_not_established"
@@ -359,6 +413,7 @@
       "definition": "thermal.relation.system_member",
       "published_kinds": [
         "resource.heat_generator",
+        "resource.terminal_unit",
         "resource.zone"
       ],
       "outcome": "unknown_not_absent",
@@ -368,6 +423,7 @@
       "definition": "thermal.relation.valve_member",
       "published_kinds": [
         "resource.heat_generator",
+        "resource.terminal_unit",
         "resource.zone"
       ],
       "outcome": "unknown_not_absent",
@@ -376,7 +432,8 @@
     {
       "definition": "thermal.relation.water_tank_member",
       "published_kinds": [
-        "resource.heat_generator"
+        "resource.heat_generator",
+        "resource.terminal_unit"
       ],
       "outcome": "unknown_not_absent",
       "reason": "native_owner_has_not_stated_the_relation_observable"

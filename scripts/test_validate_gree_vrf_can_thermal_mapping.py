@@ -18,6 +18,7 @@ from validate_gree_vrf_can_thermal_mapping import (
     load,
     project,
     relation_dispositions,
+    resolve_air_supply,
     resolve_resource,
     validate_mapping,
 )
@@ -271,7 +272,7 @@ class GreeResourceGraphTest(unittest.TestCase):
         self.assertEqual(self.mapping["identity"], IDENTITY)
         self.assertEqual(
             [resource["kind"] for resource in self.mapping["graph"]["resources"]],
-            ["resource.zone", "resource.heat_generator"],
+            ["resource.zone", "resource.heat_generator", "resource.terminal_unit"],
         )
 
     def test_resources_keep_the_configured_basis_and_no_native_token(self):
@@ -308,7 +309,7 @@ class GreeResourceGraphTest(unittest.TestCase):
     def test_a_repeated_member_is_rejected_when_the_record_is_read(self):
         # Catches a loader where the last of two equal names silently replaces the first.
         text = MAPPING.read_text(encoding="utf-8")
-        repeated = text.replace('"relations": [],', '"relations": [{"x": 1}], "relations": [],', 1)
+        repeated = text.replace('"relations": [', '"relations": [], "relations": [', 1)
         repeated_graph = text.replace('"graph": {', '"graph": {"resources": [], ', 1)
         for name, body in (("relations", repeated), ("graph", repeated_graph)):
             with self.subTest(member=name):
@@ -363,17 +364,15 @@ class GreeResourceGraphTest(unittest.TestCase):
         self.rejected(mapping, "scheme_not_listed")
 
     def test_a_missing_identity_for_a_row_target_is_rejected(self):
-        for position, kind in ((0, "resource.zone"), (1, "resource.heat_generator")):
-            with self.subTest(kind=kind):
-                mapping = deepcopy(self.mapping)
-                del mapping["graph"]["resources"][position]
-                self.assertEqual(graph_rules.check(mapping, self.catalog), [])
-                self.rejected(mapping, f"{kind}: target resource is not published")
+        mapping = deepcopy(self.mapping)
+        del mapping["graph"]["resources"][1]
+        self.assertEqual(graph_rules.check(mapping, self.catalog), [])
+        self.rejected(mapping, "resource.heat_generator: target resource is not published")
 
     def test_a_reused_or_misplaced_identity_is_rejected(self):
         mapping = deepcopy(self.mapping)
         mapping["graph"]["resources"].append(deepcopy(mapping["graph"]["resources"][0]))
-        self.assertIn(("duplicate_entry", "$.graph.resources[2]"), graph_rules.check(mapping, self.catalog))
+        self.assertIn(("duplicate_entry", "$.graph.resources[3]"), graph_rules.check(mapping, self.catalog))
         self.rejected(mapping, "duplicate_entry")
         # One association resolves to one kind; the module never resolves to a zone.
         self.rejected(self.mutated("rows.4.association", "zones"), "zones: association does not resolve")
@@ -393,6 +392,8 @@ class GreeResourceGraphTest(unittest.TestCase):
             ("label_basis", {**base, "basis": "display_name"}, "join_basis_not_allowed"),
             ("position_basis", {**base, "basis": "native_position"}, "join_basis_not_allowed"),
             ("address_basis", {**base, "basis": "bus_address"}, "join_basis_not_allowed"),
+            ("shared_zone", {"kind": "resource.terminal_unit", "observations": ["unit-a", "unit-b"],
+                             "basis": "same_zone", "native_tokens": "not_exposed"}, "join_basis_not_allowed"),
             ("single_view", {**base, "observations": ["humidity_sensor_zone"]}, "invalid_value"),
             ("unpublished_kind", {**base, "kind": "resource.thermal_system"}, "kind_not_published"),
         )
@@ -424,9 +425,36 @@ class GreeResourceGraphTest(unittest.TestCase):
                 self.assertIn(("dangling_endpoint", path), graph_rules.check(mapping, self.catalog))
                 self.rejected(mapping, "dangling_endpoint")
 
-    def test_a_relation_between_the_two_published_kinds_is_still_not_stated(self):
+    def test_air_supply_requires_both_endpoint_kinds_in_the_graph(self):
+        for side, position in (("from", 2), ("to", 0)):
+            with self.subTest(side=side):
+                mapping = deepcopy(self.mapping)
+                del mapping["graph"]["resources"][position]
+                self.assertIn(
+                    ("dangling_endpoint", f"$.graph.relations[0].{side}_kind"),
+                    graph_rules.check(mapping, self.catalog),
+                )
+                self.rejected(mapping, "dangling_endpoint")
+
+    def test_the_air_supply_rule_cannot_be_broadened_or_replaced(self):
+        for member, value in (
+            ("definition", "thermal.relation.fluid_supply"),
+            ("basis_class", "native_observation"),
+            ("from_kind", "resource.heat_generator"),
+            ("to_kind", "resource.terminal_unit"),
+            ("evidence", ["synthetic:temperature_alone"]),
+            ("validity_scope.profile", "other-profile"),
+            ("validity_scope.version", "other-version"),
+            ("validity_scope.rule_scope", "any_observed_unit"),
+            ("absence_sides", ["from"]),
+        ):
+            with self.subTest(member=member):
+                self.rejected(self.mutated(f"graph.relations.0.{member}", value), "graph: ")
+        self.rejected(self.mutated("graph.relations", []), "graph: differs")
+
+    def test_fluid_supply_between_published_kinds_is_still_not_stated(self):
         item = relation("thermal.relation.fluid_supply", "configuration", "resource.heat_generator", "resource.zone")
-        mapping = self.mutated("graph.relations", [item])
+        mapping = self.mutated("graph.relations", [*self.mapping["graph"]["relations"], item])
         self.assertEqual(graph_rules.check(mapping, self.catalog), [])
         self.rejected(mapping, "graph: differs")
 
@@ -446,11 +474,20 @@ class GreeResourceGraphTest(unittest.TestCase):
                 self.rejected(mapping, "selector is identity evidence")
         self.rejected(self.mutated("graph.selectors", GRAPH["selectors"][:-1]), "graph: differs")
 
-    def test_every_relation_naming_a_published_kind_stays_unknown(self):
+    def test_only_declared_air_supply_can_leave_unknown(self):
         rows = self.mapping["relation_dispositions"]
         self.assertEqual(rows, relation_dispositions(self.catalog))
-        self.assertEqual({row["outcome"] for row in rows}, {"unknown_not_absent"})
-        self.assertIn("thermal.relation.system_member", {row["definition"] for row in rows})
+        outcomes = {row["definition"]: row["outcome"] for row in rows}
+        self.assertEqual(outcomes.pop("thermal.relation.air_supply"), "configured_if_declared")
+        self.assertEqual(set(outcomes.values()), {"unknown_not_absent"})
+        self.assertIn("thermal.relation.system_member", outcomes)
+        self.assertIn("thermal.relation.refrigerant_circuit_member", outcomes)
+        for position, row in enumerate(rows):
+            if row["definition"] == "thermal.relation.air_supply":
+                self.assertEqual(row["otherwise"], "unknown_not_absent")
+                self.assertEqual(row["published_kinds"], ["resource.terminal_unit", "resource.zone"])
+                self.rejected(self.mutated(f"relation_dispositions.{position}.otherwise", "absent"),
+                              "relation_dispositions")
         self.rejected(self.mutated("relation_dispositions", rows[1:]), "relation_dispositions")
         self.rejected(self.mutated("relation_dispositions.0.outcome", "absent"), "relation_dispositions")
         self.rejected(self.mutated("relation_dispositions.0.published_kinds", []), "relation_dispositions")
@@ -508,6 +545,7 @@ class GreeResolutionTest(unittest.TestCase):
             ("humidity_sensor_zone", "resource.zone"),
             ("wired_remote_humidity_zone", "resource.zone"),
             ("module_anchor", "resource.heat_generator"),
+            ("equipment_anchor", "resource.terminal_unit"),
         ):
             with self.subTest(association=association):
                 result = self.declare(association, kind=kind)
@@ -546,6 +584,7 @@ class GreeResolutionTest(unittest.TestCase):
             with self.subTest(parent=parent):
                 self.assertIsNone(self.declare(parent=parent))
                 self.assertIsNone(self.declare("module_anchor", kind="resource.heat_generator", parent=parent))
+                self.assertIsNone(self.declare("equipment_anchor", kind="resource.terminal_unit", parent=parent))
 
     def test_native_coordinates_never_enter_the_key(self):
         # Catches a key that includes the interface, unit coordinate, slot position or display label.
@@ -581,6 +620,84 @@ class GreeResolutionTest(unittest.TestCase):
         remote = self.declare("wired_remote_humidity_zone", native={**NATIVE, "unit": "2"})
         self.assertEqual(sensor["key"], remote["key"])
         self.assertNotEqual(sensor["native_evidence"], remote["native_evidence"])
+
+
+class GreeAirSupplyTest(unittest.TestCase):
+    def setUp(self):
+        self.mapping = load(MAPPING)
+        self.zone = {"zone": "zone-a", "basis": "declared supply"}
+        self.unit = {"anchor": "unit-a", "zones": [self.zone]}
+
+    def resolve(self, unit, device_class="indoor"):
+        return resolve_air_supply(self.mapping, unit, device_class)
+
+    def test_explicit_declaration_uses_configured_resource_keys_and_evidence(self):
+        self.assertEqual(self.resolve(self.unit), [{
+            "definition": "thermal.relation.air_supply",
+            "from": ("resource.terminal_unit", None, "unit-a"),
+            "to": ("resource.zone", None, "zone-a"),
+            "basis_class": "configuration",
+            "basis": {"kind": "evidence.configuration.gree_zone", "declaration": "declared supply"},
+        }])
+        changed = {**self.zone, "basis": "updated declaration", "priority": 1, "setting_owner": True}
+        link, = self.resolve({**self.unit, "zones": [changed]})
+        self.assertEqual(link["basis"]["declaration"], "updated declaration")
+
+    def test_edge_endpoints_vary_independently_and_equal_slots_keep_distinct_kinds(self):
+        edge, = self.resolve(self.unit)
+        other_unit, = self.resolve({**self.unit, "anchor": "unit-b",
+                                    "zones": [{**self.zone, "priority": 1, "setting_owner": True}]})
+        self.assertEqual(other_unit["from"], ("resource.terminal_unit", None, "unit-b"))
+        self.assertEqual(other_unit["to"], edge["to"])
+        equal_slot, = self.resolve({**self.unit, "zones": [{**self.zone, "zone": "unit-a"}]})
+        self.assertEqual(equal_slot["from"], edge["from"])
+        self.assertEqual(equal_slot["to"], ("resource.zone", None, "unit-a"))
+        self.assertNotEqual(equal_slot["from"], equal_slot["to"])
+
+    def test_missing_and_invalid_declarations_supply_no_edge(self):
+        for unit in (
+            None,
+            {"anchor": "unit-a"},
+            {"zones": [self.zone]},
+            {**self.unit, "anchor": "invalid/anchor"},
+            {**self.unit, "zones": None},
+            {**self.unit, "zones": [None]},
+            {**self.unit, "zones": [{"basis": "declared"}]},
+            {**self.unit, "zones": [{**self.zone, "zone": "invalid/zone"}]},
+            {**self.unit, "zones": [{"zone": "zone-a"}]},
+            {**self.unit, "zones": [{**self.zone, "basis": ""}]},
+            {**self.unit, "zones": [self.zone, {"zone": "zone-b"}]},
+            {**self.unit, "zones": [self.zone, self.zone]},
+        ):
+            with self.subTest(unit=unit):
+                self.assertEqual(self.resolve(unit), [])
+
+    def test_only_a_decoded_indoor_unit_can_supply_an_edge(self):
+        for device_class in (None, "outdoor", "hot_water", "water_tank"):
+            with self.subTest(device_class=device_class):
+                self.assertEqual(self.resolve(self.unit, device_class), [])
+
+    def test_humidity_placement_can_resolve_the_same_zone_without_an_edge(self):
+        link, = self.resolve(self.unit)
+        for association in ("humidity_sensor_zone", "wired_remote_humidity_zone"):
+            with self.subTest(association=association):
+                humidity = {**self.zone, "priority": 1}
+                unit = {"anchor": "unit-a", association: humidity}
+                zone = resolve_resource(self.mapping, association, {
+                    "kind": "resource.zone", "operator_slot": humidity["zone"],
+                })
+                self.assertEqual(zone["key"], link["to"])
+                self.assertEqual(self.resolve(unit), [])
+
+    def test_observations_and_selectors_cannot_fill_in_configuration(self):
+        native = {
+            "interface_instance": "example", "unit_coordinate": "8", "slot_position": 1,
+            "display_label": "unit-a", "opaque_partition": "example",
+            "module_state": "active", "temperature": "23",
+        }
+        self.assertEqual(self.resolve(native), [])
+        self.assertEqual(self.resolve({**native, "anchor": "unit-a"}), [])
+        self.assertEqual(self.resolve({**native, **self.unit}), self.resolve(self.unit))
 
 
 if __name__ == "__main__":
