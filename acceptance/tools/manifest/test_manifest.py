@@ -3461,6 +3461,214 @@ func TestProjection(t *testing.T) {
         self.assert_fail(failed, "not-executed assertion=transaction-event")
         self.assertNotIn("compare: ok", failed.stdout)
 
+    def _cross_projection(self) -> tuple[dict, str]:
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        witness = (
+            'package dest\n\nimport ("encoding/json"; "fmt"; "testing")\n\n'
+            "func TestProjection(t *testing.T) {\n"
+            '    fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n'
+            '    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+            '    for _, field := range []map[string]any{\n'
+            '        {"field": "note", "expected": "prior blue row", "observed": "prior blue row"},\n'
+            '        {"field": "value", "expected": 2, "observed": 2},\n'
+            '    } {\n'
+            '        data, err := json.Marshal(field)\n'
+            '        if err != nil { t.Fatal(err) }\n'
+            '        fmt.Printf("MANIFEST_FIELD %s\\n", data)\n'
+            '    }\n'
+            '}\n'
+        )
+        return cross, witness
+
+    def test_assigned_specification_input_rejects_a_repeated_member_beside_a_valid_marker(self) -> None:
+        # A routed JSON MANIFEST_INPUT that names "raw" twice keeps only its last value in a plain
+        # decoder, so the first one would be hidden. The record is malformed, whichever marker
+        # precedes or follows it, and the genuine assigned witness stays the control.
+        row = "assigned-spec-duplicate-input"
+        bound = self.repo.bound("refusal", "refused-read", "TestEcho")
+        bound["destination"]["repository"] = "modbusreg"
+        owner_specification = self.repo.expectation(
+            "refusal", "specification", [bound], {},
+            [self.repo.ref("specification", "vec/direct-specification.json")],
+        )
+        cross, witness = self._cross_projection()
+        self.assert_ok(self.repo.generate(self.repo.base(
+            row, expectations=[owner_specification, cross],
+        )))
+        echo_line = "func TestEcho(t *testing.T)    { report(t, false) }\n"
+        helper = (
+            "\nfunc inputRecords(t *testing.T, mode string) {\n"
+            '    raw, qualifiers := os.Getenv("MANIFEST_RAW"), os.Getenv("MANIFEST_QUALIFIERS")\n'
+            '    clock, state := os.Getenv("MANIFEST_CLOCK"), os.Getenv("MANIFEST_STATE")\n'
+            "    genuine := func() {\n"
+            '        data, err := json.Marshal(map[string]string{"raw": raw, "qualifiers": qualifiers, "clock": clock, "state": state})\n'
+            "        if err != nil { t.Fatal(err) }\n"
+            '        fmt.Printf("MANIFEST_INPUT %s\\n", data)\n'
+            "    }\n"
+            "    duplicate := func() {\n"
+            '        fmt.Printf("MANIFEST_INPUT {\\"raw\\":\\"wrong\\",\\"raw\\":%q,\\"qualifiers\\":%q,\\"clock\\":%q,\\"state\\":%q}\\n",\n'
+            "        raw, qualifiers, clock, state)\n"
+            "    }\n"
+            "    switch mode {\n"
+            '    case "genuine": genuine()\n'
+            '    case "duplicate": duplicate()\n'
+            '    case "genuine-first": genuine(); duplicate()\n'
+            '    case "duplicate-first": duplicate(); genuine()\n'
+            "    }\n"
+            "}\n"
+        )
+
+        def owner(mode: str) -> Path:
+            path = self.repo.private_dest()
+            plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+            plant(path, "projection_test.go", witness)
+            echo = path / "dest" / "echo_test.go"
+            text = echo.read_text(encoding="utf-8")
+            self.assertIn(echo_line, text)
+            echo.write_text(
+                text.replace(echo_line, f'func TestEcho(t *testing.T) {{ inputRecords(t, "{mode}"); report(t, false) }}\n', 1)
+                + helper, encoding="utf-8",
+            )
+            return path
+
+        # Control: a genuine JSON record in front of the ordinary record passes.
+        self.assert_ok(self.repo.compare_routed(row, None, ("modbusreg", owner("genuine"))))
+        malformed = (
+            "malformed-record case=refusal row=refusal assertion=refused-read test=TestEcho "
+            "marker=MANIFEST_INPUT count=1"
+        )
+        for mode in ("duplicate", "genuine-first", "duplicate-first"):
+            with self.subTest(records=mode):
+                failed = self.repo.compare_routed(row, None, ("modbusreg", owner(mode)))
+                self.assert_fail(failed, malformed)
+                self.assertNotIn("compare: ok", failed.stdout)
+                self.assertRegex(failed.stdout, r"case=refusal row=refusal result=fail")
+
+    def test_routed_transferred_assertion_rejects_a_repeated_result_key(self) -> None:
+        # The routed marker parser keeps the last value of a repeated key unless it is told to collect
+        # malformed records. A MANIFEST_RESULT that names assertion twice is no result for either.
+        cross, witness = self._cross_projection()
+        spec = self.repo.base(
+            "routed-duplicate-result",
+            moves=[self.repo.move("closure/split/moved.go", "engine/split.go")],
+            assertions=[{
+                "function": FN, "name": name, "destination_repository": "modbusreg",
+                "destination_path": "dest/echo_test.go", "test": "TestEcho",
+            } for name in ("transaction-event", "observed-symbol")], expectations=[cross],
+        )
+        self.assert_ok(self.repo.generate(spec))
+        row = spec["row"]
+        echo_line = "func TestEcho(t *testing.T)    { report(t, false) }\n"
+        helper = (
+            "\nfunc resultRecords(t *testing.T, mode string) {\n"
+            '    row, name := os.Getenv("MANIFEST_ROW"), os.Getenv("MANIFEST_ASSERTION")\n'
+            '    valid := func(assertion string) {\n'
+            '        fmt.Printf("MANIFEST_RESULT case= row=%s assertion=%s\\n", row, assertion)\n'
+            "    }\n"
+            '    repeated := func() {\n'
+            '        fmt.Printf("MANIFEST_RESULT case= row=%s assertion=other assertion=%s\\n", row, name)\n'
+            "    }\n"
+            "    switch mode {\n"
+            '    case "valid": valid(name)\n'
+            '    case "repeated": repeated()\n'
+            '    case "both": valid(name); repeated()\n'
+            '    case "other": valid("other")\n'
+            "    }\n"
+            "}\n"
+        )
+
+        def checkout(mode: str) -> Path:
+            target = self.repo.private_dest()
+            plant(target, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+            plant(target, "projection_test.go", witness)
+            echo = target / "dest" / "echo_test.go"
+            text = echo.read_text(encoding="utf-8")
+            self.assertIn(echo_line, text)
+            echo.write_text(
+                text.replace(echo_line, f'func TestEcho(t *testing.T) {{ resultRecords(t, "{mode}") }}\n', 1)
+                + helper, encoding="utf-8",
+            )
+            return target
+
+        # Control: a normal record of the named assertion is credited.
+        done = self.repo.compare_routed(row, None, ("modbusreg", checkout("valid")))
+        self.assert_ok(done)
+        self.assertRegex(done.stdout, r"outcome assertion=transaction-event test=TestEcho .* result=pass")
+        for mode in ("repeated", "both", "other"):
+            with self.subTest(result=mode):
+                failed = self.repo.compare_routed(row, None, ("modbusreg", checkout(mode)))
+                self.assert_fail(
+                    failed, "not-executed assertion=transaction-event", "not-executed assertion=observed-symbol",
+                )
+                self.assertNotIn("compare: ok", failed.stdout)
+                self.assertNotRegex(failed.stdout, r"outcome assertion=\S+ test=TestEcho .* result=pass")
+
+    def test_assigned_underscore_owner_resolves_its_specification_checkout(self) -> None:
+        # An ordinary owner whose key the list grammar accepts (a leading underscore) is assigned like
+        # any other owner in a routed comparison, and its specification case uses that one checkout.
+        row = "assigned-underscore-owner"
+        bound = self.repo.bound("refusal", "refused-read", "TestEcho")
+        bound["destination"]["repository"] = "_lab"
+        lab_specification = self.repo.expectation(
+            "refusal", "specification", [bound], {},
+            [self.repo.ref("specification", "vec/direct-specification.json")],
+        )
+        donor_specification = self.repo.expectation(
+            "refusal-donor", "specification",
+            [self.repo.bound("refusal-donor", "refused-read-donor", "TestEcho")], {},
+            [self.repo.ref("specification", "vec/direct-specification.json")],
+        )
+        cross, witness = self._cross_projection()
+        self.assert_ok(self.repo.generate(self.repo.base(
+            row, expectations=[donor_specification, lab_specification, cross],
+        )))
+
+        def modbus() -> Path:
+            path = self.repo.private_dest()
+            plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+            plant(path, "projection_test.go", witness)
+            return path
+
+        lab_outcome = (
+            r"outcome assertion=refused-read test=TestEcho invocation-status=\d+ "
+            r"case=refusal row=refusal result=%s"
+        )
+        # The assigned directory judges the case; the --destination decoy would fail it.
+        decoy = self.repo.private_dest()
+        plant(decoy, "fail-assertion", "refused-read")
+        done = self.repo.compare_routed(row, decoy, ("modbusreg", modbus()), ("_lab", self.repo.private_dest()))
+        self.assert_ok(done)
+        self.assertRegex(done.stdout, lab_outcome % "pass")
+        # Inverse: the assigned directory fails while --destination would pass.
+        broken = self.repo.private_dest()
+        plant(broken, "fail-assertion", "refused-read")
+        failed = self.repo.compare_routed(
+            row, self.repo.private_dest(), ("modbusreg", modbus()), ("_lab", broken),
+        )
+        self.assert_fail(failed, "case=refusal ")
+        self.assertRegex(failed.stdout, lab_outcome % "fail")
+        # A key that no ordinary owner of the manifest uses is still refused, and so is the donor key.
+        refused = self.repo.compare_routed(
+            row, self.repo.private_dest(), ("modbusreg", modbus()), ("_lab", self.repo.private_dest()),
+            ("_other", self.repo.private_dest()),
+        )
+        self.assert_fail(refused, "invalid-repository: _other")
+        self.assertNotIn("route case=", refused.stdout)
+        # Without a cross-repository case the assignment is still list-only and refused.
+        single = self.repo.base("assigned-underscore-single", expectations=[lab_specification])
+        self.assert_ok(self.repo.generate(single))
+        failed = self.repo.compare_routed(
+            "assigned-underscore-single", self.repo.private_dest(), ("_lab", self.repo.private_dest()),
+        )
+        self.assert_fail(failed, "invalid-repository: _lab")
+
     def test_spare_destination_is_ignored_when_several_ordinary_owners_are_assigned(self) -> None:
         # Two assigned ordinary owners and a cross-repository case, no work for --destination: a
         # spare --destination cannot be a second checkout of either owner, so it changes nothing.

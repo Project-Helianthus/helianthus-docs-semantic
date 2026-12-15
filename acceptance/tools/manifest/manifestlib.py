@@ -1985,8 +1985,13 @@ def _parse_marked(
             payload = line[start + len(prefix):].strip()
         if specification_input and payload.startswith(("{", "[")):
             try:
-                body = json.loads(payload)
-            except json.JSONDecodeError:
+                body = json.loads(payload, object_pairs_hook=hook, **decoding)
+            except ValueError:
+                # A syntax error, and in a routed record a repeated member name or
+                # a bare NaN or Infinity, which no earlier or later marker can repair.
+                if line_feed_only and malformed is not None:
+                    malformed.append(prefix.strip())
+                    continue
                 return []
             if (
                 not isinstance(body, dict)
@@ -2468,11 +2473,12 @@ def _run_transferred(
         output = completed.stdout + "\n" + completed.stderr
         ran = "no tests to run" not in output and (passed_marker in output or failed_marker in output)
         test_failed = failed_marker in output
-    named = any(
-        item.get("assertion") == name
-        for item in _parse_marked(output, "MANIFEST_RESULT ", line_feed_only=routed)
+    bad_results: list[str] = []
+    results = _parse_marked(
+        output, "MANIFEST_RESULT ", line_feed_only=routed, malformed=bad_results,
     )
-    if not ran or not named:
+    named = any(item.get("assertion") == name for item in results)
+    if not ran or not named or bad_results:
         return [outcome.format(status=completed.returncode), f"not-executed {identity}"], False
     if completed.returncode != 0 or test_failed:
         return [outcome.format(status=completed.returncode)], True
@@ -2590,9 +2596,17 @@ def _checkout_routes(
     }
     errors: list[str] = []
     assigned: dict[str, set[Path]] = {}
+    # An ordinary owner already accepted by the list-key grammar (for example
+    # ``_lab``) may be assigned; the donor and a cross-repository owner may not.
+    list_only = {
+        owner for owner in ordinary_owners if owner != donor_identity and owner not in needed
+    } if cross_cases else set()
     invalid = sorted({
         repository for repository, _path in assignments
-        if _REPOSITORY_KEY.fullmatch(repository) is None
+        if _REPOSITORY_KEY.fullmatch(repository) is None and not (
+            _LIST_KEY.fullmatch(repository) is not None
+            and _repository_identity(repository) in list_only
+        )
     })
     errors.extend(f"invalid-repository: {repository}" for repository in invalid)
     assignments = [item for item in assignments if item[0] not in invalid]
