@@ -1355,15 +1355,11 @@ def _pattern_check(donor: Path, tool: Path, manifest: dict[str, Any]) -> list[st
             if problem:
                 errors.append(problem)
     for difference in manifest["expected_differences"]:
-        recorded = difference.get("reference") or {}
-        reloaded, problem = _reload_reference(tool, difference["reference"])
-        if problem or reloaded is None:
-            errors.append(
-                problem or f"mutated: {recorded.get('repository', '')}:{recorded.get('path', '')}"
-            )
-            continue
-        if not _difference_agrees(difference, reloaded):
-            errors.append(f"mutated: {recorded.get('repository', '')}:{recorded.get('path', '')}")
+        # The same revalidation as compare: the exact source, or the earlier
+        # decoder's complete rendering of that very blob, and nothing rounder.
+        _vector, problem = _revalidate_difference(tool, difference)
+        if problem:
+            errors.append(problem)
     errors.extend(_absence_contradiction_errors(manifest))
     return errors
 
@@ -2077,7 +2073,14 @@ def _run_case(
     entry: dict[str, Any],
     expectation: dict[str, Any],
     manifest: dict[str, Any],
+    assigned: bool = False,
 ) -> list[str]:
+    """Run one case's destination test.
+
+    ``assigned`` is the owner's routing decision, as for a transferred
+    assertion: work sent to an explicitly assigned checkout is bound to its
+    recorded file whatever the role of the entry.
+    """
     case = entry["case"]
     row = entry["row"]
     assertion = entry["assertion"]
@@ -2090,9 +2093,10 @@ def _run_case(
         reference["role"] == "caller-template" for reference in expectation["references"]
     )
     target = _package_target(entry["path"])
-    if (prior_case or new_binding) and _expanding_selector(entry["path"]):
+    bound = prior_case or new_binding or assigned
+    if bound and _expanding_selector(entry["path"]):
         return [f"not-executed {identity}"]
-    if prior_case or new_binding:
+    if bound:
         path = destination / entry["path"]
         if not path.is_file() or not re.search(
             rf"\bfunc\s+{re.escape(test)}\s*\(", closure.blank_source(path.read_text(encoding="utf-8"))
@@ -2134,11 +2138,11 @@ def _run_case(
         {key: value["value"] for key, value in pins.items()},
         sort_keys=True,
     )
-    if prior_case or new_binding:
+    if bound:
         listed = _list_test_files(destination, target, environment)
         if listed.returncode != 0 or path.name not in listed.stdout.splitlines():
             return [f"not-executed {identity}", *listed.stderr.splitlines()]
-        if _is_cross_repository(expectation) and _active_declarations(
+        if (_is_cross_repository(expectation) or assigned) and _active_declarations(
             destination / Path(entry["path"]).parent, listed.stdout.splitlines(), test,
         ) != [path.name]:
             # One execution must supply the witness and it must be the recorded test.
@@ -2752,7 +2756,9 @@ def compare(
                 f"route case={entry['case']} row={entry['row']} assertion={entry['assertion']} "
                 f"repository={entry['repository']}"
             )
-        messages.extend(_run_case(checkout, entry, expectation, manifest))
+        messages.extend(_run_case(
+            checkout, entry, expectation, manifest, assigned=checkout is not destination,
+        ))
     seen_destinations = {
         (str(entry.get("package") or ""), str(entry.get("function") or ""), str(entry.get("name") or ""))
         for entry in manifest["destinations"]

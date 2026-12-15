@@ -2536,6 +2536,77 @@ func TestProjection(t *testing.T) {
                 self.assertNotIn("Traceback", failed.stderr)
         self.assertEqual(self.repo.manifest_path(row).read_text(encoding="utf-8"), exact_text)
 
+    def test_check_and_compare_accept_the_same_earlier_rendering_of_an_approval(self) -> None:
+        tool = _tool()
+        row = "approval-both-commands"
+        self.assert_ok(self.repo.generate(self.repo.base(
+            row, moves=[self.repo.move("closure/closed/moved.go", "engine/moved.go")],
+            expected_differences=[self.repo.difference("vec/diff-ratio-up.json")],
+        )))
+        exact_text = self.repo.manifest_path(row).read_text(encoding="utf-8")
+        # The source reads 1.0000000000000003 -> 1.0000000000000004; the earlier decoder cached the
+        # first number as the float 1.0000000000000002.
+        rounded, other = 1.0000000000000002, 1.0000000000000007
+        source = "docs-semantic:vec/diff-ratio-up.json"
+
+        def approval(manifest: dict) -> dict:
+            return manifest["expected_differences"][0]
+
+        def cache(manifest: dict) -> dict:
+            return approval(manifest)["reference"]["projection"]
+
+        def earlier(manifest: dict) -> None:
+            approval(manifest)["old"] = rounded
+            cache(manifest)["old"] = rounded
+
+        def mixed_top(manifest: dict) -> None:
+            cache(manifest)["old"] = rounded
+
+        def mixed_cache(manifest: dict) -> None:
+            approval(manifest)["old"] = rounded
+
+        def partly_rounded(manifest: dict) -> None:
+            earlier(manifest)
+            cache(manifest)["new"] = other
+            approval(manifest)["new"] = other
+
+        def altered_cache(manifest: dict) -> None:
+            earlier(manifest)
+            cache(manifest)["field"] = "other"
+            approval(manifest)["field"] = "other"
+
+        def forged_digest(manifest: dict) -> None:
+            earlier(manifest)
+            approval(manifest)["reference"]["blob_sha256"] = "0" * 64
+
+        def run(label: str, mutate) -> tuple[subprocess.CompletedProcess[str], subprocess.CompletedProcess[str]]:
+            manifest = tool.loads(exact_text)
+            mutate(manifest)
+            path = self.repo.root / "acceptance" / "manifests" / f"{row}-{label}.json"
+            path.write_text(tool.dump(manifest), encoding="utf-8")
+            self.addCleanup(path.unlink, True)
+            return (
+                self.repo.check(row, manifest=path),
+                self.repo.compare(row, self.repo.private_dest(), manifest=path),
+            )
+
+        for label, mutate in (("exact", lambda manifest: None), ("earlier", earlier)):
+            with self.subTest(accepted=label):
+                checked, compared = run(label, mutate)
+                self.assertNotIn(f"mutated: {source}", checked.stdout)
+                self.assertNotIn(f"mutated: {source}", compared.stdout)
+                self.assertEqual(checked.returncode, compared.returncode, detail(checked) + detail(compared))
+                self.assertEqual(checked.returncode, 0, detail(checked))
+        for label, mutate in (
+            ("mixed-top", mixed_top), ("mixed-cache", mixed_cache), ("partly-rounded", partly_rounded),
+            ("altered-cache", altered_cache), ("forged-digest", forged_digest),
+        ):
+            with self.subTest(refused=label):
+                checked, compared = run(label, mutate)
+                self.assert_fail(checked, f"mutated: {source}")
+                self.assert_fail(compared, f"mutated: {source}")
+        self.assertEqual(self.repo.manifest_path(row).read_text(encoding="utf-8"), exact_text)
+
     def test_cross_repository_donor_with_a_bare_nonstandard_number_is_refused(self) -> None:
         cross = {
             "case": "local-blue", "kind": "cross-repository",
@@ -2771,15 +2842,121 @@ func TestProjection(t *testing.T) {
         failed = self.repo.compare_routed(row, donor_side, ("modbusreg", assigned))
         self.assert_fail(failed, "case=refusal ")
         self.assertNotIn("compare: ok", failed.stdout)
-        self.assertNotIn("case=refusal-donor row=refusal-donor assertion=refused-read-donor test=TestEcho result=fail", failed.stdout)
+        donor_outcome = (
+            r"outcome assertion=refused-read-donor test=TestEcho invocation-status=\d+ "
+            r"case=refusal-donor row=refusal-donor result=%s"
+        )
+        self.assertNotRegex(failed.stdout, donor_outcome % "fail")
+        self.assertRegex(failed.stdout, donor_outcome % "pass")
         # The donor-side case keeps judging --destination: failing there fails only the donor case.
         donor_side = self.repo.private_dest()
         assigned = owner()
         plant(donor_side, "fail-assertion", "refused-read-donor")
         failed = self.repo.compare_routed(row, donor_side, ("modbusreg", assigned))
         self.assert_fail(failed, "case=refusal-donor ")
+        self.assertRegex(failed.stdout, donor_outcome % "fail")
         # Without an assignment the owner has no checkout, and --destination is not a stand-in for it.
         self.assert_fail(self.repo.compare_routed(row, self.repo.private_dest()), "checkout: modbusreg")
+
+    def test_assigned_specification_case_needs_its_recorded_file_to_define_the_test(self) -> None:
+        # The role of the entry does not change the binding: work sent to an assigned checkout is
+        # judged by the recorded file, whatever supplies the same output elsewhere in the package.
+        row = "assigned-spec-binding"
+        bound = self.repo.bound("refusal", "refused-read", "TestEcho")
+        bound["destination"]["repository"] = "modbusreg"
+        owner_specification = self.repo.expectation(
+            "refusal", "specification", [bound], {},
+            [self.repo.ref("specification", "vec/direct-specification.json")],
+        )
+        donor_specification = self.repo.expectation(
+            "refusal-donor", "specification",
+            [self.repo.bound("refusal-donor", "refused-read-donor", "TestEcho")], {},
+            [self.repo.ref("specification", "vec/direct-specification.json")],
+        )
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        self.assert_ok(self.repo.generate(self.repo.base(
+            row, expectations=[donor_specification, owner_specification, cross],
+        )))
+        witness = (
+            "package dest\n\n"
+            'import ("encoding/json"; "fmt"; "testing")\n\n'
+            "func TestProjection(t *testing.T) {\n"
+            '    fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n'
+            '    fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+            '    for _, field := range []map[string]any{\n'
+            '        {"field": "note", "expected": "prior blue row", "observed": "prior blue row"},\n'
+            '        {"field": "value", "expected": 2, "observed": 2},\n'
+            '    } {\n'
+            '        data, err := json.Marshal(field)\n'
+            '        if err != nil { t.Fatal(err) }\n'
+            '        fmt.Printf("MANIFEST_FIELD %s\\n", data)\n'
+            '    }\n'
+            '}\n'
+        )
+        echo_line = "func TestEcho(t *testing.T)    { report(t, false) }\n"
+
+        def owner() -> Path:
+            path = self.repo.private_dest()
+            plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+            plant(path, "projection_test.go", witness)
+            return path
+
+        owner_outcome = (
+            r"outcome assertion=refused-read test=TestEcho invocation-status=\d+ "
+            r"case=refusal row=refusal result=%s"
+        )
+        donor_outcome = (
+            r"outcome assertion=refused-read-donor test=TestEcho invocation-status=\d+ "
+            r"case=refusal-donor row=refusal-donor result=pass"
+        )
+        refused = "not-executed case=refusal row=refusal assertion=refused-read test=TestEcho"
+        # Control: the recorded file defines the test, and its witness passes beside the donor case.
+        donor_side = self.repo.private_dest()
+        healthy = self.repo.compare_routed(row, donor_side, ("modbusreg", owner()))
+        self.assert_ok(healthy)
+        self.assertRegex(healthy.stdout, owner_outcome % "pass")
+        self.assertRegex(healthy.stdout, donor_outcome)
+
+        original = (self.repo.dest / "dest" / "echo_test.go").read_text(encoding="utf-8")
+        self.assertIn(echo_line, original)
+        sibling = "package dest\n\nimport \"testing\"\n\n" + echo_line
+        # The recorded file is present but no longer defines the test; a sibling of the package
+        # supplies it with the right output, so the package run itself succeeds.
+        moved = owner()
+        plant(moved, "echo_test.go", original.replace(echo_line, "", 1))
+        plant(moved, "sibling_test.go", sibling)
+        failed = self.repo.compare_routed(row, self.repo.private_dest(), ("modbusreg", moved))
+        self.assert_fail(failed, refused)
+        self.assertNotIn("compare: ok", failed.stdout)
+        self.assertNotRegex(failed.stdout, owner_outcome % "pass")
+        # The recorded file is excluded from this build while a sibling carries the whole definition.
+        excluded = owner()
+        plant(excluded, "echo_test.go", "//go:build never\n\n" + original)
+        plant(excluded, "sibling_test.go", original)
+        failed = self.repo.compare_routed(row, self.repo.private_dest(), ("modbusreg", excluded))
+        self.assert_fail(failed, refused)
+        self.assertNotIn("compare: ok", failed.stdout)
+        self.assertNotRegex(failed.stdout, owner_outcome % "pass")
+        # Two active declarations of the name are not attributable to the recorded file.
+        twice = owner()
+        plant(twice, "sibling_test.go", sibling)
+        failed = self.repo.compare_routed(row, self.repo.private_dest(), ("modbusreg", twice))
+        self.assert_fail(failed, refused)
+        self.assertNotIn("compare: ok", failed.stdout)
+        # Ordinary single-checkout work is unchanged: the donor-side case runs in --destination.
+        donor_sibling = self.repo.private_dest()
+        plant(donor_sibling, "sibling_test.go", sibling)
+        plant(donor_sibling, "echo_test.go", original.replace(echo_line, "", 1))
+        done = self.repo.compare_routed(row, donor_sibling, ("modbusreg", owner()))
+        self.assertRegex(done.stdout, donor_outcome)
+        self.assertNotIn("not-executed case=refusal-donor", done.stdout)
 
     def test_cross_repository_bare_marker_is_a_malformed_record(self) -> None:
         row = "cross-bare-marker"
