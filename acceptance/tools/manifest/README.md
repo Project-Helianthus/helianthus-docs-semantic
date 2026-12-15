@@ -270,6 +270,7 @@ For `retained` and `local-move` the destination repository must equal the donor 
 ### Repository key format
 
 A repository key (the donor, a sealed path list, a destination, an assignment) is one plain id or slug from the public names table at the end of this file: letters, digits, `-` and `_`, starting with a letter or digit, with a single `.` allowed between name parts, for example `gateway`, `modbusreg`, `eebus-go` or `synthetic.repo`. The key names the sealed list file `<row>.<repository>.lst`, so an owner-qualified label such as `owner/repo`, or a key with a leading, trailing or doubled dot, a space or a path separator, is refused as `invalid-repository: <key>`. A repository is identified without regard to letter case, so `Helianthus-Gateway` and `gateway` are one repository (the donor, for a donor-side check), and two spellings that differ only in case are `ambiguous-destination`; the literal key stays the key of the sealed list and the receipt.
+For a manifest that has a cross-repository case the donor must be identified: an empty, blank, absent or non-text donor repository is `donor-repository: missing`, and the donor and the destination of each cross-repository case must start with a letter or digit. Any other key of the manifest keeps the list-file form that the single-checkout tool accepted, which also allows a leading `_` such as `_lab`.
 The key is only the name of the sealed list and of the checkout assignment. It is not a fetch table: no key is looked up, cloned or fetched, a name that is absent from the public names is still valid when it is a plain id, and `--repository-checkout` is the only place that says where a repository lives on disk.
 `generate`, `check` and `compare` run the same validation (`invalid-repository`, and `ambiguous-destination` below) before any list or manifest is written or any test runs, so a rejected `generate` leaves no output, not even a partial set of lists.
 
@@ -282,9 +283,12 @@ These fail the command before any test runs:
 | `unused-checkout: <repository>` | An assignment names a repository that no cross-repository case uses |
 | `ambiguous-destination: <repository>` | `generate`, `check` and `compare` refuse a manifest that has a cross-repository case and uses two spellings of one repository (for example `modbusreg` and `helianthus-modbusreg`) as destination or sealed path keys. The keys stay distinct for receipts, so compare does not merge them into one checkout. A manifest that uses one spelling takes either name in `--repository-checkout` |
 | `invalid-repository: <key>` | A donor, sealed path or destination key is not a plain repository id (see Repository key format); raised by `generate`, `check` and `compare` alike |
+| `donor-repository: missing` | A manifest with a cross-repository case has an empty, blank, absent or non-text donor repository; raised by `generate`, `check` and `compare` before any binding is made |
 | `absent: <repository>:<path>` | The test file is not in the checkout assigned to its repository |
 
 The test file selects its package by its own directory only. A prior-output destination path that contains the Go pattern `...` is refused as `invalid-destination`, so no other package of the checkout can run in its place.
+
+A cross-repository case runs its test as `go test -json -count=1 -run ^<TestName>$ <package>` and takes the result, input, meta and field records only from the events of that exact test. Output of the package outside any test (`init`, `TestMain` setup or teardown), of a subtest or of a sibling is not read, so a matching record emitted there gives an empty or failing named test no credit. A record that the test writes in several chunks is joined before it is read.
 
 A test that is missing, renamed, skipped or failing in its own checkout is `not-executed` or `result=fail` as for any case, and an observed value that differs from the pin without a matching approved difference fails with its `field` line. A receipt for such a manifest is filed per destination repository as before; this section changes no receipt.
 

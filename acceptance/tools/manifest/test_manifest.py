@@ -1335,6 +1335,140 @@ func TestProjection(t *testing.T) {
         )
         self.assertNotIn("compare: ok", skipped.stdout)
 
+    def test_cross_repository_witness_comes_only_from_the_named_test_events(self) -> None:
+        row = "cross-events"
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
+        records = (
+            'fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n'
+            'fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+            'fmt.Println(`MANIFEST_FIELD {"field":"note","expected":"prior blue row","observed":"prior blue row"}`)\n'
+            'fmt.Println(`MANIFEST_FIELD {"field":"value","expected":2,"observed":2}`)\n'
+        )
+
+        def checkout(setup: str = "", body: str = "", teardown: str = "", extra: str = "") -> Path:
+            path = self.repo.private_dest()
+            plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+            main = ""
+            if teardown:
+                main = (
+                    "func TestMain(m *testing.M) {\n    code := m.Run()\n" + teardown +
+                    "    os.Exit(code)\n}\n\n"
+                )
+            plant(path, "projection_test.go", (
+                'package dest\n\nimport ("fmt"; "os"; "testing")\n\nvar _ = os.Exit\n\n'
+                + (f"func init() {{\n{setup}}}\n\n" if setup else "") + main + extra +
+                "func TestProjection(t *testing.T) {\n" + body + "}\n"
+            ))
+            return path
+
+        # Positive control: the records written inside the named test, including one split across writes.
+        split = records.replace(
+            'fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n',
+            'fmt.Print("MANIFEST_RES")\n fmt.Print("ULT case=local-blue row=projection assertion=row-output\\n")\n',
+        )
+        self.assertNotEqual(split, records)
+        for label, body in (("whole", records), ("split", split)):
+            with self.subTest(inside=label):
+                self.assert_ok(self.repo.compare_routed(row, None, ("modbusreg", checkout(body=body))))
+        # The identical records from package setup, before the test starts, give an empty named test no credit.
+        for label, kwargs in (
+            ("init", {"setup": records}),
+            ("teardown", {"teardown": records}),
+        ):
+            with self.subTest(outside=label):
+                failed = self.repo.compare_routed(row, None, ("modbusreg", checkout(**kwargs)))
+                self.assert_fail(failed, "not-executed case=local-blue row=projection assertion=row-output")
+                self.assertNotIn("compare: ok", failed.stdout)
+        # Records of a subtest or of a sibling test are not records of the named test.
+        subtest = checkout(body='    t.Run("inner", func(t *testing.T) {\n' + records + "    })\n")
+        failed = self.repo.compare_routed(row, None, ("modbusreg", subtest))
+        self.assert_fail(failed, "not-executed case=local-blue row=projection assertion=row-output")
+        sibling = checkout(extra="func TestProjectionSibling(t *testing.T) {\n" + records + "}\n\n")
+        failed = self.repo.compare_routed(row, None, ("modbusreg", sibling))
+        self.assert_fail(failed, "not-executed case=local-blue row=projection assertion=row-output")
+        # Setup records beside a complete witness are not mixed into its result either.
+        doubled = self.repo.compare_routed(
+            row, None, ("modbusreg", checkout(setup=records, body=records)),
+        )
+        self.assert_ok(doubled)
+
+    def test_cross_repository_requires_an_identified_valid_donor(self) -> None:
+        row = "cross-donor"
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        # An empty donor repository refuses generation before any output is written.
+        self.assert_fail(
+            self.repo.generate(self.repo.base(row, donor_repository="", expectations=[cross])),
+            "donor-repository: missing",
+        )
+        self.assert_absent(row)
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
+        manifest = self.repo.manifest(row)
+        modbus = self.repo.private_dest()
+        plant(modbus, "projection_test.go", 'package dest\n\nimport "testing"\n\nfunc TestProjection(t *testing.T) {}\n')
+
+        def variant(name: str, donor: object) -> Path:
+            changed = json.loads(json.dumps(manifest))
+            if donor is None:
+                del changed["donor"]["repository"]
+            else:
+                changed["donor"]["repository"] = donor
+            path = self.repo.manifest_path(row).with_name(name + ".json")
+            path.write_text(json.dumps(changed), encoding="utf-8")
+            return path
+
+        for name, donor in (("empty", ""), ("blank", "  "), ("absent", None), ("number", 3)):
+            with self.subTest(donor=name):
+                path = variant("donor-" + name, donor)
+                for failed in (
+                    self.repo.check(row, manifest=path),
+                    self.repo.compare_routed(row, None, ("modbusreg", modbus), manifest=path),
+                ):
+                    self.assert_fail(failed, "donor-repository: missing")
+                    self.assertNotIn("route case=", failed.stdout)
+                    self.assertNotIn("compare: ok", failed.stdout)
+                    self.assertNotIn("Traceback", failed.stderr)
+        # A malformed donor key is a diagnostic of the same checks, and a routing key cannot start with an underscore.
+        for label in ("owner/gateway", "_gateway"):
+            with self.subTest(donor=label):
+                path = variant("donor-bad", label)
+                for failed in (
+                    self.repo.check(row, manifest=path),
+                    self.repo.compare_routed(row, None, ("modbusreg", modbus), manifest=path),
+                ):
+                    self.assert_fail(failed, f"invalid-repository: {label}")
+                    self.assertNotIn("route case=", failed.stdout)
+
+    def test_ordinary_manifest_keeps_an_underscore_repository_key(self) -> None:
+        # A literal key with a leading underscore named a sealed list before routing existed.
+        row = "ordinary-underscore"
+        self.assert_ok(self.repo.generate(self.repo.base(
+            row, shared=[{"repository": "_lab", "path": "dest/other.go"}],
+        )))
+        self.assertTrue((self.repo.root / "acceptance" / "manifests" / f"{row}._lab.lst").is_file())
+        self.assert_ok(self.repo.check(row))
+        # A key a list file cannot carry stays refused in an ordinary manifest too.
+        self.assert_fail(
+            self.repo.generate(self.repo.base(
+                "ordinary-slash", shared=[{"repository": "_lab/x", "path": "dest/other.go"}],
+            )),
+            "invalid-repository: _lab/x",
+        )
+
     def test_cross_repository_malformed_repository_key_is_a_diagnostic_and_retained_output_stays_sorted(self) -> None:
         row = "cross-malformed"
         bound = {
@@ -6449,6 +6583,14 @@ class TestManifestCaseOutput:
             if args[1] == "list":
                 files = path.name if listed else "other_test.go"
                 return subprocess.CompletedProcess(args, 0, stdout=files + "\n", stderr="")
+            if "-json" in args:
+                # The routed kind reads the events of the named test; the same lines arrive as its output.
+                events = [{"Action": "output", "Test": "TestWitness", "Output": line + "\n"}
+                          for line in output.splitlines()]
+                events.append({"Action": "pass", "Test": "TestWitness"})
+                return subprocess.CompletedProcess(
+                    args, 0, stdout="\n".join(json.dumps(event) for event in events) + "\n", stderr="",
+                )
             return subprocess.CompletedProcess(args, 0, stdout=output, stderr="")
 
         monkeypatch.setattr(manifestlib.subprocess, "run", completed)

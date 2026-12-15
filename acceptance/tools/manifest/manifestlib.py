@@ -1509,6 +1509,8 @@ def _prior_case_problems(manifest: dict[str, Any], expectation: dict[str, Any]) 
 
 
 _REPOSITORY_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+)*")
+# A key that only names a sealed list file may also start with an underscore.
+_LIST_KEY = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+)*")
 
 
 def _repository_key_problems(manifest: dict[str, Any]) -> list[str]:
@@ -1518,19 +1520,43 @@ def _repository_key_problems(manifest: dict[str, Any]) -> list[str]:
     parts is allowed. A key with a path separator (an owner-qualified
     label), an empty or edge dot or a space cannot name
     ``<row>.<repository>.lst`` and is refused before any list is written.
+    The donor and the destination of a cross-repository case are also routing
+    identities: they must be present and start with a letter or digit. Every
+    other key keeps the list-file form that the single-checkout tool accepted.
     """
-    keys = [(manifest.get("donor") or {}).get("repository")]
+    errors = []
+    donor = manifest.get("donor")
+    donor_key = donor.get("repository") if isinstance(donor, dict) else None
+    cross_cases = {
+        item.get("case") for item in manifest.get("expectations") or [] if _is_cross_repository(item)
+    }
+    routed: set[Any] = set()
+    if cross_cases:
+        if not isinstance(donor_key, str) or not donor_key.strip():
+            errors.append("donor-repository: missing")
+        else:
+            routed.add(donor_key)
+        routed.update(
+            entry["repository"] for entry in manifest.get("destinations") or []
+            if entry.get("kind") == "case" and entry.get("case") in cross_cases
+            and isinstance(entry.get("repository"), str)
+        )
+    keys = [donor_key]
     keys.extend(entry.get("repository") for entry in manifest.get("paths") or [])
     keys.extend(entry.get("repository") for entry in manifest.get("destinations") or [])
-    return [
+    errors.extend(
         f"invalid-repository: {key}"
         for key in sorted({key for key in keys if isinstance(key, str) and key}, key=str)
-        if _REPOSITORY_KEY.fullmatch(key) is None
-    ]
+        if (_REPOSITORY_KEY if key in routed else _LIST_KEY).fullmatch(key) is None
+    )
+    return errors
 
 
 def _direct_case_problems(manifest: dict[str, Any]) -> list[str]:
     errors = _repository_key_problems(manifest)
+    if "donor-repository: missing" in errors:
+        # Nothing below can name a donor, so no case is bound against it.
+        return errors
     if any(_is_cross_repository(item) for item in manifest["expectations"]):
         errors.extend(_ambiguous_destination_errors(manifest))
     mapped_cases = {case for pattern in manifest["patterns"] for case in pattern["cases"]}
@@ -1597,6 +1623,9 @@ def check(manifest_path: Path, donor: Path) -> int:
     manifest = load_json(manifest_path)
     before = manifest_path.read_bytes()
     errors: list[str] = []
+    if "donor-repository: missing" in _repository_key_problems(manifest):
+        # A routed case cannot be bound without an identified donor.
+        return emit(["donor-repository: missing"])
     errors.extend(_list_problem(manifest_path, manifest))
     errors.extend(_closure_check(donor, manifest))
     errors.extend(_binding_problems(manifest))
@@ -1847,15 +1876,21 @@ def _run_case(
         ) != [path.name]:
             # One execution must supply the witness and it must be the recorded test.
             return [f"not-executed {identity}"]
+    routed = _is_cross_repository(expectation)
     completed = subprocess.run(
-        ["go", "test", "-count=1", "-v", "-run", f"^{re.escape(test)}$", target],
+        ["go", "test", *(["-json"] if routed else ["-v"]), "-count=1", "-run", f"^{re.escape(test)}$", target],
         cwd=str(destination),
         capture_output=True,
         text=True,
         env=environment,
         check=False,
     )
-    output = completed.stdout + "\n" + completed.stderr
+    if routed:
+        # Only the events of the exact named test supply the witness. Package
+        # setup and teardown, subtests and stderr are not part of its output.
+        output, events = _named_test_events(completed.stdout, test)
+    else:
+        output = completed.stdout + "\n" + completed.stderr
     passed_marker = f"--- PASS: {test}"
     failed_marker = f"--- FAIL: {test}"
     messages = [
@@ -1865,7 +1900,10 @@ def _run_case(
     if prior_case:
         # The recorded test itself must end with exactly one top-level PASS or FAIL record.
         # A subtest, a similarly prefixed name or an indented log cannot stand in for it.
-        terminal = _terminal_records(output, test)
+        terminal = (
+            [action.upper() for action in events if action in ("pass", "fail", "skip")]
+            if routed else _terminal_records(output, test)
+        )
         ran_to_result = terminal == ["PASS"] or terminal == ["FAIL"]
     else:
         ran_to_result = passed_marker in output or failed_marker in output
@@ -1978,6 +2016,29 @@ def _run_case(
         failed = True
     messages[0] += " result=fail" if failed or any(line.startswith(("input-mismatch", "not-executed", "template-mismatch", "unexecuted", "missing-field", "unapproved")) for line in messages[1:]) else " result=pass"
     return messages
+
+
+def _named_test_events(stdout: str, test: str) -> tuple[str, list[str]]:
+    """The output and the actions of exactly ``test`` in a ``go test -json`` stream.
+
+    Output of the package outside any test, of a subtest and of a sibling is
+    attributed by Go to another name and is left out. Chunks of one test are
+    joined in order, so a record split across chunks stays whole.
+    """
+    chunks: list[str] = []
+    actions: list[str] = []
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(event, dict) or event.get("Test") != test:
+            continue
+        if event.get("Action") == "output" and isinstance(event.get("Output"), str):
+            chunks.append(event["Output"])
+        elif isinstance(event.get("Action"), str):
+            actions.append(event["Action"])
+    return "".join(chunks), actions
 
 
 def _terminal_records(output: str, test: str) -> list[str]:
