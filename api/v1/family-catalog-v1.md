@@ -21,7 +21,12 @@ fixture's own reason statements at the revision above. They agree on the
 vocabularies, the state set and the composition rules of that revision. The
 `verification`, `module` and `version` members, the reason and evidence-kind
 vocabularies, the unbounded pack list and the consumer rule below were revised
-in place after it; the SemReg decoder and fixture adopt them separately.
+in place after it. The SemReg decoder on its main branch has since adopted
+them, and the SemReg conformance test described under
+[Packs of a row](#packs-of-a-row) and
+[Validation and limits](#validation-and-limits) implements the mapping-gate
+cross-check; the revision above is the earlier comparison base, not the
+revision of that adoption.
 Contract requirements are broader than validator coverage in two places: the
 `@`/`#` evidence-owner forms are not enforced (the validator checks only a
 non-empty `owner` and the gateway pin), and member presence is not enforced for
@@ -29,8 +34,11 @@ every member (an omitted `native_owner` or `semantic_pack` decodes to an empty
 string, which the contract also permits, but the decoder cannot distinguish
 omission from an explicit empty value). Compatibility effect: new contract; no
 existing contract changes. The optional row member `further_semantic_packs` was
-added after that revision: the SemReg decoder there rejects it as an unknown
-member until the SemReg fixture, decoder and mapping-gate cross-check adopt it.
+added after that revision: the SemReg decoder at that revision rejects it as
+an unknown member. The SemReg decoder on its main branch accepts it, and the
+conformance test reads it through the `Packs` accessor of a family record,
+which returns `semantic_pack` followed by every entry of
+`further_semantic_packs`.
 
 A catalog row never creates a native mapping, route, authority, consumer
 binding or live operation. It records a state and points at evidence owned
@@ -106,6 +114,34 @@ optional `further_semantic_packs` holds the others:
   (`semantic_pack` and every entry of `further_semantic_packs`)
   include the gate's pack. A row that leaves out the pack of an accepted
   mapping gate of its family is rejected.
+- Association: an accepted mapping gate names its pack but no `family_id`. A
+  gate is associated with a family by three inputs together: the native owner,
+  the registered `family_id`, and the profile, selector or source binding that
+  the gate documents for that family. A gate may associate with several
+  families, and a family with several gates. A pack that two families both
+  declare supplies no evidence of an association.
+- Exact inclusion: for each association, exactly one declaration matches the
+  native owner and the `family_id`, and its packs include the gate's exact
+  versioned `PackRef`. A missing declaration, a repeated declaration, a
+  declaration of the same `family_id` under another native owner, a
+  declaration of another family of the same native owner, a missing pack, and
+  the same pack at another version each fail the check. A common pack
+  alone is insufficient.
+- Derived requirement: where a gate names no single pack, the packs that own
+  the gate's accepted facts are each required, and a separate qualified source
+  binding of the same family adds the pack that binding names. The accepted
+  eeBUS inbound mapping is the case: its facts resolve to the EVSE,
+  Infrastructure, PV and Storage packs, and the qualified eeBUS thermal source
+  binding adds the Thermal pack.
+- Additional valid families, and additional valid packs on a family, are
+  allowed. The check reads pack membership only: it does not reorder packs and
+  it states no qualification, composition or verification, so canonical order,
+  `state` and `composition` stay as this page defines them.
+- No association without a binding: a mapping with only a partial or candidate
+  disposition, such as the partial Gree VRF read-only correspondence or the
+  candidate eBUS companion mapping, supplies no required pack association. A
+  row with an empty `native_owner`, such as the local infrastructure row,
+  carries no native gate association and no gate pack is required of it.
 
 ## State
 
@@ -258,13 +294,6 @@ evidence references support.
   pins; this contract names no list.
 - The SemReg validator checks only that `owner` is non-empty; the two `owner`
   forms above are a documentation rule that the validator does not yet enforce.
-- The SemReg decoder and fixture adopt the members and vocabularies revised in
-  place above, the unlisted valid family and the unbounded pack list in a
-  separate change.
-- An accepted mapping gate names its pack but no `family_id`. How the
-  cross-check of [Packs of a row](#packs-of-a-row) associates a gate with a
-  family row is for the SemReg cross-check to state; this page does not decide
-  it.
 
 ## Falsifiers
 
@@ -296,14 +325,54 @@ shown at a pinned revision:
   an entry, holds `semantic_pack`, is not in canonical order or follows an empty
   `semantic_pack`, or a row naming six accepted packs is rejected for its count;
 - a row is accepted whose packs leave out the pack of an accepted mapping gate
-  of its family.
+  of its family;
+- a gate is associated with a family by a shared pack alone, or by a native
+  owner or a `family_id` alone;
+- a check accepts a missing or repeated declaration of an associated family,
+  or a declaration that holds the gate's pack only at another version.
 
 ## Validation and limits
 
 Run `python3 scripts/validate_family_catalog_v1.py`,
 `python3 scripts/test_validate_family_catalog_v1.py`, then
 `./scripts/check_docs.sh`. These check that this page states the exact
-vocabularies and rules of the contract; they do not read the SemReg fixture and
-establish no family state, native qualification or live behavior. The
-cross-check of a row's packs against accepted mapping gates is not run here; it
-belongs to the SemReg validator, which reads the fixture.
+vocabularies and rules of the contract, including the association and the exact
+pack inclusion rule of [Packs of a row](#packs-of-a-row); they do not read the
+SemReg fixture, the exported declarations or the mapping inventory, and
+establish no family state, native qualification or live behavior. The page check
+confirms that the wording of the rule is present and has not been reversed. It
+does not run the cross-check against any declaration; that is the SemReg
+conformance test below, and this repository holds no copy of its inventory and
+imports nothing from SemReg at run time.
+
+The SemReg conformance test
+[`TestRegisteredFamiliesCoverAcceptedMappingGates`](https://github.com/Project-Helianthus/helianthus-semreg/blob/main/semreg/v1/catalog/mapping_gate_coverage_test.go),
+with its mutation tests, implements the rule (merged in
+[SemReg pull request 321](https://github.com/Project-Helianthus/helianthus-semreg/pull/321)).
+It reads three separate inputs, and none of them stands in for another:
+
+- The local infrastructure fixture: the one row in SemReg's own catalog
+  fixture, with an empty `native_owner`. The test reads it through the catalog
+  decoder, so it is a family declaration with no native gate association.
+- The exported registered driver declarations: the native owner, `family_id`
+  and complete ordered pack list of every family the registry constructors of
+  the CAN, Modbus and eeBUS drivers return, each validated by the driver
+  descriptor check, recorded in
+  [`factory-descriptors.json`](https://github.com/Project-Helianthus/helianthus-semreg/blob/main/semreg/v1/catalog/testdata/mapping-gates/factory-descriptors.json).
+  The
+  [README of that directory](https://github.com/Project-Helianthus/helianthus-semreg/blob/main/semreg/v1/catalog/testdata/mapping-gates/README.md)
+  states how it is reproduced. It describes the public source trees of those
+  registries, not a gateway release composition.
+- The independent accepted mapping inventory: the gates, their native owners,
+  the associations that bind each gate to a registered family, and the pack
+  each gate requires, recorded in
+  [`accepted-mappings.json`](https://github.com/Project-Helianthus/helianthus-semreg/blob/main/semreg/v1/catalog/testdata/mapping-gates/accepted-mappings.json)
+  from the accepted mapping documents. The test first checks that inventory
+  against a reviewed list of associations, so an omitted gate, target or
+  selector cannot lower what is asked of the declarations; it then applies the
+  inclusion rule to the declarations.
+
+The inventory is owned and checked in SemReg. This page does not restate it.
+The conformance test establishes pack membership of the declarations only. It
+states no qualification, no gateway composition and no hardware verification,
+and a gate whose mapping is only partial or a candidate adds no required pack.
