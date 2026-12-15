@@ -51,12 +51,80 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+class _NonStandardNumber(ValueError):
+    """A bare NaN, Infinity or -Infinity, which JSON does not allow."""
+
+
+def _reject_constant(name: str) -> Any:
+    raise _NonStandardNumber(name)
+
+
+def _float_carries(token: str) -> float | None:
+    """The binary float for a decimal token, when it carries the token's exact value."""
+    try:
+        as_float = float(token)
+        if as_float == as_float and abs(as_float) != float("inf") and Decimal(repr(as_float)) == Decimal(token):
+            return as_float
+    except (ArithmeticError, ValueError):
+        pass
+    return None
+
+
+def _decimal_token(token: str) -> Any:
+    """A float for a token a float carries exactly, otherwise its exact Decimal.
+
+    Existing round-trippable values keep their float form. Any other value keeps
+    every digit instead of being rounded to the nearest binary float.
+    """
+    as_float = _float_carries(token)
+    return as_float if as_float is not None else Decimal(token)
+
+
+def _decode(text: str, **options: Any) -> Any:
+    """json.loads that never rounds a numeric token."""
+    return json.loads(text, parse_float=_decimal_token, **options)
+
+
+def loads(text: str) -> Any:
+    """Read a JSON document without rounding any numeric token."""
+    return _decode(text)
+
+
+def _encode_exact(value: Any, indent: str) -> str:
+    """json.dumps(indent=2, ensure_ascii=True) that writes a Decimal as its exact token."""
+    if isinstance(value, Decimal):
+        return _exact_number(value)
+    inner = indent + "  "
+    if isinstance(value, dict) and value:
+        members = ",\n".join(
+            f"{inner}{json.dumps(str(name), ensure_ascii=True)}: {_encode_exact(member, inner)}"
+            for name, member in value.items()
+        )
+        return "{\n" + members + "\n" + indent + "}"
+    if isinstance(value, list) and value:
+        members = ",\n".join(f"{inner}{_encode_exact(member, inner)}" for member in value)
+        return "[\n" + members + "\n" + indent + "]"
+    return json.dumps(value, ensure_ascii=True)
+
+
+def _has_decimal(value: Any) -> bool:
+    if isinstance(value, Decimal):
+        return True
+    if isinstance(value, dict):
+        return any(_has_decimal(member) for member in value.values())
+    if isinstance(value, list):
+        return any(_has_decimal(member) for member in value)
+    return False
+
+
 def dump(value: Any) -> str:
+    if _has_decimal(value):
+        return _encode_exact(value, "") + "\n"
     return json.dumps(value, indent=2, ensure_ascii=True) + "\n"
 
 
 def load_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return _decode(path.read_text(encoding="utf-8"))
 
 
 def list_bytes(paths: list[str]) -> bytes:
@@ -84,7 +152,7 @@ def _blob(repo: Path, revision: str, path: str) -> bytes:
 
 
 def _projection_for(role: str, blob: bytes, *, prior_case: bool = False) -> dict[str, Any]:
-    data = json.loads(blob.decode())
+    data = _decode(blob.decode())
     if not isinstance(data, dict):
         raise ValueError(f"reference {role} is not an object")
     if role == "donor-native":
@@ -162,7 +230,7 @@ def _reload_reference(tool: Path, recorded: dict[str, Any]) -> tuple[dict[str, A
         )
     except ValueError as error:
         return None, str(error)
-    if patternlib.canonical(projection) != patternlib.canonical(recorded.get("projection")):
+    if _canonical(projection) != _canonical(recorded.get("projection")):
         return None, f"mutated: {recorded['repository']}:{recorded['path']}"
     return projection, None
 
@@ -296,14 +364,18 @@ def _routed_file(checkout: Path, path: Any) -> bool:
     return target.is_file()
 
 
+def _text(value: Any) -> str:
+    return _exact_number(value) if isinstance(value, Decimal) else str(value)
+
+
 def _render_binding_field(value: Any) -> str:
     if isinstance(value, (list, dict)):
-        return patternlib.canonical(value)
-    return str(value)
+        return _canonical(value)
+    return _text(value)
 
 
 def _field_pins(
-    reference: dict[str, Any], *, render: Callable[[Any], str] = str,
+    reference: dict[str, Any], *, render: Callable[[Any], str] = _text,
     canonical_fields: Collection[str] = (),
 ) -> dict[str, str]:
     """Field values one reference pins. Output roles share one field namespace."""
@@ -319,7 +391,7 @@ def _field_pins(
     elif role in {"donor-output", "specification"}:
         values = {str(key): value for key, value in (projection.get("fields") or {}).items()}
     return {
-        key: patternlib.canonical(value) if key in canonical_fields else render(value)
+        key: _canonical(value) if key in canonical_fields else render(value)
         for key, value in values.items()
     }
 
@@ -333,7 +405,7 @@ def _pin_conflict_errors(expectation: dict[str, Any]) -> list[str]:
     seen: dict[str, str] = {}
     errors: list[str] = []
     case = str(expectation.get("case", ""))
-    render = _render_binding_field if _is_new_binding(expectation) else str
+    render = _render_binding_field if _is_new_binding(expectation) else _text
     for reference in expectation.get("references") or []:
         for field, value in _field_pins(reference, render=render).items():
             previous = seen.get(field)
@@ -723,7 +795,7 @@ def _pattern_records(donor: Path, tool: Path, spec: dict[str, Any]) -> tuple[lis
             recorded_rows.append(recorded_row)
         inputs = _inputs(item.get("inputs") or {})
         if prior_case and len(references) == 1 and not inputs["raw"]:
-            inputs["raw"] = patternlib.canonical(references[0]["projection"].get("source_key"))
+            inputs["raw"] = _canonical(references[0]["projection"].get("source_key"))
         recorded_expectations.append({
             "case": item["case"],
             "kind": item["kind"],
@@ -1184,7 +1256,7 @@ def _pattern_check(donor: Path, tool: Path, manifest: dict[str, Any]) -> list[st
                 errors.append(f"row: {row_id}")
                 continue
             operands = dict(selected.get("operands") or {})
-            if patternlib.canonical(operands) != patternlib.canonical(candidate.get("operands")):
+            if _canonical(operands) != _canonical(candidate.get("operands")):
                 errors.append(f"selector-mismatch row: {row_id}")
         problem = patternlib.operand_problem(pattern["signature"], operands)
         if problem:
@@ -1493,6 +1565,17 @@ def _case_destination_problems(manifest: dict[str, Any]) -> list[str]:
     return errors
 
 
+def _non_standard_number(value: Any) -> bool:
+    """A bare NaN or Infinity, which the routed comparison never reads as JSON."""
+    if isinstance(value, float):
+        return value != value or abs(value) == float("inf")
+    if isinstance(value, dict):
+        return any(_non_standard_number(member) for member in value.values())
+    if isinstance(value, list):
+        return any(_non_standard_number(member) for member in value)
+    return False
+
+
 def _prior_case_problems(manifest: dict[str, Any], expectation: dict[str, Any]) -> list[str]:
     errors = []
     case = expectation["case"]
@@ -1509,9 +1592,10 @@ def _prior_case_problems(manifest: dict[str, Any], expectation: dict[str, Any]) 
         prior.get("case") != case or not isinstance(source_key, dict) or not source_key
         or not isinstance(prior.get("fields"), dict) or not prior["fields"]
         or type(prior.get("status")) is not int
+        or (expectation["kind"] == "cross-repository" and _non_standard_number(prior))
     ):
         errors.append(f"donor-output: case={case}")
-    elif expectation["inputs"].get("raw") != patternlib.canonical(source_key):
+    elif expectation["inputs"].get("raw") != _canonical(source_key):
         errors.append(f"input-mismatch case={case} field=raw")
     return errors
 
@@ -1662,13 +1746,13 @@ def _difference_values_match(
 ) -> bool:
     approved_old, approved_new = vector.get("old"), vector.get("new")
     if _structured_difference(vector):
-        approved_old = patternlib.canonical(approved_old)
-        approved_new = patternlib.canonical(approved_new)
+        approved_old = _canonical(approved_old)
+        approved_new = _canonical(approved_new)
         if not canonical_values:
-            old = patternlib.canonical(old)
-            new = patternlib.canonical(new)
+            old = _canonical(old)
+            new = _canonical(new)
     elif exact_new:
-        approved_new = patternlib.canonical(approved_new)
+        approved_new = _canonical(approved_new)
     return approved_new == new and (not vector.get("old_present", True) or approved_old == old)
 
 
@@ -1738,7 +1822,7 @@ def _pins(
     for vector in vectors:
         field = vector["field"]
         if vector["old_present"]:
-            render_old = patternlib.canonical if field in canonical_fields else str
+            render_old = _canonical if field in canonical_fields else _text
             pins.setdefault(field, {"present": True, "value": render_old(vector["old"])})
         elif field not in pins:
             # Absence names a field the references do not pin. It must not
@@ -1757,41 +1841,37 @@ def _unique_members(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return dict(pairs)
 
 
-class _NonStandardNumber(ValueError):
-    """A bare NaN, Infinity or -Infinity, which JSON does not allow."""
-
-
-def _reject_constant(name: str) -> Any:
-    raise _NonStandardNumber(name)
-
-
 def _exact_number(value: Decimal) -> str:
     """A decimal token's value, written so that distinct values never share a form.
 
     A value that a binary float carries without loss keeps the form the pins use.
     Any other value is written as its own exact decimal, never as the nearest float.
+    Only the digit tuple is touched, so no context precision can round it.
     """
-    if value.is_finite():
-        as_float = float(value)
-        try:
-            if as_float == as_float and abs(as_float) != float("inf") and Decimal(repr(as_float)) == value:
-                return json.dumps(as_float)
-        except InvalidOperation:
-            pass
-    return str(value.normalize()) if value.is_finite() else str(value)
+    if not value.is_finite():
+        return str(value)
+    as_float = _float_carries(str(value))
+    if as_float is not None:
+        return json.dumps(as_float)
+    sign, digits, exponent = value.as_tuple()
+    trimmed = list(digits)
+    while len(trimmed) > 1 and trimmed[-1] == 0:
+        trimmed.pop()
+        exponent += 1
+    return str(Decimal((sign, tuple(trimmed), exponent)))
 
 
-def _exact_canonical(value: Any) -> str:
-    """patternlib.canonical for a routed record whose numbers were read as Decimal."""
+def _canonical(value: Any) -> str:
+    """patternlib.canonical for values whose numbers may be exact Decimals."""
     if isinstance(value, Decimal):
         return _exact_number(value)
     if isinstance(value, dict):
         members = sorted(value.items(), key=lambda item: item[0])
         return "{" + ",".join(
-            f"{json.dumps(name, ensure_ascii=True)}:{_exact_canonical(member)}" for name, member in members
+            f"{json.dumps(name, ensure_ascii=True)}:{_canonical(member)}" for name, member in members
         ) + "}"
     if isinstance(value, list):
-        return "[" + ",".join(_exact_canonical(member) for member in value) + "]"
+        return "[" + ",".join(_canonical(member) for member in value) + "]"
     return patternlib.canonical(value)
 
 
@@ -1811,9 +1891,9 @@ def _parse_marked(
     # otherwise keep only the last value and hide the first.
     hook = _unique_members if line_feed_only else None
     # Its numbers keep their decimal value and bare NaN or Infinity is not JSON.
-    canon = _exact_canonical if line_feed_only else patternlib.canonical
+    canon = _canonical
     decoding: dict[str, Any] = (
-        {"parse_float": Decimal, "parse_constant": _reject_constant} if line_feed_only else {}
+        {"parse_float": _decimal_token, "parse_constant": _reject_constant} if line_feed_only else {}
     )
     # A JSON string can contain Unicode characters that splitlines treats as line breaks.
     # A routed witness record ends at the producer's line feed and nowhere else.
@@ -1914,7 +1994,7 @@ def _parse_marked(
         if item.get("field", "") in canonical_fields:
             for key in ("expected", "observed"):
                 if key in item:
-                    item[key] = patternlib.canonical(item[key])
+                    item[key] = _canonical(item[key])
         if item:
             found.append(item)
         elif line_feed_only and malformed is not None:
@@ -1948,9 +2028,9 @@ def _run_case(
             rf"\bfunc\s+{re.escape(test)}\s*\(", closure.blank_source(path.read_text(encoding="utf-8"))
         ):
             return [f"not-executed {identity}"]
-    render = _render_binding_field if new_binding or specification else str
+    render = _render_binding_field if new_binding or specification else _text
     if prior_case:
-        render = patternlib.canonical
+        render = _canonical
     pins, approval_fields = _pins(manifest, expectation, render=render)
     environment = os.environ.copy()
     environment.update({
@@ -2111,7 +2191,7 @@ def _run_case(
             continue
         emitted = by_name.get(name)
         addition = not pin["present"] and (prior_case or name in approval_fields)
-        display = patternlib.canonical(pin["value"]) if addition else pin["value"]
+        display = _canonical(pin["value"]) if addition else pin["value"]
         if emitted is None or "expected" not in emitted or "observed" not in emitted:
             if not prior_case and name.startswith("binding."):
                 messages.append(f"unexecuted-binding assertion={assertion}")

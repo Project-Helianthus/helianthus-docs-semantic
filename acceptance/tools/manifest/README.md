@@ -398,6 +398,7 @@ A vector for one case does not cover another.
 Output fields are whole lines of the form `field=value`.
 For an approval with JSON values other than strings, encode the present values on those lines as JSON, including quotes around any string side of the change.
 A prior-output comparison (`retained`, `local-move` and `cross-repository`) compares each value as its canonical JSON text, so the same rule holds for all three kinds.
+A number keeps every digit it has in the donor output, the generation input, the manifest and the witness record: it is never rounded to a binary float or to a decimal context precision, and `1.0000000000000002` and `1.0000000000000003` are different values. A value a binary float carries without loss keeps its usual form in the manifest, and any other value is stored as its own exact decimal. A bare `NaN` or `Infinity` in the donor output of a `cross-repository` case is `donor-output: case=<case>`, as it is in a witness record.
 For a field already present, a string approval is the text of that JSON value, quotes included.
 Example: a witness that changes the string `prior` to `updated` is approved with `old: "\"prior\""` and `new: "\"updated\""`. The bare words `prior` and `updated` do not approve it.
 A witness value that itself contains quote characters, such as the string `"updated"`, serializes to `"\"updated\""` and fails the approval above.

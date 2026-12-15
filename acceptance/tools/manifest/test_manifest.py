@@ -172,6 +172,14 @@ def fill(signature: dict, values: dict, extra: dict | None = None) -> dict:
     return operands
 
 
+def _tool():
+    if str(TOOL) not in sys.path:
+        sys.path.insert(0, str(TOOL))
+    import manifestlib
+
+    return manifestlib
+
+
 def plant(root: Path, name: str, text: str) -> None:
     """Write a sidecar where the destination test binary runs.
 
@@ -397,6 +405,27 @@ class Repo:
             },
             "status": 0,
         })
+        # Literal donor bytes: a Python float literal would already have been rounded.
+        self.write("vec/local-exact.json", (
+            '{"case": "local-blue", "source_key": {"selector": "blue", "tags": [{"id": 1.0000000000000003}]},\n'
+            ' "fields": {"note": "prior blue row", "value": 2, "ratio": 1.0000000000000003,\n'
+            '  "tenth": 0.1, "fine": 0.100000000000000000000000000001, "huge": 1e400, "whole": 7,\n'
+            '  "series": [0.5, {"edge": 1.0000000000000003}]}, "status": 0}\n'
+        ))
+        self.write("vec/local-nan.json", (
+            '{"case": "local-blue", "source_key": {"selector": "blue"},\n'
+            ' "fields": {"note": "prior blue row", "value": NaN}, "status": 0}\n'
+        ))
+        for name, old, new in (
+            ("up", "1.0000000000000003", "1.0000000000000004"),
+            ("down", "1.0000000000000003", "1.0000000000000002"),
+            ("wrong-old", "1.0000000000000002", "1.0000000000000002"),
+            ("wrong-new", "1.0000000000000003", "1.0000000000000005"),
+        ):
+            self.write(f"vec/diff-ratio-{name}.json", (
+                '{"approval": "approved-transition", "case": "local-blue", "field": "ratio",\n'
+                f' "new": {new}, "old": {old}, "old_present": true, "source": "synthetic output record"}}\n'
+            ))
         self.write_json("vec/direct-specification.json", {"fields": {"outcome": "refused"}})
         self.write_json("vec/modbus.json", {"fields": {"register": "holding", "value": "1"}, "inputs": {}, "selectors": selector_map(modbus, MODBUS)})
         self.write_json("vec/scalar.json", {"fields": {"completion": "no-completion"}, "inputs": {}, "selectors": selector_map(scalar, SCALAR)})
@@ -482,7 +511,8 @@ class Repo:
     def generate(self, spec: dict) -> subprocess.CompletedProcess[str]:
         path = self.root / "specs" / f"{spec['row']}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(spec), encoding="utf-8")
+        # manifestlib.dump is json.dumps, except that it writes an exact Decimal as its own token.
+        path.write_text(_tool().dump(spec), encoding="utf-8")
         return self.run("generate", "--input", str(path), "--donor", str(self.root))
 
     def manifest_path(self, row: str) -> Path:
@@ -612,7 +642,7 @@ class Repo:
         }
 
     def difference(self, path: str) -> dict:
-        body = json.loads((self.root / path).read_text(encoding="utf-8"))
+        body = _tool().loads((self.root / path).read_text(encoding="utf-8"))
         body.update({"repository": "docs-semantic", "revision": self.sha, "path": path})
         return body
 
@@ -1805,6 +1835,218 @@ func TestProjection(t *testing.T) {
         # A quoted number is not the number.
         failed = run(record('"1.0000000000000002"'))
         self.assertNotIn("compare: ok", failed.stdout)
+
+    def test_cross_repository_donor_numbers_keep_every_digit_from_the_donor_bytes(self) -> None:
+        row = "cross-donor-digits"
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-exact.json")],
+        }
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
+        # The persisted manifest keeps the donor's own digits, not the nearest binary float.
+        stored = self.repo.manifest_path(row).read_text(encoding="utf-8")
+        for token in (
+            '"ratio": 1.0000000000000003', '"edge": 1.0000000000000003', '"id": 1.0000000000000003',
+            '"tenth": 0.1,', '"fine": 0.100000000000000000000000000001', '"huge": 1E+400', '"whole": 7,',
+        ):
+            self.assertIn(token, stored)
+        self.assertNotIn("1.0000000000000002", stored)
+        self.assert_ok(self.repo.check(row))
+        # The recorded source key is the donor key, nested numbers included.
+        self.assertIn('"raw": "{\\"selector\\":\\"blue\\",\\"tags\\":[{\\"id\\":1.0000000000000003}]}"', stored)
+
+        given = (
+            'fmt.Println(`MANIFEST_INPUT raw={"selector":"blue","tags":[{"id":1.0000000000000003}]}`)\n'
+        )
+        result = 'fmt.Println("MANIFEST_RESULT case=local-blue row=projection assertion=row-output")\n'
+        note = 'fmt.Println(`MANIFEST_FIELD {"field":"note","expected":"prior blue row","observed":"prior blue row"}`)\n'
+
+        def body(
+            ratio: str = "1.0000000000000003", edge: str = "1.0000000000000003", tenth: str = "0.1",
+            fine: str = "0.100000000000000000000000000001", huge: str = "1e400", whole: str = "7",
+            expected_ratio: str = "1.0000000000000003", source: str = "1.0000000000000003",
+        ) -> str:
+            def field(name: str, expected: str, observed: str) -> str:
+                return (
+                    f'fmt.Println(`MANIFEST_FIELD {{"field":"{name}","expected":{expected},"observed":{observed}}}`)\n'
+                )
+
+            return (
+                result + given.replace("1.0000000000000003", source) + note
+                + field("value", "2", "2")
+                + field("ratio", expected_ratio, ratio)
+                + field("tenth", "0.1", tenth)
+                + field("fine", "0.100000000000000000000000000001", fine)
+                + field("huge", "1e400", huge)
+                + field("whole", "7", whole)
+                + 'fmt.Println(`MANIFEST_FIELD {"field":"series","expected":[0.5,{"edge":1.0000000000000003}],'
+                + f'"observed":[0.5,{{"edge":{edge}}}]}}`)\n'
+            )
+
+        def run(text: str) -> subprocess.CompletedProcess[str]:
+            path = self.repo.private_dest()
+            plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+            plant(path, "projection_test.go", (
+                'package dest\n\nimport ("fmt"; "testing")\n\nvar _ = fmt.Sprint\n\n'
+                "func TestProjection(t *testing.T) {\n" + text + "}\n"
+            ))
+            return self.repo.compare_routed(row, None, ("modbusreg", path))
+
+        # The donor value matches itself, however the same number is spelled.
+        self.assert_ok(run(body()))
+        self.assert_ok(run(body(
+            ratio="1.00000000000000030", edge="10000000000000003e-16", tenth="0.10",
+            fine="0.1000000000000000000000000000010", huge="10e399", whole="7",
+        )))
+        # The rounded neighbour is a different value, in a field, in an array and in the source key.
+        failures = {
+            "ratio": (body(ratio="1.0000000000000002"), "field=ratio expected=1.0000000000000003 observed=1.0000000000000002"),
+            "edge": (body(edge="1.0000000000000002"), "field=series"),
+            "expected": (body(expected_ratio="1.0000000000000002"), "field=ratio"),
+            "above": (body(ratio="1.0000000000000004"), "field=ratio"),
+            "long fraction": (
+                body(tenth="0.100000000000000000000000000001"),
+                "field=tenth expected=0.1 observed=0.100000000000000000000000000001",
+            ),
+            "short fraction": (
+                body(fine="0.1"),
+                "field=fine expected=0.100000000000000000000000000001 observed=0.1",
+            ),
+            "exponent": (body(huge="1e399"), "field=huge expected=1E+400 observed=1E+399"),
+            "quoted": (body(ratio='"1.0000000000000003"'), "field=ratio"),
+            "integer form": (body(whole="7.0"), "field=whole"),
+        }
+        for label, (text, diagnostic) in failures.items():
+            with self.subTest(different=label):
+                failed = run(text)
+                self.assert_fail(failed, "case=local-blue row=projection result=fail", diagnostic)
+                self.assertNotIn("result=pass", failed.stdout)
+                self.assertNotIn("compare: ok", failed.stdout)
+        with self.subTest(different="source key"):
+            failed = run(body(source="1.0000000000000002"))
+            self.assert_fail(failed, "input-mismatch case=local-blue row=projection assertion=row-output")
+
+    def test_cross_repository_approval_compares_exact_numbers(self) -> None:
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-exact.json")],
+        }
+        result = 'fmt.Println("MANIFEST_RESULT case=local-blue row=projection assertion=row-output")\n'
+        given = 'fmt.Println(`MANIFEST_INPUT raw={"selector":"blue","tags":[{"id":1.0000000000000003}]}`)\n'
+
+        def witness(ratio: str) -> str:
+            def field(name: str, value: str) -> str:
+                return f'fmt.Println(`MANIFEST_FIELD {{"field":"{name}","expected":{value},"observed":{value}}}`)\n'
+
+            return (
+                result + given
+                + field("note", '"prior blue row"') + field("value", "2")
+                + f'fmt.Println(`MANIFEST_FIELD {{"field":"ratio","expected":1.0000000000000003,"observed":{ratio}}}`)\n'
+                + field("tenth", "0.1") + field("fine", "0.100000000000000000000000000001")
+                + field("huge", "1e400") + field("whole", "7")
+                + 'fmt.Println(`MANIFEST_FIELD {"field":"series","expected":[0.5,{"edge":1.0000000000000003}],'
+                + '"observed":[0.5,{"edge":1.0000000000000003}]}`)\n'
+            )
+
+        def run(row: str, approval: str, ratio: str) -> subprocess.CompletedProcess[str]:
+            difference = {**self.repo.difference(f"vec/diff-ratio-{approval}.json")}
+            self.assert_ok(self.repo.generate(
+                self.repo.base(row, expectations=[cross], expected_differences=[difference]),
+            ))
+            path = self.repo.private_dest()
+            plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+            plant(path, "projection_test.go", (
+                'package dest\n\nimport ("fmt"; "testing")\n\nvar _ = fmt.Sprint\n\n'
+                "func TestProjection(t *testing.T) {\n" + witness(ratio) + "}\n"
+            ))
+            return self.repo.compare_routed(row, None, ("modbusreg", path))
+
+        # The approval's own digits are what it covers: 1.0000000000000003 -> 1.0000000000000002.
+        approved = run("approval-down", "down", "1.0000000000000002")
+        self.assert_ok(approved)
+        self.assertIn("field=ratio expected=1.0000000000000003 observed=1.0000000000000002", approved.stdout)
+        for row, approval, ratio in (
+            ("approval-up", "up", "1.0000000000000002"),
+            ("approval-wrong-old", "wrong-old", "1.0000000000000002"),
+            ("approval-wrong-new", "wrong-new", "1.0000000000000002"),
+            ("approval-rounded-observed", "down", "1.0000000000000004"),
+        ):
+            with self.subTest(approval=approval, observed=ratio):
+                failed = run(row, approval, ratio)
+                self.assert_fail(failed, "case=local-blue row=projection result=fail")
+                self.assertNotIn("compare: ok", failed.stdout)
+
+    def test_cross_repository_donor_with_a_bare_nonstandard_number_is_refused(self) -> None:
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-nan.json")],
+        }
+        failed = self.repo.generate(self.repo.base("cross-donor-nan", expectations=[cross]))
+        self.assert_fail(failed, "donor-output: case=local-blue")
+        self.assert_absent("cross-donor-nan")
+
+    def test_exact_numbers_do_not_depend_on_the_decimal_context(self) -> None:
+        import decimal
+
+        if str(TOOL) not in sys.path:
+            sys.path.insert(0, str(TOOL))
+        import manifestlib
+
+        text = (
+            '{"a": 1.0000000000000003, "b": [0.1, {"c": 0.100000000000000000000000000001}], '
+            '"d": 1e400, "e": 7, "f": 7.0, "g": "1.0000000000000003", "h": null, "i": 1.0000000000000002}'
+        )
+        expected = (
+            '{"a":1.0000000000000003,"b":[0.1,{"c":0.100000000000000000000000000001}],'
+            '"d":1E+400,"e":7,"f":7.0,"g":"1.0000000000000003","h":null,"i":1.0000000000000002}'
+        )
+        for precision in (1, 3, 28, 100):
+            with self.subTest(precision=precision), decimal.localcontext() as context:
+                context.prec = precision
+                value = manifestlib._decode(text)
+                self.assertEqual(manifestlib._canonical(value), expected)
+                # A value no binary float carries keeps its type and every digit.
+                self.assertIsInstance(value["a"], decimal.Decimal)
+                self.assertIsInstance(value["i"], float)
+                self.assertIsInstance(value["e"], int)
+                self.assertEqual(
+                    manifestlib._exact_number(decimal.Decimal("0.100000000000000000000000000001")),
+                    "0.100000000000000000000000000001",
+                )
+                self.assertEqual(manifestlib._exact_number(decimal.Decimal("1.50000000000000000000000000000E+400")), "1.5E+400")
+                self.assertEqual(manifestlib._exact_number(decimal.Decimal("100000000000000000000000000000.1000")), "100000000000000000000000000000.1")
+                self.assertEqual(manifestlib._exact_number(decimal.Decimal("-1.00000000000000030")), "-1.0000000000000003")
+                # The persisted form reads back to the same value.
+                dumped = manifestlib.dump(value)
+                self.assertIn("1.0000000000000003", dumped)
+                self.assertEqual(manifestlib._canonical(manifestlib._decode(dumped)), expected)
+                # A routed record compares by value, not by the rounded neighbour.
+                same = manifestlib._parse_marked(
+                    'MANIFEST_FIELD {"field":"x","expected":0.100000000000000000000000000001,'
+                    '"observed":0.1000000000000000000000000000010}\n',
+                    "MANIFEST_FIELD ", exact=True, line_feed_only=True,
+                )
+                self.assertEqual(same[0]["expected"], same[0]["observed"])
+                other = manifestlib._parse_marked(
+                    'MANIFEST_FIELD {"field":"x","expected":0.1,"observed":0.100000000000000000000000000001}\n',
+                    "MANIFEST_FIELD ", exact=True, line_feed_only=True,
+                )
+                self.assertNotEqual(other[0]["expected"], other[0]["observed"])
+        # Output that holds no exact Decimal is unchanged.
+        plain = {"a": [1, 2.5, {"b": None}], "c": {}, "d": []}
+        self.assertEqual(manifestlib.dump(plain), json.dumps(plain, indent=2, ensure_ascii=True) + "\n")
 
     def test_cross_repository_record_with_a_bare_nonstandard_number_is_malformed(self) -> None:
         row = "cross-nonstandard-number"

@@ -33,7 +33,7 @@ def _move(value: str) -> dict[str, str]:
 
 def _spec_from_flags(args: argparse.Namespace) -> dict:
     if args.input:
-        spec = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        spec = manifestlib.loads(Path(args.input).read_text(encoding="utf-8"))
     else:
         if not args.row or not args.donor_repository or not args.donor_sha:
             raise SystemExit(
