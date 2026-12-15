@@ -60,7 +60,7 @@ It does not read a destination checkout and it cannot see a destination regressi
 `compare` takes the same option for the repositories that [cross-repository cases](#cross-repository-prior-output-cases) name; without such a case `compare --destination <checkout>` is unchanged.
 
 A failing `generate`, `receipt` or `deletion` writes nothing.
-Failure lines are unique and sorted.
+Failure lines are unique. They are sorted, except that a failed routed `compare` keeps execution order so each `route` line precedes its outcome.
 `check` prints `check: ok` on success.
 `compare` prints a result for each bound case, transferred assertion and whole-test comparison, then `compare: ok` on success.
 A move whose `patterns` list is empty still runs each transferred assertion at its recorded destination test.

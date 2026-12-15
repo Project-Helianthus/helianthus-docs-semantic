@@ -1537,6 +1537,66 @@ func TestProjection(t *testing.T) {
         )
         self.assert_ok(doubled)
 
+    def test_cross_repository_witness_keeps_a_field_whose_value_holds_a_unicode_line_break(self) -> None:
+        row = "cross-nel"
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
+        records = (
+            'fmt.Printf("MANIFEST_RESULT case=local-blue row=projection assertion=row-output\\n")\n'
+            'fmt.Printf("MANIFEST_INPUT raw={%q:%q}\\n", "selector", "blue")\n'
+            'fmt.Println(`MANIFEST_FIELD {"field":"note","expected":"prior blue row","observed":"prior blue row"}`)\n'
+            'fmt.Println(`MANIFEST_FIELD {"field":"value","expected":2,"observed":2}`)\n'
+        )
+
+        def checkout(detail: str) -> Path:
+            path = self.repo.private_dest()
+            plant(path, "projection.go", LOCAL_PROJECTION.replace("package local", "package dest"))
+            extra = 'fmt.Println(`MANIFEST_FIELD {"field":"detail","expected":"","observed":"' + detail + '"}`)\n'
+            plant(path, "projection_test.go", (
+                'package dest\n\nimport ("fmt"; "testing")\n\n'
+                "func TestProjection(t *testing.T) {\n" + records + extra + "}\n"
+            ))
+            return path
+
+        # The extra field is unapproved with a plain value and must stay so with U+0085 or U+2028 inside it.
+        for label, detail in (("plain", "x"), ("nel", "a\u0085b"), ("line-separator", "a\u2028b")):
+            with self.subTest(detail=label):
+                failed = self.repo.compare_routed(row, None, ("modbusreg", checkout(detail)))
+                self.assert_fail(failed, "unapproved-difference: detail")
+                self.assertNotIn("compare: ok", failed.stdout)
+
+    def test_cross_repository_null_donor_is_the_missing_donor_diagnostic(self) -> None:
+        row = "cross-null-donor"
+        cross = {
+            "case": "local-blue", "kind": "cross-repository",
+            "rows": [{
+                "row": "projection", "assertion": "row-output",
+                "destination": {"repository": "modbusreg", "path": "dest/projection_test.go", "test": "TestProjection"},
+            }],
+            "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
+        }
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
+        changed = json.loads(json.dumps(self.repo.manifest(row)))
+        changed["donor"] = None
+        path = self.repo.manifest_path(row).with_name("donor-null.json")
+        path.write_text(json.dumps(changed), encoding="utf-8")
+        modbus = self.repo.private_dest()
+        plant(modbus, "projection_test.go", 'package dest\n\nimport "testing"\n\nfunc TestProjection(t *testing.T) {}\n')
+        for failed in (
+            self.repo.check(row, manifest=path),
+            self.repo.compare_routed(row, None, ("modbusreg", modbus), manifest=path),
+        ):
+            self.assert_fail(failed, "donor-repository: missing")
+            self.assertNotIn("compare: ok", failed.stdout)
+            self.assertNotIn("Traceback", failed.stderr)
+
     def test_cross_repository_requires_an_identified_valid_donor(self) -> None:
         row = "cross-donor"
         cross = {

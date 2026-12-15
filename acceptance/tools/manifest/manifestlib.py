@@ -1745,10 +1745,12 @@ def _pins(
 def _parse_marked(
     output: str, prefix: str, *, exact: bool = False, structured: bool = False, json_raw: bool = False,
     canonical_fields: Collection[str] = (), specification_input: bool = False,
+    line_feed_only: bool = False,
 ) -> list[dict[str, str]]:
     found = []
     # A JSON string can contain Unicode characters that splitlines treats as line breaks.
-    lines = output.split("\n") if specification_input else output.splitlines()
+    # A routed witness record ends at the producer's line feed and nowhere else.
+    lines = output.split("\n") if specification_input or line_feed_only else output.splitlines()
     for line in lines:
         if prefix not in line:
             continue
@@ -1913,7 +1915,7 @@ def _run_case(
         messages[0] += " result=fail"
         messages.append(f"not-executed {identity}")
         return messages
-    results = _parse_marked(output, "MANIFEST_RESULT ")
+    results = _parse_marked(output, "MANIFEST_RESULT ", line_feed_only=routed)
     matched = [
         item for item in results
         if item.get("case") == case and item.get("row") == row and item.get("assertion") == assertion
@@ -1925,6 +1927,7 @@ def _run_case(
     failed = False
     inputs = _parse_marked(
         output, "MANIFEST_INPUT ", json_raw=prior_case, specification_input=specification,
+        line_feed_only=routed,
     )
     if inputs and (not prior_case or len(inputs) == 1):
         observed_input = inputs[-1]
@@ -1938,7 +1941,7 @@ def _run_case(
     else:
         messages.append(f"input-mismatch {identity}")
         failed = True
-    metas = _parse_marked(output, "MANIFEST_META ")
+    metas = _parse_marked(output, "MANIFEST_META ", line_feed_only=routed)
     if template_free_binding and metas:
         messages.append(f"template-mismatch {identity} missing caller-template reference")
         failed = True
@@ -1965,6 +1968,7 @@ def _run_case(
     fields = _parse_marked(
         output, "MANIFEST_FIELD ", exact=prior_case, structured=new_binding or specification,
         canonical_fields=canonical_fields,
+        line_feed_only=routed,
     )
     by_name = {item.get("field", ""): item for item in fields}
     if prior_case and len(by_name) != len(fields):
@@ -2029,7 +2033,8 @@ def _named_test_events(stdout: str, test: str) -> tuple[str, list[str]]:
     """
     chunks: list[str] = []
     actions: list[str] = []
-    for line in stdout.splitlines():
+    # One event ends at the line feed. A JSON string may hold U+0085 or U+2028.
+    for line in stdout.split("\n"):
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
@@ -2300,6 +2305,9 @@ def compare(
 ) -> int:
     manifest = load_json(manifest_path)
     before = manifest_path.read_bytes()
+    if "donor-repository: missing" in _repository_key_problems(manifest):
+        # No seal can be checked without an identified donor.
+        return emit(["donor-repository: missing"])
     # compare reads references from the tool checkout and does not require the donor.
     reference_errors = []
     for expectation in manifest["expectations"]:
