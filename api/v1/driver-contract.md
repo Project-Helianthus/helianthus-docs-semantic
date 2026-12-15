@@ -676,19 +676,21 @@ committed desired values and revisions before and after the refusals.
 | Canceled recovery, unrelated fatal startup error, or nil hook | The hook receives the startup context and cancellation during recovery prevents startup. A fatal error before recovery returns without invoking the hook. With nil, startup follows the existing recovery and installation path. |
 | Serialized host configuration | The callback is omitted and cannot be supplied by configuration data. |
 
-The existing SemReg surface provides the baseline for this addition. The
-[host recovery adapter](https://github.com/Project-Helianthus/helianthus-semreg/blob/main/semreg/runtime/host_open.go#L93-L113)
-orders registry recovery and installation. The
-[lifecycle service](https://github.com/Project-Helianthus/helianthus-semreg/blob/main/semreg/runtime/life/service.go#L450-L514)
-scopes restoration failures before reconciliation, and its
-[decision planner](https://github.com/Project-Helianthus/helianthus-semreg/blob/main/semreg/runtime/life/service.go#L852-L866)
-withholds admission at row 7. The
-[`life.RestoreError` type](https://github.com/Project-Helianthus/helianthus-semreg/blob/main/semreg/runtime/life/recovery.go#L44-L57)
-wraps the cause, and the
-[host startup handling](https://github.com/Project-Helianthus/helianthus-semreg/blob/main/semreg/host/host.go#L166-L208)
-already distinguishes owner-scoped errors from fatal errors. The cases above
-specify the new composition and do not establish its implementation or a
-release version. ZS228 uses the contract to address the startup failure in
+The baseline is the source tree produced by the merge of
+[SemReg pull request #325](https://github.com/Project-Helianthus/helianthus-semreg/pull/325).
+The following paths and line ranges refer to that merge result.
+
+| Source path and lines | Existing behavior |
+| --- | --- |
+| `semreg/runtime/host_open.go`, 93–113 | `hostRecovery.Restore` and `hostRecovery.RestoreEmpty` order registry recovery and installation. |
+| `semreg/runtime/life/service.go`, 449–516 | `(*Service).start` scopes restoration failures and withholds affected instances before it starts eligible reconcilers. |
+| `semreg/runtime/life/service.go`, 852–866 | `(*Service).planner` refuses admission at row 7 for a recovery-blocked instance. |
+| `semreg/runtime/life/recovery.go`, 44–57 | `RestoreError` carries the affected instance IDs and exposes the underlying cause through `Unwrap`. |
+| `semreg/host/host.go`, 166–208 | `run` uses `ownerScoped` to distinguish owner-scoped startup errors from fatal errors. |
+
+The cases above specify the pending application hook and its composition with
+this baseline. The first SemReg release with the hook is unknown. ZS228 uses
+the contract to address the startup failure in
 [Gateway #1888](https://github.com/Project-Helianthus/helianthus-gateway/issues/1888#issuecomment-7737947673).
 
 ## 3. Qualification
