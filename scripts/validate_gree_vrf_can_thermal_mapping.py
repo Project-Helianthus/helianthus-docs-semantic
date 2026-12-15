@@ -534,9 +534,11 @@ def project(row, record, scope, placement, field):
 def project_terminal_unit_fault(mapping, record, scope, equipment):
     """Evaluate one synthetic indoor fault record for one configured indoor unit.
 
-    The equipment names the configured unit coordinate, its anchor, its class and
-    the declared source priority. The coordinate must be the one the observation
-    came from, so a unit's record never reaches another unit's anchor. The subject is the terminal unit that anchor allocates. The
+    The equipment names the interface instance, the configured unit coordinate,
+    its anchor, its class and the declared source priority. The interface
+    instance and the coordinate must be the ones the observation came from, so a
+    unit's record never reaches another unit's anchor, including a unit with the
+    same coordinate on another interface. The subject is the terminal unit that anchor allocates. The
     bit is read alone: no other flag, zone or system source supplies this value.
     """
     entry = mapping["terminal_unit_fault"]
@@ -547,10 +549,13 @@ def project_terminal_unit_fault(mapping, record, scope, equipment):
     if (
         record is None
         or not isinstance(equipment, dict)
-        or scope.get("family") not in {"data", "addressed_data"}
+        or not isinstance(scope.get("family"), str)
+        or scope["family"] not in {"data", "addressed_data"}
         or not isinstance(unit, str)
         or not unit
         or not generation
+        or isinstance(generation, bool)
+        or isinstance(record.get("receive_generation"), bool)
         or not isinstance(interface, str)
         or not interface
     ):
@@ -570,6 +575,7 @@ def project_terminal_unit_fault(mapping, record, scope, equipment):
         subject is None
         or not isinstance(anchor, str)
         or not GREE_SLOT.fullmatch(anchor)
+        or equipment.get("interface_instance") != interface
         or equipment.get("unit") != unit
         or equipment.get("class") != point["device_class"]
         or type(equipment.get("priority")) is not int

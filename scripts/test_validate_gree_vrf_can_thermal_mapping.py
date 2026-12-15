@@ -727,7 +727,9 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
         self.thermal = load(THERMAL)["catalog"]
         self.catalog = load(CATALOG)
         self.fields = validate_mapping(self.mapping, self.thermal, self.catalog)
-        self.equipment = {"anchor": "unit-a", "unit": "8", "class": "indoor", "priority": 0}
+        self.equipment = {
+            "anchor": "unit-a", "interface_instance": "example", "unit": "8", "class": "indoor", "priority": 0,
+        }
 
     def inputs(self, signal=FAULT_SET, family="data", unit="8", generation="2", **body):
         scope = {"interface_instance": "example", "family": family, "unit": unit, "receive_generation": generation}
@@ -922,6 +924,33 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
             with self.subTest(unit=unit):
                 self.assertIsNone(self.project(record, scope, {**self.equipment, "unit": unit}))
         self.assertIsNone(self.project(record, scope, {k: v for k, v in self.equipment.items() if k != "unit"}))
+
+    def test_the_equipment_must_be_on_the_interface_that_reported(self):
+        # Catches interface A's observation reaching interface B's unit with the same coordinate.
+        record, scope = self.inputs(unit="8")
+        other = {**self.equipment, "anchor": "unit-b", "interface_instance": "other"}
+        self.assertIsNone(self.project(record, scope, other))
+        for interface in (None, "", 1):
+            with self.subTest(interface=interface):
+                self.assertIsNone(self.project(record, scope, {**self.equipment, "interface_instance": interface}))
+        self.assertIsNone(
+            self.project(record, scope, {k: v for k, v in self.equipment.items() if k != "interface_instance"})
+        )
+        other_record, other_scope = self.inputs(unit="8")
+        other_record["interface_instance"] = other_scope["interface_instance"] = "other"
+        self.assertEqual(self.project(other_record, other_scope, other)["subject"], ("resource.terminal_unit", None, "unit-b"))
+
+    def test_a_malformed_family_or_boolean_generation_supplies_no_value(self):
+        # Catches an unhashable family raising, and Boolean true standing for generation 1.
+        record, scope = self.inputs()
+        for family in (["data"], {"data": 1}, None, 1):
+            with self.subTest(family=family):
+                self.assertIsNone(self.project(record, {**scope, "family": family}))
+        for observed, current in ((True, 1), (1, True), (True, True)):
+            with self.subTest(observed=observed, current=current):
+                bad = deepcopy(record)
+                bad["receive_generation"] = observed
+                self.assertIsNone(self.project(bad, {**scope, "receive_generation": current}))
 
     def test_an_unresolved_reporting_unit_supplies_no_value(self):
         # Catches None == None between the scope and an equipment declaration without a unit.
