@@ -71,6 +71,15 @@ RULES = [
     ("per-reference watch distinct",
      lambda b: "#### Per-reference Watch stays distinct" in b
      and "`Watch(ref)` keeps its behavior" in b),
+    ("gap-only publication wakes",
+     lambda b: "marks a gap in the event window without appending an event" in b
+     and "closes the signal" in b),
+    ("cursor after gap is resumable",
+     lambda b: "is a cursor the retained event window reaches" in b
+     and "never carries the cursor that the gap invalidated" in b),
+    ("deferred other-revision publication closes signal",
+     lambda b: "closes the signal when it finally publishes a view other than "
+     "the one the sample shows" in b),
     ("same-revision retry optional wake",
      lambda b: "may leave the signal open or close it" in b
      and "both conform" in b),
@@ -143,6 +152,17 @@ class LifecycleCatalogWatchContract(unittest.TestCase):
             "same-revision retry optional wake": (
                 "may leave the signal open or close it",
                 "leaves the signal open"),
+            "gap-only publication wakes": (
+                "marks a gap in the event window without appending an event",
+                "marks a gap in the event window"),
+            "cursor after gap is resumable": (
+                "never carries the cursor that the gap invalidated",
+                "may carry the cursor that the gap invalidated"),
+            "deferred other-revision publication closes signal": (
+                "closes the signal when it finally publishes a view other than "
+                "the one the sample shows",
+                "leaves the signal open when it finally publishes a view other "
+                "than the one the sample shows"),
             "other-revision retry must wake": ("must close the signal",
                                                "need not close the signal"),
         }

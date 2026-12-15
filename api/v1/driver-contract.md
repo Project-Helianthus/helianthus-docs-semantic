@@ -496,6 +496,15 @@ read adds no event of its own. When the retained event window no longer
 reaches a reader's cursor, the existing resynchronization rule applies and the
 reader continues from the cursor of a fresh catalog.
 
+A publication that marks a gap in the event window without appending an event
+is still a publication of a changed view, and it closes the signal. The
+`EventCursor` of the view that follows it is a cursor the retained event window
+reaches, so a reader that resynchronizes from a fresh catalog resumes with the
+existing event read and does not meet the same gap again. A catalog never
+carries the cursor that the gap invalidated. A reader that finds a cursor
+unreachable on a fresh catalog's own cursor treats that as a defect of the
+view and does not loop on it.
+
 #### Read path
 
 The read serves the cached view that the lifecycle service publishes. It makes
