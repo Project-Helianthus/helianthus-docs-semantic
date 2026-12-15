@@ -2403,6 +2403,139 @@ func TestProjection(t *testing.T) {
         )
         self.assert_absent("receipt-duplicate-approval")
 
+    def test_receipt_coverage_survives_only_an_exact_earlier_rounding_of_the_approval_cache(self) -> None:
+        tool = _tool()
+        row = "legacy-approval"
+        self.assert_ok(self.repo.generate(self.repo.base(
+            row, moves=[self.repo.move("closure/closed/moved.go", "engine/moved.go")],
+            expected_differences=[self.repo.difference("vec/diff-ratio-up.json")],
+        )))
+        # The approval blob reads 1.0000000000000003 -> 1.0000000000000004. The earlier decoder cached
+        # the first number as the float 1.0000000000000002.
+        for kind, commit in (("row", self.repo.merged), ("whole-session", self.repo.integrated)):
+            body = self.repo.result(
+                "ebusgo", kind, commit,
+                differences=[{
+                    "case": "local-blue", "field": "ratio", "old_present": True,
+                    "old": "@1.0000000000000003@", "new": "@1.0000000000000004@",
+                }],
+            )
+            body["case"] = "local-blue"
+            text = json.dumps(body)
+            for token in set(re.findall(r'"@[0-9.]+@"', text)):
+                text = text.replace(token, token.strip('"@'))
+            path = self.repo.root / "specs" / f"receipt-{row}-{kind}.json"
+            path.write_text(text, encoding="utf-8")
+            self.assert_ok(self.repo.run(
+                "receipt", "--manifest", str(self.repo.manifest_path(row)), "--input", str(path),
+                "--repository-checkout", f"ebusgo={self.repo.dest}",
+            ))
+        exact_text = self.repo.manifest_path(row).read_text(encoding="utf-8")
+        self.assertEqual(len(tool.loads(exact_text)["receipts"]), 2)
+        self.assertIn('"old": 1.0000000000000003', exact_text)
+        deletion = {
+            "row": "GG13", "donor_sha": self.repo.sha, "ledger_commit": self.repo.sha,
+            "manifests": [], "grants": [], "reserves": [], "live_inputs": [],
+        }
+        # 1.0000000000000005 would round to the approved 1.0000000000000004, so ...07 stands for another value.
+        # A deletion that succeeds writes the row's list; later tests expect none.
+        for name in ("GG13.lst", "GG13.json"):
+            self.addCleanup((self.repo.root / "acceptance" / "manifests" / name).unlink, True)
+        rounded, other = 1.0000000000000002, 1.0000000000000007
+
+        def covered(label: str, mutate) -> subprocess.CompletedProcess[str]:
+            manifest = tool.loads(exact_text)
+            mutate(manifest)
+            path = self.repo.root / "acceptance" / "manifests" / f"legacy-{label}.json"
+            path.write_text(tool.dump(manifest), encoding="utf-8")
+            return self.repo.deletion({**deletion, "manifests": [str(path)]})
+
+        def approval(manifest: dict) -> dict:
+            return manifest["expected_differences"][0]
+
+        def cache(manifest: dict) -> dict:
+            return approval(manifest)["reference"]["projection"]
+
+        def earlier(manifest: dict) -> None:
+            approval(manifest)["old"] = rounded
+            cache(manifest)["old"] = rounded
+
+        def with_witness(mutate) -> object:
+            def apply(manifest: dict) -> None:
+                mutate(manifest)
+                for entry in manifest["receipts"]:
+                    entry["differences"][0]["old"] = rounded
+            return apply
+
+        # Control: the exact manifest keeps its deletion coverage.
+        self.assert_ok(covered("exact", lambda manifest: None))
+        # The whole earlier rendering of this very blob, with a consistent top-level copy, is recognised,
+        # and the exact source vector decides: a witness of ...03 keeps coverage.
+        self.assert_ok(covered("earlier", earlier))
+        self.assertEqual(
+            tool.loads(self.repo.manifest_path(row).read_text(encoding="utf-8")), tool.loads(exact_text),
+        )
+        refused = "missing-receipt: closure/closed/moved.go"
+        # A witness that only matches the rounded number is not the approved value.
+        self.assert_fail(covered("rounded-witness", with_witness(earlier)), refused)
+
+        def mixed_top(manifest: dict) -> None:
+            cache(manifest)["old"] = rounded
+
+        def mixed_cache(manifest: dict) -> None:
+            approval(manifest)["old"] = rounded
+
+        def partly_rounded(manifest: dict) -> None:
+            earlier(manifest)
+            cache(manifest)["new"] = other
+            approval(manifest)["new"] = other
+
+        def forged_value(manifest: dict) -> None:
+            earlier(manifest)
+            cache(manifest)["new"] = rounded
+            approval(manifest)["new"] = rounded
+
+        def forged_field(manifest: dict) -> None:
+            earlier(manifest)
+            cache(manifest)["field"] = "other"
+            approval(manifest)["field"] = "other"
+
+        def forged_presence(manifest: dict) -> None:
+            earlier(manifest)
+            cache(manifest)["old_present"] = False
+            approval(manifest)["old_present"] = False
+
+        def forged_extra(manifest: dict) -> None:
+            earlier(manifest)
+            cache(manifest)["extra"] = 1
+
+        def changed_reference(manifest: dict) -> None:
+            earlier(manifest)
+            approval(manifest)["reference"]["path"] = "vec/diff-ratio-down.json"
+            cache(manifest)["new"] = rounded
+            approval(manifest)["new"] = rounded
+
+        def forged_digest(manifest: dict) -> None:
+            earlier(manifest)
+            approval(manifest)["reference"]["blob_sha256"] = "0" * 64
+
+        for label, mutate in (
+            ("exact cache, rounded copy", mixed_top),
+            ("rounded cache, exact copy", mixed_cache),
+            ("partly rounded", partly_rounded),
+            ("altered value", forged_value),
+            ("altered field", forged_field),
+            ("altered presence", forged_presence),
+            ("extra member", forged_extra),
+            ("changed reference", changed_reference),
+            ("forged digest", forged_digest),
+        ):
+            with self.subTest(refused=label):
+                failed = covered(label.replace(" ", "-").replace(",", ""), mutate)
+                self.assert_fail(failed, refused)
+                self.assertNotIn("Traceback", failed.stderr)
+        self.assertEqual(self.repo.manifest_path(row).read_text(encoding="utf-8"), exact_text)
+
     def test_cross_repository_donor_with_a_bare_nonstandard_number_is_refused(self) -> None:
         cross = {
             "case": "local-blue", "kind": "cross-repository",
@@ -2686,6 +2819,116 @@ func TestProjection(t *testing.T) {
             ("prose", 'fmt.Println("see MANIFEST_FIELD")\n'),
             ("diagnostic", 'fmt.Println("witness_test.go:3: other MANIFEST_FIELD")\n'),
             ("quoted", 'fmt.Println("MANIFEST_NOTE MANIFEST_FIELD")\n'),
+        ):
+            with self.subTest(data=label):
+                done = run(genuine + line)
+                self.assert_ok(done)
+                self.assertNotIn("malformed-record", done.stdout)
+
+    def test_signature_decimals_are_compared_exactly_in_json_and_row_exemplars(self) -> None:
+        tool = _tool()
+
+        def signature(weight: str) -> dict:
+            return tool.loads(
+                '{"family": "spine", "inverse": "unsigned", "selector_fields": [], '
+                f'"tolerance": [{weight}, {{"edge": {weight}}}]}}'
+            )
+
+        def donor(form: str, weight: str) -> tuple[Repo, str]:
+            root = Path(tempfile.mkdtemp(prefix="signature-", dir=self.repo.root.parent)) / "donor"
+            repo = Repo(root)
+            repo.write("go.mod", "module example.test\n")
+            repo.write("p/p.go", "package p\nfunc Moved() int { return 1 }\n")
+            body = (
+                '{"family": "spine", "inverse": "unsigned", "selector_fields": [], '
+                f'"tolerance": [{weight}, {{"edge": {weight}}}]}}'
+            )
+            if form == "json":
+                path = "exemplar/rows.json"
+                repo.write(path, '{"signature": ' + body + ', "id": "row-1"}\n')
+            else:
+                path = "exemplar/rows.go"
+                repo.write(path, "package exemplar\n\n// QQ06ROW " + '{"id": "row-1", "signature": ' + body + "}\n")
+            repo.write_json("vec/spec.json", {"fields": {"outcome": "refused"}, "inputs": {}, "selectors": {}})
+            git(root, "init", "-b", "main")
+            git(root, "add", "-A")
+            git(root, "commit", "-m", "fixture")
+            repo.sha = git_out(root, "rev-parse", "HEAD")
+            return repo, path
+
+        def spec(repo: Repo, row: str, path: str, weight: str) -> dict:
+            return repo.base(
+                row,
+                mapping_rows=[repo.pattern("sig-row", "specification", ["sig-case"], "sig-assert", signature(weight), path, {})],
+                expectations=[repo.expectation(
+                    "sig-case", "specification", [repo.bound("sig-row", "sig-assert", "TestEcho")], {},
+                    [repo.ref("specification", "vec/spec.json")],
+                )],
+            )
+
+        for form in ("json", "row"):
+            for weight, neighbour in (("1.0000000000000003", "1.0000000000000002"), ("1.0000000000000002", "1.0000000000000003")):
+                with self.subTest(form=form, exemplar=weight):
+                    repo, path = donor(form, weight)
+                    matched = repo.generate(spec(repo, "sig-match", path, weight))
+                    self.assert_ok(matched)
+                    self.assertNotIn("Traceback", matched.stderr)
+                    self.assertIn(weight, repo.manifest_path("sig-match").read_text(encoding="utf-8"))
+                    self.assert_ok(repo.check("sig-match"))
+                    # The neighbouring digit string is another signature, in generate and in check.
+                    refused = repo.generate(spec(repo, "sig-neighbour", path, neighbour))
+                    self.assert_fail(refused, "signature-mismatch row: sig-row")
+                    self.assertNotIn("Traceback", refused.stderr)
+                    self.assertFalse(repo.manifest_path("sig-neighbour").exists())
+                    forged = repo.root / "acceptance" / "manifests" / "sig-forged.json"
+                    text = repo.manifest_path("sig-match").read_text(encoding="utf-8")
+                    self.assertIn(weight, text)
+                    forged.write_text(text.replace(weight, neighbour), encoding="utf-8")
+                    self.assert_fail(repo.check("sig-forged", manifest=forged), "signature-mismatch row: sig-row")
+                    # A quoted or float-coerced spelling is not the exact number either.
+                    quoted = repo.root / "acceptance" / "manifests" / "sig-quoted.json"
+                    quoted.write_text(text.replace(weight, f'"{weight}"'), encoding="utf-8")
+                    self.assert_fail(repo.check("sig-quoted", manifest=quoted), "signature-mismatch row: sig-row")
+
+    def test_cross_repository_bare_marker_with_a_crlf_line_end_is_a_malformed_record(self) -> None:
+        row = "cross-bare-marker-crlf"
+        result, given, fields, checkout = self._routed_probe(row)
+
+        def run(body: str) -> subprocess.CompletedProcess[str]:
+            return self.repo.compare_routed(row, None, ("modbusreg", checkout(body)))
+
+        genuine = result + given + fields
+        # The Go source `\r` before fmt.Println's line feed makes a CRLF line end.
+        for marker in ("MANIFEST_FIELD", "MANIFEST_INPUT", "MANIFEST_RESULT", "MANIFEST_META"):
+            for tail in ("", " ", "\\t"):
+                for label, emit in (
+                    ("plain", 'fmt.Println("%s%s\\r")\n'),
+                    ("indent", 'fmt.Println("    %s%s\\r")\n'),
+                    ("log prefix", 't.Log("%s%s\\r")\n'),
+                ):
+                    with self.subTest(marker=marker, tail=tail, frame=label):
+                        failed = run(genuine + emit % (marker, tail))
+                        self.assert_fail(
+                            failed, "malformed-record case=local-blue row=projection assertion=row-output",
+                            f"marker={marker} count=1",
+                        )
+                        self.assertNotIn("compare: ok", failed.stdout)
+        # The bare form with a line feed only fails the same way.
+        self.assert_fail(run(genuine + 'fmt.Println("MANIFEST_FIELD")\n'), "marker=MANIFEST_FIELD count=1")
+        # A valid record with a CRLF line end still passes.
+        self.assert_ok(run(result + given + 'fmt.Println("MANIFEST_FIELD {\\"field\\":\\"note\\",\\"expected\\":\\"prior blue row\\",\\"observed\\":\\"prior blue row\\"}\\r")\n'
+                           + 'fmt.Println("MANIFEST_FIELD {\\"field\\":\\"value\\",\\"expected\\":2,\\"observed\\":2}\\r")\n'))
+        # Only the one terminal carriage return goes. Another, a longer token or a carriage return
+        # inside the line leaves a different token, which is not a record.
+        for label, line in (
+            ("longer token", 'fmt.Println("MANIFEST_FIELDS\\r")\n'),
+            ("longer token with payload", 'fmt.Println("MANIFEST_FIELDS {broken\\r")\n'),
+            ("suffix", 'fmt.Println("MANIFEST_FIELD_EXTRA\\r")\n'),
+            ("two carriage returns", 'fmt.Println("MANIFEST_FIELD\\r\\r")\n'),
+            ("interior carriage return", 'fmt.Println("MANIFEST_FIELD\\rx")\n'),
+            ("interior then terminal", 'fmt.Println("MANIFEST_FIELD\\rx\\r")\n'),
+            ("prose", 'fmt.Println("see MANIFEST_FIELD\\r")\n'),
+            ("eight-space continuation", 'fmt.Println("        MANIFEST_FIELD\\r")\n'),
         ):
             with self.subTest(data=label):
                 done = run(genuine + line)

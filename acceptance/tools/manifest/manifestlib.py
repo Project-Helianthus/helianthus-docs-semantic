@@ -245,21 +245,55 @@ def _record_reference(
 
 
 def _reload_reference(tool: Path, recorded: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
+    projection, _cached, problem = _reload_cached(tool, recorded)
+    return projection, problem
+
+
+def _reload_cached(
+    tool: Path, recorded: dict[str, Any], *, legacy_rounding: bool = False,
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str | None]:
+    """The exact projection, the projection the recorded cache must agree with, or a problem.
+
+    The two projections are one object unless ``legacy_rounding`` is set and the
+    cache is exactly the earlier numeric decoder's rendering of this same blob.
+    """
     try:
         blob = _blob(tool, recorded["revision"], recorded["path"])
     except KeyError:
-        return None, f"unavailable: {recorded['repository']}:{recorded['path']}"
+        return None, None, f"unavailable: {recorded['repository']}:{recorded['path']}"
     if digest(blob) != recorded.get("blob_sha256"):
-        return None, f"mutated: {recorded['repository']}:{recorded['path']}"
+        return None, None, f"mutated: {recorded['repository']}:{recorded['path']}"
     try:
         projection = _projection_for(
             recorded["role"], blob, prior_case="source_key" in (recorded.get("projection") or {}),
         )
     except ValueError as error:
-        return None, str(error)
+        return None, None, str(error)
     if _canonical(projection) != _canonical(recorded.get("projection")):
-        return None, f"mutated: {recorded['repository']}:{recorded['path']}"
-    return projection, None
+        if legacy_rounding and (earlier := _earlier_rendering(recorded, blob, projection)) is not None:
+            return projection, earlier, None
+        return None, None, f"mutated: {recorded['repository']}:{recorded['path']}"
+    return projection, projection, None
+
+
+def _earlier_rendering(
+    recorded: dict[str, Any], blob: bytes, projection: dict[str, Any],
+) -> dict[str, Any] | None:
+    """What the earlier numeric decoder made of an approval, when the cache is exactly that.
+
+    That decoder read every decimal token as a binary float. Only the complete
+    rendering of this very blob is recognised: a cache that is mixed, altered or
+    partly rounded matches neither the exact projection nor this one.
+    """
+    if recorded.get("role") != "expected-difference":
+        return None
+    try:
+        earlier = json.loads(blob.decode(), object_pairs_hook=_unique_members)
+    except ValueError:
+        return None
+    if not isinstance(earlier, dict) or _canonical(earlier) == _canonical(projection):
+        return None
+    return earlier if _canonical(earlier) == _canonical(recorded.get("projection")) else None
 
 
 def _difference_fields(source: dict[str, Any]) -> dict[str, Any]:
@@ -296,10 +330,15 @@ def _revalidate_difference(
     if not isinstance(recorded, dict):
         return None, "mutated: :"
     projection, problem = _reload_reference(tool, recorded)
-    if problem or projection is None:
+    cached = projection
+    if problem and problem.startswith("mutated:"):
+        # Only a cache that is the earlier decoder's complete rendering of this blob is accepted.
+        projection, cached, problem = _reload_cached(tool, recorded, legacy_rounding=True)
+    if problem or projection is None or cached is None:
         return None, problem or f"mutated: {recorded.get('repository', '')}:{recorded.get('path', '')}"
-    if not _difference_agrees(entry, projection):
+    if not _difference_agrees(entry, cached):
         return None, f"mutated: {recorded.get('repository', '')}:{recorded.get('path', '')}"
+    # Only the exact source vector is consumed, never the rounded cache.
     return _difference_fields(projection), None
 
 
@@ -928,12 +967,12 @@ def _pattern_records(donor: Path, tool: Path, spec: dict[str, Any]) -> tuple[lis
             errors.append(f"row: {row_id}")
             continue
         try:
-            rows = patternlib.parse_rows(blob)
+            rows = patternlib.parse_rows(blob, loads)
         except (json.JSONDecodeError, ValueError) as error:
             errors.append(f"row: {row_id}")
             errors.append(str(error))
             continue
-        if not any(patternlib.same_signature(item.get("signature"), signature) for item in rows):
+        if not any(patternlib.same_signature(item.get("signature"), signature, _canonical) for item in rows):
             errors.append(f"signature-mismatch row: {row_id}")
             continue
         candidate = row["candidate"]
@@ -979,7 +1018,7 @@ def _pattern_records(donor: Path, tool: Path, spec: dict[str, Any]) -> tuple[lis
             }
         else:
             candidate = {"form": "inline", "operands": operands}
-        problem = patternlib.operand_problem(signature, operands)
+        problem = patternlib.operand_problem(signature, operands, _canonical)
         if problem:
             errors.append(f"{problem} row: {row_id}")
         selectors: dict[str, Any] = {}
@@ -1255,11 +1294,11 @@ def _pattern_check(donor: Path, tool: Path, manifest: dict[str, Any]) -> list[st
             errors.append(f"row: {row_id}")
             continue
         try:
-            rows = patternlib.parse_rows(blob)
+            rows = patternlib.parse_rows(blob, loads)
         except (json.JSONDecodeError, ValueError):
             errors.append(f"signature-mismatch row: {row_id}")
             continue
-        if not any(patternlib.same_signature(item.get("signature"), pattern["signature"]) for item in rows):
+        if not any(patternlib.same_signature(item.get("signature"), pattern["signature"], _canonical) for item in rows):
             errors.append(f"signature-mismatch row: {row_id}")
             continue
         candidate = pattern["candidate"]
@@ -1285,7 +1324,7 @@ def _pattern_check(donor: Path, tool: Path, manifest: dict[str, Any]) -> list[st
             operands = dict(selected.get("operands") or {})
             if _canonical(operands) != _canonical(candidate.get("operands")):
                 errors.append(f"selector-mismatch row: {row_id}")
-        problem = patternlib.operand_problem(pattern["signature"], operands)
+        problem = patternlib.operand_problem(pattern["signature"], operands, _canonical)
         if problem:
             errors.append(f"{problem} row: {row_id}")
         selectors: dict[str, Any] = {}
@@ -1931,6 +1970,10 @@ def _parse_marked(
             # in prose, in an eight-space continuation or in a payload is data.
             # The whole marker token counts, with or without a payload after it;
             # a longer token such as MANIFEST_FIELDS is a different marker.
+            # A CRLF line ends in one carriage return that is not part of the record;
+            # no other carriage return is removed.
+            if line.endswith("\r"):
+                line = line[:-1]
             frame = _ROUTED_FRAME.match(line)
             token = prefix.strip()
             if frame is None or not line.startswith(token, frame.end()):
