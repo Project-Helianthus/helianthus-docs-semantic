@@ -1,0 +1,167 @@
+"""Focused guard for the lifecycle catalog watch contract (driver contract 2.2).
+
+The section is a contract pending implementation. These checks pin its
+machine-significant rules so a later edit cannot remove or reverse them, and
+include negative cases that must be rejected.
+"""
+
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCUMENT = ROOT / "api/v1/driver-contract.md"
+HEADING = "### 2.2 Coherent lifecycle catalog reads and publication notifications"
+SIGNATURE = "func (s *Site) WatchLifecycleCatalog() (life.Catalog, <-chan struct{})"
+
+
+def section(text):
+    start = text.index(HEADING)
+    end = text.index("\n## 3. ", start)
+    return text[start:end]
+
+
+def normalize(text):
+    return re.sub(r"\s+", " ", text)
+
+
+def table_row(body, label):
+    for line in body.splitlines():
+        if line.startswith("| " + label + " |"):
+            return normalize(line)
+    return ""
+
+
+# Each rule is (name, predicate over the normalized section body).
+RULES = [
+    ("signature", lambda b: SIGNATURE in b),
+    ("pending implementation",
+     lambda b: "contract pending implementation" in b),
+    ("no returned error or arguments",
+     lambda b: "takes no reference, context or option, and returns no error" in b),
+    ("catalog fields",
+     lambda b: all(f"| `{f}` |" in b for f in ("Revision", "Drivers", "EventCursor"))),
+    ("full identities ordered bytewise",
+     lambda b: "full `InstanceID`" in b and "ordered bytewise" in b),
+    ("detached copy", lambda b: "The value is detached" in b),
+    ("revision is not a desired-state precondition",
+     lambda b: "It is not a desired-state precondition" in b
+     and "`SetDesired`" in b),
+    ("application publication separate",
+     lambda b: "not the embedding application's own publication" in b),
+    ("no store write or reconciler wait",
+     lambda b: "no store write, no store read, no wait for a reconciler" in b),
+    ("view visible before wake",
+     lambda b: "visible to `WatchLifecycleCatalog` before any signal" in b),
+    ("coalescing",
+     lambda b: "Publications may coalesce" in b
+     and "A reader never counts wakes" in b),
+    ("single-use signal",
+     lambda b: "Each signal is single-use" in b
+     and "never sends a value on it" in b),
+    ("no missed change",
+     lambda b: "no publication falls between them" in b
+     and "no instant at which a change is missed" in b),
+    ("eventless publication wakes",
+     lambda b: "whether or not the publication carried an event" in b),
+    ("nil signal ends watching",
+     lambda b: "A nil signal means that watching has ended" in b),
+    ("no fabrication",
+     lambda b: "adds no event, no failure, no status, no refusal reason" in b),
+    ("per-reference watch distinct",
+     lambda b: "#### Per-reference Watch stays distinct" in b
+     and "`Watch(ref)` keeps its behavior" in b),
+    ("same-revision retry optional wake",
+     lambda b: "may leave the signal open or close it" in b
+     and "both conform" in b),
+    ("other-revision retry must wake",
+     lambda b: "must close the signal" in b),
+]
+
+ROWS = ("Empty view", "Initial publication", "Deferred publication",
+        "Read-only view or unavailable control state",
+        "Shutdown of the watch", "No fabrication")
+
+
+def failures(body):
+    body = normalize(body)
+    return [name for name, check in RULES if not check(body)]
+
+
+class LifecycleCatalogWatchContract(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.text = DOCUMENT.read_text()
+        cls.body = section(cls.text)
+
+    def test_every_rule_is_present(self):
+        self.assertEqual(failures(self.body), [])
+
+    def test_table_covers_required_situations(self):
+        for row in ROWS:
+            self.assertTrue(table_row(self.body, row), row)
+
+    def test_same_revision_retry_has_one_consistent_rule(self):
+        body = normalize(self.body)
+        deferred = table_row(self.body, "Deferred publication")
+        self.assertIn("may leave the signal open or close it", deferred)
+        self.assertNotIn("leaves the signal open, as in", deferred)
+        # No sentence may require the signal to stay open for a same-revision
+        # retry while another allows it to close.
+        self.assertNotIn("closes nothing required", body)
+        self.assertNotRegex(body, r"retry[^.|]*republishes the sampled revision "
+                                  r"leaves the signal open")
+
+    def test_initial_publication_without_event_wakes(self):
+        row = table_row(self.body, "Initial publication")
+        self.assertIn("closes the signal", row)
+        self.assertIn("no event", row)
+
+    def test_shutdown_is_wake_not_publication(self):
+        row = table_row(self.body, "Shutdown of the watch")
+        self.assertIn("a wake and not a publication", row)
+        self.assertIn("nil signal", row)
+
+    def test_existing_headings_are_kept(self):
+        for heading in ("## 3. Qualification",):
+            self.assertIn("\n" + heading, self.text)
+        self.assertEqual(self.text.count(HEADING), 1)
+
+    def test_negative_removed_or_reversed_rules_are_rejected(self):
+        mutations = {
+            "nil signal ends watching": ("A nil signal means that watching has "
+                                         "ended", "A nil signal means nothing"),
+            "no missed change": ("no publication falls between them",
+                                 "a publication may fall between them"),
+            "eventless publication wakes": (
+                "whether or not the publication carried an event",
+                "only when the publication carried an event"),
+            "detached copy": ("The value is detached", "The value is shared"),
+            "no store write or reconciler wait": (
+                "no store write, no store read, no wait for a reconciler",
+                "a store write and a wait for a reconciler"),
+            "same-revision retry optional wake": (
+                "may leave the signal open or close it",
+                "leaves the signal open"),
+            "other-revision retry must wake": ("must close the signal",
+                                               "need not close the signal"),
+        }
+        for name, (old, new) in mutations.items():
+            with self.subTest(rule=name):
+                self.assertIn(old, normalize(self.body))
+                mutated = normalize(self.body).replace(old, new)
+                self.assertIn(name, failures(mutated))
+
+    def test_negative_missing_section_is_rejected(self):
+        self.assertTrue(failures(""))
+
+    def test_negative_conflicting_same_revision_text_is_detected(self):
+        conflicting = normalize(self.body).replace(
+            "may leave the signal open or close it as a spurious wake",
+            "leaves the signal open")
+        self.assertRegex(conflicting, r"republishes the sampled revision "
+                                      r"leaves the signal open")
+
+
+if __name__ == "__main__":
+    unittest.main()

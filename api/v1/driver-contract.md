@@ -452,12 +452,14 @@ passes the lifecycle service's cached view and a signal for its next
 publication through unchanged. It is additive: instance decisions, `SetDesired`,
 `Snapshot`, `Watch`, external tools and lifecycle events keep their meaning,
 and no existing signature changes. The current service already holds the
-coherent view and serves it to `List` and to the per-instance reads; the
-published owner sources are evidence of that current service and not of the new
-method:
-[`helianthus-semreg:semreg/runtime/life/service.go`](https://github.com/Project-Helianthus/helianthus-semreg/blob/master/semreg/runtime/life/service.go)
-and
-[`helianthus-semreg:semreg/host/host.go`](https://github.com/Project-Helianthus/helianthus-semreg/blob/master/semreg/host/host.go).
+coherent view and serves it to `List` and to the per-instance reads. The source
+of that baseline read behavior is the pair of owner files
+`helianthus-semreg:semreg/runtime/life/service.go` and
+`helianthus-semreg:semreg/host/host.go`, as they stand at the result of the
+merged
+[SemReg pull request #323](https://github.com/Project-Helianthus/helianthus-semreg/pull/323)
+(merged 2026-12-15). They are evidence of the current service only and not of
+the new method.
 
 #### Catalog value
 
@@ -508,7 +510,8 @@ The returned channel closes on the next publication of the view after the one
 the catalog shows. The two results are one sample: the catalog and the signal
 are taken so that no publication falls between them. A publication that
 completes before the sample is in the catalog and does not close the signal.
-A publication after the sample closes the signal. There is no instant at which
+A publication after the sample that shows a different revision, or the first
+view, closes the signal. There is no instant at which
 a change is missed between sampling the view and subscribing to the signal.
 
 - A new view is visible to `WatchLifecycleCatalog` before any signal for it
@@ -529,17 +532,17 @@ re-exposed after a failed or deferred publication can be published with no
 event. The new signal must close for every publication of a changed or first
 view, whether or not the publication carried an event. A publication that only
 re-exposes the view the sample already shows, at the same revision and so with
-the same content, closes nothing required: the waiting reader has missed no
-change, and where the implementation does wake, the reader treats it as a
-spurious wake. This exception covers only a retry whose revision equals the
-sampled one. A retry that publishes any other revision, or the first view,
-closes the signal.
+the same content, requires no wake: the waiting reader has missed no change.
+An implementation may leave the signal open or close it for such a retry, and
+both conform; a reader that is woken treats it as a spurious wake. This
+latitude covers only a retry whose revision equals the sampled one. A retry
+that publishes any other revision, or the first view, must close the signal.
 
 | Situation | Contract |
 | --- | --- |
 | Empty view | A view with no entries is valid and has an empty `Drivers`. Zero entries is not evidence that no instance is configured. The signal still closes when the view first gains entries. |
 | Initial publication | The first view the service publishes closes the signal paired with an earlier empty read, though it carries no event. A reader that sampled before startup completed sees it. |
-| Deferred publication | A view whose publication failed and is retried later closes the signal when it finally publishes a view other than the one the sample shows, even when the retried publication appends no event. A retry that republishes the sampled revision leaves the signal open, as in the paragraph above. Before then the read keeps showing the last published view. |
+| Deferred publication | A view whose publication failed and is retried later closes the signal when it finally publishes a view other than the one the sample shows, even when the retried publication appends no event. A retry that republishes the sampled revision may leave the signal open or close it as a spurious wake, as in the paragraph above. Before then the read keeps showing the last published view. |
 | Read-only view or unavailable control state | The host serves the view the service published. A read-only or unavailable store yields the service's own withheld view, with entries it already carries, and the read adds no entry, status or failure to it. The reader does not infer a desired state, or a recovery, from the read. |
 | Shutdown of the watch | When the host stops, a waiting reader is released so that it does not wait forever. That release is a wake and not a publication. The next call returns a nil signal. |
 | No fabrication | The read adds no event, no failure, no status, no refusal reason and no revision. It reports no error for a stopped host; a nil signal is the only end-of-watch indication. |
