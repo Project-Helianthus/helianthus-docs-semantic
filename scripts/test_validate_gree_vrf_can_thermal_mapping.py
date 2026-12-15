@@ -727,7 +727,7 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
         self.thermal = load(THERMAL)["catalog"]
         self.catalog = load(CATALOG)
         self.fields = validate_mapping(self.mapping, self.thermal, self.catalog)
-        self.equipment = {"anchor": "unit-a", "class": "indoor", "priority": 0}
+        self.equipment = {"anchor": "unit-a", "unit": "8", "class": "indoor", "priority": 0}
 
     def inputs(self, signal=FAULT_SET, family="data", unit="8", generation="2", **body):
         scope = {"interface_instance": "example", "family": family, "unit": unit, "receive_generation": generation}
@@ -910,6 +910,19 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
         native = {"class": "indoor", "priority": 0, "unit": "8", "interface_instance": "example"}
         self.assertIsNone(project_terminal_unit_fault(self.mapping, record, scope, native))
 
+    def test_the_equipment_must_be_the_unit_that_reported(self):
+        # Catches an observation from one unit reaching another unit's anchor.
+        record, scope = self.inputs(unit="8")
+        other = {**self.equipment, "anchor": "unit-b", "unit": "9"}
+        self.assertIsNone(self.project(record, scope, other))
+        other_record, other_scope = self.inputs(unit="9")
+        self.assertIsNone(self.project(other_record, other_scope))
+        self.assertEqual(self.project(other_record, other_scope, other)["subject"], ("resource.terminal_unit", None, "unit-b"))
+        for unit in (None, "", 8, "08"):
+            with self.subTest(unit=unit):
+                self.assertIsNone(self.project(record, scope, {**self.equipment, "unit": unit}))
+        self.assertIsNone(self.project(record, scope, {k: v for k, v in self.equipment.items() if k != "unit"}))
+
     def test_a_missing_source_priority_supplies_no_value(self):
         record, scope = self.inputs()
         for priority in (None, "0", 0.0, True):
@@ -923,7 +936,10 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
         record, scope = self.inputs()
         base = self.project(record, scope)
         other_unit_record, other_unit_scope = self.inputs(unit="9")
-        self.assertEqual(self.project(other_unit_record, other_unit_scope)["subject"], base["subject"])
+        self.assertEqual(
+            self.project(other_unit_record, other_unit_scope, {**self.equipment, "unit": "9"})["subject"],
+            base["subject"],
+        )
         other = self.project(record, scope, {**self.equipment, "anchor": "unit-b"})
         self.assertEqual(other["subject"], ("resource.terminal_unit", None, "unit-b"))
         self.assertNotEqual(other["subject"], base["subject"])

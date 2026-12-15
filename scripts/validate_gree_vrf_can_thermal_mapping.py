@@ -533,8 +533,9 @@ def project(row, record, scope, placement, field):
 def project_terminal_unit_fault(mapping, record, scope, equipment):
     """Evaluate one synthetic indoor fault record for one configured indoor unit.
 
-    The equipment names the configured anchor, the decoded class and the declared
-    source priority. The subject is the terminal unit that anchor allocates. The
+    The equipment names the configured unit coordinate, its anchor, its class and
+    the declared source priority. The coordinate must be the one the observation
+    came from, so a unit's record never reaches another unit's anchor. The subject is the terminal unit that anchor allocates. The
     bit is read alone: no other flag, zone or system source supplies this value.
     """
     entry = mapping["terminal_unit_fault"]
@@ -558,6 +559,7 @@ def project_terminal_unit_fault(mapping, record, scope, equipment):
         subject is None
         or not isinstance(anchor, str)
         or not GREE_SLOT.fullmatch(anchor)
+        or equipment.get("unit") != scope["unit"]
         or equipment.get("class") != point["device_class"]
         or type(equipment.get("priority")) is not int
     ):

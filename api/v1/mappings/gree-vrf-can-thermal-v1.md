@@ -216,8 +216,10 @@ states. Evaluate it with an exact observation and four conditions:
   generation that differs supplies no fresh value.
 - The decoded device class is `indoor`, on the observation and on the
   configured unit. Another or an unresolved class supplies no value.
-- The configured unit has a valid equipment anchor. The unit coordinate and the
-  interface name never stand for it.
+- The configured unit has a valid equipment anchor, and that unit is the one
+  whose coordinate the observation carries. A record from another unit's
+  coordinate never reaches this anchor. The unit coordinate and the interface
+  name never stand for the anchor.
 - The point has complete, good evidence with its decoded value, its enumeration
   label and its receipt. The retained container byte carries the bit. A bit
   that is clear in a byte whose other bits are set reads `clear`.
