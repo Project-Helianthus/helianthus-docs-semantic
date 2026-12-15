@@ -401,10 +401,11 @@ def _fault_members(catalog, target):
     """Return the catalog fact, dimension and resource kind a fault target names."""
     pack = {"id": "helianthus.pack.thermal", "version": "1.0.0"}
     owner = {"kind": "pack", "pack": pack}
+    core = {"kind": "core", "contract": "helianthus.semantic.kernel/v1"}
     wanted = {
         ("fact", target["fact"]): ("fact", owner),
         ("dimension", target["dimension"]): ("dimension", owner),
-        ("resource_kind", target["resource"]): ("resource", None),
+        ("resource_kind", target["resource"]): ("resource", core),
     }
     found = {}
     for element in catalog["elements"]:
@@ -414,7 +415,7 @@ def _fault_members(catalog, target):
             name
             and element["disposition"] == "member"
             and ref["version"] == pack["version"]
-            and (expected is None or ref["owner"] == expected)
+            and ref["owner"] == expected
         ):
             found[name] = element
     return found.get("fact"), found.get("dimension"), found.get("resource")
@@ -540,19 +541,27 @@ def project_terminal_unit_fault(mapping, record, scope, equipment):
     """
     entry = mapping["terminal_unit_fault"]
     point = entry["point"]
-    member = "point.{}.{}.{}.{}.{}".format(
-        scope["family"], scope["unit"], point["type"], point["coordinate"], point["kind"]
-    )
+    unit = scope.get("unit")
+    generation = scope.get("receive_generation")
+    interface = scope.get("interface_instance")
     if (
         record is None
         or not isinstance(equipment, dict)
-        or scope["family"] not in {"data", "addressed_data"}
-        or not scope["receive_generation"]
-        or not isinstance(scope["interface_instance"], str)
-        or not scope["interface_instance"]
-        or record.get("interface_instance") != scope["interface_instance"]
+        or scope.get("family") not in {"data", "addressed_data"}
+        or not isinstance(unit, str)
+        or not unit
+        or not generation
+        or not isinstance(interface, str)
+        or not interface
+    ):
+        return None
+    member = "point.{}.{}.{}.{}.{}".format(
+        scope["family"], unit, point["type"], point["coordinate"], point["kind"]
+    )
+    if (
+        record.get("interface_instance") != interface
         or record.get("member") != member
-        or record.get("receive_generation") != scope["receive_generation"]
+        or record.get("receive_generation") != generation
     ):
         return None
     anchor = equipment.get("anchor")
@@ -561,7 +570,7 @@ def project_terminal_unit_fault(mapping, record, scope, equipment):
         subject is None
         or not isinstance(anchor, str)
         or not GREE_SLOT.fullmatch(anchor)
-        or equipment.get("unit") != scope["unit"]
+        or equipment.get("unit") != unit
         or equipment.get("class") != point["device_class"]
         or type(equipment.get("priority")) is not int
     ):

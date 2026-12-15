@@ -923,6 +923,29 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
                 self.assertIsNone(self.project(record, scope, {**self.equipment, "unit": unit}))
         self.assertIsNone(self.project(record, scope, {k: v for k, v in self.equipment.items() if k != "unit"}))
 
+    def test_an_unresolved_reporting_unit_supplies_no_value(self):
+        # Catches None == None between the scope and an equipment declaration without a unit.
+        record, scope = self.inputs()
+        scope["unit"] = None
+        record["member"] = "point.data.None.1e.0000.bit"
+        undeclared = {k: v for k, v in self.equipment.items() if k != "unit"}
+        for name, equipment in (
+            ("no unit", undeclared), ("null unit", {**self.equipment, "unit": None}),
+            ("empty unit", {**self.equipment, "unit": ""}),
+        ):
+            with self.subTest(name=name):
+                self.assertIsNone(self.project(record, scope, equipment))
+        scope["unit"] = ""
+        record["member"] = "point.data..1e.0000.bit"
+        self.assertIsNone(self.project(record, scope, {**self.equipment, "unit": ""}))
+
+    def test_an_incomplete_scope_supplies_no_value(self):
+        # Catches a scope without a component raising instead of withholding.
+        record, scope = self.inputs()
+        for key in ("interface_instance", "family", "unit", "receive_generation"):
+            with self.subTest(missing=key):
+                self.assertIsNone(self.project(record, {k: v for k, v in scope.items() if k != key}))
+
     def test_a_missing_source_priority_supplies_no_value(self):
         record, scope = self.inputs()
         for priority in (None, "0", 0.0, True):
@@ -1121,6 +1144,17 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_mapping(self.mapping, self.thermal, catalog)
 
+    def test_the_catalog_resource_must_keep_its_core_owner(self):
+        # Catches a resource kind re-owned by the thermal pack.
+        catalog = deepcopy(self.catalog)
+        for element in catalog["elements"]:
+            if element["ref"]["id"] == "resource.terminal_unit" and element["element_kind"] == "resource_kind":
+                edit(element, "ref.owner", {
+                    "kind": "pack", "pack": {"id": "helianthus.pack.thermal", "version": "1.0.0"},
+                })
+        with self.assertRaises(ValueError):
+            validate_mapping(self.mapping, self.thermal, catalog)
+
     def test_the_fault_point_cannot_repeat_an_earlier_point(self):
         mapping = deepcopy(self.mapping)
         mapping["rows"][0]["point"].update(type="1e", coordinate="0000", kind="bit")
@@ -1140,6 +1174,18 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
         self.assertRegex(page, r"helianthus-docs-canbus/pull/96\)")
         self.assertRegex(page, r"2026-12-15\s+merge at 02:56:43 UTC")
         self.assertRegex(page, r"helianthus-canbusreg/pull/306\)")
+        # The terminal-unit driver reference is its own line, apart from the air-supply one.
+        driver = [
+            part for part in page.split("\n- ")
+            if part.startswith("Terminal-unit fault in the managed driver.")
+        ]
+        self.assertEqual(len(driver), 1)
+        for text in (
+            "driver/rows/gree/read.go", "driver/rows/gree/testdata/reads.json",
+            "driver/can_factory_gree_instance.go", "helianthus-canbusreg/pull/306)",
+        ):
+            with self.subTest(driver_reference=text):
+                self.assertIn(text, driver[0])
         self.assertNotRegex(page, r"\b[0-9a-f]{40}\b")
         self.assertNotRegex(page, r"#L[0-9]+")
 
