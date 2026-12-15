@@ -103,9 +103,14 @@ The fed subject is the PV inverter. The catalog members are
 `infrastructure.accuracy.ratio_maximum` and
 `infrastructure.dimension.measurement_type`. The two measured facts are
 booleans and the two ratio facts are `unit.ratio`, each qualified by its
-measurement-type dimension. `storage.attribute.chemistry` and
-`storage.configuration.battery_type` are not added, and neither id substitutes
-for the other. `storage.limit.charge_current` and
+measurement-type dimension. The pilot added neither
+`storage.attribute.chemistry` nor `storage.configuration.battery_type`.
+`storage.attribute.chemistry` is still not a catalog member and has no roster
+row, so the CAN chemistry gap remains. `storage.configuration.battery_type` was
+admitted later and separately through the eeBUS arm. It is a catalog member with
+one `unknown` row, reason `matter.unmapped.v1`, and no target member. Neither id
+substitutes for the other, and chemistry is not inferred from the battery type.
+`storage.limit.charge_current` and
 `storage.limit.discharge_current` are catalog members, `unit.ampere` on
 `storage.dimension.pack`, with both bounds empty. The six facts are the two
 measured facts, the two ratio facts and the two current limits. Each of the
