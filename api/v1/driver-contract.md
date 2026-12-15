@@ -527,15 +527,19 @@ The existing event wake is not enough for this. Today it fires only when a
 publication appends an event or marks a gap, and the initial view and a view
 re-exposed after a failed or deferred publication can be published with no
 event. The new signal must close for every publication of a changed or first
-view, whether or not the publication carried an event. The contract does not
-require a wake for an unchanged re-exposure at the same revision. Where the
-implementation does wake, the reader treats it as a spurious wake.
+view, whether or not the publication carried an event. A publication that only
+re-exposes the view the sample already shows, at the same revision and so with
+the same content, closes nothing required: the waiting reader has missed no
+change, and where the implementation does wake, the reader treats it as a
+spurious wake. This exception covers only a retry whose revision equals the
+sampled one. A retry that publishes any other revision, or the first view,
+closes the signal.
 
 | Situation | Contract |
 | --- | --- |
 | Empty view | A view with no entries is valid and has an empty `Drivers`. Zero entries is not evidence that no instance is configured. The signal still closes when the view first gains entries. |
 | Initial publication | The first view the service publishes closes the signal paired with an earlier empty read, though it carries no event. A reader that sampled before startup completed sees it. |
-| Deferred publication | A view whose publication failed and is retried later closes the signal when it finally publishes, even when the retried publication appends no event. Before then the read keeps showing the last published view. |
+| Deferred publication | A view whose publication failed and is retried later closes the signal when it finally publishes a view other than the one the sample shows, even when the retried publication appends no event. A retry that republishes the sampled revision leaves the signal open, as in the paragraph above. Before then the read keeps showing the last published view. |
 | Read-only view or unavailable control state | The host serves the view the service published. A read-only or unavailable store yields the service's own withheld view, with entries it already carries, and the read adds no entry, status or failure to it. The reader does not infer a desired state, or a recovery, from the read. |
 | Shutdown of the watch | When the host stops, a waiting reader is released so that it does not wait forever. That release is a wake and not a publication. The next call returns a nil signal. |
 | No fabrication | The read adds no event, no failure, no status, no refusal reason and no revision. It reports no error for a stopped host; a nil signal is the only end-of-watch indication. |
@@ -567,7 +571,8 @@ other. A reader never builds the catalog by joining independent `Snapshot` or
   a configured set of zero instances. A reader uses the signal and the first
   non-empty view, and does not decide this from the value.
 - Unknown: the bound on how long a failed publication stays deferred. The
-  contract fixes only that a retry that publishes closes the signal.
+  contract fixes only that a retry that publishes a view other than the sampled
+  one closes the signal.
 - Unknown: the SemReg version that first carries the method. This page
   names no version until a released one exists.
 
