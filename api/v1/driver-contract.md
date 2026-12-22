@@ -1913,6 +1913,25 @@ name violates this contract.
   population, in which case they apply over the specification's, else the
   specification's clause. There is no other limit. Codec checks of the wire
   representation stay. [item 54; D15]
+  For a maximum power limit, the step of the setting route's value limits is the
+  spacing of the values the device can hold, so a driver publishes it there.
+  This applies to three operations: `pv.operation.set_active_power_limit`,
+  `storage.operation.set_charge_limit` and
+  `storage.operation.set_discharge_limit`.
+  - A requested limit between two steps is taken down to the greatest value on
+    the step that does not exceed the caller's value. The step counts from the
+    route's minimum, or from zero without one. A value on the step is unchanged.
+  - The route's minimum and maximum apply to the caller's value, not to the
+    value taken down. A value that the pack or these bounds refuse stays
+    refused.
+  - The operation, the dispatch, the expected effect and the readback name the
+    applied value. The caller's request is not modified.
+  - For example, with no minimum, 3333 W on a step of 8 W gives 3328 W. A
+    readback of 3333 W does not confirm that limit.
+  - A route without a step, a release and every other operation keep the
+    caller's value. A value that would be taken down is not sent when the step
+    is not a positive quantity in the value's unit, when the minimum is not a
+    valid quantity in that unit, or when no `Decimal` holds the result exactly.
 - Nothing is sent unless an operation is called. The runtime correctness checks
   stay: the participant actually present, configured against observed topology,
   codec and range checks against queried or specified limits, freshness,
