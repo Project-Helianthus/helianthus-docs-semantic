@@ -284,14 +284,10 @@ rows are in the roster. The declared values are in the member
 is `clause`, when the specification fixes it, or `design`, when a sentence of
 this project does.
 
-Cooling is not exposed by this target yet. No published endpoint has feature
-Cooling, so a zone that publishes a cooling setpoint shows none in Matter. The
-rows of five cooling facts and three cooling operations state a cited
-conversion, but they are not counted as mapped: `thermal.setpoint.occupied_cooling`,
-the four cooling limits under [Thermostat](#thermostat), and the operations that
-set the occupied cooling setpoint and its minimum and maximum. Without them, 48
-facts and 11 operations of this section are mapped. Cooling is delivered in the
-same release by helianthus-docs-semantic#492.
+Heating and cooling are two sides of one zone, and the elements a zone
+publishes give the features of its Thermostat. In all, 55 facts and 15
+operations of this section are mapped, the cooling setpoint and its limits,
+the two zone modes and the dead band among them.
 
 Mandatory means mandatory for the device type, or mandatory under a feature
 this target sets. The Descriptor attributes and the global lists follow from
@@ -415,6 +411,8 @@ allocates no endpoint. If the resource does not publish the element:
 | `thermal.limit.maximum_heating_setpoint` | MaxHeatSetpointLimit `0x0201` / `0x0016` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.16 MaxHeatSetpointLimit Attribute |
 | `thermal.limit.minimum_cooling_setpoint` | MinCoolSetpointLimit `0x0201` / `0x0017` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.17 MinCoolSetpointLimit Attribute |
 | `thermal.limit.maximum_cooling_setpoint` | MaxCoolSetpointLimit `0x0201` / `0x0018` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.18 MaxCoolSetpointLimit Attribute |
+| `thermal.limit.minimum_setpoint_deadband` | MinSetpointDeadBand `0x0201` / `0x0019` | × 10 | 0 to 127 | Application Cluster, 4.3.11.19 MinSetpointDeadBand Attribute |
+| `thermal.mode.zone_cooling` | SystemMode `0x0201` / `0x001C` | off 0; auto, eco and on 3 | 0 to 9 | Application Cluster, 4.3.11.22 SystemMode Attribute; 4.3.10.20 SystemModeEnum Type |
 | `thermal.mode.zone` | SystemMode `0x0201` / `0x001C` | off 0; auto, comfort, eco and on 4 | 0 to 9 | Application Cluster, 4.3.11.22 SystemMode Attribute; 4.3.10.20 SystemModeEnum Type |
 
 `thermal.setpoint.temperature_setpoint` is the source of
@@ -424,10 +422,13 @@ that publishes both uses the occupied one.
 
 | Value | Basis | Sentence | Matter 1.6.1 clause |
 | --- | --- | --- | --- |
-| Thermostat `FeatureMap` | design | The feature map follows the one mode a zone publishes: Heating with a heating setpoint, Cooling with a cooling setpoint and no heating setpoint, and no other feature. A zone with both kinds has Heating alone, because thermal.mode.zone gives the heating mode and no element with a Matter correspondence gives the cooling mode. AutoMode is not set, because the zone symbol auto names a time program and not an automatic changeover. | Application Cluster, 4.3.4 Features |
-| Thermostat `ControlSequenceOfOperation` | design | The control sequence follows the feature map: HeatingOnly with Heating and CoolingOnly with Cooling. No reheat is claimed. A write of any valid value of the enumeration is accepted and ignored: it sends no request, and the declared value stays. | Application Cluster, 4.3.11.21 ControlSequenceOfOperation Attribute; Application Cluster, 4.3.10.16 ControlSequenceOfOperationEnum Type |
-| Thermostat `AbsMinHeatSetpointLimit` | design | Where a zone publishes no absolute minimum that admits its setpoint, AbsMinHeatSetpointLimit is -50 degree Celsius, the lower end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take. | Application Cluster, 4.3.11.5 AbsMinHeatSetpointLimit Attribute; Application Cluster, 4.3.6 Setpoint Limits |
-| Thermostat `AbsMaxHeatSetpointLimit` | design | Where a zone publishes no absolute maximum that admits its setpoint, AbsMaxHeatSetpointLimit is 150 degree Celsius, the upper end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take. | Application Cluster, 4.3.11.6 AbsMaxHeatSetpointLimit Attribute; Application Cluster, 4.3.6 Setpoint Limits |
+| Thermostat `FeatureMap` | design | The feature map follows the facts a zone publishes: Heating with a heating setpoint and thermal.mode.zone, Cooling with thermal.setpoint.occupied_cooling and thermal.mode.zone_cooling, both when both pairs are published, and AutoMode only with both. A heating setpoint is thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint. A zone with neither pair has no endpoint. | Application Cluster, 4.3.4 Features |
+| Thermostat `ControlSequenceOfOperation` | design | The control sequence follows the feature map: HeatingOnly with Heating alone, CoolingOnly with Cooling alone and CoolingAndHeating with both. No reheat is claimed. A write of any valid value of the enumeration is accepted and ignored: it sends no request, and the declared value stays. | Application Cluster, 4.3.11.21 ControlSequenceOfOperation Attribute; Application Cluster, 4.3.10.16 ControlSequenceOfOperationEnum Type |
+| Thermostat `AbsMinHeatSetpointLimit` | design | Where a zone with Heating publishes no absolute minimum that admits its setpoint, AbsMinHeatSetpointLimit is -50 degree Celsius, the lower end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take. | Application Cluster, 4.3.11.5 AbsMinHeatSetpointLimit Attribute; Application Cluster, 4.3.6 Setpoint Limits |
+| Thermostat `AbsMaxHeatSetpointLimit` | design | Where a zone with Heating publishes no absolute maximum that admits its setpoint, AbsMaxHeatSetpointLimit is 150 degree Celsius, the upper end of the range of the setpoint in the thermal pack, less MinSetpointDeadBand in a zone with AutoMode. The default range of the cluster never applies, and the device itself refuses a value it cannot take. | Application Cluster, 4.3.11.6 AbsMaxHeatSetpointLimit Attribute; Application Cluster, 4.3.6 Setpoint Limits |
+| Thermostat `AbsMinCoolSetpointLimit` | design | Where a zone with Cooling publishes no absolute minimum that admits its setpoint, AbsMinCoolSetpointLimit is -50 degree Celsius, the lower end of the range of the setpoint in the thermal pack, plus MinSetpointDeadBand in a zone with AutoMode. The default range of the cluster never applies, and the device itself refuses a value it cannot take. | Application Cluster, 4.3.11.7 AbsMinCoolSetpointLimit Attribute; Application Cluster, 4.3.6 Setpoint Limits |
+| Thermostat `AbsMaxCoolSetpointLimit` | design | Where a zone with Cooling publishes no absolute maximum that admits its setpoint, AbsMaxCoolSetpointLimit is 150 degree Celsius, the upper end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take. | Application Cluster, 4.3.11.8 AbsMaxCoolSetpointLimit Attribute; Application Cluster, 4.3.6 Setpoint Limits |
+| Thermostat `MinSetpointDeadBand` | design | A published dead band counts only where the reported cooling setpoint is at least that far above the reported heating setpoint. Where a zone with AutoMode publishes no such dead band, MinSetpointDeadBand is 0, the lower end of the range of the attribute, and the default of the cluster never applies. | Application Cluster, 4.3.11.19 MinSetpointDeadBand Attribute; Application Cluster, 4.3.6 Setpoint Limits |
 | Identify `IdentifyTime` | design | No identification runs until a client starts one, so IdentifyTime starts at 0 and the Identify server counts a started time down. | Application Cluster, 1.2.5.1 IdentifyTime Attribute |
 | Identify `IdentifyType` | design | The heating equipment gives no identification signal of its own, so IdentifyType is None. | Application Cluster, 1.2.5.2 IdentifyType Attribute; Application Cluster, 1.2.4.1 IdentifyTypeEnum Type |
 | Identify `FeatureMap` | clause | The Identify cluster defines no feature. | Core, 7.13.2 FeatureMap Attribute |
@@ -437,21 +438,44 @@ that publishes both uses the occupied one.
 
 `ClusterRevision` is a clause constant of each cluster: Thermostat 11, Identify 6, Groups 4.
 
-A zone without `thermal.setpoint.occupied_cooling` gets no Cooling feature and
-no cooling sequence. The heating limits and `SystemMode` are carried only with
-Heating, and the cooling setpoint and its limits only with Cooling. A zone with
-neither kind of setpoint has no endpoint. No zone therefore exposes a cooling
-value yet: with both kinds of setpoint it has Heating alone, and with cooling
-alone its endpoint is withheld, as stated below.
+The features of a zone and what they carry:
 
-`thermal.mode.zone` is the heating mode of the zone, so it never becomes Cool.
-`thermal.mode.zone_cooling` stays `unknown`: its reviewed row has no Matter
-correspondence, because `SystemMode` is one value for the whole thermostat. A
-zone with a cooling setpoint and no heating setpoint therefore has no source
-for `SystemMode`, and its endpoint is withheld until one is established. The
-same holds for a zone with Heating that publishes no `thermal.mode.zone`.
-`thermal.configuration.control_sequence` stays `unknown` too, because the
-declared sequence follows from the setpoints the zone publishes. So does
+| Zone publishes | FeatureMap | ControlSequenceOfOperation | SystemMode values |
+| --- | --- | --- | --- |
+| a heating setpoint and `thermal.mode.zone` | Heating, 1 | HeatingOnly, 2 | Off 0, Heat 4 |
+| `thermal.setpoint.occupied_cooling` and `thermal.mode.zone_cooling` | Cooling, 2 | CoolingOnly, 0 | Off 0, Cool 3 |
+| both pairs | Heating, Cooling and AutoMode, 35 | CoolingAndHeating, 4 | Off 0, Auto 1, Cool 3, Heat 4 |
+
+Every attribute, command and write route of a side needs the feature of that
+side, so a side without its feature has none. The heating setpoint and its
+limits are carried only with Heating, and the cooling setpoint and its limits
+only with Cooling. MinSetpointDeadBand is carried only with AutoMode. A zone
+with neither pair has no endpoint.
+
+`thermal.mode.zone` is the mode of the heating side and
+`thermal.mode.zone_cooling` is the mode of the cooling side, and `SystemMode` is
+derived from them (design; Application Cluster, 4.3.11.22 SystemMode Attribute;
+4.3.10.20 SystemModeEnum Type):
+
+With both Heating and Cooling, SystemMode is Off when both modes are off, Heat
+when only the heating mode is not off, Cool when only the cooling mode is not
+off, and Auto when neither is off. With one of the two features it is the code
+of the mode of that side.
+
+| Heating mode | Cooling mode | SystemMode |
+| --- | --- | --- |
+| off | off | Off, 0 |
+| not off | off | Heat, 4 |
+| off | not off | Cool, 3 |
+| not off | not off | Auto, 1 |
+
+A missing mode of a side the zone advertises withholds the endpoint, as for any
+missing source of `SystemMode`, and an unavailable one gives no payload for the
+whole document. The value is never taken from the other side, from a setpoint or
+from a default.
+
+`thermal.configuration.control_sequence` stays `unknown`, because the declared
+sequence follows from the facts the zone publishes. So does
 `thermal.operation.set_control_sequence`: the declared sequence can differ from
 the configured one, and a write of the value just read must not turn off cooling
 or reheat.
@@ -466,16 +490,35 @@ Limits.
   that would exclude the setpoint counts as not published. Both are compared
   after conversion.
 - An absolute limit that counts as not published has its declared value, -50 or
-  150 degree Celsius. These are the ends of the setpoint range in the
-  [thermal pack](../packs/thermal-hvac-v1.md), 223.15 to 423.15 K. The default
-  range of the cluster, 7 to 30 degree Celsius, never applies.
-- `MinHeatSetpointLimit` and `MaxHeatSetpointLimit` are left out when the zone
-  publishes none, and always for hot water. The absolute limit then takes their
-  place, as their fallback states (Application Cluster, 4.3.11 Attributes).
-- A write of the setpoint outside the reported limits is refused with
-  `CONSTRAINT_ERROR` (Application Cluster, 4.3.11.12 OccupiedHeatingSetpoint
-  Attribute). Inside them the device decides: a value it cannot take is refused
-  by the device.
+  150 degree Celsius, moved by the dead band in a zone with AutoMode as the
+  declared values state. -50 and 150 degree Celsius are the ends of the
+  setpoint range in the [thermal pack](../packs/thermal-hvac-v1.md), 223.15 to
+  423.15 K. The default range of the cluster never applies.
+- The same rules hold for the cooling setpoint of a zone and its four limits
+  (design): a published limit that would exclude it counts as not published.
+- `MinHeatSetpointLimit`, `MaxHeatSetpointLimit`, `MinCoolSetpointLimit` and
+  `MaxCoolSetpointLimit` are left out when the zone publishes none, and always
+  for hot water. The absolute limit then takes their place, as their fallback
+  states (Application Cluster, 4.3.11 Attributes).
+- A write of a setpoint outside the reported limits of its side is refused with
+  `CONSTRAINT_ERROR` (Application Cluster, 4.3.11.11 OccupiedCoolingSetpoint
+  Attribute; 4.3.11.12 OccupiedHeatingSetpoint Attribute). Inside them the
+  device decides: a value it cannot take is refused by the device.
+
+#### Dead band between the two setpoints
+
+With AutoMode the cooling setpoint is at least `MinSetpointDeadBand` above the
+heating setpoint (Application Cluster, 4.3.6 Setpoint Limits; 4.3.11.19
+MinSetpointDeadBand Attribute). The attribute counts in steps of 0.1 kelvin and
+the setpoints in steps of 0.01 degree. This project keeps the rule as follows.
+
+| Basis | Sentence | Matter 1.6.1 clause |
+| --- | --- | --- |
+| design | In a zone with AutoMode a setpoint write that would bring the two setpoints closer than MinSetpointDeadBand also requests the other setpoint, at the written value plus the dead band for cooling or less the dead band for heating. Where that value is outside the reported limits of the other side, the write is refused with CONSTRAINT_ERROR and sends no request. Where one of the two requests is refused, the write ends with FAILURE and both setpoints follow the values read back. | Application Cluster, 4.3.6 Setpoint Limits |
+| design | In a zone with AutoMode SetpointRaiseLower stops a heating setpoint at the cooling maximum less the dead band and a cooling setpoint at the heating minimum plus the dead band, and then moves the other setpoint as a write does. | Application Cluster, 4.3.6 Setpoint Limits |
+
+No catalog operation sets the dead band, so no write of `MinSetpointDeadBand`
+reaches an operation.
 
 ### Water Heater
 
@@ -499,7 +542,7 @@ Limits.
 | Thermostat `AbsMaxHeatSetpointLimit` | design | Where a hot water circuit publishes no absolute maximum that admits its setpoint, AbsMaxHeatSetpointLimit is 150 degree Celsius, the upper end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take. | Application Cluster, 4.3.11.6 AbsMaxHeatSetpointLimit Attribute; Application Cluster, 4.3.6 Setpoint Limits |
 | Thermostat `SystemMode` | design | The thermostat of a hot water circuit is Off while thermal.mode.dhw is off and Heat in every other mode; the exact mode is in Water Heater Mode. | Application Cluster, 4.3.11.22 SystemMode Attribute; Application Cluster, 4.3.10.20 SystemModeEnum Type |
 | Water Heater Mode `SupportedModes.Label` | design | The label of a hot water mode is the English name of its symbol; the entry that manual and on share is Manual. | Application Cluster, 1.10.5.2.1 Label Field |
-| Water Heater Mode `SupportedModes.ModeTags` | design | The mode tags of a hot water mode state its meaning: off is Off, auto is Auto and Timed, eco is LowEnergy, manual and on are Manual, timed is Timed, vacation is Vacation. No two entries have the same tags, so manual and on are one entry. | Application Cluster, 1.10.5.2.3 ModeTags Field; Application Cluster, 9.6.7.1 Mode Tags; Application Cluster, 1.10.6.1 SupportedModes Attribute |
+| Water Heater Mode `SupportedModes.ModeTags` | design | The mode tags of a hot water mode state its meaning: off is Off, auto is Auto and Timed, eco is LowEnergy, manual and on are Manual, timed is Timed, vacation is Vacation. No two entries have the same tags, so manual and on are one entry. Each tag is a ModeTagStruct with its Value and no MfgCode. | Application Cluster, 1.10.5.2.3 ModeTags Field; Application Cluster, 9.6.7.1 Mode Tags; Application Cluster, 1.10.6.1 SupportedModes Attribute |
 | Water Heater Mode `FeatureMap` | clause | The only feature bit of Water Heater Mode, OnOff, is disallowed. | Application Cluster, 9.6.4 Features |
 | Water Heater Management `FeatureMap` | design | Neither EnergyManagement nor TankPercent is set, because the elements behind them stay unmapped. | Application Cluster, 9.5.4 Features |
 | Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
@@ -657,6 +700,7 @@ another value.
 | `thermal.operation.set_maximum_heating_setpoint` | `thermal.limit.maximum_heating_setpoint` | Thermostat `0x0201` | write of `MaxHeatSetpointLimit` | Application Cluster, 4.3.11.16 MaxHeatSetpointLimit Attribute |
 | `thermal.operation.set_minimum_cooling_setpoint` | `thermal.limit.minimum_cooling_setpoint` | Thermostat `0x0201` | write of `MinCoolSetpointLimit` | Application Cluster, 4.3.11.17 MinCoolSetpointLimit Attribute |
 | `thermal.operation.set_maximum_cooling_setpoint` | `thermal.limit.maximum_cooling_setpoint` | Thermostat `0x0201` | write of `MaxCoolSetpointLimit` | Application Cluster, 4.3.11.18 MaxCoolSetpointLimit Attribute |
+| `thermal.operation.set_zone_cooling_mode` | `thermal.mode.zone_cooling` | Thermostat `0x0201` | write of `SystemMode` | Application Cluster, 4.3.11.22 SystemMode Attribute; 4.3.10.20 SystemModeEnum Type |
 | `thermal.operation.set_zone_mode` | `thermal.mode.zone` | Thermostat `0x0201` | write of `SystemMode` | Application Cluster, 4.3.11.22 SystemMode Attribute; 4.3.10.20 SystemModeEnum Type |
 | `thermal.operation.set_dhw_boost` | `thermal.dhw.boost_state` | Water Heater Management `0x0094` | command `Boost`, command `CancelBoost` | Application Cluster, 9.5.7.6 BoostState Attribute; 9.5.6.2 BoostStateEnum Type; 9.5.8.1 Boost Command; 9.5.8.2 CancelBoost Command |
 | `thermal.operation.set_dhw_mode` | `thermal.mode.dhw` | Water Heater Mode `0x009E` | command `ChangeToMode`, write of `SystemMode` | Application Cluster, 1.10.6.2 CurrentMode Attribute; 1.10.7.1 ChangeToMode Command; 4.3.11.22 SystemMode Attribute |
@@ -668,20 +712,30 @@ another value.
 - `SetpointRaiseLower` carries a signed `Amount` in steps of 0.1 kelvin. The
   argument is the last observed setpoint plus that amount. Mode Heat uses the
   heating operation, Cool the cooling operation, and Both each one whose feature
-  is set. No write reaches an operation whose feature is not set: each route of
-  the three cooling operations carries `only_with_feature` Cooling in the
-  descriptor. A zone with both kinds of setpoint has Heating alone, so Both
-  changes only its heating setpoint.
+  is set. No write reaches an operation whose feature is not set: each route of a
+  heating operation carries `only_with_feature` Heating and each route of a
+  cooling operation `only_with_feature` Cooling in the descriptor. A mode that
+  names only a side without its feature reaches no operation.
 - `SetpointRaiseLower` stops at the reported limits: a sum outside them becomes
   the limit, and that is not an error (Application Cluster, 4.3.12.1.3 Effect on
   Receipt). The descriptor names the limits in `limits`; the first of each list
   that the endpoint has is the one that counts.
-- `SystemMode` Off requests the symbol `off` and Heat requests `auto`, for a
-  zone and for a hot water circuit. Both need feature Heating. No other
-  `SystemMode` value has a symbol, so Cool is refused.
+- Of the `SystemMode` values of a zone, Off needs no particular feature, Heat
+  needs Heating, Cool needs Cooling and Auto needs both. Any other value, and a
+  value whose feature is not set, is refused (Application Cluster, 4.3.10.20
+  SystemModeEnum Type). `thermal.operation.set_zone_mode` is reached only with
+  Heating and `thermal.operation.set_zone_cooling_mode` only with Cooling.
+- A write of SystemMode requests off from each side it turns off and auto from
+  each side it turns on, through the operation of that side, and sends nothing
+  to a side that is already as written. Where a request is refused, the write
+  ends with FAILURE, a request the device accepted stands, and SystemMode
+  follows the modes read back.
+- For a hot water circuit `SystemMode` Off requests the symbol `off` and Heat
+  requests `auto`; it has no other value.
 - A write of the SystemMode value that the endpoint reports is accepted, sends no request and changes nothing; only a different value requests a mode.
   So Heat written to a zone in `comfort` or `eco`, or to a circuit in
-  `vacation`, `eco` or `manual`, leaves that mode as it is.
+  `vacation`, `eco` or `manual`, leaves that mode as it is, and Auto written to a
+  zone in `comfort` whose cooling mode is off requests only the cooling mode.
 - `ChangeToMode` requests the symbol whose number is in `NewMode`. Mode 3
   requests `manual`, or `on` where the circuit does not offer `manual`.
 - A request for a hot water mode that is not in `SupportedModes` is refused.
@@ -712,12 +766,14 @@ another value.
   Cluster, 4.3.11.21 ControlSequenceOfOperation Attribute). No write reaches
   `thermal.operation.set_control_sequence`.
 
-These rules are design sentences of this project: the request of `auto` for
-Heat, the accepted write of the reported `SystemMode`, the observed setpoint as
-the base of `SetpointRaiseLower`, the rounding rule, the mode numbers, the
-duration 0 of `CancelPowerAdjustRequest`, the choice between the two heating
-setpoints, the record that gives the hot water limits, and the rule for a limit
-that would exclude the setpoint.
+These rules are design sentences of this project: the derivation of
+`SystemMode` from the two zone modes, the request of `auto` for a side that is
+turned on, the `FAILURE` of a write with a refused request, the dead band rules
+of a write and of `SetpointRaiseLower`, the accepted write of the reported
+`SystemMode`, the observed setpoint as the base of `SetpointRaiseLower`, the
+rounding rule, the mode numbers, the duration 0 of `CancelPowerAdjustRequest`,
+the choice between the two heating setpoints, the record that gives the hot
+water limits, and the rule for a limit that would exclude the setpoint.
 
 ### Requirements that are not met
 
@@ -725,6 +781,14 @@ The specification asks for the following, and this target has no source or rule
 for it. An endpoint that lacks one of these does not conform yet, and this
 target does not claim that it does.
 
+- Thermostat with AutoMode: where the published heating setpoint is above the
+  published cooling setpoint, the two do not keep the dead band even at 0
+  (Application Cluster, 4.3.6 Setpoint Limits). This target reports them as
+  published.
+- Thermostat with AutoMode: the specification also relates the limits of the two
+  sides by the dead band (Application Cluster, 4.3.6 Setpoint Limits). This
+  target reports a published limit unchanged and sends a limit write without
+  checking these relations.
 - Water Heater: `SupportedModes` has a mode with tag Off and one with tag Manual
   (Application Cluster, 9.6.6.1 SupportedModes Attribute), and one with tag Timed
   (Device Library, 14.2.6 Element Requirements). A circuit need not report such
@@ -755,7 +819,6 @@ target does not claim that it does.
 | `LocalTemperatureCalibration` | `thermal.calibration.temperature_offset` | `matter.unmapped.v1` |
 | `UnoccupiedCoolingSetpoint` | `thermal.setpoint.unoccupied_cooling` | `matter.unmapped.v1` |
 | `UnoccupiedHeatingSetpoint` | `thermal.setpoint.unoccupied_heating` | `matter.unmapped.v1` |
-| `MinSetpointDeadBand` | `thermal.limit.minimum_setpoint_deadband` | `matter.unmapped.v1` |
 | `RemoteSensing` | `thermal.configuration.remote_sensing` | `matter.unmapped.v1` |
 | `ThermostatRunningMode` | `thermal.action.zone_state` | `matter.unmapped.v1` |
 | `TemperatureSetpointHold` | `thermal.hold.state` | `matter.unmapped.v1` |

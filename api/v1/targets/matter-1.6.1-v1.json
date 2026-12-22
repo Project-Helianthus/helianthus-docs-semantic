@@ -71953,8 +71953,9 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
-            "absent": "attribute_omitted",
-            "only_with_feature": "Cooling"
+            "absent": "declared_value",
+            "only_with_feature": "Cooling",
+            "must_admit": "OccupiedCoolingSetpoint"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.8 AbsMaxCoolSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -72122,8 +72123,9 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
-            "absent": "attribute_omitted",
-            "only_with_feature": "Cooling"
+            "absent": "declared_value",
+            "only_with_feature": "Cooling",
+            "must_admit": "OccupiedCoolingSetpoint"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.7 AbsMinCoolSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -72504,7 +72506,8 @@
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
             "absent": "attribute_omitted",
-            "only_with_feature": "Cooling"
+            "only_with_feature": "Cooling",
+            "must_admit": "OccupiedCoolingSetpoint"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.18 MaxCoolSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -72673,7 +72676,8 @@
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
             "absent": "attribute_omitted",
-            "only_with_feature": "Cooling"
+            "only_with_feature": "Cooling",
+            "must_admit": "OccupiedCoolingSetpoint"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.17 MinCoolSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -72805,18 +72809,53 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.limit.minimum_setpoint_deadband"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 25,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-difference-0.1-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 10,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": 0,
+            "maximum": 127,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "absent": "declared_value",
+            "only_with_feature": "AutoMode",
+            "must_be_kept_by": [
+              "OccupiedHeatingSetpoint",
+              "OccupiedCoolingSetpoint"
+            ]
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.19 MinSetpointDeadBand Attribute; data type SignedTemperature: 0.1 degree Celsius, 0 to 12.7 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -76717,7 +76756,7 @@
           "source_items": [
             "thermal.mode.zone"
           ],
-          "description": "auto, comfort, eco and on all become Heat; the time program and the comfort level are not carried, and the zone cooling mode is not part of the value",
+          "description": "auto, comfort, eco and on become one code; the time program and the comfort level are not carried, and with both sides SystemMode states only whether each mode is off",
           "reversible": false
         }
       ],
@@ -76751,7 +76790,37 @@
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
             "absent": "endpoint_withheld",
-            "only_with_feature": "Heating"
+            "only_with_feature": "Heating",
+            "combined_mode": {
+              "basis": "design",
+              "declared": "With both Heating and Cooling, SystemMode is Off when both modes are off, Heat when only the heating mode is not off, Cool when only the cooling mode is not off, and Auto when neither is off. With one of the two features it is the code of the mode of that side.",
+              "cases": [
+                {
+                  "heating": "off",
+                  "cooling": "off",
+                  "value": 0
+                },
+                {
+                  "heating": "not_off",
+                  "cooling": "off",
+                  "value": 4
+                },
+                {
+                  "heating": "off",
+                  "cooling": "not_off",
+                  "value": 3
+                },
+                {
+                  "heating": "not_off",
+                  "cooling": "not_off",
+                  "value": 1
+                }
+              ],
+              "source": [
+                "Matter 1.6.1, Application Cluster Specification, 4.3.11.22 SystemMode Attribute",
+                "Matter 1.6.1, Application Cluster Specification, 4.3.10.20 SystemModeEnum Type"
+              ]
+            }
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.22 SystemMode Attribute; values: 4.3.10.20 SystemModeEnum Type",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -76798,18 +76867,83 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "thermal.mode.zone_cooling"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "auto, eco and on become one code; the time program is not carried, and with both sides SystemMode states only whether each mode is off",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 28,
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "thermal.mode.zone_cooling.off": 0,
+              "thermal.mode.zone_cooling.auto": 3,
+              "thermal.mode.zone_cooling.eco": 3,
+              "thermal.mode.zone_cooling.on": 3
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 9,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "absent": "endpoint_withheld",
+            "only_with_feature": "Cooling",
+            "combined_mode": {
+              "basis": "design",
+              "declared": "With both Heating and Cooling, SystemMode is Off when both modes are off, Heat when only the heating mode is not off, Cool when only the cooling mode is not off, and Auto when neither is off. With one of the two features it is the code of the mode of that side.",
+              "cases": [
+                {
+                  "heating": "off",
+                  "cooling": "off",
+                  "value": 0
+                },
+                {
+                  "heating": "not_off",
+                  "cooling": "off",
+                  "value": 4
+                },
+                {
+                  "heating": "off",
+                  "cooling": "not_off",
+                  "value": 3
+                },
+                {
+                  "heating": "not_off",
+                  "cooling": "not_off",
+                  "value": 1
+                }
+              ],
+              "source": [
+                "Matter 1.6.1, Application Cluster Specification, 4.3.11.22 SystemMode Attribute",
+                "Matter 1.6.1, Application Cluster Specification, 4.3.10.20 SystemModeEnum Type"
+              ]
+            }
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.22 SystemMode Attribute; values: 4.3.10.20 SystemModeEnum Type",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -79548,7 +79682,8 @@
           },
           "routes": [
             {
-              "kind": "attribute_write"
+              "kind": "attribute_write",
+              "only_with_feature": "Heating"
             }
           ],
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.16 MaxHeatSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
@@ -79693,7 +79828,8 @@
           },
           "routes": [
             {
-              "kind": "attribute_write"
+              "kind": "attribute_write",
+              "only_with_feature": "Heating"
             }
           ],
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.15 MinHeatSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
@@ -79813,6 +79949,22 @@
                   "AbsMaxCoolSetpointLimit"
                 ],
                 "outside": "CONSTRAINT_ERROR"
+              },
+              "dead_band": {
+                "only_with_feature": "AutoMode",
+                "other_attribute": "OccupiedHeatingSetpoint",
+                "other_operations": [
+                  "thermal.operation.set_occupied_heating",
+                  "thermal.operation.set_temperature"
+                ],
+                "sign": -1,
+                "factor": 10,
+                "outside_other_limits": "CONSTRAINT_ERROR",
+                "basis": "design",
+                "declared": "In a zone with AutoMode a setpoint write that would bring the two setpoints closer than MinSetpointDeadBand also requests the other setpoint, at the written value plus the dead band for cooling or less the dead band for heating. Where that value is outside the reported limits of the other side, the write is refused with CONSTRAINT_ERROR and sends no request. Where one of the two requests is refused, the write ends with FAILURE and both setpoints follow the values read back.",
+                "source": [
+                  "Matter 1.6.1, Application Cluster Specification, 4.3.6 Setpoint Limits"
+                ]
               }
             },
             {
@@ -79845,6 +79997,25 @@
                   "AbsMaxCoolSetpointLimit"
                 ],
                 "outside": "clamp"
+              },
+              "dead_band": {
+                "only_with_feature": "AutoMode",
+                "other_attribute": "OccupiedHeatingSetpoint",
+                "other_operations": [
+                  "thermal.operation.set_occupied_heating",
+                  "thermal.operation.set_temperature"
+                ],
+                "sign": -1,
+                "factor": 10,
+                "stop_at": [
+                  "MinHeatSetpointLimit",
+                  "AbsMinHeatSetpointLimit"
+                ],
+                "basis": "design",
+                "declared": "In a zone with AutoMode SetpointRaiseLower stops a heating setpoint at the cooling maximum less the dead band and a cooling setpoint at the heating minimum plus the dead band, and then moves the other setpoint as a write does.",
+                "source": [
+                  "Matter 1.6.1, Application Cluster Specification, 4.3.6 Setpoint Limits"
+                ]
               }
             }
           ],
@@ -79928,6 +80099,22 @@
                   "AbsMaxHeatSetpointLimit"
                 ],
                 "outside": "CONSTRAINT_ERROR"
+              },
+              "only_with_feature": "Heating",
+              "dead_band": {
+                "only_with_feature": "AutoMode",
+                "other_attribute": "OccupiedCoolingSetpoint",
+                "other_operations": [
+                  "thermal.operation.set_occupied_cooling"
+                ],
+                "sign": 1,
+                "factor": 10,
+                "outside_other_limits": "CONSTRAINT_ERROR",
+                "basis": "design",
+                "declared": "In a zone with AutoMode a setpoint write that would bring the two setpoints closer than MinSetpointDeadBand also requests the other setpoint, at the written value plus the dead band for cooling or less the dead band for heating. Where that value is outside the reported limits of the other side, the write is refused with CONSTRAINT_ERROR and sends no request. Where one of the two requests is refused, the write ends with FAILURE and both setpoints follow the values read back.",
+                "source": [
+                  "Matter 1.6.1, Application Cluster Specification, 4.3.6 Setpoint Limits"
+                ]
               }
             },
             {
@@ -79959,6 +80146,25 @@
                   "AbsMaxHeatSetpointLimit"
                 ],
                 "outside": "clamp"
+              },
+              "only_with_feature": "Heating",
+              "dead_band": {
+                "only_with_feature": "AutoMode",
+                "other_attribute": "OccupiedCoolingSetpoint",
+                "other_operations": [
+                  "thermal.operation.set_occupied_cooling"
+                ],
+                "sign": 1,
+                "factor": 10,
+                "stop_at": [
+                  "MaxCoolSetpointLimit",
+                  "AbsMaxCoolSetpointLimit"
+                ],
+                "basis": "design",
+                "declared": "In a zone with AutoMode SetpointRaiseLower stops a heating setpoint at the cooling maximum less the dead band and a cooling setpoint at the heating minimum plus the dead band, and then moves the other setpoint as a write does.",
+                "source": [
+                  "Matter 1.6.1, Application Cluster Specification, 4.3.6 Setpoint Limits"
+                ]
               }
             }
           ],
@@ -80831,6 +81037,22 @@
                   "AbsMaxHeatSetpointLimit"
                 ],
                 "outside": "CONSTRAINT_ERROR"
+              },
+              "only_with_feature": "Heating",
+              "dead_band": {
+                "only_with_feature": "AutoMode",
+                "other_attribute": "OccupiedCoolingSetpoint",
+                "other_operations": [
+                  "thermal.operation.set_occupied_cooling"
+                ],
+                "sign": 1,
+                "factor": 10,
+                "outside_other_limits": "CONSTRAINT_ERROR",
+                "basis": "design",
+                "declared": "In a zone with AutoMode a setpoint write that would bring the two setpoints closer than MinSetpointDeadBand also requests the other setpoint, at the written value plus the dead band for cooling or less the dead band for heating. Where that value is outside the reported limits of the other side, the write is refused with CONSTRAINT_ERROR and sends no request. Where one of the two requests is refused, the write ends with FAILURE and both setpoints follow the values read back.",
+                "source": [
+                  "Matter 1.6.1, Application Cluster Specification, 4.3.6 Setpoint Limits"
+                ]
               }
             },
             {
@@ -80862,6 +81084,25 @@
                   "AbsMaxHeatSetpointLimit"
                 ],
                 "outside": "clamp"
+              },
+              "only_with_feature": "Heating",
+              "dead_band": {
+                "only_with_feature": "AutoMode",
+                "other_attribute": "OccupiedCoolingSetpoint",
+                "other_operations": [
+                  "thermal.operation.set_occupied_cooling"
+                ],
+                "sign": 1,
+                "factor": 10,
+                "stop_at": [
+                  "MaxCoolSetpointLimit",
+                  "AbsMaxCoolSetpointLimit"
+                ],
+                "basis": "design",
+                "declared": "In a zone with AutoMode SetpointRaiseLower stops a heating setpoint at the cooling maximum less the dead band and a cooling setpoint at the heating minimum plus the dead band, and then moves the other setpoint as a write does.",
+                "source": [
+                  "Matter 1.6.1, Application Cluster Specification, 4.3.6 Setpoint Limits"
+                ]
               }
             }
           ],
@@ -81362,18 +81603,87 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "thermal.operation.set_zone_cooling_mode"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "eco and on cannot be requested; a mode that SystemMode turns on is requested as auto",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 28,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.mode.zone_cooling",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "code_to_symbol",
+            "direction": "target_to_source",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "symbols": {
+              "0": "thermal.mode.zone_cooling.off",
+              "1": "thermal.mode.zone_cooling.auto",
+              "3": "thermal.mode.zone_cooling.auto",
+              "4": "thermal.mode.zone_cooling.off"
+            },
+            "code_features": {
+              "0": [],
+              "1": [
+                "Heating",
+                "Cooling"
+              ],
+              "3": [
+                "Cooling"
+              ],
+              "4": [
+                "Heating"
+              ]
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 4,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "attribute_write",
+              "only_with_feature": "Cooling",
+              "reported_value": {
+                "basis": "design",
+                "declared": "A write of the SystemMode value that the endpoint reports is accepted, sends no request and changes nothing; only a different value requests a mode."
+              },
+              "combined_write": {
+                "basis": "design",
+                "declared": "A write of SystemMode requests off from each side it turns off and auto from each side it turns on, through the operation of that side, and sends nothing to a side that is already as written. Where a request is refused, the write ends with FAILURE, a request the device accepted stands, and SystemMode follows the modes read back.",
+                "refused_request_status": "FAILURE",
+                "source": [
+                  "Matter 1.6.1, Application Cluster Specification, 4.3.11.22 SystemMode Attribute",
+                  "Matter 1.6.1, Application Cluster Specification, 4.3.10.20 SystemModeEnum Type"
+                ]
+              }
+            }
+          ],
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.22 SystemMode Attribute; values: 4.3.10.20 SystemModeEnum Type",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -81406,7 +81716,7 @@
           "source_items": [
             "thermal.operation.set_zone_mode"
           ],
-          "description": "comfort, eco and on cannot be requested; Heat requests auto where Off is reported, and Cool is refused",
+          "description": "comfort, eco and on cannot be requested; a mode that SystemMode turns on is requested as auto",
           "reversible": false
         }
       ],
@@ -81432,11 +81742,22 @@
             "rounding": "exact",
             "symbols": {
               "0": "thermal.mode.zone.off",
+              "1": "thermal.mode.zone.auto",
+              "3": "thermal.mode.zone.off",
               "4": "thermal.mode.zone.auto"
             },
             "code_features": {
-              "0": "Heating",
-              "4": "Heating"
+              "0": [],
+              "1": [
+                "Heating",
+                "Cooling"
+              ],
+              "3": [
+                "Cooling"
+              ],
+              "4": [
+                "Heating"
+              ]
             }
           },
           "representation": {
@@ -81448,9 +81769,19 @@
           "routes": [
             {
               "kind": "attribute_write",
+              "only_with_feature": "Heating",
               "reported_value": {
                 "basis": "design",
                 "declared": "A write of the SystemMode value that the endpoint reports is accepted, sends no request and changes nothing; only a different value requests a mode."
+              },
+              "combined_write": {
+                "basis": "design",
+                "declared": "A write of SystemMode requests off from each side it turns off and auto from each side it turns on, through the operation of that side, and sends nothing to a side that is already as written. Where a request is refused, the write ends with FAILURE, a request the device accepted stands, and SystemMode follows the modes read back.",
+                "refused_request_status": "FAILURE",
+                "source": [
+                  "Matter 1.6.1, Application Cluster Specification, 4.3.11.22 SystemMode Attribute",
+                  "Matter 1.6.1, Application Cluster Specification, 4.3.10.20 SystemModeEnum Type"
+                ]
               }
             }
           ],
@@ -87300,7 +87631,8 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
-            "absent": "feature_not_set"
+            "absent": "feature_not_set",
+            "only_with_feature": "Heating"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.12 OccupiedHeatingSetpoint Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -87437,7 +87769,8 @@
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
             "absent": "feature_not_set",
-            "only_without": "thermal.setpoint.occupied_heating"
+            "only_without": "thermal.setpoint.occupied_heating",
+            "only_with_feature": "Heating"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.12 OccupiedHeatingSetpoint Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -90411,19 +90744,19 @@
             "attribute": "FeatureMap",
             "attribute_id": 65532,
             "basis": "design",
-            "declared": "The feature map follows the one mode a zone publishes: Heating with a heating setpoint, Cooling with a cooling setpoint and no heating setpoint, and no other feature. A zone with both kinds has Heating alone, because thermal.mode.zone gives the heating mode and no element with a Matter correspondence gives the cooling mode. AutoMode is not set, because the zone symbol auto names a time program and not an automatic changeover.",
+            "declared": "The feature map follows the facts a zone publishes: Heating with a heating setpoint and thermal.mode.zone, Cooling with thermal.setpoint.occupied_cooling and thermal.mode.zone_cooling, both when both pairs are published, and AutoMode only with both. A heating setpoint is thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint. A zone with neither pair has no endpoint.",
             "cases": [
               {
-                "when": "the zone publishes thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint and no thermal.setpoint.occupied_cooling",
+                "when": "the zone publishes a heating setpoint (thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint) and thermal.mode.zone, and not both thermal.setpoint.occupied_cooling and thermal.mode.zone_cooling",
                 "value": 1
               },
               {
-                "when": "the zone publishes thermal.setpoint.occupied_cooling and neither heating setpoint",
+                "when": "the zone publishes thermal.setpoint.occupied_cooling and thermal.mode.zone_cooling, and not both a heating setpoint (thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint) and thermal.mode.zone",
                 "value": 2
               },
               {
-                "when": "the zone publishes a heating setpoint and thermal.setpoint.occupied_cooling",
-                "value": 1
+                "when": "the zone publishes a heating setpoint (thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint) and thermal.mode.zone, and also thermal.setpoint.occupied_cooling and thermal.mode.zone_cooling",
+                "value": 35
               }
             ],
             "source": [
@@ -90437,19 +90770,19 @@
             "attribute": "ControlSequenceOfOperation",
             "attribute_id": 27,
             "basis": "design",
-            "declared": "The control sequence follows the feature map: HeatingOnly with Heating and CoolingOnly with Cooling. No reheat is claimed.",
+            "declared": "The control sequence follows the feature map: HeatingOnly with Heating alone, CoolingOnly with Cooling alone and CoolingAndHeating with both. No reheat is claimed.",
             "cases": [
               {
-                "when": "the zone publishes thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint and no thermal.setpoint.occupied_cooling",
+                "when": "the zone publishes a heating setpoint (thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint) and thermal.mode.zone, and not both thermal.setpoint.occupied_cooling and thermal.mode.zone_cooling",
                 "value": 2
               },
               {
-                "when": "the zone publishes thermal.setpoint.occupied_cooling and neither heating setpoint",
+                "when": "the zone publishes thermal.setpoint.occupied_cooling and thermal.mode.zone_cooling, and not both a heating setpoint (thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint) and thermal.mode.zone",
                 "value": 0
               },
               {
-                "when": "the zone publishes a heating setpoint and thermal.setpoint.occupied_cooling",
-                "value": 2
+                "when": "the zone publishes a heating setpoint (thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint) and thermal.mode.zone, and also thermal.setpoint.occupied_cooling and thermal.mode.zone_cooling",
+                "value": 4
               }
             ],
             "write": "A write of any valid value of the enumeration is accepted and ignored: it sends no request, and the declared value stays.",
@@ -90465,9 +90798,10 @@
             "attribute": "AbsMinHeatSetpointLimit",
             "attribute_id": 3,
             "basis": "design",
-            "declared": "Where a zone publishes no absolute minimum that admits its setpoint, AbsMinHeatSetpointLimit is -50 degree Celsius, the lower end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take.",
+            "declared": "Where a zone with Heating publishes no absolute minimum that admits its setpoint, AbsMinHeatSetpointLimit is -50 degree Celsius, the lower end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take.",
             "value": -5000,
             "only_without": "thermal.limit.absolute_minimum_heating_setpoint",
+            "only_with_feature": "Heating",
             "source": [
               "Matter 1.6.1, Application Cluster Specification, 4.3.11.5 AbsMinHeatSetpointLimit Attribute",
               "Matter 1.6.1, Application Cluster Specification, 4.3.6 Setpoint Limits"
@@ -90480,11 +90814,68 @@
             "attribute": "AbsMaxHeatSetpointLimit",
             "attribute_id": 4,
             "basis": "design",
-            "declared": "Where a zone publishes no absolute maximum that admits its setpoint, AbsMaxHeatSetpointLimit is 150 degree Celsius, the upper end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take.",
+            "declared": "Where a zone with Heating publishes no absolute maximum that admits its setpoint, AbsMaxHeatSetpointLimit is 150 degree Celsius, the upper end of the range of the setpoint in the thermal pack, less MinSetpointDeadBand in a zone with AutoMode. The default range of the cluster never applies, and the device itself refuses a value it cannot take.",
             "value": 15000,
             "only_without": "thermal.limit.absolute_maximum_heating_setpoint",
+            "only_with_feature": "Heating",
+            "offset_by": {
+              "attribute": "MinSetpointDeadBand",
+              "factor": -10
+            },
             "source": [
               "Matter 1.6.1, Application Cluster Specification, 4.3.11.6 AbsMaxHeatSetpointLimit Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 4.3.6 Setpoint Limits"
+            ]
+          },
+          {
+            "device_type_id": 769,
+            "cluster": "Thermostat",
+            "cluster_id": 513,
+            "attribute": "AbsMinCoolSetpointLimit",
+            "attribute_id": 5,
+            "basis": "design",
+            "declared": "Where a zone with Cooling publishes no absolute minimum that admits its setpoint, AbsMinCoolSetpointLimit is -50 degree Celsius, the lower end of the range of the setpoint in the thermal pack, plus MinSetpointDeadBand in a zone with AutoMode. The default range of the cluster never applies, and the device itself refuses a value it cannot take.",
+            "value": -5000,
+            "only_without": "thermal.limit.absolute_minimum_cooling_setpoint",
+            "only_with_feature": "Cooling",
+            "offset_by": {
+              "attribute": "MinSetpointDeadBand",
+              "factor": 10
+            },
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.3.11.7 AbsMinCoolSetpointLimit Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 4.3.6 Setpoint Limits"
+            ]
+          },
+          {
+            "device_type_id": 769,
+            "cluster": "Thermostat",
+            "cluster_id": 513,
+            "attribute": "AbsMaxCoolSetpointLimit",
+            "attribute_id": 6,
+            "basis": "design",
+            "declared": "Where a zone with Cooling publishes no absolute maximum that admits its setpoint, AbsMaxCoolSetpointLimit is 150 degree Celsius, the upper end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take.",
+            "value": 15000,
+            "only_without": "thermal.limit.absolute_maximum_cooling_setpoint",
+            "only_with_feature": "Cooling",
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.3.11.8 AbsMaxCoolSetpointLimit Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 4.3.6 Setpoint Limits"
+            ]
+          },
+          {
+            "device_type_id": 769,
+            "cluster": "Thermostat",
+            "cluster_id": 513,
+            "attribute": "MinSetpointDeadBand",
+            "attribute_id": 25,
+            "basis": "design",
+            "declared": "A published dead band counts only where the reported cooling setpoint is at least that far above the reported heating setpoint. Where a zone with AutoMode publishes no such dead band, MinSetpointDeadBand is 0, the lower end of the range of the attribute, and the default of the cluster never applies.",
+            "value": 0,
+            "only_without": "thermal.limit.minimum_setpoint_deadband",
+            "only_with_feature": "AutoMode",
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.3.11.19 MinSetpointDeadBand Attribute",
               "Matter 1.6.1, Application Cluster Specification, 4.3.6 Setpoint Limits"
             ]
           },
@@ -90766,29 +91157,45 @@
             "attribute_id": 0,
             "field": "SupportedModes.ModeTags",
             "basis": "design",
-            "declared": "The mode tags of a hot water mode state its meaning: off is Off, auto is Auto and Timed, eco is LowEnergy, manual and on are Manual, timed is Timed, vacation is Vacation. No two entries have the same tags, so manual and on are one entry.",
+            "declared": "The mode tags of a hot water mode state its meaning: off is Off, auto is Auto and Timed, eco is LowEnergy, manual and on are Manual, timed is Timed, vacation is Vacation. No two entries have the same tags, so manual and on are one entry. Each tag is a ModeTagStruct with its Value and no MfgCode.",
             "values": {
               "thermal.mode.dhw_supported.off": [
-                16384
+                {
+                  "Value": 16384
+                }
               ],
               "thermal.mode.dhw_supported.auto": [
-                0,
-                16386
+                {
+                  "Value": 0
+                },
+                {
+                  "Value": 16386
+                }
               ],
               "thermal.mode.dhw_supported.eco": [
-                4
+                {
+                  "Value": 4
+                }
               ],
               "thermal.mode.dhw_supported.manual": [
-                16385
+                {
+                  "Value": 16385
+                }
               ],
               "thermal.mode.dhw_supported.on": [
-                16385
+                {
+                  "Value": 16385
+                }
               ],
               "thermal.mode.dhw_supported.timed": [
-                16386
+                {
+                  "Value": 16386
+                }
               ],
               "thermal.mode.dhw_supported.vacation": [
-                5
+                {
+                  "Value": 5
+                }
               ]
             },
             "source": [
