@@ -768,6 +768,7 @@ def _accounting(donor: Path, spec: dict[str, Any]) -> tuple[dict[str, Any], list
             return {}, symbol_facts.errors
         for name in symbol_facts.outside_uses:
             errors.append(f"outside-set: {name}")
+        errors.extend(symbol_facts.outside_inits)
         if errors:
             return {}, errors
         symbols = [
@@ -810,7 +811,8 @@ def _accounting(donor: Path, spec: dict[str, Any]) -> tuple[dict[str, Any], list
             return {}, [str(error)]
         for name in facts.outside_uses:
             errors.append(f"outside-set: {name}")
-        if facts.outside_uses:
+        errors.extend(facts.outside_inits)
+        if facts.outside_uses or facts.outside_inits:
             return {}, errors
         for name in sorted(facts.moved_decls):
             symbols.append({
@@ -1457,7 +1459,8 @@ def _closure_check(donor: Path, manifest: dict[str, Any]) -> list[str]:
             return [str(error)]
         for name in facts.outside_uses:
             errors.append(f"outside-set: {name}")
-        if facts.outside_uses:
+        errors.extend(facts.outside_inits)
+        if facts.outside_uses or facts.outside_inits:
             return errors
         expected_symbols = {item["name"] for item in manifest["symbols"]}
         if expected_symbols != set(facts.moved_decls):
@@ -2270,14 +2273,15 @@ def _run_case(
             messages.append(f"template-mismatch {identity}")
             failed = True
         else:
-            meta = metas[-1]
-            for key in TEMPLATE_KEYS:
-                if meta.get(key, "") != template[key]:
-                    messages.append(
-                        f"field assertion={assertion} field=template.{key} "
-                        f"expected={template[key]} observed={meta.get(key, '')}"
-                    )
-                    failed = True
+            # The template fields are pinned too: every record is validated.
+            mismatched = list(dict.fromkeys(
+                f"field assertion={assertion} field=template.{key} "
+                f"expected={template[key]} observed={meta.get(key, '')}"
+                for meta in metas for key in TEMPLATE_KEYS
+                if meta.get(key, "") != template[key]
+            ))
+            messages.extend(mismatched)
+            failed = failed or bool(mismatched)
     canonical_fields = approval_fields | _structured_specification_fields(expectation)
     malformed: list[str] = []
     fields = _parse_marked(
@@ -2288,49 +2292,58 @@ def _run_case(
     if malformed:
         messages.append(f"malformed-record {identity} marker=MANIFEST_FIELD count={len(malformed)}")
         failed = True
-    by_name = {item.get("field", ""): item for item in fields}
+    by_name: dict[str, list[dict[str, str]]] = {}
+    for item in fields:
+        by_name.setdefault(item.get("field", ""), []).append(item)
     # One field identity for every case of an assigned checkout: a prior-output,
     # specification or binding record that names a field twice has no single value.
     if (prior_case or assigned) and len(by_name) != len(fields):
         messages.append(f"duplicate-field {identity}")
         failed = True
+
+    def report(line: str) -> None:
+        # Records that repeat one another are reported once.
+        if line not in messages:
+            messages.append(line)
+
+    # Every occurrence of a field is validated: a later record never stands in
+    # for an earlier one.
     for name, pin in pins.items():
         if not prior_case and name.startswith("template."):
             continue
-        emitted = by_name.get(name)
         addition = not pin["present"] and (prior_case or name in approval_fields)
         display = _canonical(pin["value"]) if addition else pin["value"]
-        if emitted is None or "expected" not in emitted or "observed" not in emitted:
-            if not prior_case and name.startswith("binding."):
-                messages.append(f"unexecuted-binding assertion={assertion}")
-            else:
-                messages.append(f"missing-field assertion={assertion} field={name}")
+        for emitted in by_name.get(name) or [None]:
+            if emitted is None or "expected" not in emitted or "observed" not in emitted:
+                if not prior_case and name.startswith("binding."):
+                    report(f"unexecuted-binding assertion={assertion}")
+                else:
+                    report(f"missing-field assertion={assertion} field={name}")
+                failed = True
+                continue
+            observed = emitted["observed"]
+            report(f"field assertion={assertion} field={name} expected={emitted['expected']} observed={observed}")
+            if emitted["expected"] != display:
+                failed = True
+                continue
+            if pin["present"] and observed == pin["value"]:
+                continue
+            if _approved(
+                manifest, case, name, pin["present"], pin["value"] if pin["present"] else None,
+                observed, canonical_values=prior_case or name in canonical_fields, exact_new=addition,
+            ):
+                continue
             failed = True
-            continue
-        observed = emitted["observed"]
-        messages.append(
-            f"field assertion={assertion} field={name} expected={emitted['expected']} observed={observed}"
-        )
-        if emitted["expected"] != display:
-            failed = True
-            continue
-        if pin["present"] and observed == pin["value"]:
-            continue
-        if _approved(
-            manifest, case, name, pin["present"], pin["value"] if pin["present"] else None,
-            observed, canonical_values=prior_case or name in canonical_fields, exact_new=addition,
-        ):
-            continue
-        failed = True
-    for name, emitted in by_name.items():
+    for name, occurrences in by_name.items():
         if name in pins:
             continue
-        if prior_case or emitted.get("expected") != emitted.get("observed"):
-            messages.append(
-                f"unapproved-difference: {name} assertion={assertion} "
-                f"expected={emitted.get('expected', '')} observed={emitted.get('observed', '')}"
-            )
-            failed = True
+        for emitted in occurrences:
+            if prior_case or emitted.get("expected") != emitted.get("observed"):
+                report(
+                    f"unapproved-difference: {name} assertion={assertion} "
+                    f"expected={emitted.get('expected', '')} observed={emitted.get('observed', '')}"
+                )
+                failed = True
     if prior_case:
         old_status = expectation["references"][0]["projection"]["status"]
         messages.append(
@@ -2889,7 +2902,9 @@ def _output_delta(old: str, new: str) -> tuple[list[dict[str, Any]], bool]:
     """Changed field occurrences, and whether any other bytes differ.
 
     Each `field=value` line is its own occurrence. A later line does not
-    replace an earlier line of the same field.
+    replace an earlier line of the same field. A changed value, an added field
+    line and a removed field line are changes; the order of every other line
+    and every line ending are other bytes.
     """
 
     def split(text: str) -> tuple[dict[str, list[str]], list[str]]:
@@ -2933,8 +2948,66 @@ def _output_delta(old: str, new: str) -> tuple[list[dict[str, Any]], bool]:
                 "old": value,
                 "new": None,
             })
-    residual = old_residual != new_residual or (not changes and old != new)
+    residual = (
+        old_residual != new_residual
+        or (not changes and old != new)
+        or not _same_structure(old, new)
+    )
     return changes, residual
+
+
+def _output_lines(text: str) -> list[tuple[Any, str]]:
+    """Each line as its identity and its ending.
+
+    A field line is identified by its field and occurrence, any other line by
+    its text.
+    """
+    seen: dict[str, int] = {}
+    lines: list[tuple[Any, str]] = []
+    for whole in text.splitlines(keepends=True):
+        body = whole.splitlines()[0]
+        identity: Any = body
+        assignment = _field_assignment(body)
+        if assignment is not None:
+            field = assignment[0]
+            seen[field] = seen.get(field, 0) + 1
+            identity = (field, seen[field])
+        lines.append((identity, whole[len(body):]))
+    return lines
+
+
+def _same_structure(old: str, new: str) -> bool:
+    """True when added and removed field lines are all that moves a line.
+
+    The lines both outputs hold keep their order and their endings, the output
+    ends as it did, and an added line brings no other kind of ending.
+    """
+    old_lines, new_lines = _output_lines(old), _output_lines(new)
+    fields = lambda lines: {identity for identity, _ in lines if isinstance(identity, tuple)}
+    shared = fields(old_lines) & fields(new_lines)
+    kept = lambda lines: [
+        (identity, ending) for identity, ending in lines
+        if not isinstance(identity, tuple) or identity in shared
+    ]
+    old_kept, new_kept = kept(old_lines), kept(new_lines)
+    if [identity for identity, _ in old_kept] != [identity for identity, _ in new_kept]:
+        return False
+    old_endings = {ending for _, ending in old_lines if ending}
+    new_endings = {ending for _, ending in new_lines if ending}
+    if old_endings:
+        if not new_endings <= old_endings:
+            return False
+    elif len(new_endings) > 1 or not new_endings <= {"\n", "\r\n"}:
+        return False
+    if old_lines and new_lines and old_lines[-1][1] != new_lines[-1][1]:
+        return False
+    # A line that was or becomes the last one gains or loses the separator of an
+    # added or removed line; every other shared line keeps its own ending.
+    last = (old_lines[-1][0] if old_lines else None, new_lines[-1][0] if new_lines else None)
+    return all(
+        old_ending == new_ending or identity in last
+        for (identity, old_ending), (_, new_ending) in zip(old_kept, new_kept)
+    )
 
 
 def _difference_matches(diff: dict[str, Any], change: dict[str, Any]) -> bool:
@@ -3007,6 +3080,15 @@ def _output_errors(manifest: dict[str, Any], record: dict[str, Any]) -> list[str
     return errors
 
 
+def _status_errors(manifest: dict[str, Any], case: str, record: dict[str, Any]) -> list[str]:
+    """The one judgement of a status change, for a result and a stored receipt."""
+    old_status = int(record["old_status"])
+    new_status = int(record["new_status"])
+    if old_status == new_status or _status_vector_matches(manifest, case, old_status, new_status):
+        return []
+    return ["unapproved-difference: execution_status"]
+
+
 def _judge_receipt(manifest: dict[str, Any], result: dict[str, Any]) -> list[str]:
     errors = []
     errors.extend(_difference_errors(manifest))
@@ -3014,13 +3096,8 @@ def _judge_receipt(manifest: dict[str, Any], result: dict[str, Any]) -> list[str
         errors.append("donor-sha")
     if result["tested_destination_commit"] != result["commit"]:
         errors.append("destination-commit")
-    old_status = int(result["old_status"])
-    new_status = int(result["new_status"])
     result_case = str(result.get("case", "*"))
-    if old_status != new_status and not _status_vector_matches(
-        manifest, result_case, old_status, new_status
-    ):
-        errors.append("unapproved-difference: execution_status")
+    errors.extend(_status_errors(manifest, result_case, result))
     differences = result.get("differences") or []
     for diff in differences:
         if not _case_covers(diff.get("case"), result_case):
@@ -3105,20 +3182,8 @@ def _receipt_ok(receipt_entry: dict[str, Any], manifest: dict[str, Any]) -> bool
     if receipt_entry.get("outcome") not in {"equal", "approved-difference"}:
         return False
     result_case = str(receipt_entry.get("case") or "*")
-    if int(receipt_entry["old_status"]) != int(receipt_entry["new_status"]):
-        if not _status_vector_matches(
-            manifest,
-            result_case,
-            int(receipt_entry["old_status"]),
-            int(receipt_entry["new_status"]),
-        ):
-            return False
-        listed = [
-            item for item in receipt_entry.get("differences") or []
-            if item.get("field") == "execution_status" and _case_covers(item.get("case"), result_case)
-        ]
-        if not listed:
-            return False
+    if _status_errors(manifest, result_case, receipt_entry):
+        return False
     for diff in receipt_entry.get("differences") or []:
         if not _case_covers(diff.get("case"), result_case):
             return False

@@ -44,6 +44,10 @@ type input struct {
 	Files    map[string]string `json:"files"`
 	Packages []string          `json:"packages"`
 	Deps     map[string]string `json:"deps"`
+	// Mode "files" reads one package from its syntax for the whole-file
+	// closure; Files then holds only that package and Moved the moved files.
+	Mode  string   `json:"mode"`
+	Moved []string `json:"moved"`
 }
 
 // target is one build context: the platform and the extra build tags.
@@ -90,6 +94,15 @@ type outPackage struct {
 	XTest bool      `json:"xtest"`
 	Decls []outDecl `json:"decls"`
 	Tests []outTest `json:"tests"`
+	Inits []outInit `json:"inits"`
+}
+
+// outInit is an initialization that writes variables of its package: an init
+// function, or the variable specification that declares Names.
+type outInit struct {
+	File   string   `json:"file"`
+	Names  []string `json:"names"`
+	Writes []outRef `json:"writes"`
 }
 
 type output struct {
@@ -193,8 +206,12 @@ func main() {
 		fmt.Fprintln(os.Stderr, "input:", err)
 		os.Exit(2)
 	}
-	l := newLoader(in, baseTarget)
-	out := l.run()
+	var out any
+	if in.Mode == "files" {
+		out = runFiles(in)
+	} else {
+		out = newLoader(in, baseTarget).run()
+	}
 	encoded, err := json.Marshal(out)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "output:", err)
@@ -744,6 +761,7 @@ func (l *loader) run() output {
 			if have.Dir == fragment.Dir && have.XTest == fragment.XTest {
 				have.Decls = append(have.Decls, fragment.Decls...)
 				have.Tests = append(have.Tests, fragment.Tests...)
+				have.Inits = append(have.Inits, fragment.Inits...)
 				sortPackage(have)
 				merged = true
 				break
@@ -753,7 +771,34 @@ func (l *loader) run() output {
 			out.Packages = append(out.Packages, fragment)
 		}
 	}
+	for index := range out.Packages {
+		if have := &out.Packages[index]; !have.XTest {
+			have.Inits = append(have.Inits, l.buildInits(have.Dir)...)
+		}
+	}
 	sort.Strings(out.Errors)
+	return out
+}
+
+// buildInits reads the initializations of a directory's package over every
+// build that holds them: the type check sees one build for each excluded file,
+// which need not be the one where a call reaches a write.
+func (l *loader) buildInits(dir string) []outInit {
+	group := l.dirs[dir]
+	texts := map[string]string{}
+	for _, file := range append(append([]*sourceFile{}, group.base...), group.excluded...) {
+		if !file.test && file.clause == group.name {
+			texts[file.rel] = file.text
+		}
+	}
+	var out []outInit
+	for _, item := range runFiles(input{Files: texts}).Inits {
+		record := outInit{File: item.File, Names: item.Names, Writes: []outRef{}}
+		for _, written := range item.Writes {
+			record.Writes = append(record.Writes, outRef{dir, written})
+		}
+		out = append(out, record)
+	}
 	return out
 }
 
@@ -1278,7 +1323,79 @@ func (a *analyzer) report(dir string, res *result, xtest bool) outPackage {
 		}
 		return pkg.Tests[i].Name < pkg.Tests[j].Name
 	})
+	pkg.Inits = a.inits(dir, res, xtest)
 	return pkg
+}
+
+// inits reports what the initializations of a package write.
+func (a *analyzer) inits(dir string, res *result, xtest bool) []outInit {
+	label := dir
+	if xtest {
+		label = dir + "#xtest"
+	}
+	own := func(id *ast.Ident) (types.Object, string, bool) {
+		obj := a.info.Uses[id]
+		found, ok := a.ref(obj)
+		return obj, found.Key, ok && found.Pkg == label
+	}
+	resolve := initNames{
+		variable: func(id *ast.Ident) (string, bool) {
+			obj, key, ok := own(id)
+			_, variable := obj.(*types.Var)
+			return key, ok && variable
+		},
+		callee: func(expr ast.Expr) (string, bool) {
+			switch inner := expr.(type) {
+			case *ast.IndexExpr:
+				expr = unparen(inner.X)
+			case *ast.IndexListExpr:
+				expr = unparen(inner.X)
+			}
+			var id *ast.Ident
+			switch target := expr.(type) {
+			case *ast.Ident:
+				id = target
+			case *ast.SelectorExpr:
+				id = target.Sel
+			default:
+				return "", false
+			}
+			obj, key, ok := own(id)
+			_, function := obj.(*types.Func)
+			return key, ok && function
+		},
+	}
+	functions := map[string]effects{}
+	for _, file := range res.files {
+		for _, decl := range file.Decls {
+			item, ok := decl.(*ast.FuncDecl)
+			if !ok || item.Body == nil || item.Recv == nil && item.Name.Name == "init" {
+				continue
+			}
+			key := item.Name.Name
+			if item.Recv != nil && len(item.Recv.List) == 1 {
+				key = a.receiverOf(item) + "." + key
+			}
+			functions[key] = effectsOf(item.Body, resolve)
+		}
+	}
+	out := []outInit{}
+	roots := packageRoots(
+		res.files,
+		func(file *ast.File) string { return a.l.fset.Position(file.Pos()).Filename },
+		func(rel string) bool { return strings.HasSuffix(rel, "_test.go") },
+	)
+	for _, root := range roots {
+		record := outInit{File: root.file, Names: []string{}, Writes: []outRef{}}
+		record.Names = append(record.Names, root.names...)
+		for _, written := range reachedWrites(root.node, functions, resolve) {
+			record.Writes = append(record.Writes, outRef{label, written})
+		}
+		if len(record.Writes) > 0 {
+			out = append(out, record)
+		}
+	}
+	return out
 }
 
 func (a *analyzer) generalDecls(decl *ast.GenDecl, file string, isTest bool) []outDecl {

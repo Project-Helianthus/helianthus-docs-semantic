@@ -3691,7 +3691,8 @@ func TestProjection(t *testing.T) {
                 self.assertNotIn("compare: ok", failed.stdout)
                 self.assertRegex(failed.stdout, r"case=refusal row=refusal result=fail")
                 self.assertRegex(failed.stdout, r"case=local-blue row=projection result=fail")
-        # Unassigned single-checkout work keeps its meaning: the donor-side case is not routed.
+        # Unassigned single-checkout work is not refused for naming a field twice, but every
+        # record is compared: the later agreeing one does not stand in for the wrong one.
         donor = self.repo.private_dest()
         echo = donor / "dest" / "echo_test.go"
         echo.write_text(
@@ -3700,7 +3701,8 @@ func TestProjection(t *testing.T) {
             ) + helper, encoding="utf-8",
         )
         done = self.repo.compare_routed(row, donor, ("modbusreg", owner("single")))
-        self.assert_ok(done)
+        self.assert_fail(done, "field assertion=refused-read-donor field=outcome expected=refused observed=other")
+        self.assertRegex(done.stdout, r"case=refusal-donor row=refusal-donor result=fail")
         self.assertNotIn("duplicate-field", done.stdout)
 
     def test_routed_transferred_assertion_rejects_a_repeated_result_key(self) -> None:
@@ -10090,6 +10092,494 @@ class CompareTimeoutPolicyTest(unittest.TestCase):
         readme = (TOOL / "README.md").read_text(encoding="utf-8")
         self.assertIn("go test -count=1 -v -run ^<TestName>$ <package>", readme)
         self.assertNotIn("-timeout", readme)
+
+
+def _closure():
+    if str(TOOL) not in sys.path:
+        sys.path.insert(0, str(TOOL))
+    import closure
+
+    return closure
+
+
+def _donor(root: Path, files: dict[str, str]) -> str:
+    """A committed synthetic donor with the package ``p``."""
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "go.mod").write_text("module example.test\n", encoding="utf-8")
+    for rel, text in files.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    git(root, "init", "-b", "main")
+    git(root, "add", "-A")
+    git(root, "commit", "-m", "fixture")
+    return git_out(root, "rev-parse", "HEAD")
+
+
+def _whole_file(root: Path, files: dict[str, str], moved=("p/moved.go",)):
+    revision = _donor(root, files)
+    with patch.dict(os.environ, tool_env()):
+        return _closure().analyze(root, revision, list(moved))
+
+
+class TestMultiVariableDeclarations:
+    @pytest.mark.parametrize(("declaration", "name"), [
+        ("var a, b = 1, 2", "b"),
+        ("var a, b int", "b"),
+        ("const a, b = 1, 2", "b"),
+        ("var (\n\ta, b = 1, 2\n)", "b"),
+        ("var (\n\tfirst = \"x\"\n\ta, b = \"y\", `z`\n)", "b"),
+        ("var (\n\tfirst = 1.\n\ta, b = 'y', 2\n)", "b"),
+        ("const (\n\tfirst, second = iota, iota\n\ta, b\n)", "b"),
+        ("var (first = 1; a, b = 2, 3)", "b"),
+        ("var a,\n\tb = 1, 2", "b"),
+        ("var (\n\ta,\n\tb = 1, 2\n)", "b"),
+    ])
+    def test_a_later_name_of_a_declaration_is_a_dependency(self, tmp_path, declaration, name):
+        facts = _whole_file(tmp_path / "donor", {
+            "p/stay.go": f"package p\n\n{declaration}\n",
+            "p/moved.go": f"package p\n\nfunc Read() any {{ return {name} }}\n",
+        })
+        assert facts.outside_uses == [name]
+
+    def test_names_that_are_not_declared_by_the_package_are_not_added(self):
+        closure = _closure()
+        local = "package p\n\nfunc f() {\n\tvar x, y int\n\t_, _ = x, y\n}\n"
+        assert "y" not in closure.declarations(local)
+        continued = (
+            "package p\n\nvar (\n\tlist = []int{\n\t\tone, two,\n\t}\n"
+            "\tsum = one +\n\t\tthree\n\ta, b, c = one,\n\t\tfour, five\n)\n"
+        )
+        names = closure.declarations(continued)
+        assert {"list", "sum", "a", "b", "c"} <= names
+        assert not {"two", "five"} & names
+        assert "_" not in closure.declarations("package p\n\nvar a, _ = 1, 2\n")
+
+
+INIT_MOVED = """package p
+
+type registry struct{ names []string }
+
+func (r *registry) Add(name string) { r.names = append(r.names, name) }
+
+var Value int
+var Table = map[string]int{}
+var Items []*int
+var Registry registry
+
+func Register(n int) { Value = n }
+
+func Read() int { return Value }
+
+func Set(target *int) { *target = 1 }
+"""
+
+
+class TestPackageInitialization:
+    @pytest.mark.parametrize(("body", "written"), [
+        ("func init() { Value = 42 }", "Value"),
+        ("func init() { Value += 1 }", "Value"),
+        ("func init() { Value++ }", "Value"),
+        ("func init() { Table[\"a\"] = 1 }", "Table"),
+        ("func init() { *Items[0] = 1 }", "Items"),
+        ("func init() { delete(Table, \"a\") }", "Table"),
+        ("func init() { Set(&Value) }", "Value"),
+        ("func init() { Registry.Add(\"a\") }", "Registry"),
+        ("func init() { for _, Value = range []int{1} {} }", "Value"),
+        ("func init() { func() { Value = 1 }() }", "Value"),
+        ("func init() { setup() }\nfunc setup() { deeper() }\nfunc deeper() { Value = 1 }", "Value"),
+        ("func init() { Register(3) }", "Value"),
+        ("var _ = func() int { Value = 42; return 0 }()", "Value"),
+        ("var _ = seed()\nfunc seed() int { Table[\"a\"] = 1; return 0 }", "Table"),
+    ])
+    def test_initialization_outside_the_move_that_writes_moved_state(self, tmp_path, body, written):
+        facts = _whole_file(tmp_path / "donor", {
+            "p/moved.go": INIT_MOVED,
+            "p/init.go": f"package p\n\n{body}\n",
+        })
+        assert facts.outside_inits == [f"outside-init: p/init.go {written}"]
+
+    @pytest.mark.parametrize("body", [
+        "var kept = map[string]func() int{}\nfunc init() { kept[\"x\"] = Read }",
+        "var copyOf int\nfunc init() { copyOf = Value }",
+        "var copyOf = Read()",
+        "func init() { Value := 1; Value = 2; _ = Value }",
+        "var alias = &Value",
+        "var kept []func()\nfunc init() { kept = append(kept, func() { Value = 1 }) }",
+        "func unused() { Value = 1 }",
+    ])
+    def test_initialization_that_leaves_moved_state_alone_is_accepted(self, tmp_path, body):
+        facts = _whole_file(tmp_path / "donor", {
+            "p/moved.go": INIT_MOVED,
+            "p/init.go": f"package p\n\n{body}\n",
+        })
+        assert facts.outside_inits == []
+
+    def test_initialization_in_a_test_or_a_moved_file_is_accepted(self, tmp_path):
+        facts = _whole_file(tmp_path / "donor", {
+            "p/moved.go": INIT_MOVED,
+            "p/init.go": "package p\n\nfunc init() { Value = 42 }\n",
+            "p/init_test.go": "package p\n\nfunc init() { Value = 7 }\n",
+        }, moved=("p/moved.go", "p/init.go"))
+        assert facts.outside_inits == []
+        assert facts.outside_uses == []
+
+    def test_generation_refuses_the_move_and_writes_nothing(self, tmp_path):
+        repo = Repo(tmp_path / "donor")
+        repo.build()
+        repo.write("closure/init/moved.go", "package sample\n\nvar Value int\n\nfunc Read() int { return Value }\n")
+        repo.write("closure/init/init.go", "package sample\n\nfunc init() { Value = 42 }\n")
+        git(repo.root, "add", "closure/init")
+        git(repo.root, "commit", "-m", "init donor")
+        repo.sha = git_out(repo.root, "rev-parse", "HEAD")
+        alone = repo.base("init-alone", moves=[repo.move("closure/init/moved.go", "engine/moved.go")])
+        refused = repo.generate(alone)
+        assert refused.returncode != 0, detail(refused)
+        assert refused.stdout == "outside-init: closure/init/init.go Value\n", detail(refused)
+        assert not repo.manifest_path("init-alone").exists()
+        both = repo.base("init-both", moves=[
+            repo.move("closure/init/moved.go", "engine/moved.go"),
+            repo.move("closure/init/init.go", "engine/split.go"),
+        ])
+        generated = repo.generate(both)
+        assert generated.returncode == 0, detail(generated)
+        checked = repo.check("init-both")
+        assert checked.returncode == 0, detail(checked)
+
+    def symbol_inits(self, root, files, symbols):
+        revision = _donor(root, files)
+        moves = [{"package": "p", "path": path, "symbol": name} for path, name in symbols]
+        with patch.dict(os.environ, tool_env()):
+            facts = _closure().analyze_symbols(root, revision, moves, [])
+        assert facts.errors == [] and facts.outside_uses == [], (facts.errors, facts.outside_uses)
+        return facts.outside_inits
+
+    @pytest.mark.parametrize("body", [
+        "func init() { Value = 42 }",
+        "var _ = seed()\nfunc seed() int { Value = 42; return 0 }",
+        "type setter struct{}\nfunc (setter) set() { Value = 42 }\nfunc init() { setter{}.set() }",
+        "//go:build windows\n\npackage p\n\nfunc init() { Value = 42 }",
+    ])
+    def test_a_symbol_move_refuses_initialization_that_stays(self, tmp_path, body):
+        source = body if "package p" in body else f"package p\n\n{body}"
+        found = self.symbol_inits(tmp_path / "donor", {
+            "p/moved.go": "package p\n\nvar Value int\n",
+            "p/init.go": source + "\n",
+        }, [("p/moved.go", "Value")])
+        assert found == ["outside-init: p/init.go Value"]
+
+    def test_a_symbol_move_takes_the_initialization_of_what_moves_whole(self, tmp_path):
+        whole = "package p\n\nvar Value int\n\nfunc init() { Value = 42 }\n"
+        assert self.symbol_inits(tmp_path / "whole", {"p/moved.go": whole}, [("p/moved.go", "Value")]) == []
+        partly = whole + "\nfunc Stays() {}\n"
+        assert self.symbol_inits(tmp_path / "partly", {"p/moved.go": partly}, [("p/moved.go", "Value")]) == [
+            "outside-init: p/moved.go Value",
+        ]
+        specification = "package p\n\nvar Value = func() int { return 1 }()\n\nfunc Stays() {}\n"
+        assert self.symbol_inits(
+            tmp_path / "specification", {"p/moved.go": specification}, [("p/moved.go", "Value")],
+        ) == []
+
+
+PLATFORM_INIT = "package p\n\nfunc init() { setup() }\n"
+PLATFORM_WRITES = "package p\n\nfunc setup() { Value = 42 }\n"
+PLATFORM_IDLE = "package p\n\nfunc setup() {}\n"
+
+
+class TestInitializationAcrossBuilds:
+    @pytest.mark.parametrize("files", [
+        {"p/init.go": PLATFORM_INIT, "p/s_linux.go": PLATFORM_WRITES, "p/s_windows.go": PLATFORM_IDLE},
+        {"p/init.go": PLATFORM_INIT, "p/s_linux.go": PLATFORM_IDLE, "p/s_windows.go": PLATFORM_WRITES},
+        {
+            "p/init.go": "//go:build windows || linux\n\n" + PLATFORM_INIT,
+            "p/idle.go": "//go:build linux\n\n" + PLATFORM_IDLE,
+            "p/writes.go": "//go:build !linux\n\n" + PLATFORM_WRITES,
+        },
+    ], ids=["linux-writes", "windows-writes", "not-the-first-build"])
+    def test_a_write_in_any_build_of_the_initialization_is_reported(self, tmp_path, files):
+        donor = {"p/moved.go": "package p\n\nvar Value int\n", **files}
+        written = ["outside-init: p/init.go Value"]
+        assert _whole_file(tmp_path / "whole", donor).outside_inits == written
+        symbol = TestPackageInitialization().symbol_inits(
+            tmp_path / "symbol", donor, [("p/moved.go", "Value")],
+        )
+        assert symbol == written
+
+    def test_a_write_in_a_build_without_the_initialization_is_accepted(self, tmp_path):
+        donor = {
+            "p/moved.go": "package p\n\nvar Value int\n",
+            "p/init_linux.go": PLATFORM_INIT,
+            "p/s_linux.go": PLATFORM_IDLE,
+            "p/s_windows.go": PLATFORM_WRITES,
+        }
+        assert _whole_file(tmp_path / "whole", donor).outside_inits == []
+        assert TestPackageInitialization().symbol_inits(
+            tmp_path / "symbol", donor, [("p/moved.go", "Value")],
+        ) == []
+
+    def test_a_symbol_move_follows_a_method_of_another_build(self, tmp_path):
+        assert TestPackageInitialization().symbol_inits(tmp_path / "donor", {
+            "p/moved.go": "package p\n\nvar Value int\n",
+            "p/init.go": "package p\n\ntype setter struct{}\n\nfunc init() { setter{}.set() }\n",
+            "p/s_linux.go": "package p\n\nfunc (setter) set() {}\n",
+            "p/s_windows.go": "package p\n\nfunc (setter) set() { Value = 42 }\n",
+        }, [("p/moved.go", "Value")]) == ["outside-init: p/init.go Value"]
+
+    def test_a_line_directive_does_not_rename_a_moved_file(self, tmp_path):
+        donor = {
+            "p/moved.go": "//line gram.y:2\npackage p\n\nvar Value int\n\nfunc init() { Value = 1 }\n",
+        }
+        assert _whole_file(tmp_path / "whole", donor).outside_inits == []
+
+
+class TestLocalBindings:
+    @pytest.mark.parametrize("moved", [
+        "func Read() int { Default := 2; return Default }",
+        "func Read() int { var Default = 2; return Default }",
+        "func Read() int { const Default = 2; return Default }",
+        "func Read() int { type Default int; return int(Default(2)) }",
+        "func Read(Default int) int { return Default }",
+        "func Read() (Default int) { Default = 2; return }",
+        "type box struct{}\nfunc (Default box) Read() box { return Default }",
+        "func Read() (n int) { for _, Default := range []int{1} { n += Default }; return }",
+        "func Read() int { return func(Default int) int { return Default }(1) }",
+        "func Read(v any) any { switch Default := v.(type) { case int: return Default }; return nil }",
+        "func Read[Default any](v Default) Default { return v }",
+        "func Read() { Default: for { break Default } }",
+        "var Read = func(Default int) int { return Default }",
+        "func Read() int {\n\ttext := \"é✓\"\n\tDefault := len(text)\n\treturn Default\n}",
+    ])
+    def test_a_local_binding_is_not_a_package_dependency(self, tmp_path, moved):
+        facts = _whole_file(tmp_path / "donor", {
+            "p/stay.go": "package p\n\nconst Default = 1\n",
+            "p/moved.go": f"package p\n\n{moved}\n",
+        })
+        assert facts.outside_uses == []
+
+    @pytest.mark.parametrize("moved", [
+        "func Read() int { n := Default; Default := 2; return n + Default }",
+        "func Read() int { Default := Default + 1; return Default }",
+        "func Read() int { { Default := 2; _ = Default }; return Default }",
+        "func Read(Default int) int { return Default }\nfunc Other() int { return Default }",
+    ])
+    def test_a_use_outside_the_scope_of_the_binding_stays_a_dependency(self, tmp_path, moved):
+        facts = _whole_file(tmp_path / "donor", {
+            "p/stay.go": "package p\n\nconst Default = 1\n",
+            "p/moved.go": f"package p\n\n{moved}\n",
+        })
+        assert facts.outside_uses == ["Default"]
+
+    def test_without_go_a_package_with_other_declarations_is_not_judged(self, tmp_path):
+        closure = _closure()
+        moved = "package p\n\nfunc Read() int { return 1 }\n"
+        for name, files in (
+            ("alone", {"p/moved.go": moved}),
+            ("beside", {"p/moved.go": moved, "p/init.go": "package p\n\nfunc init() {}\n"}),
+        ):
+            revision = _donor(tmp_path / name, files)
+            with patch.object(closure.shutil, "which", return_value=None):
+                if name == "alone":
+                    assert closure.analyze(tmp_path / name, revision, ["p/moved.go"]).outside_uses == []
+                else:
+                    with pytest.raises(ValueError, match="^go-resolver: "):
+                        closure.analyze(tmp_path / name, revision, ["p/moved.go"])
+
+    def test_symbol_uses_and_donor_tests_read_the_same_bindings(self, tmp_path):
+        facts = _whole_file(tmp_path / "donor", {
+            "p/stay.go": "package p\n\nfunc Stay() int { return 1 }\n",
+            "p/moved.go": (
+                "package p\n\nfunc Helper() int { return 1 }\n\n"
+                "func Read() int { Helper := 2; return Helper }\n"
+            ),
+            "p/host_test.go": (
+                "package p\n\nimport \"testing\"\n\n"
+                "func TestHost(t *testing.T) {\n"
+                "\tif Stay() != 1 {\n\t\tt.Fatal(\"assertion=stay\")\n\t}\n"
+                "\tStay := func() int { return 1 }\n"
+                "\tif Stay()+Read() != 2 {\n\t\tt.Fatal(\"assertion=moved\")\n\t}\n"
+                "}\n"
+            ),
+        })
+        assert facts.symbol_uses["Read"] == []
+        checks = {item.name: item for item in facts.tests[0].assertions}
+        assert checks["moved"].uses == {"Read"}
+        assert checks["stay"].uses == {"Stay"}
+
+
+class TestOutputStructure:
+    OLD = "reading=230\nexecution_status=0\n"
+
+    def residual(self, old, new):
+        if str(TOOL) not in sys.path:
+            sys.path.insert(0, str(TOOL))
+        import manifestlib
+
+        return manifestlib._output_delta(old, new)[1]
+
+    @pytest.mark.parametrize(("old", "new"), [
+        (OLD, "execution_status=1\nreading=230"),
+        (OLD, "execution_status=1\nreading=230\n"),
+        (OLD, "reading=230\nexecution_status=1"),
+        ("reading=230\nexecution_status=0", "reading=230\nexecution_status=1\n"),
+        (OLD, "reading=230\r\nexecution_status=1\n"),
+        (OLD, "reading=230\nexecution_status=1\r\n"),
+        (OLD, "reading=230\r\nexecution_status=1\r\n"),
+        (OLD, "reading=230\nadded=1\r\nexecution_status=1\n"),
+        ("note\nreading=1\n", "reading=2\nnote\n"),
+        ("a=1\nb=1\nc=1\n", "b=1\na=2\nc=1\n"),
+        ("a=1\r\nb=1\n", "a=2\nb=1\n"),
+    ])
+    def test_order_and_line_endings_are_not_part_of_an_approved_change(self, old, new):
+        assert self.residual(old, new)
+
+    @pytest.mark.parametrize(("old", "new"), [
+        (OLD, "reading=230\nexecution_status=1\n"),
+        (OLD, "added=1\nreading=230\nexecution_status=1\n"),
+        (OLD, "reading=230\nadded=1\nexecution_status=1\n"),
+        (OLD, "reading=230\nexecution_status=1\nadded=1\n"),
+        (OLD, "execution_status=1\n"),
+        ("kept=1", "kept=1\nadded=1"),
+        ("kept=1", "added=1\nkept=1"),
+        ("kept=1\ngone=1", "kept=1"),
+        ("gone=1\nkept=1", "kept=1"),
+        ("", "added=1\n"),
+        ("gone=1\n", ""),
+        ("a=1\r\nb=1\r\n", "a=2\r\nadded=1\r\nb=1\r\n"),
+    ])
+    def test_field_substitutions_additions_and_removals_keep_the_structure(self, old, new):
+        assert not self.residual(old, new)
+
+
+class TestReceiptStatusAndOutput:
+    def published(self, tmp_path, vector):
+        repo = Repo(tmp_path / "donor")
+        repo.build()
+        spec = repo.base(
+            "status-receipt",
+            moves=[repo.move("closure/closed/moved.go", "engine/moved.go")],
+            expected_differences=[repo.difference(vector)],
+        )
+        generated = repo.generate(spec)
+        assert generated.returncode == 0, detail(generated)
+        return repo
+
+    def delete(self, repo, manifest):
+        return repo.deletion({
+            "row": "GG13", "donor_sha": repo.sha, "ledger_commit": repo.sha,
+            "manifests": [str(manifest)], "grants": [], "reserves": [], "live_inputs": [],
+        })
+
+    def test_an_accepted_status_transition_is_accepted_when_consumed(self, tmp_path):
+        repo = self.published(tmp_path, "vec/diff-status.json")
+        for kind, commit in (("row", repo.merged), ("whole-session", repo.integrated)):
+            body = repo.result("ebusgo", kind, commit, old_status=0, new_status=1)
+            published = repo.receipt("status-receipt", body, repo.dest, "ebusgo")
+            assert published.returncode == 0, detail(published)
+        deleted = self.delete(repo, repo.manifest_path("status-receipt"))
+        assert deleted.returncode == 0, detail(deleted)
+
+    @pytest.mark.parametrize(("case", "old", "new"), [
+        ("case-B", 0, 1),
+        ("case-A", 2, 1),
+        ("case-A", 0, 2),
+    ])
+    def test_an_unapproved_status_is_refused_at_both_ends(self, tmp_path, case, old, new):
+        repo = self.published(tmp_path, "vec/diff-status-case-a.json")
+        body = repo.result("ebusgo", "row", repo.merged, old_status=old, new_status=new)
+        body["case"] = case
+        refused = repo.receipt("status-receipt", body, repo.dest, "ebusgo")
+        assert refused.returncode != 0, detail(refused)
+        assert "unapproved-difference: execution_status" in refused.stdout
+        planted = repo.manifest("status-receipt")
+        planted["receipts"] = [{
+            "repository": "ebusgo", "kind": kind, "case": case, "donor_sha": repo.sha,
+            "destination_commit": commit, "old_status": old, "new_status": new,
+            "old_output": "same", "new_output": "same", "differences": [], "compared": [],
+            "outcome": "approved-difference",
+        } for kind, commit in (("row", repo.merged), ("whole-session", repo.integrated))]
+        path = repo.manifest_path("status-planted")
+        path.write_text(json.dumps(planted), encoding="utf-8")
+        deleted = self.delete(repo, path)
+        assert "missing-receipt: closure/closed/moved.go" in deleted.stdout, detail(deleted)
+
+    def test_a_reordered_output_is_not_published_under_a_status_approval(self, tmp_path):
+        repo = self.published(tmp_path, "vec/diff-status.json")
+        status = {"case": "*", "field": "execution_status", "old_present": True, "old": "0", "new": "1"}
+        body = repo.result("ebusgo", "row", repo.merged, old_status=0, new_status=1, differences=[status])
+        body["old_output"] = "reading=230\nexecution_status=0\n"
+        body["new_output"] = "execution_status=1\nreading=230"
+        before = repo.manifest_path("status-receipt").read_bytes()
+        refused = repo.receipt("status-receipt", body, repo.dest, "ebusgo")
+        assert refused.returncode != 0, detail(refused)
+        assert refused.stdout == "unapproved-difference: output\n", detail(refused)
+        assert repo.manifest_path("status-receipt").read_bytes() == before
+
+
+class TestEveryOccurrence:
+    run_case = TestManifestCaseOutput.run_case
+    EXPECTATION = {
+        "case": "sample", "kind": "specification", "inputs": {"raw": "aa"},
+        "references": [{"role": "specification", "projection": {"fields": {"reading": 230}}}],
+    }
+    GOOD = "MANIFEST_FIELD field=reading expected=230 observed=230"
+
+    def records(self, tmp_path, monkeypatch, *records, expectation=None, difference=None):
+        return self.run_case(
+            tmp_path, monkeypatch, expectation or self.EXPECTATION,
+            "\n".join(["MANIFEST_INPUT raw=aa", *records]), difference=difference,
+        )
+
+    @pytest.mark.parametrize(("record", "line"), [
+        (
+            "MANIFEST_FIELD field=reading expected=230 observed=999",
+            "field assertion=assert-a field=reading expected=230 observed=999",
+        ),
+        (
+            "MANIFEST_FIELD field=reading expected=999 observed=230",
+            "field assertion=assert-a field=reading expected=999 observed=230",
+        ),
+        ("MANIFEST_FIELD field=reading expected=230", "missing-field assertion=assert-a field=reading"),
+    ])
+    @pytest.mark.parametrize("first", [True, False])
+    def test_no_record_of_a_pinned_field_hides_another(self, tmp_path, monkeypatch, record, line, first):
+        records = [record, self.GOOD] if first else [self.GOOD, record]
+        messages = self.records(tmp_path, monkeypatch, *records)
+        assert messages[0].endswith("result=fail"), messages
+        assert line in messages
+
+    def test_an_earlier_record_of_an_unpinned_field_is_validated(self, tmp_path, monkeypatch):
+        messages = self.records(
+            tmp_path, monkeypatch, self.GOOD,
+            "MANIFEST_FIELD field=extra expected=1 observed=2",
+            "MANIFEST_FIELD field=extra expected=2 observed=2",
+        )
+        assert messages[0].endswith("result=fail"), messages
+        assert "unapproved-difference: extra assertion=assert-a expected=1 observed=2" in messages
+
+    def test_repeated_equal_records_pass_and_are_listed_once(self, tmp_path, monkeypatch):
+        messages = self.records(tmp_path, monkeypatch, self.GOOD, self.GOOD)
+        assert messages[0].endswith("result=pass"), messages
+        assert messages[1:] == ["field assertion=assert-a field=reading expected=230 observed=230"]
+
+    @pytest.mark.parametrize("key", ["origin", "quality", "source", "timing", "provenance"])
+    def test_an_earlier_template_record_is_validated(self, tmp_path, monkeypatch, key):
+        template = {name: f"t-{name}" for name in ("origin", "quality", "source", "timing", "provenance")}
+        expectation = {
+            "case": "sample", "kind": "specification", "inputs": {"raw": "aa"},
+            "references": [
+                *self.EXPECTATION["references"],
+                {"role": "caller-template", "projection": template},
+            ],
+        }
+        meta = lambda values: "MANIFEST_META " + " ".join(f"{name}={value}" for name, value in values.items())
+        good = self.records(tmp_path, monkeypatch, self.GOOD, meta(template), expectation=expectation)
+        assert good[0].endswith("result=pass"), good
+        messages = self.records(
+            tmp_path, monkeypatch, self.GOOD, meta({**template, key: "other"}), meta(template),
+            expectation=expectation,
+        )
+        assert messages[0].endswith("result=fail"), messages
+        assert f"field assertion=assert-a field=template.{key} expected=t-{key} observed=other" in messages
 
 
 if __name__ == "__main__":

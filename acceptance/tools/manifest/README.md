@@ -113,7 +113,17 @@ A constant specification written without a type and an initializer repeats the p
 The resolver type-checks the Linux/amd64 build without cgo. A Go file that build excludes in a donor directory the move names, or in a directory with tests that reach the move, is accounted for in the first other build that includes it: the fewest custom tags its constraint names first, and for each choice of tags the Linux platform on other architectures, then other operating systems (`ignore` is never a tag that is set). It is type-checked there with its package, and its declarations and tests are classified as those of the Linux build are. A file that no build includes, that imports `C`, whose package clause differs from the package it belongs to, or whose package does not type-check in its build is reported as `unsupported-build-file` and fails the move.
 An external test package is checked against the package under test with its internal test files, and a donor package that imports the package under test is checked against that same variant, as the toolchain builds a test binary.
 The standard library is read from the toolchain's source, for the platform of the build being checked. The packages of the donor's pinned dependencies are type-checked from the module versions the donor's `go.mod` requires (after its `replace` directives), read from the Go module cache (`GOMODCACHE`, else `go env GOMODCACHE`), without their test files and function bodies. A dependency whose module directory is not in the cache is represented by an empty package, and a selector in a moved declaration whose receiver cannot be resolved because of it is reported as `unresolved-selector`, not as an `outside-set` use of a same-named donor method. Declaring such a method as staying does not resolve the receiver. A checked package whose imports all resolve and that still does not type-check fails with a `type-error: <directory>: <message>` line. A checked Go file that does not parse fails with a `parse-error:` line.
-The Go toolchain is required for a symbol-level `generate` and `check`. When `go` is not found or the helper fails, the tool fails with a `go-resolver:` line and writes nothing; it does not read the Go source in another way. The whole-file input does not use the helper and its closure is unchanged.
+The Go toolchain is required for a symbol-level `generate` and `check`. When `go` is not found or the helper fails, the tool fails with a `go-resolver:` line and writes nothing; it does not read the Go source in another way.
+
+## Whole-file closure
+
+A whole-file move takes the files it names. Its declarations are the top-level names of the package files, every name of a `var` or `const` declaration included (`var a, b = 1, 2` declares both, alone or in a group). A name used in a moved file or a donor test is a dependency on the package declaration only where it is not bound inside a function: a parameter, receiver, result, type parameter, label or local declaration of the same name shadows it for its own scope. The helper reads these bindings, and what package initialization writes, from the syntax of the package files; it does not type-check them. The Go toolchain is therefore required when the package declares anything outside the moved files (`go-resolver:` otherwise).
+
+## Package initialization
+
+An `init` function or a package variable initializer that stays in the donor must not write a variable that moves; `generate` and `check` report it as `outside-init: <file> <name>`. A write is an assignment, increment, send or range assignment to the variable, to an element or field of it or through it; its address given to a call; `delete`, `clear`, `copy` or `close` on it; and a method called on it as a statement. Calls of functions of the package are followed, in every build that includes the initialization: a function declared once per platform counts with each of its declarations that such a build holds. A function literal is read where it is called in place. A call through a function value or an interface, a write through a local alias and, in a whole-file move, a call of a method are not followed. Test files are not read.
+
+In a whole-file move an initialization moves with its file. In a symbol-level move it moves when every variable its specification declares moves, or when its file has package-level declarations and all of them move.
 
 A moved symbol may use a moved symbol, or a symbol that `stay_symbols` declares.
 Any other declared symbol it uses fails the move as one `outside-set: <name>` line, sorted and unique across the whole input. A symbol of the package is written `<name>` or `<Type>.<Method>`, a symbol of another donor directory is written `<directory>.<name>` (the module root is `.`), whether or not any entry of the input names that directory. A moved symbol of another directory is recorded in `uses` as `<directory>.<name>`.
@@ -130,6 +140,7 @@ The methods of a moved type are its siblings: each one is moved or declared stay
 | `moved-and-stays: <path> <symbol>` | The same symbol is both moved and staying |
 | `ambiguous-assertion function=<f> assertion=<a> package=<p>` | Two donor packages hold a moved-only assertion of that function and name and the input names it without `package`, or one donor directory holds two, even if both checks are in the same function and file |
 | `unsupported-build-file: <path>` | A relevant Go file is excluded from the resolver's build and from every other build it tries, or its package does not check in that build |
+| `outside-init: <file> <name>` | Initialization that stays in the donor writes the moved variable `<name>` (see [package initialization](#package-initialization)) |
 | `unresolved-selector: <path> <symbol>.<selector>` | A moved declaration uses a selector that cannot be resolved to a receiver member |
 | `conflicting-assertion function=<f> assertion=<a>` | The input gives one donor assertion (function, name and package) two entries with different destinations; no entry order is right, so nothing is written |
 | `invalid-destination-symbol symbol=<package>:<symbol>` | A `destination_symbol` that is only white space |
@@ -344,6 +355,7 @@ A native field is the pinned donor value against the observed value.
 `template.origin`, `template.quality`, `template.source`, `template.timing` and `template.provenance` are the caller template supplied to that invocation.
 Native equality does not pass a binding case whose binding operand was not executed.
 A wrong input fails even when the output field still matches.
+Every `MANIFEST_FIELD` record of a field is compared, and every `MANIFEST_META` record against the caller template; a later record never replaces an earlier one.
 A missing field line, a missing test, or an observed value that is not the pin and not the approved new value fails and names the case, the assertion and the field.
 
 ## Pattern signature
@@ -396,6 +408,7 @@ Only an exact approved vector is accepted.
 `check`, `compare`, `receipt` and `deletion` read each approved vector from its pinned reference.
 A top-level case, field, presence, old value, new value, source or approval that differs from that reference is rejected.
 A status change with equal output bytes is an unapproved difference unless an approved `execution_status` vector names it.
+`receipt` and `deletion` judge a status change by the same rule, so a published receipt is not refused later for its status; the result need not repeat the vector in `differences`.
 That vector covers only its own case.
 The case `*` covers every case.
 A vector for one case does not cover another.
@@ -413,6 +426,7 @@ A receipt does not read an added output line as JSON for a string approval. It c
 When a receipt removes a string field with `new: null`, the old line uses the original string and the new output omits that field occurrence.
 Each occurrence of a repeated field is compared on its own, so a later copy does not replace an earlier one.
 Every added, removed or changed field must be named by an approved vector that covers the result case, with that field's old presence, old value and new value, and every other output line must be identical.
+The lines both outputs hold keep their order and their line endings, the output ends as it did (with or without a final newline), and an added line brings no other kind of line ending.
 An approved `execution_status` vector does not account for any other output change.
 An extra field is an unapproved difference.
 The stored receipt keeps `case`, `old_status`, `new_status`, both outputs, the differences, `donor_sha`, `destination_commit` and `outcome` (`equal` or `approved-difference`).
