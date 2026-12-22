@@ -78,6 +78,7 @@ QUANTITIES = {
     'thermal.limit.maximum_heating_setpoint': (0x0301, 0x0201, 0x0016, ZONE) + CENTI_CELSIUS,
     'thermal.limit.minimum_cooling_setpoint': (0x0301, 0x0201, 0x0017, ZONE) + CENTI_CELSIUS,
     'thermal.limit.maximum_cooling_setpoint': (0x0301, 0x0201, 0x0018, ZONE) + CENTI_CELSIUS,
+    'thermal.limit.minimum_setpoint_deadband': (0x0301, 0x0201, 0x0019, ZONE, 10, 1, 0, 0, 127),
     'thermal.measurement.dhw_temperature': (0x050F, 0x0201, 0x0000, DHW) + CENTI_CELSIUS,
     'thermal.setpoint.dhw_temperature_setpoint': (0x050F, 0x0201, 0x0012, DHW) + CENTI_CELSIUS,
     'thermal.dhw.setpoint_temperature_minimum': (0x050F, 0x0201, 0x0003, DHW) + CENTI_CELSIUS,
@@ -127,6 +128,8 @@ DHW_MODES = {'off': 0, 'auto': 1, 'eco': 2, 'manual': 3, 'on': 3, 'timed': 5, 'v
 CODES = {
     'thermal.mode.zone': (0x0301, 0x0201, 0x001C, ZONE,
                           {'off': 0, 'auto': 4, 'comfort': 4, 'eco': 4, 'on': 4}),
+    'thermal.mode.zone_cooling': (0x0301, 0x0201, 0x001C, ZONE,
+                                  {'off': 0, 'auto': 3, 'eco': 3, 'on': 3}),
     'thermal.mode.dhw': (0x050F, 0x009E, 0x0001, DHW, DHW_MODES),
     'thermal.mode.dhw_supported': (0x050F, 0x009E, 0x0000, DHW, DHW_MODES),
     'thermal.dhw.heater_types': (0x050F, 0x0094, 0x0000, DHW, HEAT_SOURCES),
@@ -168,6 +171,8 @@ OPERATIONS = {
     'thermal.operation.set_maximum_cooling_setpoint': (
         0x0301, 0x0201, 0x0018, 'thermal.limit.maximum_cooling_setpoint', []),
     'thermal.operation.set_zone_mode': (0x0301, 0x0201, 0x001C, 'thermal.mode.zone', []),
+    'thermal.operation.set_zone_cooling_mode': (
+        0x0301, 0x0201, 0x001C, 'thermal.mode.zone_cooling', []),
     'thermal.operation.set_dhw_temperature': (
         0x050F, 0x0201, 0x0012, 'thermal.setpoint.dhw_temperature_setpoint', ['SetpointRaiseLower']),
     'thermal.operation.set_dhw_mode': (0x050F, 0x009E, 0x0001, 'thermal.mode.dhw', ['ChangeToMode']),
@@ -193,32 +198,41 @@ REFUSALS = {
 COMMAND_ONLY = {'thermal.operation.set_dhw_boost', 'thermal.operation.set_pump_running',
                 'energy.operation.adjust_power'}
 OTHER_WRITE = {'thermal.operation.set_dhw_mode': (0x0201, 0x001C)}
+# Features each SystemMode value of a zone needs.
+ZONE_CODE_FEATURES = {'0': [], '1': ['Heating', 'Cooling'], '3': ['Cooling'], '4': ['Heating']}
 # Symbols a write of a Thermostat enumeration requests, and the feature each code needs.
 ENUM_WRITES = {
     'thermal.operation.set_zone_mode': (
-        {'0': 'off', '4': 'auto'}, {'0': 'Heating', '4': 'Heating'}),
+        {'0': 'off', '1': 'auto', '3': 'off', '4': 'auto'}, ZONE_CODE_FEATURES),
+    'thermal.operation.set_zone_cooling_mode': (
+        {'0': 'off', '1': 'auto', '3': 'auto', '4': 'off'}, ZONE_CODE_FEATURES),
     'thermal.operation.set_pump_operation_mode': (
         {'0': 'normal', '1': 'minimum', '2': 'maximum', '3': 'local'},
         {'1': 'SPD', '2': 'SPD', '3': 'LOCAL'}),
 }
-COOLING_FACTS = {'thermal.setpoint.occupied_cooling',
-                 'thermal.limit.absolute_minimum_cooling_setpoint',
-                 'thermal.limit.absolute_maximum_cooling_setpoint',
-                 'thermal.limit.minimum_cooling_setpoint', 'thermal.limit.maximum_cooling_setpoint'}
+COOLING_LIMITS = {'thermal.limit.absolute_minimum_cooling_setpoint',
+                  'thermal.limit.absolute_maximum_cooling_setpoint',
+                  'thermal.limit.minimum_cooling_setpoint', 'thermal.limit.maximum_cooling_setpoint'}
+COOLING_FACTS = COOLING_LIMITS | {'thermal.setpoint.occupied_cooling', 'thermal.mode.zone_cooling'}
+DEAD_BAND = 'thermal.limit.minimum_setpoint_deadband'
 # Facts carried only with the feature the conformance of their attribute or code names.
 FEATURE_GATES = dict.fromkeys(COOLING_FACTS, 'Cooling') | dict.fromkeys([
     'thermal.limit.absolute_minimum_heating_setpoint',
     'thermal.limit.absolute_maximum_heating_setpoint',
     'thermal.limit.minimum_heating_setpoint', 'thermal.limit.maximum_heating_setpoint',
-    'thermal.mode.zone'], 'Heating')
-# Limits that a declared value replaces when nothing is published, and every limit that
-# counts as not published when it would exclude the setpoint of its endpoint.
-ABSOLUTE_LIMITS = {
+    'thermal.setpoint.occupied_heating', 'thermal.setpoint.temperature_setpoint',
+    'thermal.mode.zone'], 'Heating') | {DEAD_BAND: 'AutoMode'}
+# Values that a declared value replaces when nothing is published.
+DECLARED_FALLBACKS = {
     (0x0301, 0x0201, 0x0003): 'thermal.limit.absolute_minimum_heating_setpoint',
     (0x0301, 0x0201, 0x0004): 'thermal.limit.absolute_maximum_heating_setpoint',
+    (0x0301, 0x0201, 0x0005): 'thermal.limit.absolute_minimum_cooling_setpoint',
+    (0x0301, 0x0201, 0x0006): 'thermal.limit.absolute_maximum_cooling_setpoint',
+    (0x0301, 0x0201, 0x0019): DEAD_BAND,
     (0x050F, 0x0201, 0x0003): 'thermal.dhw.setpoint_temperature_minimum',
     (0x050F, 0x0201, 0x0004): 'thermal.dhw.setpoint_temperature_maximum'}
-HEATING_LIMITS = set(ABSOLUTE_LIMITS.values()) | {
+# Every limit that counts as not published when it would exclude the setpoint of its side.
+HEATING_LIMITS = (set(DECLARED_FALLBACKS.values()) - COOLING_LIMITS - {DEAD_BAND}) | {
     'thermal.limit.minimum_heating_setpoint', 'thermal.limit.maximum_heating_setpoint'}
 # The hot water limits are those of the record that holds the published setpoint.
 DHW_RECORD = {'qualifier': 'thermal.dimension.dhw_setpoint',
@@ -395,6 +409,8 @@ FIELDS.update((ident, 'CumulativeEnergy%s.Energy' % ('Imported' if spec[1] == 1 
               for ident, spec in ENERGY_QUANTITIES.items() if spec[0] == EEM)
 FIELDS.update((ident, spec[0]) for ident, spec in ACCURACY.items())
 CITED_REASON = 'matter.cited_conversion.v1'
+SYSTEM_MODE_SOURCE = ['Matter 1.6.1, Application Cluster Specification, 4.3.11.22 SystemMode Attribute',
+                      'Matter 1.6.1, Application Cluster Specification, 4.3.10.20 SystemModeEnum Type']
 
 # Mandatory attributes of the four device types, literal from the conformance of
 # the device types and of the features this target sets. Each entry is the
@@ -404,7 +420,7 @@ GLOBALS = [0xFFFC, 0xFFFD]
 MANDATORY = {
     'Thermostat': (0x0301, 7, [(0x0301, c, a) for c, a in IDENTIFY + [
         (0x0004, a) for a in [0x0000] + GLOBALS] + [
-        (0x0201, a) for a in [0x0000, 0x0011, 0x0012, 0x001B, 0x001C] + GLOBALS]]),
+        (0x0201, a) for a in [0x0000, 0x0011, 0x0012, 0x0019, 0x001B, 0x001C] + GLOBALS]]),
     'Water Heater': (0x050F, 1, [(0x050F, c, a) for c, a in [
         (0x0201, a) for a in [0x0000, 0x0012, 0x001B, 0x001C] + GLOBALS] + [
         (0x0094, a) for a in [0x0000, 0x0001, 0x0005] + GLOBALS] + [
@@ -605,7 +621,7 @@ ATTRIBUTE_CLAUSES = {
                         6: '8 AbsMaxCoolSetpointLimit', 17: '11 OccupiedCoolingSetpoint',
                         18: '12 OccupiedHeatingSetpoint', 21: '15 MinHeatSetpointLimit',
                         22: '16 MaxHeatSetpointLimit', 23: '17 MinCoolSetpointLimit',
-                        24: '18 MaxCoolSetpointLimit', 27: '21 ControlSequenceOfOperation',
+                        24: '18 MaxCoolSetpointLimit', 25: '19 MinSetpointDeadBand', 27: '21 ControlSequenceOfOperation',
                         28: '22 SystemMode'}),
 }
 ATTRIBUTE_TITLES = {
@@ -710,7 +726,6 @@ OPTIONAL_UNMAPPED = {
     'LocalTemperatureCalibration': 'thermal.calibration.temperature_offset',
     'UnoccupiedCoolingSetpoint': 'thermal.setpoint.unoccupied_cooling',
     'UnoccupiedHeatingSetpoint': 'thermal.setpoint.unoccupied_heating',
-    'MinSetpointDeadBand': 'thermal.limit.minimum_setpoint_deadband',
     'RemoteSensing': 'thermal.configuration.remote_sensing',
     'ThermostatRunningMode': 'thermal.action.zone_state',
     'TemperatureSetpointHold': 'thermal.hold.state',
@@ -1046,11 +1061,15 @@ def check_transformed_facts(d):
                 'a value is carried only with the feature it needs')
         require(emission.get('only_with_any_feature') == PUMP_GATES.get(ident),
                 'a limit of one control mode needs its feature or AUTO')
-        require((emission['absent'] == 'declared_value') is (ident in ABSOLUTE_LIMITS.values()),
-                'a declared value stands in for an absolute heating limit')
+        require((emission['absent'] == 'declared_value') is (ident in DECLARED_FALLBACKS.values()),
+                'a declared value stands in for an absolute limit and the dead band')
         require(emission.get('must_admit') == (
-            'OccupiedHeatingSetpoint' if ident in HEATING_LIMITS else None),
+            'OccupiedHeatingSetpoint' if ident in HEATING_LIMITS else
+            'OccupiedCoolingSetpoint' if ident in COOLING_LIMITS else None),
                 'a limit that would exclude the setpoint is not reported')
+        require(emission.get('must_be_kept_by') == (
+            ['OccupiedHeatingSetpoint', 'OccupiedCoolingSetpoint'] if ident == DEAD_BAND else None),
+                'a dead band that the setpoints do not keep is not reported')
         require(emission.get('selected_by_qualifier') == (
             DHW_RECORD if ident.startswith('thermal.dhw.setpoint_temperature_') else None),
                 'hot water limits of the record of the setpoint')
@@ -1106,9 +1125,9 @@ def check_transformed_operations(d):
         require(value['conversion']['direction'] == 'target_to_source', 'operation direction')
         require([r['command'] for r in value['routes'] if r['kind'] == 'command'] == commands,
                 'operation commands')
-        gate = 'Cooling' if argument in COOLING_FACTS else None
+        gate = (('Cooling' if argument in COOLING_FACTS else 'Heating') if device == 0x0301 else None)
         require(all(r.get('only_with_feature') == gate for r in value['routes']),
-                'each cooling route needs the Cooling feature')
+                'each route of a side needs the feature of that side')
         writes = [(r.get('cluster_id', cluster), r.get('attribute_id', attribute))
                   for r in value['routes'] if r['kind'] == 'attribute_write']
         require(writes == ([] if ident in COMMAND_ONLY else
@@ -1179,6 +1198,80 @@ def check_power_adjustment(d):
     require(cancel['argument_value'] == 'the observed argument value' and
             [(p['item']['id'], p['value']) for p in cancel['fixed_parameters']] ==
             [('energy.esa.requested_duration', 0)], 'a cancel ends the adjustment')
+
+
+def check_zone_modes(d):
+    # SystemMode is derived from both modes and written through the side that changes.
+    rows = rows_by_id(d)
+    combined = [rows[i]['target']['value']['emission'].get('combined_mode')
+                for i in ('thermal.mode.zone', 'thermal.mode.zone_cooling')]
+    require(combined[0] == combined[1] and combined[0] is not None, 'one derivation for both sides')
+    require(set(combined[0]) == {'basis', 'declared', 'cases', 'source'} and
+            combined[0]['basis'] == 'design' and combined[0]['declared'].endswith('.') and
+            combined[0]['source'] == SYSTEM_MODE_SOURCE, 'a design sentence with its clauses')
+    require([(c['heating'], c['cooling'], c['value']) for c in combined[0]['cases']] == [
+        ('off', 'off', 0), ('not_off', 'off', 4), ('off', 'not_off', 3),
+        ('not_off', 'not_off', 1)], 'SystemMode of the two modes')
+    for ident in ('thermal.operation.set_zone_mode', 'thermal.operation.set_zone_cooling_mode'):
+        routes = rows[ident]['target']['value']['routes']
+        require(len(routes) == 1, 'one write of SystemMode')
+        write = routes[0].get('combined_write', {})
+        require(set(write) == {'basis', 'declared', 'refused_request_status', 'source'} and
+                write['basis'] == 'design' and write['declared'].endswith('.') and
+                write['source'] == SYSTEM_MODE_SOURCE, 'a design sentence with its clauses')
+        require(write['refused_request_status'] == 'FAILURE', 'a refused request fails the write')
+
+
+def check_dead_band(d):
+    # The two setpoints of an AutoMode zone, through every route that requests one.
+    rows = rows_by_id(d)
+    heating = ['thermal.operation.set_occupied_heating', 'thermal.operation.set_temperature']
+    cooling = ['thermal.operation.set_occupied_cooling']
+    for operations, attribute, others, sign, stop in [
+            (heating, 'OccupiedCoolingSetpoint', cooling, 1,
+             ['MaxCoolSetpointLimit', 'AbsMaxCoolSetpointLimit']),
+            (cooling, 'OccupiedHeatingSetpoint', heating, -1,
+             ['MinHeatSetpointLimit', 'AbsMinHeatSetpointLimit'])]:
+        for ident in operations:
+            for route in rows[ident]['target']['value']['routes']:
+                member = dict(route.get('dead_band', {}))
+                declared = member.pop('declared', '')
+                command = route['kind'] == 'command'
+                require(member == {
+                    'only_with_feature': 'AutoMode', 'other_attribute': attribute,
+                    'other_operations': others, 'sign': sign, 'factor': 10, 'basis': 'design',
+                    'source': [APP + '4.3.6 Setpoint Limits']} | (
+                        {'stop_at': stop} if command else
+                        {'outside_other_limits': 'CONSTRAINT_ERROR'}), 'dead band of a route')
+                require(declared.endswith('.') and
+                        ('SetpointRaiseLower' in declared) is command, 'its design sentence')
+    for ident, row in rows.items():
+        if row['kind'] == 'operation' and ident not in heating + cooling:
+            require(all('dead_band' not in r for r in row['target']['value']['routes']),
+                    'only a zone setpoint has a dead band')
+    values = d['device_type_sources']['device_types'][0]['declared_values']
+    offsets = {v['attribute_id']: v.get('offset_by') for v in values if v['cluster_id'] == 0x0201}
+    require({a: o for a, o in offsets.items() if o} == {
+        4: {'attribute': 'MinSetpointDeadBand', 'factor': -10},
+        5: {'attribute': 'MinSetpointDeadBand', 'factor': 10}},
+            'declared absolute limits keep the dead band apart')
+    require({v['attribute_id']: v.get('only_with_feature') for v in values
+             if v['cluster_id'] == 0x0201 and v['attribute_id'] in (3, 4, 5, 6, 25)} == {
+                 3: 'Heating', 4: 'Heating', 5: 'Cooling', 6: 'Cooling', 25: 'AutoMode'},
+            'a declared value of a side needs its feature')
+    require(next(v['value'] for v in values if v['attribute_id'] == 25) == 0, 'no default dead band')
+
+
+def check_mode_tags(d):
+    # Each tag is a ModeTagStruct: the mandatory member Value, and no MfgCode.
+    for entry in d['device_type_sources']['device_types']:
+        for value in entry['declared_values']:
+            if value.get('field') != 'SupportedModes.ModeTags':
+                continue
+            for tags in value['values'].values():
+                require(bool(tags) and all(
+                    type(tag) is dict and set(tag) == {'Value'} and type(tag['Value']) is int
+                    for tag in tags), 'mode tags are structs')
 
 
 def check_required_features(d):
@@ -1310,10 +1403,10 @@ def check_device_types(d):
             require((key, value.get('field')) not in declared, 'one declaration per value')
             declared[key, value.get('field')] = value
             # Such a value stands only where the named fact of the same attribute does not.
-            require(value.get('only_without') == ABSOLUTE_LIMITS.get(key), 'the fact it stands in for')
-        require({key for key in ABSOLUTE_LIMITS if key[0] == entry['device_type_id']} <=
+            require(value.get('only_without') == DECLARED_FALLBACKS.get(key), 'the fact it stands in for')
+        require({key for key in DECLARED_FALLBACKS if key[0] == entry['device_type_id']} <=
                 {key for key, _ in declared}, 'no default range of the cluster')
-        whole = {key for key, field in declared if field is None and key not in ABSOLUTE_LIMITS}
+        whole = {key for key, field in declared if field is None and key not in DECLARED_FALLBACKS}
         require(not whole & mapped, 'an attribute has one source')
         for key in MANDATORY[entry['name']][2]:
             require(key in mapped or key in whole, 'mandatory attribute without a source')
@@ -1582,7 +1675,7 @@ def check_energy_operations(d):
             (1000, 1, 0, 0, 2**63 - 1), 'current limit conversion')
 
 
-CHECKS = [check_model, check_roster, check_dispositions, check_relations,
+CHECKS = [check_zone_modes, check_dead_band, check_mode_tags, check_model, check_roster, check_dispositions, check_relations,
           check_source, check_target, check_phase, check_conversion,
           check_guards, check_loss, check_pilot, check_transformed_facts,
           check_transformed_operations, check_device_types, check_composition,
@@ -3708,17 +3801,19 @@ class Matter161DeviceTypeSourceTests(Matter161Refusals, unittest.TestCase):
         """Every feature map the target declares reads and accepts its own codes only."""
         zone = self.document['device_type_sources']['device_types'][0]['declared_values']
         cases = {v['attribute']: [c['value'] for c in v['cases']] for v in zone if 'cases' in v}
-        names = {1: 'Heating', 2: 'Cooling'}
-        read = self.document['rows'][self.index('thermal.mode.zone')]['target']['value']['conversion']
-        for feature, sequence in zip(cases['FeatureMap'], cases['ControlSequenceOfOperation']):
-            with self.subTest(feature=names[feature]):
-                # The only mapped mode is the heating mode, so Cooling has no code at all.
-                active = set(read['codes'].values()) if feature == 1 else set()
-                write = self.document['rows'][self.index('thermal.operation.set_zone_mode')][
-                    'target']['value']['conversion']
-                self.assertEqual({int(code) for code, name in write['code_features'].items()
-                                  if name == names[feature]}, active)
-                self.assertEqual(sequence, {1: 2, 2: 0}[feature])
+        combined = self.value_of('thermal.mode.zone')['emission']['combined_mode']['cases']
+        codes = {side: set(self.value_of(ident)['conversion']['codes'].values()) for side, ident in [
+            ('Heating', 'thermal.mode.zone'), ('Cooling', 'thermal.mode.zone_cooling')]}
+        write = self.value_of('thermal.operation.set_zone_mode')['conversion']['code_features']
+        for feature, sequence, read in zip(
+                cases['FeatureMap'], cases['ControlSequenceOfOperation'],
+                [codes['Heating'], codes['Cooling'], {c['value'] for c in combined}]):
+            with self.subTest(feature=feature):
+                features = {name for name, bit in FEATURE_BITS.items() if feature & bit}
+                accepted = {int(code) for code, needed in write.items() if set(needed) <= features}
+                self.assertEqual(accepted, read)
+                self.assertEqual(sequence, {1: 2, 2: 0, 35: 4}[feature])
+                self.assertEqual('AutoMode' in features, {'Heating', 'Cooling'} <= features)
 
     def test_writing_back_the_declared_control_sequence_requests_nothing(self):
         check_control_sequence_writes(self.document)
@@ -3727,7 +3822,7 @@ class Matter161DeviceTypeSourceTests(Matter161Refusals, unittest.TestCase):
         row = self.document['rows'][position]
         self.assertEqual((row['disposition'], row['reason']), UNMAPPED[:2])
         self.assertNotIn('target', row)
-        # A zone configured for cooling and heating reads HeatingOnly and writes it back.
+        # A zone configured with reheat reads a sequence without it and writes that back.
         mapped = dict(row, disposition='transformed')
         self.refuse(check_control_sequence_writes, ('rows', position), mapped)
         # The same write through a route of another operation.
@@ -3908,43 +4003,48 @@ class Matter161DeviceTypeSourceTests(Matter161Refusals, unittest.TestCase):
         self.refuse(check_transformed_operations, boost + (5, 'only_with_feature'))
         self.refuse(check_transformed_operations, boost + (5, 'representation', 'maximum_field'))
 
-    def test_no_request_reaches_a_cooling_operation_without_the_cooling_feature(self):
+    def test_no_request_reaches_an_operation_of_a_side_without_its_feature(self):
         def reached(features, matches):
             return {ident for ident in OPERATIONS if OPERATIONS[ident][0] == 0x0301
                     for route in self.document['rows'][self.index(ident)]['target']['value']['routes']
-                    if matches(ident, route) and
-                    route.get('only_with_feature', 'Heating') in features}
+                    if matches(ident, route) and route['only_with_feature'] in features}
 
-        def both(_, route):
-            return 2 in route.get('mode_values', [])
+        def mode(value):
+            return lambda _, route: value in route.get('mode_values', [])
 
         def cooling_write(ident, route):
-            return route['kind'] == 'attribute_write' and OPERATIONS[ident][2] in (0x11, 0x17, 0x18)
-        # SetpointRaiseLower with mode Both on a heating-only endpoint with both setpoints.
+            return route['kind'] == 'attribute_write' and OPERATIONS[ident][3] in COOLING_FACTS
         heating = {'thermal.operation.set_occupied_heating', 'thermal.operation.set_temperature'}
-        self.assertEqual(reached({'Heating'}, both), heating)
+        cooled = {'thermal.operation.set_occupied_cooling'}
+        # SetpointRaiseLower modes Heat, Cool and Both on each kind of zone.
+        for features, wanted in [({'Heating'}, [heating, set(), heating]),
+                                 ({'Cooling'}, [set(), cooled, cooled]),
+                                 ({'Heating', 'Cooling'}, [heating, cooled, heating | cooled])]:
+            with self.subTest(features=sorted(features)):
+                self.assertEqual([reached(features, mode(value)) for value in (0, 1, 2)], wanted)
         self.assertEqual(reached({'Heating'}, cooling_write), set())
         cooling = {ident for ident, spec in OPERATIONS.items() if spec[3] in COOLING_FACTS}
-        self.assertEqual(reached({'Heating', 'Cooling'}, both),
-                         heating | {'thermal.operation.set_occupied_cooling'})
         self.assertEqual(reached({'Heating', 'Cooling'}, cooling_write), cooling)
-        for ident in cooling:
+        zone = {ident for ident, spec in OPERATIONS.items() if spec[0] == 0x0301}
+        self.assertEqual(reached({'Heating'}, lambda *_: True), zone - cooling)
+        self.assertEqual(reached({'Cooling'}, lambda *_: True), cooling)
+        for ident in zone:
             routes = ('rows', self.index(ident), 'target', 'value', 'routes')
+            other = 'Heating' if ident in cooling else 'Cooling'
             for i, _ in enumerate(self.document['rows'][routes[1]]['target']['value']['routes']):
                 with self.subTest(operation=ident, route=i):
                     self.refuse(check_transformed_operations, routes + (i, 'only_with_feature'))
-                    self.refuse(check_transformed_operations,
-                                routes + (i, 'only_with_feature'), 'Heating')
+                    self.refuse(check_transformed_operations, routes + (i, 'only_with_feature'), other)
 
-    def test_cooling_is_not_counted_as_mapped(self):
-        facts = (set(QUANTITIES) | set(CODES) | set(BOOLEANS)) - COOLING_FACTS
-        operations = [spec for spec in OPERATIONS.values() if spec[3] not in COOLING_FACTS]
+    def test_cooling_is_counted_as_mapped(self):
+        facts = set(QUANTITIES) | set(CODES) | set(BOOLEANS)
+        self.assertLessEqual(COOLING_FACTS | {DEAD_BAND}, facts)
         for name in ['api/v1/targets/matter-1.6.1-v1.md', 'CHANGELOG.md']:
             text = ' '.join((ROOT / name).read_text().split())
             with self.subTest(page=name):
-                self.assertIn('Cooling is not exposed by this target yet', text)
-                self.assertRegex(text, r'\b%d facts and %d operations (of this section )?are mapped'
-                                 % (len(facts), len(operations)))
+                self.assertNotIn('Cooling is not exposed', text)
+                self.assertRegex(text, r'\b%d facts and %d operations (of [a-z ,]+ )?are mapped'
+                                 % (len(facts), len(OPERATIONS)))
 
     def test_source_keys_use_the_declared_qualifier_values(self):
         check_required_qualifiers(self.document)
@@ -4063,19 +4163,21 @@ class Matter161DeviceTypeSourceTests(Matter161Refusals, unittest.TestCase):
                 self.refuse(check_loss, row + (0, 'reversible'), True)
                 self.refuse(check_loss, row + (0, 'source_items'), ['evse.ac.current'])
 
-    def test_cooling_is_declared_only_with_a_cooling_element(self):
+    def test_a_feature_needs_the_setpoint_and_the_mode_of_its_side(self):
         values = {(v['cluster'], v['attribute']): v for v in
                   self.document['device_type_sources']['device_types'][0]['declared_values']}
         features = values['Thermostat', 'FeatureMap']['cases']
         sequence = values['Thermostat', 'ControlSequenceOfOperation']['cases']
-        # One mode cannot tell Heat from Cool, so a zone with both kinds has Heating alone.
-        self.assertEqual([c['value'] for c in features], [1, 2, 1])
-        self.assertEqual([c['value'] for c in sequence], [2, 0, 2])
-        self.assertEqual([c['when'] for c in features], [c['when'] for c in sequence])
-        self.assertIn('no thermal.setpoint.occupied_cooling', features[0]['when'])
-        for case in features[1:]:
-            self.assertIn('publishes', case['when'])
-            self.assertNotIn('no thermal.setpoint.occupied_cooling', case['when'])
+        heating = ('a heating setpoint (thermal.setpoint.occupied_heating or '
+                   'thermal.setpoint.temperature_setpoint) and thermal.mode.zone')
+        cooling = 'thermal.setpoint.occupied_cooling and thermal.mode.zone_cooling'
+        wanted = ['the zone publishes %s, and not both %s' % (heating, cooling),
+                  'the zone publishes %s, and not both %s' % (cooling, heating),
+                  'the zone publishes %s, and also %s' % (heating, cooling)]
+        self.assertEqual([c['value'] for c in features], [1, 2, 35])
+        self.assertEqual([c['value'] for c in sequence], [2, 0, 4])
+        self.assertEqual([c['when'] for c in features], wanted)
+        self.assertEqual([c['when'] for c in sequence], wanted)
 
     def declared(self, device, attribute, cluster=0x0201):
         return next(v for v in self.document['device_type_sources']['device_types'][device][
@@ -4151,9 +4253,14 @@ class Matter161DeviceTypeSourceTests(Matter161Refusals, unittest.TestCase):
                 with self.subTest(setpoint=ident, device=device):
                     self.assertEqual([self.declared(device, 'Abs%sHeatSetpointLimit' % side)['value']
                                       for side in ('Min', 'Max')], wanted)
+        line = next(x for x in pack if x.startswith('| `thermal.setpoint.occupied_cooling` | quantity'))
+        bounds = line.split('|')[5].strip().split(' to ')
+        self.assertEqual([self.declared(0, 'Abs%sCoolSetpointLimit' % side)['value']
+                          for side in ('Min', 'Max')],
+                         [round(Fraction(kelvin) * 100 - 27315) for kelvin in bounds])
 
     def test_setpoint_limit_mutants(self):
-        for (device, _, attribute), ident in ABSOLUTE_LIMITS.items():
+        for (device, _, attribute), ident in DECLARED_FALLBACKS.items():
             position = [0x0301, 0x050F].index(device)
             values = self.document['device_type_sources']['device_types'][position]['declared_values']
             place = next(i for i, v in enumerate(values)
@@ -4165,10 +4272,13 @@ class Matter161DeviceTypeSourceTests(Matter161Refusals, unittest.TestCase):
                 self.refuse(check_device_types, path)
                 self.refuse(check_device_types, path + ('only_without',))
                 self.refuse(check_transformed_facts, emission + ('absent',), 'attribute_omitted')
-        for ident in HEATING_LIMITS:
+        for ident in HEATING_LIMITS | COOLING_LIMITS:
             emission = ('rows', self.index(ident), 'target', 'value', 'emission')
             with self.subTest(setpoint_of=ident):
                 self.refuse(check_transformed_facts, emission + ('must_admit',))
+        kept = ('rows', self.index(DEAD_BAND), 'target', 'value', 'emission', 'must_be_kept_by')
+        self.refuse(check_transformed_facts, kept)
+        self.refuse(check_transformed_facts, kept, ['OccupiedHeatingSetpoint'])
         for side in ('minimum', 'maximum'):
             selection = ('rows', self.index('thermal.dhw.setpoint_temperature_' + side), 'target',
                          'value', 'emission', 'selected_by_qualifier')
@@ -4213,6 +4323,9 @@ class Matter161DeviceTypeSourceTests(Matter161Refusals, unittest.TestCase):
         if operation == 'thermal.operation.set_zone_mode':
             reported = self.value_of('thermal.mode.zone')['conversion']['codes'][
                 'thermal.mode.zone.' + current]
+            needed = value['conversion']['code_features'].get(str(code))
+            if needed is None or not set(needed) <= {'Heating'}:
+                return 'refused'
         else:
             off, other = self.declared(1, 'SystemMode')['cases']
             reported = off['value'] if off['when'] == 'thermal.mode.dhw is ' + current else other['value']
@@ -4228,7 +4341,8 @@ class Matter161DeviceTypeSourceTests(Matter161Refusals, unittest.TestCase):
                 (dhw, 'off', 0, None), (dhw, 'off', 4, 'auto'), (dhw, 'vacation', 0, 'off'),
                 (zone, 'comfort', 4, None), (zone, 'eco', 4, None), (zone, 'on', 4, None),
                 (zone, 'off', 0, None), (zone, 'off', 4, 'auto'), (zone, 'comfort', 0, 'off'),
-                (zone, 'comfort', 3, 'refused')]:
+                (zone, 'comfort', 3, 'refused'), (zone, 'comfort', 1, 'refused'),
+                (zone, 'comfort', 5, 'refused')]:
             with self.subTest(operation=operation, current=current, code=code):
                 self.assertEqual(self.written_mode(operation, current, code), wanted)
         for operation, place in [(zone, 0), (dhw, 1)]:
@@ -4262,13 +4376,26 @@ class Matter161DeviceTypeSourceTests(Matter161Refusals, unittest.TestCase):
         symbols = {'thermal.mode.dhw_supported.' + s for s in DHW_MODES}
         self.assertEqual(set(values['SupportedModes.Label']['values']), symbols)
         self.assertEqual(values['SupportedModes.ModeTags']['values'], {
-            'thermal.mode.dhw_supported.off': [0x4000],
-            'thermal.mode.dhw_supported.auto': [0, 0x4002],
-            'thermal.mode.dhw_supported.eco': [4],
-            'thermal.mode.dhw_supported.manual': [0x4001],
-            'thermal.mode.dhw_supported.on': [0x4001],
-            'thermal.mode.dhw_supported.timed': [0x4002],
-            'thermal.mode.dhw_supported.vacation': [5]})
+            'thermal.mode.dhw_supported.' + symbol: [{'Value': tag} for tag in tags]
+            for symbol, tags in [('off', [0x4000]), ('auto', [0, 0x4002]), ('eco', [4]),
+                                 ('manual', [0x4001]), ('on', [0x4001]), ('timed', [0x4002]),
+                                 ('vacation', [5])]})
+
+    def test_mode_tag_mutants(self):
+        """The one member of a ModeTagStruct entry, and the mutation each case catches.
+
+        Value: a bare integer instead of the struct, a missing Value, a Value that is not an
+        integer, and an MfgCode that no tag of the standard namespaces carries.
+        """
+        values = self.document['device_type_sources']['device_types'][1]['declared_values']
+        place = next(i for i, v in enumerate(values) if v.get('field') == 'SupportedModes.ModeTags')
+        for symbol, tags in values[place]['values'].items():
+            path = ('device_type_sources', 'device_types', 1, 'declared_values', place, 'values',
+                    symbol)
+            for broken in [[tags[0]['Value']], [{}], [{'Value': '0'}],
+                           [{'Value': tags[0]['Value'], 'MfgCode': 1}], []]:
+                with self.subTest(symbol=symbol, broken=broken):
+                    self.refuse(check_mode_tags, path, broken)
 
     def hot_water_entries(self, reported):
         """SupportedModes of a circuit that reports these symbols: number, label and tags."""
@@ -4276,7 +4403,7 @@ class Matter161DeviceTypeSourceTests(Matter161Refusals, unittest.TestCase):
             'device_types'][1]['declared_values'] if 'values' in v}
         codes = self.value_of('thermal.mode.dhw_supported')['conversion']['codes']
         entries = {(codes[ident], values['SupportedModes.Label'][ident],
-                    frozenset(values['SupportedModes.ModeTags'][ident]))
+                    frozenset(tag['Value'] for tag in values['SupportedModes.ModeTags'][ident]))
                    for ident in ('thermal.mode.dhw_supported.' + s for s in reported)}
         # Number, label and tag set are each unique in the list.
         for part in zip(*entries):
@@ -4463,6 +4590,387 @@ class Matter161DeviceTypeSourceTests(Matter161Refusals, unittest.TestCase):
                 self.assertEqual(result, expected)
                 self.assertLessEqual(value['representation']['minimum'], result)
                 self.assertLessEqual(result, value['representation']['maximum'])
+
+
+HEATING_ATTRIBUTES = {0x0003, 0x0004, 0x0012, 0x0015, 0x0016}
+COOLING_ATTRIBUTES = {0x0005, 0x0006, 0x0011, 0x0017, 0x0018}
+FEATURE_BITS = {'Heating': 1, 'Cooling': 2, 'AutoMode': 32}
+ZONE_KINDS = {'heating': {'Heating'}, 'cooling': {'Cooling'},
+              'combined': {'Heating', 'Cooling', 'AutoMode'}}
+HEATING_MODES = ['off', 'auto', 'comfort', 'eco', 'on']
+COOLING_MODES = ['off', 'auto', 'eco', 'on']
+MODE_FACTS = {'Heating': 'thermal.mode.zone', 'Cooling': 'thermal.mode.zone_cooling'}
+MODE_OPERATIONS = {'Heating': 'thermal.operation.set_zone_mode',
+                   'Cooling': 'thermal.operation.set_zone_cooling_mode'}
+
+
+class Matter161ZoneTests(Matter161Refusals, unittest.TestCase):
+    """Heating-only, cooling-only and combined zones, evaluated from the descriptor."""
+
+    def value_of(self, ident):
+        return self.document['rows'][self.index(ident)]['target']['value']
+
+    def declared_values(self):
+        return self.document['device_type_sources']['device_types'][0]['declared_values']
+
+    def features(self, published):
+        """Features of a zone that publishes these elements, from the declared feature map."""
+        heating = ('thermal.mode.zone' in published and
+                   bool({'thermal.setpoint.occupied_heating',
+                         'thermal.setpoint.temperature_setpoint'} & set(published)))
+        cooling = {'thermal.mode.zone_cooling',
+                   'thermal.setpoint.occupied_cooling'} <= set(published)
+        if not heating and not cooling:
+            return None
+        cases = next(v['cases'] for v in self.declared_values()
+                     if (v['cluster_id'], v['attribute']) == (0x0201, 'FeatureMap'))
+        value = cases[2 if heating and cooling else 0 if heating else 1]['value']
+        return {name for name, bit in FEATURE_BITS.items() if value & bit}
+
+    def converted(self, ident, source):
+        conversion = self.value_of(ident)['conversion']
+        return round(Fraction(str(source)) * conversion['factor'] / conversion['divisor']
+                     + conversion['offset'])
+
+    def carried(self, features, kelvin):
+        """Attributes the published temperatures give under these features."""
+        result = {}
+        for ident, spec in QUANTITIES.items():
+            if spec[0] != 0x0301 or spec[2] == 0 or ident not in kelvin:
+                continue
+            emission = self.value_of(ident)['emission']
+            if (emission.get('only_with_feature') in features
+                    and emission.get('only_without') not in kelvin):
+                result[spec[2]] = self.converted(ident, kelvin[ident])
+        return result
+
+    def drop_excluding_limits(self, result, setpoints):
+        for ident in HEATING_LIMITS | COOLING_LIMITS:
+            spec = QUANTITIES[ident]
+            if spec[0] != 0x0301 or spec[2] not in result:
+                continue
+            setpoint = setpoints[self.value_of(ident)['emission']['must_admit']]
+            if result[spec[2]] > setpoint if 'minimum' in ident else result[spec[2]] < setpoint:
+                del result[spec[2]]
+
+    def add_fallbacks(self, result, features):
+        fallbacks = [v for v in self.declared_values()
+                     if 'only_without' in v and v['only_with_feature'] in features]
+        # The dead band comes first: the declared absolute limits are offset by it.
+        for value in sorted(fallbacks, key=lambda v: v['attribute_id'] != 0x19):
+            if value['attribute_id'] in result:
+                continue
+            offset = value.get('offset_by')
+            result[value['attribute_id']] = value['value'] + (
+                offset['factor'] * result.get(0x19, 0) if offset else 0)
+
+    def temperatures(self, published):
+        """Thermostat limit, setpoint and dead band attributes of a zone; setpoints in Celsius."""
+        features = self.features(published)
+        kelvin = {i: v if i == DEAD_BAND else Fraction(str(v)) + Fraction('273.15')
+                  for i, v in published.items() if not i.startswith('thermal.mode.')}
+        result = self.carried(features, kelvin)
+        setpoints = {'OccupiedHeatingSetpoint': result.get(0x12),
+                     'OccupiedCoolingSetpoint': result.get(0x11)}
+        self.drop_excluding_limits(result, setpoints)
+        if 0x19 in result:
+            low, high = (setpoints[n] for n in
+                         self.value_of(DEAD_BAND)['emission']['must_be_kept_by'])
+            if high - low < result[0x19] * 10:
+                del result[0x19]
+        self.add_fallbacks(result, features)
+        return result
+
+    def system_mode(self, features, modes):
+        """SystemMode read from the modes of the advertised sides; None withholds the endpoint."""
+        codes = {}
+        for side in ('Heating', 'Cooling'):
+            if side in features:
+                if modes.get(side) is None:
+                    self.assertEqual(self.value_of(MODE_FACTS[side])['emission']['absent'],
+                                     'endpoint_withheld')
+                    return None
+                codes[side] = self.value_of(MODE_FACTS[side])['conversion']['codes'][
+                    MODE_FACTS[side] + '.' + modes[side]]
+        if len(codes) == 1:
+            return next(iter(codes.values()))
+        cases = self.value_of('thermal.mode.zone')['emission']['combined_mode']['cases']
+        state = {side: 'off' if code == 0 else 'not_off' for side, code in codes.items()}
+        return next(c['value'] for c in cases
+                    if (c['heating'], c['cooling']) == (state['Heating'], state['Cooling']))
+
+    def write_system_mode(self, features, modes, code):
+        """Requests a SystemMode write makes, by side; 'refused' for a value without its feature."""
+        needed = self.value_of(MODE_OPERATIONS['Heating'])['conversion']['code_features'].get(
+            str(code))
+        if needed is None or not set(needed) <= features:
+            return 'refused'
+        requests = {}
+        for side, ident in MODE_OPERATIONS.items():
+            value = self.value_of(ident)
+            if value['routes'][0]['only_with_feature'] not in features:
+                continue
+            symbol = value['conversion']['symbols'][str(code)].rsplit('.', 1)[1]
+            if (symbol == 'off') != (modes[side] == 'off'):
+                requests[side] = symbol
+        return requests
+
+    def published(self, kind, **celsius):
+        published = {}
+        if kind != 'cooling':
+            published.update({'thermal.mode.zone': 'auto',
+                              'thermal.setpoint.occupied_heating': 20})
+        if kind != 'heating':
+            published.update({'thermal.mode.zone_cooling': 'auto',
+                              'thermal.setpoint.occupied_cooling': 25})
+        published.update({'thermal.' + name.replace('__', '.'): value
+                          for name, value in celsius.items()})
+        return published
+
+    def test_features_and_control_sequence_of_each_zone(self):
+        sequences = next(v['cases'] for v in self.declared_values()
+                         if v['attribute'] == 'ControlSequenceOfOperation')
+        for position, (kind, wanted) in enumerate(ZONE_KINDS.items()):
+            with self.subTest(kind=kind):
+                self.assertEqual(self.features(self.published(kind)), wanted)
+                self.assertEqual(sequences[position]['value'], [2, 0, 4][position])
+        combined = self.published('combined')
+        # The single zone setpoint is the heating setpoint where no occupied one is published.
+        single = self.published('heating')
+        single['thermal.setpoint.temperature_setpoint'] = single.pop(
+            'thermal.setpoint.occupied_heating')
+        self.assertEqual(self.features(single), {'Heating'})
+        self.assertEqual(self.temperatures(single)[0x12], 2000)
+        # Without its mode or its setpoint a side has no feature.
+        for missing, wanted in [('thermal.mode.zone', {'Cooling'}),
+                                ('thermal.setpoint.occupied_heating', {'Cooling'}),
+                                ('thermal.mode.zone_cooling', {'Heating'}),
+                                ('thermal.setpoint.occupied_cooling', {'Heating'})]:
+            with self.subTest(missing=missing):
+                self.assertEqual(self.features(
+                    {k: v for k, v in combined.items() if k != missing}), wanted)
+        self.assertIsNone(self.features({'thermal.mode.zone': 'auto',
+                                         'thermal.mode.zone_cooling': 'auto'}))
+
+    def test_setpoints_and_limits_of_each_zone(self):
+        wide = {'heating': {0x03: -5000, 0x04: 15000, 0x12: 2000},
+                'cooling': {0x05: -5000, 0x06: 15000, 0x11: 2500},
+                'combined': {0x03: -5000, 0x04: 15000, 0x05: -5000, 0x06: 15000, 0x11: 2500,
+                             0x12: 2000, 0x19: 0}}
+        for kind, wanted in wide.items():
+            with self.subTest(kind=kind):
+                self.assertEqual(self.temperatures(self.published(kind)), wanted)
+        limits = {}
+        for side, low, high in [('heating', 16, 24), ('cooling', 18, 30)]:
+            for prefix, margin in [('absolute_', 1), ('', 0)]:
+                limits['limit__%sminimum_%s_setpoint' % (prefix, side)] = low - margin
+                limits['limit__%smaximum_%s_setpoint' % (prefix, side)] = high + margin
+        heating = {0x03: 1500, 0x04: 2500, 0x12: 2000, 0x15: 1600, 0x16: 2400}
+        cooling = {0x05: 1700, 0x06: 3100, 0x11: 2500, 0x17: 1800, 0x18: 3000}
+        for kind, wanted in [('heating', heating), ('cooling', cooling),
+                             ('combined', heating | cooling | {0x19: 0})]:
+            with self.subTest(limits_of=kind):
+                # Limits of the side a zone lacks are published and still not carried.
+                got = self.temperatures(self.published(kind, **limits))
+                self.assertEqual(got, wanted)
+                attributes = set(got)
+                self.assertEqual(bool(attributes & HEATING_ATTRIBUTES), kind != 'cooling')
+                self.assertEqual(bool(attributes & COOLING_ATTRIBUTES), kind != 'heating')
+        excluded = self.temperatures(self.published(
+            'cooling', limit__minimum_cooling_setpoint=26, limit__maximum_cooling_setpoint=24,
+            limit__absolute_minimum_cooling_setpoint=27,
+            limit__absolute_maximum_cooling_setpoint=23))
+        self.assertEqual(excluded, wide['cooling'])
+
+    def test_dead_band_is_kept_by_the_setpoints_and_the_declared_limits(self):
+        name = 'limit__minimum_setpoint_deadband'
+        for kelvin, step in [(0, 0), ('2', 20), ('5', 50), ('5.1', 0), ('12.7', 0)]:
+            with self.subTest(dead_band=kelvin):
+                got = self.temperatures(self.published('combined', **{name: kelvin}))
+                self.assertEqual(got[0x19], step)
+                self.assertLessEqual(got[0x12], got[0x11] - 10 * step)
+                for low, high in [(0x03, 0x05), (0x04, 0x06)]:
+                    self.assertLessEqual(got[low], got[high] - 10 * step)
+                self.assertEqual((got[0x04], got[0x05]), (15000 - 10 * step, -5000 + 10 * step))
+        for kind in ('heating', 'cooling'):
+            with self.subTest(kind=kind):
+                self.assertNotIn(0x19, self.temperatures(self.published(kind, **{name: '2'})))
+
+    def test_system_mode_of_every_combination_of_the_two_modes(self):
+        for heating in HEATING_MODES:
+            for cooling in COOLING_MODES:
+                modes = {'Heating': heating, 'Cooling': cooling}
+                wanted = {(True, True): 0, (False, True): 4,
+                          (True, False): 3, (False, False): 1}[heating == 'off', cooling == 'off']
+                with self.subTest(heating=heating, cooling=cooling):
+                    self.assertEqual(self.system_mode(ZONE_KINDS['combined'], modes), wanted)
+                    self.assertEqual(self.system_mode({'Heating'}, modes),
+                                     0 if heating == 'off' else 4)
+                    self.assertEqual(self.system_mode({'Cooling'}, modes),
+                                     0 if cooling == 'off' else 3)
+        for side, other in [('Heating', 'Cooling'), ('Cooling', 'Heating')]:
+            with self.subTest(missing=side):
+                # A missing mode is never taken from the other side.
+                self.assertIsNone(self.system_mode(ZONE_KINDS['combined'], {other: 'auto'}))
+                self.assertIsNone(self.system_mode({side}, {other: 'auto'}))
+
+    def test_a_system_mode_write_reaches_exactly_the_sides_that_change(self):
+        on = {0: (False, False), 1: (True, True), 3: (False, True), 4: (True, False)}
+        for kind, features in ZONE_KINDS.items():
+            accepted = {'heating': {0, 4}, 'cooling': {0, 3}, 'combined': {0, 1, 3, 4}}[kind]
+            for heating in HEATING_MODES:
+                for cooling in COOLING_MODES:
+                    modes = {'Heating': heating, 'Cooling': cooling}
+                    for code in [0, 1, 3, 4, 5, 6, 7, 8, 9]:
+                        if code not in accepted:
+                            wanted = 'refused'
+                        else:
+                            wanted = {side: 'auto' if target else 'off' for side, target in zip(
+                                ('Heating', 'Cooling'), on[code])
+                                if side in features and target != (modes[side] != 'off')}
+                        with self.subTest(kind=kind, heating=heating, cooling=cooling, code=code):
+                            self.assertEqual(
+                                self.write_system_mode(features, modes, code), wanted)
+                    with self.subTest(reported=(kind, heating, cooling)):
+                        reported = self.system_mode(features, modes)
+                        self.assertEqual(self.write_system_mode(features, modes, reported), {})
+
+    def test_a_refused_request_leaves_the_values_read_back(self):
+        features, before = ZONE_KINDS['combined'], {'Heating': 'comfort', 'Cooling': 'off'}
+        requests = self.write_system_mode(features, before, 3)
+        self.assertEqual(requests, {'Heating': 'off', 'Cooling': 'auto'})
+        for refused, read in [('Heating', 1), ('Cooling', 0)]:
+            after = before | {side: s for side, s in requests.items() if side != refused}
+            with self.subTest(refused=refused):
+                self.assertEqual(self.system_mode(features, after), read)
+        write = self.value_of(MODE_OPERATIONS['Heating'])['routes'][0]['combined_write']
+        self.assertEqual(write['refused_request_status'], 'FAILURE')
+
+    def route(self, ident, kind):
+        return next(r for r in self.value_of(ident)['routes'] if r['kind'] == kind)
+
+    def write_setpoint(self, side, value, attributes):
+        """A setpoint write of an AutoMode zone: the requests by attribute, or its status."""
+        ident, own, other = {'heating': ('thermal.operation.set_occupied_heating', 0x12, 0x11),
+                             'cooling': ('thermal.operation.set_occupied_cooling', 0x11, 0x12)}[side]
+        low, high = {0x12: (0x15, 0x16), 0x11: (0x17, 0x18)}[own]
+
+        def inside(attribute_value, minimum, maximum):
+            absolute = {0x15: 0x03, 0x16: 0x04, 0x17: 0x05, 0x18: 0x06}
+            return (attributes.get(minimum, attributes[absolute[minimum]]) <= attribute_value
+                    <= attributes.get(maximum, attributes[absolute[maximum]]))
+        if not inside(value, low, high):
+            return 'CONSTRAINT_ERROR'
+        band = self.route(ident, 'attribute_write')['dead_band']
+        needed = value + band['sign'] * band['factor'] * attributes[0x19]
+        if band['sign'] * (needed - attributes[other]) <= 0:
+            return {own: value}
+        low, high = {0x12: (0x15, 0x16), 0x11: (0x17, 0x18)}[other]
+        if not inside(needed, low, high):
+            return band['outside_other_limits']
+        return {own: value, other: needed}
+
+    def raise_lower(self, mode, amount, attributes):
+        """SetpointRaiseLower of an AutoMode zone: the setpoints after it, by attribute."""
+        band, result = 10 * attributes[0x19], {}
+        heating = (attributes.get(0x15, attributes[0x03]), attributes.get(0x16, attributes[0x04]))
+        cooling = (attributes.get(0x17, attributes[0x05]), attributes.get(0x18, attributes[0x06]))
+        for ident, own, modes, (low, high) in [
+                ('thermal.operation.set_occupied_heating', 0x12, (0, 2),
+                 (heating[0], min(heating[1], cooling[1] - band))),
+                ('thermal.operation.set_occupied_cooling', 0x11, (1, 2),
+                 (max(cooling[0], heating[0] + band), cooling[1]))]:
+            route = self.route(ident, 'command')
+            self.assertEqual(route['mode_values'], list(modes))
+            self.assertEqual(route['dead_band']['only_with_feature'], 'AutoMode')
+            if mode in modes:
+                result[own] = min(max(attributes[own] + amount * 10, low), high)
+        heat = result.get(0x12, attributes[0x12])
+        cool = result.get(0x11, attributes[0x11])
+        if cool - heat < band:
+            if mode == 0:
+                result[0x11] = heat + band
+            else:
+                self.assertEqual(mode, 1)
+                result[0x12] = cool - band
+        return result
+
+    def test_setpoint_routes_keep_the_dead_band(self):
+        attributes = self.temperatures(self.published(
+            'combined', limit__minimum_setpoint_deadband='2',
+            limit__minimum_heating_setpoint=10, limit__maximum_heating_setpoint=28,
+            limit__minimum_cooling_setpoint=16, limit__maximum_cooling_setpoint=30))
+        for side, value, wanted in [
+                ('heating', 2300, {0x12: 2300}), ('heating', 2400, {0x12: 2400, 0x11: 2600}),
+                ('heating', 2900, 'CONSTRAINT_ERROR'), ('cooling', 2200, {0x11: 2200}),
+                ('cooling', 2000, {0x11: 2000, 0x12: 1800}), ('cooling', 1500, 'CONSTRAINT_ERROR'),
+                ('cooling', 3100, 'CONSTRAINT_ERROR')]:
+            with self.subTest(side=side, value=value):
+                self.assertEqual(self.write_setpoint(side, value, attributes), wanted)
+        narrow = attributes | {0x18: 2600}
+        self.assertEqual(self.write_setpoint('heating', 2500, narrow), 'CONSTRAINT_ERROR')
+        floor = attributes | {0x15: 1900}
+        self.assertEqual(self.write_setpoint('cooling', 2000, floor), 'CONSTRAINT_ERROR')
+        for mode, amount, wanted in [
+                (0, 10, {0x12: 2100}), (0, 40, {0x12: 2400, 0x11: 2600}),
+                (0, 127, {0x12: 2800, 0x11: 3000}), (1, -40, {0x11: 2100, 0x12: 1900}),
+                (1, -128, {0x11: 1600, 0x12: 1400}), (2, 10, {0x12: 2100, 0x11: 2600}),
+                (2, 127, {0x12: 2800, 0x11: 3000}), (2, -128, {0x12: 1000, 0x11: 1600})]:
+            with self.subTest(mode=mode, amount=amount):
+                got = self.raise_lower(mode, amount, attributes)
+                self.assertEqual(got, wanted)
+                after = attributes | got
+                self.assertGreaterEqual(after[0x11] - after[0x12], 10 * after[0x19])
+
+    def test_zone_mode_mutants(self):
+        """Each field of the new members, and the production mutation it catches.
+
+        combined_mode: a combination read as another value, two derivations, no sentence or clause.
+        combined_write: a refused request reported as success, no sentence or clause.
+        """
+        for ident in MODE_FACTS.values():
+            path = ('rows', self.index(ident), 'target', 'value', 'emission', 'combined_mode')
+            cases = [('cases', i, member) for i in range(4)
+                     for member in ('value', 'heating', 'cooling')]
+            for where in cases + [('basis',), ('declared',), ('source',)]:
+                with self.subTest(fact=ident, member=where):
+                    self.refuse(check_zone_modes, path + where, '')
+        for ident in MODE_OPERATIONS.values():
+            path = ('rows', self.index(ident), 'target', 'value', 'routes', 0, 'combined_write')
+            for member, broken in [('basis', 'clause'), ('declared', ''), ('source', []),
+                                   ('refused_request_status', 'SUCCESS')]:
+                with self.subTest(operation=ident, member=member):
+                    self.refuse(check_zone_modes, path + (member,), broken)
+
+    def test_dead_band_route_mutants(self):
+        """dead_band: another attribute, operation, direction, factor, feature, limit or status."""
+        for ident in ('thermal.operation.set_occupied_heating',
+                      'thermal.operation.set_temperature',
+                      'thermal.operation.set_occupied_cooling'):
+            for i, route in enumerate(self.value_of(ident)['routes']):
+                path = ('rows', self.index(ident), 'target', 'value', 'routes', i, 'dead_band')
+                last = 'stop_at' if route['kind'] == 'command' else 'outside_other_limits'
+                for member, broken in [
+                        ('only_with_feature', 'Heating'), ('other_attribute', 'LocalTemperature'),
+                        ('other_operations', []), ('sign', 0), ('factor', 1), ('basis', 'clause'),
+                        ('declared', ''), ('source', []), (last, None)]:
+                    with self.subTest(operation=ident, route=i, member=member):
+                        self.refuse(check_dead_band, path + (member,), broken)
+
+    def test_declared_value_mutants_of_a_zone(self):
+        """declared values: a limit without its feature, a lost offset, a default dead band."""
+        for i, value in enumerate(self.declared_values()):
+            if 'only_without' not in value:
+                continue
+            path = ('device_type_sources', 'device_types', 0, 'declared_values', i)
+            broken = [('only_with_feature', 'Sleep')]
+            if 'offset_by' in value:
+                broken.append(('offset_by', None))
+            if value['attribute'] == 'MinSetpointDeadBand':
+                broken.append(('value', 20))
+            for member, replacement in broken:
+                with self.subTest(declared=value['attribute'], member=member):
+                    self.refuse(check_dead_band, path + (member,), replacement)
 
 
 class Matter161EnergyDeviceTests(Matter161Refusals, unittest.TestCase):

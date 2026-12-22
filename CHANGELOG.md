@@ -6,6 +6,19 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- The [Matter 1.6.1 target](api/v1/targets/matter-1.6.1-v1.md#thermostat) exposes
+  the cooling of a zone. Heating, with a heating setpoint and
+  `thermal.mode.zone`, and Cooling, with a cooling setpoint and
+  `thermal.mode.zone_cooling`, are features of one Thermostat, and AutoMode is
+  set only with both. A cooling-only zone has an endpoint. `SystemMode` is
+  derived from the two modes, the control sequence follows the features, and a
+  write reaches the operation of each side that changes; where a request is
+  refused the write fails and the values read back count.
+  `thermal.limit.minimum_setpoint_deadband` gives `MinSetpointDeadBand`. 55
+  facts and 15 operations of the thermostat, water heater, pump and heat pump
+  section are mapped. The hot water mode tags are declared as structs with a
+  `Value`. No version is raised.
+
 - The [Matter 1.6.1 target](api/v1/targets/matter-1.6.1-v1.md#solar-power-battery-storage-energy-evse-and-electrical-sensor)
   gives the mandatory attributes of Solar Power, Battery Storage, Energy EVSE
   and Electrical Sensor, and of their required parts, a source: 98 more facts
@@ -25,16 +38,12 @@ status: "unreleased change record; implementation and consumer adoption remain p
 - The [Matter 1.6.1 target](api/v1/targets/matter-1.6.1-v1.md#thermostat-water-heater-pump-and-heat-pump)
   gives the mandatory attributes of Thermostat, Water Heater, Pump and Heat
   Pump a source. 48 facts and 11 operations are mapped, each with one cited
-  conversion. Cooling is not exposed by this target yet: the rows of five
-  cooling facts and three cooling operations state a conversion and need feature
-  Cooling, which no published endpoint has, so they are not counted. A zone with
-  heating and cooling setpoints shows heating alone. The new descriptor member
+  conversion. The new descriptor member
   `device_type_sources` holds the declared values, each with its specification
   clause or design sentence, the composition of the endpoints, and the Matter 1.6.1 clause of every
   identifier, conformance statement and pump scale. A pump limit of one control
-  mode is exposed only with the feature of that mode or with AUTO. A zone with
-  cooling alone has no endpoint, because no element with a Matter
-  correspondence gives its mode. A heat pump has feature PowerAdjustment: its
+  mode is exposed only with the feature of that mode or with AUTO. A heat pump
+  has feature PowerAdjustment: its
   opt-out state and adjustment ranges are mapped, and without a published range
   the capability is null and a request is rejected. The hot water modes `manual`
   and `on` share one mode entry. The setpoint is always inside the reported

@@ -299,10 +299,12 @@ canonical name and with no confirmation question.
 graph enforcement: the setpoint is a fact of the zone, and the operation and
 its effect rule are in the control plane. `thermal.operation.set_zone_mode` takes `thermal.mode.zone` and
 `thermal.operation.set_zone_cooling_mode` takes `thermal.mode.zone_cooling`.
-Both are published on `thermal.service.zone`. The Matter 1.6.1 row of
-`thermal.operation.set_zone_mode` is transformed, and the row of
-`thermal.operation.set_zone_cooling_mode` stays unknown with
-`matter.unmapped.v1`. The temperature and mode operations require
+Both are published on `thermal.service.zone`. The Matter 1.6.1 rows of
+`thermal.operation.set_zone_mode` and
+`thermal.operation.set_zone_cooling_mode` are transformed: both are reached by a
+write of the one `SystemMode` of the zone, as the
+[target page](../targets/matter-1.6.1-v1.md#thermostat) states. The temperature
+and mode operations require
 current generation, qualified active capability, exact route, and authority
 admission. Dispatch, ACK, readback, and result remain separate; applied needs
 current-generation confirming readback and indeterminate handoff forbids retry.
