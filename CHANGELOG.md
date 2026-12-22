@@ -6,6 +6,22 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- The [Matter 1.6.1 target](api/v1/targets/matter-1.6.1-v1.md#solar-power-battery-storage-energy-evse-and-electrical-sensor)
+  gives the mandatory attributes of Solar Power, Battery Storage, Energy EVSE
+  and Electrical Sensor, and of their required parts, a source: 98 more facts
+  have a cited conversion, and the other values are declared with a
+  clause or a design sentence. Power mode follows from the element it
+  accompanies: alternating current for ac elements and direct current for dc
+  elements. Import is positive in `ActivePower`, each device type has its sign
+  rule, and a value whose source does not state its sign is null. A published
+  accuracy is carried, for a grid connection and a charger also to the sensors
+  of their phases; without one the widest range is declared, and the
+  endpoint is not left out. A charger can be enabled, disabled and limited in
+  current. A published `equipment.power` value reaches its Power Source
+  attribute, `BatCapacity` among them, and the page lists the gaps.
+  The pilot sensor of a charger phase has a source for every mandatory value.
+  `evse.ac.current` is unchanged, and no version is raised.
+
 - The [Matter 1.6.1 target](api/v1/targets/matter-1.6.1-v1.md#thermostat-water-heater-pump-and-heat-pump)
   gives the mandatory attributes of Thermostat, Water Heater, Pump and Heat
   Pump a source. 48 facts and 11 operations are mapped, each with one cited
