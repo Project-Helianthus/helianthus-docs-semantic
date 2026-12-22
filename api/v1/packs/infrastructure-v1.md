@@ -158,39 +158,42 @@ association or orientation.
 
 | Quantity at the evidenced point | Existing semantic operand |
 | --- | --- |
-| Active power across the whole boundary | `infrastructure.power.pcc` on the grid connection, with native sign. A site or plant total qualifies only when its source contract identifies that exact boundary. |
-| Active power for one boundary phase | `infrastructure.ac.active_power` on the resolved phase, with native sign. |
+| Active power across the whole boundary | `infrastructure.power.pcc` on the grid connection, in the element's direction. A site or plant total qualifies only when its source contract identifies that exact boundary. |
+| Active power for one boundary phase | `infrastructure.ac.active_power` on the resolved phase, in the element's direction. |
 | Signed current for one boundary phase | The exact signed phase-current observation in native evidence. `infrastructure.ac.current` is a non-negative phase magnitude. |
 | Voltage for one boundary phase | `infrastructure.ac.voltage` on the resolved phase, independent of flow direction. |
 
 ### Qualifying the passive read
 
-The passive sign reference is flow from the external grid into the premises
+The positive direction is flow from the external grid into the premises
 across the same boundary. Import (consumption) is positive and export
-(production) is negative. The native registry MUST provide current,
-unambiguous evidence of what a positive reading means for the exact native
-quantity, channel, boundary and phase, where applicable. A documented native
-convention may apply to multiple channels only within its explicit scope.
-The observation, scope, association and orientation MUST agree in a current
-coherent view. A superseded configuration or mapping revision cannot qualify a
-read.
-With a positive-import source, preserve the signed value in the passive read.
-With a positive-export source, negate it exactly. First apply the exact
-source-backed conversion to the canonical unit and retain the original value,
-unit and lineage. A qualified measured zero produces zero under either
-orientation. Zero, like any signed value, requires the full evidence.
+(production) is negative. It is the direction of the catalog elements, so the
+stored fact and the passive read have the same sign. The native registry MUST
+provide current, unambiguous evidence of what a positive reading means for the
+exact native quantity, channel, boundary and phase, where applicable. A
+documented native convention may apply to multiple channels only within its
+explicit scope. The observation, scope, association and orientation MUST agree
+in a current coherent view. A superseded configuration or mapping revision
+cannot qualify a read.
+The driver keeps the value of a positive-import source and negates the value
+of a positive-export source exactly. It first applies the exact source-backed
+conversion to the canonical unit and retains the original value, unit and
+lineage. A qualified measured zero produces zero under either orientation.
+Zero, like any signed value, requires the full evidence. Where the evidence for
+the orientation is missing, the driver publishes the value as the source gives
+it with `quality.reason.direction_unstated`, and the passive read withholds it.
 
 | Evidence at read time | Passive read |
 | --- | --- |
 | Boundary, channel or required phase missing, ambiguous or stale | Withhold each affected quantity, including voltage when its placement is unresolved. |
-| Scoped signed sample present and orientation missing, ambiguous, unknown or stale | Withhold the affected normalized power or signed phase current. Independently qualified voltage can remain available. |
+| Scoped signed sample present and orientation missing, ambiguous, unknown or stale | Withhold the affected directed power or signed phase current from the passive read. A published power fact stays with `quality.reason.direction_unstated`. Independently qualified voltage can remain available. |
 | Sample unavailable, stale or invalid under its native validity rule | Withhold that quantity, even when scope and sign are established. |
 | Multiple measurements share a connection | Read each independently at its evidenced scope. Site power does not establish a phase sign. A power reading does not provide signed current. |
 
-The normalized result is a projection for the passive read. The underlying
-direct facts keep their native convention under CAT-7 and EN-4. Direction-separated
-import/export power and energy counters keep their own meaning and continuity
-rules. They are neither normalized again nor substituted for a signed sample.
+The passive read selects facts and does not convert them a second time.
+Direction-separated import/export power and energy counters keep their own
+meaning and continuity rules. They are neither normalized again nor
+substituted for a signed sample.
 The read does not choose or sum meters, combine totals with phases, infer
 polarity from a number, or fill a gap with zero. Withholding preserves native
 evidence and permitted last-known-good state with its recorded quality. Other
@@ -225,8 +228,7 @@ owners.
 The release comparisons are source-specific evidence. Qualification of
 additional native channels is open until their owners provide the joins
 above. A mismatch in source, scope, phase, or sign evidence disqualifies that
-projection. The contract adds no field, relation definition, sign-reference
-representation or runtime API.
+projection. The passive read adds no field, relation definition or runtime API.
 
 ## Capability and operation boundary
 
@@ -307,7 +309,17 @@ Run `python3 scripts/validate_infrastructure_pack_v1.py`,
 `infrastructure.ac.harmonic_current` and `infrastructure.ac.harmonic_phase` withhold the unit.
 `infrastructure.limit.pv_curtailment_factor` is closed from 0 to 1.
 Empty bounds stay empty.
-A new signed quantity names `infrastructure.relation.feeder_circuit`.
+A signed quantity of the grid connection or of a phase is positive for flow
+from the public grid into the premises
+([graph EN-4](../graph.md#12-power-and-energy-the-subject-rule)).
+`infrastructure.power.pcc`, `infrastructure.ac.active_power`,
+`infrastructure.ac.reactive_power` and `infrastructure.ac.power_factor` name
+`infrastructure.relation.grid_connection_feeder`. The load quantities,
+`infrastructure.ac.phase_power_factor`, `infrastructure.ac.reactive_current`
+and `infrastructure.mpc.ac_power` name
+`infrastructure.relation.feeder_circuit`, which has the same sense. Reactive
+power and power factor follow the active power of the same subject, and what a
+source states about quadrants stays as it is.
 `pv.configuration.grid_code` is not an infrastructure element.
 `infrastructure.event.supply_condition_changed` is derived from `infrastructure.status.supply_condition`.
 `infrastructure.event.energy_measured` is emitted from `infrastructure.energy.import` with payload `infrastructure.energy.export`.

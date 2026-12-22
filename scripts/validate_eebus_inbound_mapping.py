@@ -31,6 +31,16 @@ UNIT_PAIRS = {
 }
 
 
+# Graph EN-4: what a consumption-positive source value becomes, by sign reference.
+CONSUME_POSITIVE = {
+    "evse.relation.connector_supply": "unchanged",
+    "infrastructure.relation.feeder_circuit": "unchanged",
+    "infrastructure.relation.grid_connection_feeder": "unchanged",
+    "pv.relation.inverter_array": "negated",
+    "storage.relation.interface_supply": "unchanged",
+}
+
+
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -121,8 +131,11 @@ def validate_fact(row, label, kind, elements, fields):
         require(units in UNIT_PAIRS[conversion], f"{label}: unsupported unit conversion")
         unit = fields[fact]["canonical_unit"]["id"]
         require(unit == row["canonical_unit"], f"{label}: unit differs from pack metadata")
-    if isinstance(attrs.get("sign_reference"), dict):
-        require(row.get("sign_reference") == "uninstantiated", f"{label}: missing sign-reference gap")
+    if attrs["direction"] == "signed":
+        require(row.get("consume_positive") == CONSUME_POSITIVE.get(attrs["sign_reference"]["id"]),
+                f"{label}: consume-positive source is not converted to the element direction")
+    else:
+        require("consume_positive" not in row, f"{label}: direction rule on a fact that is not signed")
 
 
 def validate_aggregate_energy(mapping, elements, fields):

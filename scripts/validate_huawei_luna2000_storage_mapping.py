@@ -219,7 +219,7 @@ def mutate(value, mutation):
 
 
 def check_prospective_conversion(prospective, rule, catalog):
-    """A quantity row repeats the rule's native form and states the exact conversion of its unit pair and its loss kinds: a unit loss exactly when the conversion is not the identity, a provenance loss where the catalog keeps the native sign convention and a policy loss on every counter."""
+    """A quantity row repeats the rule's native form and states the exact conversion of its unit pair and its loss kinds: a unit loss exactly when the conversion is not the identity, a provenance loss on a signed target, whose native sign stays in evidence, and a policy loss on every counter."""
     native = prospective.get("native")
     if not isinstance(native, dict) or native != rule.get("native"):
         fail("prospective native form")
@@ -229,7 +229,7 @@ def check_prospective_conversion(prospective, rule, catalog):
         fail("prospective conversion")
     if (expected != IDENTITY) != ("unit" in losses):
         fail("silent unit conversion")
-    if catalog.fact(prospective["target"]).get("sign_reference") == "native_convention" and "provenance" not in losses:
+    if catalog.fact(prospective["target"]).get("direction") == "signed" and "provenance" not in losses:
         fail("prospective sign")
     if prospective["target"] in ("storage.energy.charged", "storage.energy.discharged") and "policy" not in losses:
         fail("prospective counter")

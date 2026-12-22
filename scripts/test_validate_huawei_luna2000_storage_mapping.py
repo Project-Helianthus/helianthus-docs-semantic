@@ -656,7 +656,7 @@ def catalog_with(element_id, mutate_attributes):
     ("storage.relation.battery_pack", lambda a: a.update(to_kinds=["resource.battery_module"]), "graph endpoint_kind_mismatch $.graph.relations[1].to_kind"),
     ("storage.pack.power", lambda a: a.update(aggregation="aggregate"), "graph_aggregates"),
     ("storage.pack.power", lambda a: a.update(direction="not_applicable"), "prospective sign"),
-    ("storage.state.soc", lambda a: a.update(sign_reference="native_convention"), "prospective sign"),
+    ("storage.state.soc", lambda a: a.update(direction="signed"), "prospective sign"),
     ("storage.relation.pack_string", lambda a: a.update(from_kinds=["resource.battery"]), "unstated_relations"),
     ("relation.relays", lambda a: a.update(basis_classes=["native_observation"]), "graph basis_class_not_admitted $.graph.relations[0].basis_class"),
 ])

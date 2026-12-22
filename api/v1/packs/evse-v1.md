@@ -117,6 +117,7 @@ evse.relation.asset_evse           evse.relation.evse_connector
 evse.relation.connector_phase      evse.relation.connector_session
 evse.relation.evse_meter
 evse.relation.connector_vehicle
+evse.relation.connector_supply
 evse.capability.read.evse          evse.capability.read.connector
 evse.capability.read.phase         evse.capability.read.session
 evse.capability.read.meter         evse.capability.set_allocated_current
@@ -169,10 +170,17 @@ is empty. `evse.vehicle.approximate_efficiency` is a quantity with no unit:
 ApproximateEvEfficiency is a uint16 with no unit name and no scale, so a
 metres-per-joule qualification is withheld.
 
-`evse.ac.total_active_power`, `evse.summary.cost` and `evse.vehicle.ac_power`
-are signed in the admitted field table. This pack has no supplies relation, and
-a signed catalog fact names one. Their catalog direction is `not_applicable`
-until an EVSE supplies relation is admitted.
+`evse.ac.active_power`, `evse.ac.total_active_power` and
+`evse.vehicle.ac_power` are signed. Power that enters the vehicle is positive,
+and power from the vehicle is negative, on the charger, the connector, its
+phases and the vehicle ([graph EN-4](../graph.md#12-power-and-energy-the-subject-rule)).
+Their sign reference is `evse.relation.connector_supply`, a `supplies`
+definition from the connector to the vehicle. It names the direction and
+asserts no vehicle or connection instance. The driver converts the source's
+convention with the source document as evidence. Where the source states no
+direction, the value stays published with
+`quality.reason.direction_unstated`. `evse.summary.cost` is not a flow and its
+direction is `not_applicable`.
 
 `evse.mode` is the uint8 mode identifier. `evse.mode_supported` keeps that
 identifier and the ModeTag metadata as text. A ModeTag is not the mode value.

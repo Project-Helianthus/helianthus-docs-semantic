@@ -70,12 +70,30 @@ states a whole number of joules per watt-hour and the canonical unit is
 `unit.joule`. A source that leaves the conversion or the scale undeclared
 omits the conversion. No factor, offset or rounding is invented.
 
+## Direction of signed values
+
+A signed electrical power, current or power factor is taken with the sign of
+its catalog element ([graph EN-4](../graph.md#12-power-and-energy-the-subject-rule)).
+Its cited row carries `target.direction`: the element's `sign_reference` and
+the `positive_energy_direction` under which the value keeps its sign. It is
+`produce` for the inverter, its phases and the photovoltaic system, and
+`consume` for the grid connection, loads, storage and the charger. Under the
+opposite direction the value is negated. SPINE 1.3.0 defines the two
+directions for energy and also for power and current (§3.10.1.14), and reads
+an omitted direction on an Electrical Connection description as `consume`. A
+value with `quality.reason.direction_unstated` is therefore not emitted as a
+directed value: `target.direction.unstated` is `not_emitted`. The value stays
+published in the semantic facts. A use case that fixes one direction takes the
+converted value in that direction.
+
+## Row accounting
+
 Each row has one irreversible policy loss. A cited row records that the
 citation does not emit a SPINE datagram or allocate an entity. An unknown
 row records that no SPINE feature, function, entity, scenario or datagram
 is created.
 
-The Matter 1.6.1 target and the historical Matter 1.7 ledger are unchanged.
+The historical Matter 1.7 ledger is unchanged.
 No pack version is raised.
 
 `python3 tests/test_eebus_target.py` checks the roster, the citations, the

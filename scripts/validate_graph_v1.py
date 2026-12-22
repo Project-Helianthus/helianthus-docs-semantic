@@ -1544,7 +1544,7 @@ def result_facts(snapshots: list[dict[str, Any]], entries: dict[str, dict[str, A
                                        for item in fact["candidates"]])
                 sign = attributes.get("sign_reference")
                 if sign:
-                    row["sign_reference"] = {"native_convention": True} if sign == "native_convention" else {"relation": sign}
+                    row["sign_reference"] = {"relation": sign}
                 chosen.append(row)
             else:
                 chosen.append(fact)
@@ -1805,6 +1805,10 @@ def quality_reason(fact: dict[str, Any]) -> str | None:
     return None
 
 
+# Quality reason of a signed value whose source states no direction (EN-4).
+DIRECTION_UNSTATED = "quality.reason.direction_unstated"
+
+
 def sign_token(reference: Any) -> str:
     if isinstance(reference, dict):
         return json.dumps(reference, sort_keys=True, separators=(",", ":"))
@@ -1823,9 +1827,10 @@ def sign_reason(rows: list[dict[str, Any]]) -> str | None:
     references = {sign_token(reference) for _row, reference in signed}
     if len(references) > 1:
         return "mixed_sign_reference"
-    reference = signed[0][1]
-    if reference == "native_convention" and len({row["asset_id"] for row, _reference in signed}) > 1:
-        return "native_convention"
+    unstated = [row for row, _reference in signed
+                if DIRECTION_UNSTATED in ((row["fact"]["candidates"][0].get("quality") or {}).get("reasons") or [])]
+    if unstated and (len(unstated) != len(signed) or len({row["asset_id"] for row, _reference in signed}) > 1):
+        return "direction_unstated"
     return None
 
 
@@ -1942,9 +1947,7 @@ def sum_operand_sign(row: dict[str, Any], attributes: dict[str, Any], entries: d
                      ) -> tuple[bool, Any]:
     sign = row.get("sign_reference")
     reference = None
-    if sign == {"native_convention": True}:
-        reference = "native_convention"
-    elif isinstance(sign, dict) and set(sign) == {"relation"}:
+    if isinstance(sign, dict) and set(sign) == {"relation"}:
         relation = entries.get(ref_key(sign["relation"]), {})
         if (relation.get("attributes") or {}).get("core_type") != "supplies":
             return False, None

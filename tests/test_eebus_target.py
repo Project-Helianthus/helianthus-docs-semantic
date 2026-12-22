@@ -631,8 +631,30 @@ def expected_row(element, kind, records):
     if kind == 'relation':
         row['relation'] = relation_member(element)
     if target:
+        if signed_electrical(element, kind):
+            target = dict(target, direction=direction_member(element))
         row['target'] = target
     return row
+
+
+def signed_electrical(element, kind):
+    """A signed electrical power, current or power factor fact."""
+    ident = element['ref']['id']
+    attributes = element.get('attributes', {})
+    return (kind == 'fact' and attributes.get('direction') == 'signed'
+            and not ident.startswith('thermal.')
+            and ('power' in ident or 'current' in ident))
+
+
+def direction_member(element):
+    relation = element['attributes']['sign_reference']['id']
+    return {
+        'sign_reference': relation,
+        # Generation is positive for an inverter; every other reference is consumption.
+        'positive_energy_direction': 'produce' if relation == 'pv.relation.inverter_array' else 'consume',
+        'unstated_reason': 'quality.reason.direction_unstated',
+        'unstated': 'not_emitted',
+    }
 
 
 def document():
@@ -817,6 +839,27 @@ class EebusTargetTests(unittest.TestCase):
         for mutate in (revision, feature, function):
             with self.subTest(mutate=mutate.__name__):
                 self.reject(check_rows, mutate)
+
+    def test_direction_of_a_signed_row_is_independent(self):
+        """Production mutations of each direction member: another relation, the opposite
+        direction, another reason, an emitted unstated value, a dropped member."""
+        rows = self.document['rows']
+        signed = [n for n, row in enumerate(rows) if 'direction' in row.get('target', {})]
+        self.assertEqual({rows[n]['target']['direction']['positive_energy_direction'] for n in signed},
+                         {'consume', 'produce'})
+        for n in signed:
+            member = rows[n]['target']['direction']
+            opposite = 'consume' if member['positive_energy_direction'] == 'produce' else 'produce'
+            for name, wrong in [('sign_reference', 'relation.electrical_supply'),
+                                ('positive_energy_direction', opposite),
+                                ('unstated_reason', 'quality.reason.other'),
+                                ('unstated', 'emitted')]:
+                def mutate(candidate, n=n, name=name, wrong=wrong):
+                    candidate['rows'][n]['target']['direction'][name] = wrong
+                with self.subTest(row=rows[n]['ref']['id'], member=name):
+                    self.reject(check_rows, mutate)
+            with self.subTest(row=rows[n]['ref']['id'], member='absent'):
+                self.reject(check_rows, lambda c, n=n: c['rows'][n]['target'].pop('direction'))
 
     def test_function_name_rejects_a_note(self):
         index = next(

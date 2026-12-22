@@ -15,8 +15,7 @@ generator, which this module never imports:
 - sections 7.1, 8.1 and 10.2 of ``api/v1/graph.md`` for the core relation
   types, the planes and the kernel state types (CAT-1, CAT-4);
 - ``scripts/element-catalog-seed-refs.json``, the frozen references that may
-  carry the ``accepted_pack`` arm or a ``native_convention`` sign reference
-  (CAT-6, CAT-7).
+  carry the ``accepted_pack`` arm (CAT-6).
 
 | Rule | What is recomputed | Stable error |
 |---|---|---|
@@ -26,7 +25,7 @@ generator, which this module never imports:
 | CAT-4 | the planes and core types of sections 7.1 and 8.1, PLN-5, PLN-6, LNS-1, at most one installation root, resolvable references | ``membership_missing``, ``duplicate_identity``, ``invalid_value`` |
 | CAT-5 | pack-owned definitions stay inside their pack; owners per element kind; the ``native.`` namespace | ``definition_owner_conflict`` |
 | CAT-6 | the admission arm allowed per plane, core type and element; ``accepted_pack`` only for seed references; a page of this repository is a repository-relative path of a file in the tree | ``invalid_value`` |
-| CAT-7 | a signed fact names a ``supplies`` relation, or ``native_convention`` for a seed reference | ``invalid_value``, ``membership_missing`` |
+| CAT-7 | a signed fact names a ``supplies`` relation as its positive direction | ``invalid_value``, ``membership_missing`` |
 | CAT-8 | canonical entry order | ``noncanonical_order`` |
 | CAT-9 | the two identification schemes, in order, each with a ``public_registry`` admission record | ``duplicate_identity``, ``invalid_value`` |
 
@@ -1332,17 +1331,13 @@ def check_admission(catalog, index, inputs):
 # ---------------------------------------------------------------- CAT-7
 
 
-def sign_problem(entry, index, inputs):
+def sign_problem(entry, index):
     attributes = entry["attributes"]
     reference = attributes.get("sign_reference")
     if attributes.get("direction") != "signed":
         return None if reference is None else ("invalid_value", "sign reference on a fact that is not signed")
-    if reference == "native_convention":
-        if ref_key(entry["ref"]) in inputs.seed:
-            return None
-        return "invalid_value", "native_convention is allowed only for a seed entry"
     if not isinstance(reference, dict):
-        return "invalid_value", "signed fact names no sign reference"
+        return "invalid_value", "signed fact names no positive direction"
     named = index.by_key.get(ref_key(reference))
     if named is None:
         return "membership_missing", f"sign reference {show(ref_key(reference))} has no entry"
@@ -1356,7 +1351,7 @@ def check_sign_reference(catalog, index, inputs):
     for entry in catalog["elements"]:
         if entry["element_kind"] != "fact":
             continue
-        problem = sign_problem(entry, index, inputs)
+        problem = sign_problem(entry, index)
         if problem is not None:
             findings.append(Finding(problem[0], "CAT-7", entry_name(entry), problem[1]))
     return findings

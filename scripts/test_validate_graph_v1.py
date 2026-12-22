@@ -1022,8 +1022,8 @@ class ReadMutationTest(unittest.TestCase):
         self.assert_rule_rejects(validator.check_reads, mutated(change), "observed_aggregate")
 
     def test_distinct_released_supplies_references_withhold(self):
-        # Equalizing the sign references would permit the sum. Cross-asset
-        # native convention withholds with its own reason.
+        # Equalizing the sign references permits the sum. A source convention in
+        # place of a named relation is not a sign reference.
         item = copy.deepcopy(vector(DOCUMENT, "G-NEG-SUM-4"))
         facts = item["input"]["lens_result"]["facts"]
         refs = [row["sign_reference"]["relation"] for row in facts]
@@ -1039,12 +1039,36 @@ class ReadMutationTest(unittest.TestCase):
                              "number": {"coefficient": "185", "exponent10": 0}, "unit": "unit.ratio"}}))
         for row in facts:
             row["sign_reference"] = {"native_convention": True}
-        self.assertEqual(validator.evaluate_read(item, entries, CONTEXT),
-                         (None, {"withheld": True, "reason": "native_convention"}))
+        self.assertEqual(validator.evaluate_read(item, entries, CONTEXT), ("invalid_value", None))
+
+    def test_a_value_without_a_stated_direction_is_not_added_across_sources(self):
+        """Production mutations: the reason ignored, or applied to one member only, or
+        applied to two members of one source."""
+        item = copy.deepcopy(vector(DOCUMENT, "G-NEG-SUM-4"))
+        facts = item["input"]["lens_result"]["facts"]
+        facts[1]["sign_reference"] = copy.deepcopy(facts[0]["sign_reference"])
+        entries = validator.catalog_entries(CONTEXT)
+        self.assertNotEqual(facts[0]["asset_id"], facts[1]["asset_id"])
+        withheld = (None, {"withheld": True, "reason": "direction_unstated"})
+        for chosen in ((0,), (1,), (0, 1)):
+            with self.subTest(unstated=chosen):
+                changed = copy.deepcopy(item)
+                for index in chosen:
+                    quality = changed["input"]["lens_result"]["facts"][index]["candidates"][0]["quality"]
+                    quality["reasons"] = ["quality.reason.direction_unstated"]
+                self.assertEqual(validator.evaluate_read(changed, entries, CONTEXT), withheld)
+        rows = validator.sum_fact_rows(
+            [{"asset_id": facts[0]["asset_id"], "facts": copy.deepcopy(facts)}], entries, {"energy"})
+        self.assertIsNone(validator.sign_reason(rows))
+        for row in rows:
+            row["fact"]["candidates"][0]["quality"]["reasons"] = ["quality.reason.direction_unstated"]
+        self.assertIsNone(validator.sign_reason(rows))
+        rows[0]["fact"]["candidates"][0]["quality"]["reasons"] = []
+        self.assertEqual(validator.sign_reason(rows), "direction_unstated")
 
     def test_injected_fact_sign_reference_does_not_withhold_a_one_asset_sum(self):
         # sign_reference: both member facts carry a different undeclared sign_reference, on one
-        # asset. The catalog reference is native_convention, so the recomputed sum has a value.
+        # asset. The catalog names one reference for the fact, so the recomputed sum has a value.
         item = copy.deepcopy(vector(DOCUMENT, "G-NEG-SUM-4"))
         result = item["input"]["lens_result"]
         entries = validator.catalog_entries(CONTEXT)

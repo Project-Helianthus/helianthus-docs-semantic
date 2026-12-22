@@ -19877,8 +19877,8 @@
             "absent": "null",
             "sign_rule": {
               "reference": "import_positive",
-              "source_import_positive": "unchanged",
-              "source_export_positive": "negated",
+              "sign_reference": "evse.relation.connector_supply",
+              "unstated_reason": "quality.reason.direction_unstated",
               "source_sign_not_stated": "null"
             }
           },
@@ -20201,8 +20201,8 @@
             "absent": "null",
             "sign_rule": {
               "reference": "import_positive",
-              "source_import_positive": "unchanged",
-              "source_export_positive": "negated",
+              "sign_reference": "evse.relation.connector_supply",
+              "unstated_reason": "quality.reason.direction_unstated",
               "source_sign_not_stated": "null"
             }
           },
@@ -40472,6 +40472,50 @@
           "id": "helianthus.pack.evse",
           "version": "1.0.0"
         },
+        "id": "evse.relation.connector_supply",
+        "version": "1.0.0"
+      },
+      "kind": "relation",
+      "relation": {
+        "core_type": "supplies",
+        "medium": "electrical"
+      },
+      "disposition": "withheld",
+      "reason": "matter.power_topology_endpoint_unallocated.v1",
+      "loss": [
+        {
+          "kind": "identity",
+          "source_items": [
+            "evse.relation.connector_supply"
+          ],
+          "description": "the association needs allocated endpoints on the power topology construct; this target allocates none, so no association is emitted and no endpoint correspondence is inferred",
+          "reversible": false
+        }
+      ],
+      "target_construct": {
+        "cluster_id": 156,
+        "equivalence": "Hypothesis"
+      },
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "relation",
+          "item_id": "evse.relation.connector_supply",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.evse",
+          "version": "1.0.0"
+        },
         "id": "evse.relation.connector_vehicle",
         "version": "1.0.0"
       },
@@ -43277,8 +43321,8 @@
             "absent": "null",
             "sign_rule": {
               "reference": "import_positive",
-              "source_import_positive": "unchanged",
-              "source_export_positive": "negated",
+              "sign_reference": "infrastructure.relation.grid_connection_feeder",
+              "unstated_reason": "quality.reason.direction_unstated",
               "source_sign_not_stated": "null"
             }
           },
@@ -47802,8 +47846,8 @@
             "absent": "null",
             "sign_rule": {
               "reference": "import_positive",
-              "source_import_positive": "unchanged",
-              "source_export_positive": "negated",
+              "sign_reference": "infrastructure.relation.grid_connection_feeder",
+              "unstated_reason": "quality.reason.direction_unstated",
               "source_sign_not_stated": "null"
             }
           },
@@ -48746,7 +48790,7 @@
           "to_unit": "power-mW",
           "conversion": {
             "algorithm": "affine",
-            "factor": 1000,
+            "factor": -1000,
             "divisor": 1,
             "offset": 0,
             "rounding": "nearest_ties_to_even"
@@ -48764,8 +48808,8 @@
             "absent": "null",
             "sign_rule": {
               "reference": "import_positive",
-              "source_import_positive": "unchanged",
-              "source_export_positive": "negated",
+              "sign_reference": "pv.relation.inverter_array",
+              "unstated_reason": "quality.reason.direction_unstated",
               "source_sign_not_stated": "null"
             }
           },
@@ -58783,8 +58827,8 @@
             "absent": "null",
             "sign_rule": {
               "reference": "import_positive",
-              "source_import_positive": "unchanged",
-              "source_export_positive": "negated",
+              "sign_reference": "storage.relation.interface_supply",
+              "unstated_reason": "quality.reason.direction_unstated",
               "source_sign_not_stated": "null"
             },
             "related_by": [
@@ -61297,8 +61341,8 @@
             "absent": "null",
             "sign_rule": {
               "reference": "import_positive",
-              "source_import_positive": "unchanged",
-              "source_export_positive": "negated",
+              "sign_reference": "storage.relation.interface_supply",
+              "unstated_reason": "quality.reason.direction_unstated",
               "source_sign_not_stated": "null"
             }
           },
@@ -61394,8 +61438,8 @@
             "absent": "null",
             "sign_rule": {
               "reference": "import_positive",
-              "source_import_positive": "unchanged",
-              "source_export_positive": "negated",
+              "sign_reference": "storage.relation.interface_supply",
+              "unstated_reason": "quality.reason.direction_unstated",
               "source_sign_not_stated": "null"
             }
           },
@@ -90219,15 +90263,11 @@
         "declared": "Charging power enters the charger, so ActivePower of the sensor of one charger phase is positive while it charges and negative while the vehicle supplies power.",
         "cases": [
           {
-            "when": "the source states that a positive value is charging power",
+            "when": "the fact has no reason quality.reason.direction_unstated",
             "value": "unchanged"
           },
           {
-            "when": "the source states that a positive value is power from the vehicle",
-            "value": "negated"
-          },
-          {
-            "when": "the source does not state its sign",
+            "when": "the fact has the reason quality.reason.direction_unstated",
             "value": null
           }
         ],
@@ -92378,15 +92418,11 @@
             "declared": "Generated power leaves the device, so ActivePower of the alternating current sensor of a solar power device is negative while it generates and positive while it draws power.",
             "cases": [
               {
-                "when": "the source states that a positive value is drawn power",
-                "value": "unchanged"
-              },
-              {
-                "when": "the source states that a positive value is generated power",
+                "when": "the fact has no reason quality.reason.direction_unstated",
                 "value": "negated"
               },
               {
-                "when": "the source does not state its sign",
+                "when": "the fact has the reason quality.reason.direction_unstated",
                 "value": null
               }
             ],
@@ -93369,15 +93405,11 @@
             "declared": "Charging power enters the device, so ActivePower of the alternating current sensor of a battery storage device is positive while it charges and negative while it discharges.",
             "cases": [
               {
-                "when": "the source states that a positive value is charging power",
+                "when": "the fact has no reason quality.reason.direction_unstated",
                 "value": "unchanged"
               },
               {
-                "when": "the source states that a positive value is discharging power",
-                "value": "negated"
-              },
-              {
-                "when": "the source does not state its sign",
+                "when": "the fact has the reason quality.reason.direction_unstated",
                 "value": null
               }
             ],
@@ -93658,15 +93690,11 @@
             "declared": "Charging power enters the pack, so ActivePower and ActiveCurrent of the direct current sensor of a battery storage device are positive while the pack charges and negative while it discharges.",
             "cases": [
               {
-                "when": "the source states that a positive value is charging",
+                "when": "the fact has no reason quality.reason.direction_unstated",
                 "value": "unchanged"
               },
               {
-                "when": "the source states that a positive value is discharging",
-                "value": "negated"
-              },
-              {
-                "when": "the source does not state its sign",
+                "when": "the fact has the reason quality.reason.direction_unstated",
                 "value": null
               }
             ],
@@ -94350,15 +94378,11 @@
             "declared": "Charging power enters the charger, so ActivePower of the sensor of a charger is positive while it charges and negative while the vehicle supplies power.",
             "cases": [
               {
-                "when": "the source states that a positive value is charging power",
+                "when": "the fact has no reason quality.reason.direction_unstated",
                 "value": "unchanged"
               },
               {
-                "when": "the source states that a positive value is power from the vehicle",
-                "value": "negated"
-              },
-              {
-                "when": "the source does not state its sign",
+                "when": "the fact has the reason quality.reason.direction_unstated",
                 "value": null
               }
             ],
@@ -94751,15 +94775,11 @@
             "declared": "Power from the grid enters the premises, so ActivePower of the sensor of a grid connection is positive for import and negative for export.",
             "cases": [
               {
-                "when": "the source states that a positive value is import",
+                "when": "the fact has no reason quality.reason.direction_unstated",
                 "value": "unchanged"
               },
               {
-                "when": "the source states that a positive value is export",
-                "value": "negated"
-              },
-              {
-                "when": "the source does not state its sign",
+                "when": "the fact has the reason quality.reason.direction_unstated",
                 "value": null
               }
             ],
@@ -95031,15 +95051,11 @@
             "declared": "Power from the grid enters the premises, so ActivePower of the sensor of one phase is positive for import and negative for export.",
             "cases": [
               {
-                "when": "the source states that a positive value is import",
+                "when": "the fact has no reason quality.reason.direction_unstated",
                 "value": "unchanged"
               },
               {
-                "when": "the source states that a positive value is export",
-                "value": "negated"
-              },
-              {
-                "when": "the source does not state its sign",
+                "when": "the fact has the reason quality.reason.direction_unstated",
                 "value": null
               }
             ],

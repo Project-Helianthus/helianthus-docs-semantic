@@ -232,7 +232,7 @@ def subject_cases():
         cases.append((f'subject-kind-{target}', lambda d, i=index: d['field_rules'][i].update(subject_kind='resource.battery'), 'field rule subject'))
         cases.append((f'measurement-point-{target}', lambda d, i=index: d['field_rules'][i].update(measurement_point='reporting_device'), 'field rule subject'))
         cases.append((f'subject-missing-{target}', lambda d, i=index: d['field_rules'][i].pop('subject_kind'), 'field rule subject'))
-    # EN-4: the catalog keeps the native sign convention of pack current, so the rule keeps it as a provenance loss.
+    # EN-4: pack current is signed, so the rule keeps the native sign of its source as a provenance loss.
     cases.append(('sign-convention-dropped', lambda d: d['field_rules'][RULE['storage.pack.current']]['disposition']['loss'][0].update(kind='policy'), 'field rule sign'))
     return cases
 

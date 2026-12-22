@@ -26,7 +26,7 @@ Rules of the catalog seed outline and the attributes they produce:
 | F1 | fact ``subject``: resolved to the kind of a resource dimension, else unresolved with its qualifier dimension and disposition ``unknown`` |
 | F2 | fact ``planes`` from the second segment of the field identifier |
 | F3 | fact ``aggregation`` |
-| F4 | fact ``direction`` and ``sign_reference`` (``native_convention``) |
+| F4 | fact ``direction`` and ``sign_reference`` (the ``supplies`` relation of its positive direction) |
 | S1 | service ``fact_key_dimension``, ``subject_kind`` and the kind's planes |
 | C1 | capability ``service``, ``operation`` and planes (service planes, plus control when an operation uses it) |
 | O1 | operation ``capability``, ``argument``, ``effect_rule`` and planes (control plus the argument's planes); effect rule ``operation``, ``fact`` and the operation's planes; ``unknown`` when the argument is ``unknown`` |
@@ -104,6 +104,15 @@ CITED_ADMISSIONS = {
         "device_types/Aggregator.xml",
         "device_types/BridgedNode.xml",
     )),
+}
+
+# Rule F4: domain -> the ``supplies`` relation of the positive direction (graph EN-4).
+POSITIVE_DIRECTION = {
+    "evse": "evse.relation.connector_supply",
+    "infrastructure": "infrastructure.relation.grid_connection_feeder",
+    "pv": "pv.relation.inverter_array",
+    "storage": "storage.relation.interface_supply",
+    "thermal": "thermal.relation.fluid_supply",
 }
 
 # Rule D1: core kind -> (anchor class, pack dimensions mapped to it).
@@ -701,7 +710,8 @@ def fact_entry(field, model):
     attributes = {"value_kind": field["kind"], "subject": subject,
                   "aggregation": fact_aggregation(field, kind), "direction": fact_direction(field)}
     if attributes["direction"] == "signed":
-        attributes["sign_reference"] = "native_convention"
+        attributes["sign_reference"] = pack_ref(pack["pack"], POSITIVE_DIRECTION[field["id"].split(".")[0]],
+                                                pack["pack"]["version"])
     return placed(ref, "fact", model.fact_planes[field["id"]], accepted_pack([pack["page"]]), attributes,
                   REASON_SUBJECT)
 

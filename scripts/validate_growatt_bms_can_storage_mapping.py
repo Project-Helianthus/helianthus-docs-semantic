@@ -417,7 +417,7 @@ def loss_for(native, element, index):
     if produced is not None and produced["rule"] not in identity_rules:
         losses.append({"kind": "unit", "reversible": True})
     fact = index.facts.get(element) if element else None
-    if fact is not None and fact.get("sign_reference") == "native_convention":
+    if fact is not None and fact.get("direction") == "signed":
         losses.append({"kind": "provenance", "reversible": True})
     return losses
 

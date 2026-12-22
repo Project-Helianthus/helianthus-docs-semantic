@@ -126,8 +126,9 @@ both bounds empty.
 `pv.ac.phase_power_factor` is closed from -1 to 1.
 `pv.configuration.grid_code` is the eeBUS grid-code fact.
 SunSpec grid-code settings have no element.
-A new signed quantity names `pv.relation.inverter_array`.
-Seed signed rows keep `native_convention`.
+A signed quantity names `pv.relation.inverter_array`: generated power that
+leaves the inverter is positive, for the inverter, its phases and the system
+([graph EN-4](../graph.md#12-power-and-energy-the-subject-rule)).
 Those per-field values are part of this PackRef and cannot be broadened,
 narrowed, or re-encoded under the same version.
 
@@ -193,20 +194,25 @@ operations. Projection cannot create a route, authority, capability, or fact.
 
 ## Measurement reference and aggregation boundary
 
-The canonical unit does not establish an electrical reference, aggregation, or
-sign convention. A qualified native mapping must identify the voltage/current
-reference and phase basis it actually observes. Aggregate AC/DC fields retain a
-native aggregation record; this pack does not assume scalar, vector, arithmetic
-sum, average, or nameplate aggregation. Signed active power and power factor
-retain the native direction/reference convention in evidence and expose any
-unprojectable convention as explicit loss. Per-phase apparent power is
-non-negative. Per-phase reactive power is signed under the native convention.
-Neither is derived from active power. The inverter totals
+The canonical unit does not establish an electrical reference or aggregation.
+A qualified native mapping must identify the voltage/current reference and
+phase basis it actually observes. Aggregate AC/DC fields retain a native
+aggregation record; this pack does not assume scalar, vector, arithmetic sum,
+average, or nameplate aggregation. Per-phase apparent power is non-negative.
+
+Signed active power, reactive power and power factor have one positive
+direction: generated power that leaves the inverter. Power that the inverter
+draws is negative. Reactive power and power factor follow the active power of
+the same subject, and what a source states about quadrants stays as it is. The
+driver converts the source's convention with the source document as evidence
+and keeps the native value in evidence. Where the source states no direction,
+the value stays published with `quality.reason.direction_unstated`. Phase
+reactive power is not derived from active power. The inverter totals
 `pv.ac.aggregate_apparent_power` (non-negative) and
-`pv.ac.aggregate_reactive_power` (signed under the native convention) are
-distinct from those phase fields, and neither total is derived from a phase
-field. Candidate and unknown rows therefore
-cannot be used to infer import/export direction or normalize phase measurements.
+`pv.ac.aggregate_reactive_power` (signed) are distinct from the phase fields,
+and neither total is derived from a phase field. Candidate and unknown rows
+therefore cannot be used to infer import/export direction or normalize phase
+measurements.
 
 ## Portal contribution descriptors
 
@@ -242,7 +248,7 @@ The eeBUS mapping is `qualified` with
 `declared_by_specification` from [the declared native revisions](https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/28199bfebed14935fef4cbcf3c4f425fb15213ea/protocols/eebus-normative-source-ledger.md).
 The [eeBUS inbound mapping gate](../mappings/eebus-inbound-v1.md) keeps
 inverter phase readings distinct from PV-system aggregates and records the
-uninstantiated sign-reference relation. This declaration grants no write
+direction rule of each signed row. This declaration grants no write
 authority. The Matter draft does not establish a bound runtime mapping.
 
 ## Compatibility and validation
