@@ -62,6 +62,8 @@ cite those four stays `unknown` with reason `matter.unmapped.v1` and has no
 target. `evse.ac.current` stays `transformed` on the conversion this descriptor
 already states. The rows listed under
 [Thermostat, Water Heater, Pump and Heat Pump](#thermostat-water-heater-pump-and-heat-pump)
+and under
+[Solar Power, Battery Storage, Energy EVSE and Electrical Sensor](#solar-power-battery-storage-energy-evse-and-electrical-sensor)
 are `transformed` with reason `matter.cited_conversion.v1`. Every other
 reviewed column still lacks one of the four parts, so its row stays `unknown`
 with no target.
@@ -94,8 +96,10 @@ For the maximum ratio, the candidate fields are
 `ElectricalEnergyMeasurement.Accuracy.AccuracyRanges.PercentMax`. The catalog
 association is lossy and applies only when the measurement type has exactly one
 `AccuracyRanges` entry with `PercentMax` present. Multiple ranges are unsupported.
-The ratio association remains unverified as a complete target projection. Neither
-association establishes a `transformed` row, and no struct is published.
+The rows of the four published accuracy subjects carry these fields, as stated
+under [Solar Power, Battery Storage, Energy EVSE and Electrical
+Sensor](#solar-power-battery-storage-energy-evse-and-electrical-sensor). The
+facts stay scalar, and no struct is published by a pack.
 `pv.dimension.measurement_type` and `infrastructure.dimension.measurement_type`
 have no roster row.
 
@@ -115,9 +119,9 @@ substitutes for the other, and chemistry is not inferred from the battery type.
 `storage.limit.charge_current` and
 `storage.limit.discharge_current` are catalog members, `unit.ampere` on
 `storage.dimension.pack`, with both bounds empty. The six facts are the two
-measured facts, the two ratio facts and the two current limits. Each of the
-six facts has one `unknown` row, reason `matter.unmapped.v1`, and no target
-member.
+measured facts, the two ratio facts and the two current limits. The measured
+and ratio facts are `transformed`. Each of the two current limits has one
+`unknown` row, reason `matter.unmapped.v1`, and no target member.
 
 The PV inverter has eight further facts for the values of one Accuracy entry:
 `MinMeasuredValue` is `pv.accuracy.measured_minimum_active_current` and
@@ -129,12 +133,12 @@ The PV inverter has eight further facts for the values of one Accuracy entry:
 `pv.accuracy.range_maximum_active_current` and
 `pv.accuracy.range_maximum_active_power`. They serve the measurement types
 `active_current` and `active_power` only, are `unit.ampere` and `unit.watt`,
-have empty bounds, no default and no declared value, and each has one `unknown`
-row, reason `matter.unmapped.v1`, and no target member. The Matter column of
-each is the field of `ElectricalPowerMeasurement.Accuracy` it is named for; it
-is not one device type, cluster, attribute and conversion. These facts hold a
-value only when a device publishes it, and a measured range or accuracy range
-that no driver publishes is a missing value, not an element with a number.
+have empty bounds, no default and no declared value, and each has one
+`transformed` row to the field of `ElectricalPowerMeasurement.Accuracy` it is
+named for, in the entry of its measurement type. These facts hold a value only
+when a device publishes it. A measured range or accuracy range that no driver
+publishes is a missing value, and the declared range of the endpoint stands in
+for it.
 
 The infrastructure meter, the EVSE meter and the storage pack have the same
 eight value facts as the PV inverter, on `infrastructure.dimension.meter`,
@@ -151,72 +155,59 @@ The EVSE pack and the storage pack also add `evse.accuracy.measured`,
 infrastructure meter already had its measured fact, its ratio fact and its
 measurement-type dimension. The measured fact and the ratio fact of each
 subject have the same Matter columns as the PV inverter ones. Every added fact
-has one `unknown` row, reason `matter.unmapped.v1`, and no target member, and a
-dimension has no row. The current projection uses values published by a device.
-The proposed certification path below has its own source and publication rules.
+has one `transformed` row, and a dimension has no row.
+The current projection uses values published by a device. The proposed
+certification path below has its own source and publication rules.
 
-Electrical Power Measurement is not complete: `PowerMode` has no catalog
-element and no source in the cited tables, and `AccuracyRanges` as a list has
-no catalog element. The values `MinMeasuredValue`, `MaxMeasuredValue`,
-`RangeMin` and `RangeMax` have no source value for any measurement type
-and stay withheld until a device source adds one. The
-mandatory `NumberOfMeasurementTypes` has no catalog count, and `ActivePower` has
-several partial sources and no single element id. Electrical Sensor `0x0510` is
-therefore not a complete endpoint, and this row does not deliver it.
+The mandatory values of Electrical Power Measurement that have no catalog
+element are declared for each electrical sensor. `PowerMode` follows from the
+element it accompanies: alternating current for ac elements and direct current
+for dc elements. Import is positive in `ActivePower`, and the sign rule of each
+device type is declared beside it. `NumberOfMeasurementTypes` is the length of
+the `Accuracy` list.
 
 ## Electrical Sensor pilot: every mandatory value and its source
 
 The member `electrical_sensor_pilot` of the descriptor names each mandatory
 value of Power Topology `0x009C` and Electrical Power Measurement `0x0090` for
-device type `0x0510` that has no source. A value has one of two sources: a
-catalog element with one cited conversion, or a declared constant that the
-specification or a recorded design sentence of this project fixes. A declared
-constant is marked `declared` in the member `declared_values`. A value with
-neither source is `unsourced` with its reason, and the endpoint is not called
-complete while one is listed.
+device type `0x0510` on one charger phase, with its source. A value has one of
+two sources: a catalog element with one cited conversion, or a declared constant
+that the specification or a recorded design sentence of this project fixes. The
+member `elements` lists the elements, and `declared_values` holds the constants.
+A value with neither source would stand in `unsourced` with its reason. That
+list is empty.
 
 The row shape gains two optional members of `target`, for use by a later row
 that has a source. `field` names a member of a list entry by its attribute and
 its field path, as `Accuracy` and `MeasurementType`. `declared` marks a constant
 and carries the sentence that fixes it. A row that uses neither keeps the shape
 `device_type_id`, `cluster_id`, `attribute_id` and `value`, and the rules for
-existing rows are unchanged. Seven rows use `field`:
-`thermal.mode.dhw_supported`, `thermal.energy.electrical_consumed`,
-`energy.esa.adjustment_cause`, `energy.esa.adjustment_minimum_power`,
-`energy.esa.adjustment_maximum_power`, `energy.esa.adjustment_minimum_duration`
-and `energy.esa.adjustment_maximum_duration`. Each is one member of its
-attribute, not the whole attribute. No roster row uses `declared`: a constant
-is not a catalog element, so it stands in a `declared_values` list. That list
-is empty for the pilot, and `evse.ac.current` stays the only `transformed` row
-of the pilot.
+existing rows are unchanged. 54 rows use `field`: the 40 accuracy facts named
+above, `energy.esa.adjustment_cause`, `energy.esa.adjustment_maximum_duration`,
+`energy.esa.adjustment_maximum_power`, `energy.esa.adjustment_minimum_duration`,
+`energy.esa.adjustment_minimum_power`, `evse.energy.lifetime`,
+`infrastructure.energy.export`, `infrastructure.energy.import`,
+`pv.dc.aggregate_energy`, `pv.energy.generated`, `storage.energy.charged`,
+`storage.energy.discharged`, `thermal.energy.electrical_consumed` and
+`thermal.mode.dhw_supported`. Each is one member of its attribute, not the whole
+attribute. No roster row uses `declared`: a constant is not a catalog element,
+so it stands in a `declared_values` list.
 
-Unsourced, with the reason in the descriptor:
+The elements of the pilot are `evse.ac.current`, whose rule is below,
+`evse.ac.voltage` and `evse.ac.active_power`. Their rows are under [Energy
+EVSE](#energy-evse). The declared values are:
 
-- Power Topology `FeatureMap`: no catalog element and no recorded design
-  sentence; the specification does not fix it, so no value is declared.
-- Electrical Power Measurement `FeatureMap`: the same.
-- `PowerMode`: no catalog element states the current type of the measured
-  subject. It is not derived from an `ac` or `dc` fact prefix, and no value is
-  declared. The Unknown value of the specification is not selected here.
-- `NumberOfMeasurementTypes`: a separate mandatory `uint8` count of measurement
-  types with no catalog count and no recorded design sentence. It gives no
-  evidence of any measured flag and is not derived from a count of accuracy
-  entries.
-- `MinMeasuredValue`, `MaxMeasuredValue`, `RangeMin` and `RangeMax`: the eight
-  PV facts above serve active current and active power only, name no cited
-  representation bounds, and no element exists for any other measurement type.
-  The rows stay `unknown` with no target member.
-- `Accuracy.MeasurementType` and `Accuracy.Measured`: the dimension has no
-  roster row. The same-entry field association above supplies no complete
-  projection, so the measured fact stays `unknown` with no target.
-- `ActivePower`: the catalog sign of `evse.ac.active_power` is
-  `native_convention`, and no cited fact ties that sign to the sign rule of the
-  attribute. The row stays `unknown`. The attribute is nullable, so
-  `ActivePower` is null for the pilot. The same holds for the other partial
-  power sources.
+| Value | Basis | Sentence | Matter 1.6.1 clause |
+| --- | --- | --- | --- |
+| Power Topology `FeatureMap` | design | The sensor of one charger phase measures its own endpoint and the endpoints below it, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
+| Electrical Power Measurement `PowerMode` | design | The sensor of one charger phase measures alternating current, so PowerMode is AC. | Application Cluster, 2.13.6.1 PowerMode Attribute; Application Cluster, 2.13.5.1 PowerModeEnum Type |
+| Electrical Power Measurement `NumberOfMeasurementTypes` | design | The sensor of one charger phase has one Accuracy entry each for ActivePower, Voltage and ActiveCurrent, so NumberOfMeasurementTypes is the length of that list, 3. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
+| Electrical Power Measurement `Accuracy` | design | No element states the accuracy of the values of the sensor of one charger phase, so the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is false, because no source says that the values are measured. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
+| Electrical Power Measurement `FeatureMap` | design | The sensor of one charger phase measures alternating current, so only feature AlternatingCurrent is set. | Application Cluster, 2.13.4 Features |
+| Electrical Power Measurement `ActivePower sign` | design | Charging power enters the charger, so ActivePower of the sensor of one charger phase is positive while it charges and negative while the vehicle supplies power. | Application Cluster, 2.13.6.9 ActivePower Attribute |
 
 A device publishes a value from its own data. A resource with a missing
-mandatory value stays withheld.
+mandatory value stays withheld, unless this page declares a value for it.
 
 The proposed [certification reference contract](../certification-references-v1.md#which-accuracy-values-a-record-can-feed)
 can carry explicit PV inverter values for `MinMeasuredValue`,
@@ -642,9 +633,10 @@ time on another clock is never read as UTC.
 
 `ClusterRevision` is a clause constant of each cluster: Power Source 3, Power Topology 1, Electrical Power Measurement 3, Electrical Energy Measurement 2, Device Energy Management 4.
 
-These declared values belong to the sensor of a heat pump. They do not fill the
-[Electrical Sensor pilot](#electrical-sensor-pilot-every-mandatory-value-and-its-source),
-whose unsourced list is unchanged.
+These declared values belong to the sensor of a heat pump. Every other
+electrical sensor has its own under [Solar Power, Battery Storage, Energy EVSE
+and Electrical
+Sensor](#solar-power-battery-storage-energy-evse-and-electrical-sensor).
 
 ### Operations
 
@@ -800,6 +792,412 @@ An optional attribute that is not in this table and not in a table above has no
 catalog element of its own, or only qualified preset, program, series, slot or
 suggestion elements. Those rows keep reason `matter.unmapped.v1` as well.
 
+## Solar Power, Battery Storage, Energy EVSE and Electrical Sensor
+
+Each mandatory attribute of Solar Power `0x0017`, Battery Storage `0x0018`,
+Energy EVSE `0x050C` and Electrical Sensor `0x0510`, and of the parts each one
+requires, has one source: a catalog element with one cited conversion, or a
+declared value. The one exception is under [Gaps and requirements that are not
+met](#gaps-and-requirements-that-are-not-met). The four entries are in the
+member `device_type_sources`. Each endpoint of an entry lists its `elements`,
+and each declared value names its `endpoint` by the position in that list, from
+0. So two sensors of one device keep separate sources. The same rows serve every
+device that publishes the elements, whatever its make or protocol.
+
+A clause is named by its number and title. Where the number is not recorded, the
+clause is named by its cluster or device type and its title. A basis of `design`
+marks a choice of this project; the clause beside it defines the attribute and
+does not state the choice.
+
+| Device type | Identifier | Revision | Cluster and element conformance |
+| --- | --- | --- | --- |
+| Solar Power `0x0017` | Device Library, Solar Power Device Type: Classification | Device Library, Solar Power Device Type: Revision History | Device Library, Solar Power Device Type: Cluster Requirements; Device Library, Solar Power Device Type: Device Type Requirements; Device Library, Solar Power Device Type: Element Requirements on Component Device Types |
+| Battery Storage `0x0018` | Device Library, Battery Storage Device Type: Classification | Device Library, Battery Storage Device Type: Revision History | Device Library, Battery Storage Device Type: Cluster Requirements; Device Library, Battery Storage Device Type: Device Type Requirements; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
+| Energy EVSE `0x050C` | Device Library, Energy EVSE Device Type: Classification | Device Library, Energy EVSE Device Type: Revision History | Device Library, Energy EVSE Device Type: Cluster Requirements; Device Library, Energy EVSE Device Type: Element Requirements; Device Library, Energy EVSE Device Type: Device Type Requirements; Device Library, Energy EVSE Device Type: Element Requirements on Component Device Types |
+
+| Cluster | Identifier | Revision | Features | Attributes and commands |
+| --- | --- | --- | --- | --- |
+| Energy EVSE `0x0099` | Application Cluster, Energy EVSE Cluster: Cluster ID | Application Cluster, Energy EVSE Cluster: Revision History | Application Cluster, Energy EVSE Cluster: Features | Application Cluster, Energy EVSE Cluster: Attributes; Application Cluster, Energy EVSE Cluster: Commands |
+| Energy EVSE Mode `0x009D` | Application Cluster, Energy EVSE Mode Cluster: Cluster ID | Application Cluster, Energy EVSE Mode Cluster: Revision History | Application Cluster, Energy EVSE Mode Cluster: Features | Application Cluster, Energy EVSE Mode Cluster: Attributes; Application Cluster, 1.10.6 Attributes; Application Cluster, Energy EVSE Mode Cluster: Commands |
+
+### Endpoints and parts
+
+| Device type | Endpoint | Device type of the endpoint, revision | Server clusters | Parts | Condition |
+| --- | --- | --- | --- | --- | --- |
+| Solar Power | 0 | `0x0017`, 1 | `0x001D` | `0x0011`, `0x0510`, `0x0510` | always |
+| Solar Power | 1 | `0x0011`, 1 | `0x001D`, `0x002F` | none | always |
+| Solar Power | 2 | `0x0510`, 1 | `0x001D`, `0x0090`, `0x0091`, `0x009C` | none | always |
+| Solar Power | 3 | `0x0510`, 1 | `0x001D`, `0x0090`, `0x0091`, `0x009C` | none | the inverter publishes at least one of the elements of this endpoint |
+| Battery Storage | 0 | `0x0018`, 2 | `0x001D` | `0x0011`, `0x0011`, `0x0510`, `0x0510`, `0x050D` | always |
+| Battery Storage | 1 | `0x0011`, 1 | `0x001D`, `0x002F` | none | always |
+| Battery Storage | 2 | `0x0011`, 1 | `0x001D`, `0x002F` | none | always |
+| Battery Storage | 3 | `0x0510`, 1 | `0x001D`, `0x0090`, `0x0091`, `0x009C` | none | always |
+| Battery Storage | 4 | `0x0510`, 1 | `0x001D`, `0x0090`, `0x0091`, `0x009C` | none | always |
+| Battery Storage | 5 | `0x050D`, 3 | `0x001D`, `0x0098` | none | always |
+| Energy EVSE | 0 | `0x050C`, 2 | `0x001D`, `0x0099`, `0x009D` | `0x0011`, `0x0510`, `0x050D` | always |
+| Energy EVSE | 1 | `0x0011`, 1 | `0x001D`, `0x002F` | none | always |
+| Energy EVSE | 2 | `0x0510`, 1 | `0x001D`, `0x0090`, `0x0091`, `0x009C` | none | always |
+| Energy EVSE | 3 | `0x050D`, 3 | `0x001D`, `0x0098` | none | always |
+| Electrical Sensor | 0 | `0x0510`, 1 | `0x001D`, `0x0090`, `0x0091`, `0x009C` | none | always |
+| Electrical Sensor | 1 | `0x0510`, 1 | `0x001D`, `0x0090`, `0x009C` | none | the grid connection has a phase that publishes at least one of the elements of this endpoint; one endpoint for each such phase |
+
+One endpoint takes the elements of one subject. An element of another subject is
+reached by the relations in `related_by`: the system of an inverter, the
+interface of a pack, the connector, session or meter of a charger, or the meter
+of a grid connection. Exactly one such subject counts. With none or several, the
+element counts as not published.
+
+### Power mode, sign and accuracy
+
+- `PowerMode` follows from the element it accompanies: alternating current for
+  ac elements and direct current for dc elements. The elements of a battery pack
+  are at its direct current terminals, and `storage.interface.ac_power`, a grid
+  connection and a charger are on alternating current. The feature DirectCurrent
+  or AlternatingCurrent agrees with the mode.
+- Import is positive in `ActivePower`. The catalog keeps the sign convention of
+  the source, so each signed row carries `sign_rule`: a value whose positive
+  direction is import stays, a value whose positive direction is export is
+  negated, and a value whose source does not state its sign is null. The table
+  of each device type says what import means for it. The power of the direct
+  current side of an inverter is never negative, so its row has the factor
+  -1000.
+- `Voltage` and `ActiveCurrent` are magnitudes, except `storage.pack.current`,
+  which follows the sign rule of its power.
+- `Accuracy` has one entry for each measurement type the sensor has: 5
+  ActivePower, 1 Voltage, 2 ActiveCurrent and 11 Frequency.
+  `NumberOfMeasurementTypes` is the length of the `Accuracy` list.
+- A source that states an accuracy publishes it, field by field, through the
+  accuracy elements. Where a source states none, the endpoint is not left out:
+  the entry declares the widest accuracy range the attribute allows, over the
+  full value range, which makes no claim about precision. `Measured` is true
+  only where the source says that the value is measured.
+
+The accuracy elements fill the entry of their `MeasurementType` in the
+`Accuracy` list of endpoint 2 of Solar Power, 4 of Battery Storage, 2 of Energy
+EVSE and 0 of Electrical Sensor:
+
+| Element | Attribute, cluster / id | Conversion | Bounds | If not published | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- | --- |
+| `evse.accuracy.measured` | Accuracy.Measured `0x0090` / `0x0002` | false 0, true 1 | 0 to 1 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `evse.accuracy.measured_maximum_active_current` | Accuracy.MaxMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `evse.accuracy.measured_maximum_active_power` | Accuracy.MaxMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `evse.accuracy.measured_minimum_active_current` | Accuracy.MinMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `evse.accuracy.measured_minimum_active_power` | Accuracy.MinMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `evse.accuracy.range_maximum_active_current` | Accuracy.AccuracyRanges.RangeMax `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `evse.accuracy.range_maximum_active_power` | Accuracy.AccuracyRanges.RangeMax `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `evse.accuracy.range_minimum_active_current` | Accuracy.AccuracyRanges.RangeMin `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `evse.accuracy.range_minimum_active_power` | Accuracy.AccuracyRanges.RangeMin `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `evse.accuracy.ratio_maximum` | Accuracy.AccuracyRanges.PercentMax `0x0090` / `0x0002` | × 10000 | 0 to 10000 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `infrastructure.accuracy.measured` | Accuracy.Measured `0x0090` / `0x0002` | false 0, true 1 | 0 to 1 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `infrastructure.accuracy.measured_maximum_active_current` | Accuracy.MaxMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `infrastructure.accuracy.measured_maximum_active_power` | Accuracy.MaxMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `infrastructure.accuracy.measured_minimum_active_current` | Accuracy.MinMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `infrastructure.accuracy.measured_minimum_active_power` | Accuracy.MinMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `infrastructure.accuracy.range_maximum_active_current` | Accuracy.AccuracyRanges.RangeMax `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `infrastructure.accuracy.range_maximum_active_power` | Accuracy.AccuracyRanges.RangeMax `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `infrastructure.accuracy.range_minimum_active_current` | Accuracy.AccuracyRanges.RangeMin `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `infrastructure.accuracy.range_minimum_active_power` | Accuracy.AccuracyRanges.RangeMin `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `infrastructure.accuracy.ratio_maximum` | Accuracy.AccuracyRanges.PercentMax `0x0090` / `0x0002` | × 10000 | 0 to 10000 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `pv.accuracy.measured` | Accuracy.Measured `0x0090` / `0x0002` | false 0, true 1 | 0 to 1 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `pv.accuracy.measured_maximum_active_current` | Accuracy.MaxMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `pv.accuracy.measured_maximum_active_power` | Accuracy.MaxMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `pv.accuracy.measured_minimum_active_current` | Accuracy.MinMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `pv.accuracy.measured_minimum_active_power` | Accuracy.MinMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `pv.accuracy.range_maximum_active_current` | Accuracy.AccuracyRanges.RangeMax `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `pv.accuracy.range_maximum_active_power` | Accuracy.AccuracyRanges.RangeMax `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `pv.accuracy.range_minimum_active_current` | Accuracy.AccuracyRanges.RangeMin `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `pv.accuracy.range_minimum_active_power` | Accuracy.AccuracyRanges.RangeMin `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `pv.accuracy.ratio_maximum` | Accuracy.AccuracyRanges.PercentMax `0x0090` / `0x0002` | × 10000 | 0 to 10000 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `storage.accuracy.measured` | Accuracy.Measured `0x0090` / `0x0002` | false 0, true 1 | 0 to 1 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `storage.accuracy.measured_maximum_active_current` | Accuracy.MaxMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `storage.accuracy.measured_maximum_active_power` | Accuracy.MaxMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `storage.accuracy.measured_minimum_active_current` | Accuracy.MinMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `storage.accuracy.measured_minimum_active_power` | Accuracy.MinMeasuredValue `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `storage.accuracy.range_maximum_active_current` | Accuracy.AccuracyRanges.RangeMax `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `storage.accuracy.range_maximum_active_power` | Accuracy.AccuracyRanges.RangeMax `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `storage.accuracy.range_minimum_active_current` | Accuracy.AccuracyRanges.RangeMin `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `storage.accuracy.range_minimum_active_power` | Accuracy.AccuracyRanges.RangeMin `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+| `storage.accuracy.ratio_maximum` | Accuracy.AccuracyRanges.PercentMax `0x0090` / `0x0002` | × 10000 | 0 to 10000 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
+
+### Solar Power
+
+A solar power device is one inverter. Its first sensor carries the alternating
+current side and its second one the direct current side. The energy of
+`pv.energy.generated` belongs to the whole system, so it counts only for a
+system with one inverter.
+
+| Element | Attribute, cluster / id | Conversion | Bounds | If not published | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- | --- |
+| `pv.ac.aggregate_active_power` | ActivePower `0x0090` / `0x0008` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| `pv.ac.aggregate_voltage` | Voltage `0x0090` / `0x0004` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.5 Voltage Attribute |
+| `pv.ac.aggregate_current` | ActiveCurrent `0x0090` / `0x0005` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.6 ActiveCurrent Attribute |
+| `pv.ac.frequency` | Frequency `0x0090` / `0x000E` | × 1000 | 0 to 1000000 | null | Application Cluster, Electrical Power Measurement Cluster: Frequency Attribute |
+| `pv.energy.generated` | CumulativeEnergyExported.Energy `0x0091` / `0x0002` | × 5 / 18 | 0 to 4611686018427387904 | null | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyExported Attribute |
+| `pv.dc.aggregate_power` | ActivePower `0x0090` / `0x0008` | × -1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| `pv.dc.aggregate_voltage` | Voltage `0x0090` / `0x0004` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.5 Voltage Attribute |
+| `pv.dc.aggregate_current` | ActiveCurrent `0x0090` / `0x0005` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.6 ActiveCurrent Attribute |
+| `pv.dc.aggregate_energy` | CumulativeEnergyExported.Energy `0x0091` / `0x0002` | × 5 / 18 | 0 to 4611686018427387904 | null | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyExported Attribute |
+
+| Endpoint | Value | Basis | Sentence | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- |
+| 0 | Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
+| 1 | Power Source `Status` | design | No element states the supply state of the wired source of a solar power device, so Status is Unspecified. | Core, 11.7.7.1 Status Attribute; Core, 11.7.6.4 PowerSourceStatusEnum Type |
+| 1 | Power Source `Order` | design | A solar power device has one power source, so its Order is 0. | Core, 11.7.7.2 Order Attribute |
+| 1 | Power Source `Description` | design | The power source of a solar power device is described as "Solar". | Core, 11.7.7.3 Description Attribute |
+| 1 | Power Source `WiredCurrentType` | design | The wired source of a solar power device is on alternating current, so WiredCurrentType is AC. | Core, 11.7.7.6 WiredCurrentType Attribute; Core, 11.7.6.5 WiredCurrentTypeEnum Type |
+| 1 | Power Source `EndpointList` | design | The wired source of a solar power device belongs to its endpoint and all its parts, so EndpointList names exactly those endpoints; the implementation that allocates them fills in the numbers. | Core, 11.7.7.32 EndpointList Attribute |
+| 1 | Power Source `FeatureMap` | design | The wired source of a solar power device is no battery, so only feature Wired is set. | Core, 11.7.4 Features; Device Library, Solar Power Device Type: Element Requirements on Component Device Types |
+| 2 | Descriptor `TagList` | design | The alternating current sensor of a solar power device is the first of its sensors and carries number 1 of the Common Number namespace. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
+| 2 | Power Topology `FeatureMap` | design | The alternating current sensor measures the solar power device and its parts, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
+| 2 | Electrical Power Measurement `PowerMode` | design | The alternating current sensor of a solar power device measures alternating current, so PowerMode is AC. | Application Cluster, 2.13.6.1 PowerMode Attribute; Application Cluster, 2.13.5.1 PowerModeEnum Type |
+| 2 | Electrical Power Measurement `NumberOfMeasurementTypes` | design | The alternating current sensor of a solar power device has one Accuracy entry each for ActivePower, Voltage, ActiveCurrent and Frequency, so NumberOfMeasurementTypes is the length of that list, 4. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
+| 2 | Electrical Power Measurement `Accuracy` | design | The alternating current sensor of a solar power device takes each published value of the accuracy elements of the inverter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
+| 2 | Electrical Power Measurement `FeatureMap` | design | The alternating current sensor of a solar power device measures alternating current, so only feature AlternatingCurrent is set. | Application Cluster, 2.13.4 Features; Device Library, Solar Power Device Type: Element Requirements on Component Device Types |
+| 2 | Electrical Power Measurement `ActivePower sign` | design | Generated power leaves the device, so ActivePower of the alternating current sensor of a solar power device is negative while it generates and positive while it draws power. | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| 2 | Electrical Energy Measurement `Accuracy` | design | The alternating current sensor of a solar power device takes the published ratio and measured flag of measurement type electrical_energy of the inverter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. | Application Cluster, 2.12.6.1 Accuracy Attribute; Application Cluster, 2.12.5.1.2 MeasurementAccuracyStruct Type |
+| 2 | Electrical Energy Measurement `CumulativeEnergyExported.EndTimestamp` | design | The energy of the alternating current sensor of a solar power device counts up to the time of the observation, so EndTimestamp of CumulativeEnergyExported is that time and no start is stated. An observation time that is not on clock.utc makes CumulativeEnergyExported null. | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyExported Attribute; Application Cluster, 2.12.5.2 EnergyMeasurementStruct Type |
+| 2 | Electrical Energy Measurement `FeatureMap` | design | A solar power device exports energy on its alternating current side and publishes the energy as a running total, so features ExportedEnergy and CumulativeEnergy are set. | Application Cluster, 2.12.4 Features; Device Library, Solar Power Device Type: Element Requirements on Component Device Types |
+| 3 | Descriptor `TagList` | design | The direct current sensor of a solar power device is the second of its sensors and carries number 2 of the Common Number namespace. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
+| 3 | Power Topology `FeatureMap` | design | The direct current sensor measures the solar power device and its parts, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
+| 3 | Electrical Power Measurement `PowerMode` | design | The direct current sensor of a solar power device measures direct current, so PowerMode is DC. | Application Cluster, 2.13.6.1 PowerMode Attribute; Application Cluster, 2.13.5.1 PowerModeEnum Type |
+| 3 | Electrical Power Measurement `NumberOfMeasurementTypes` | design | The direct current sensor of a solar power device has one Accuracy entry each for ActivePower, Voltage and ActiveCurrent, so NumberOfMeasurementTypes is the length of that list, 3. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
+| 3 | Electrical Power Measurement `Accuracy` | design | No element states the accuracy of the values of the direct current sensor of a solar power device, so the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is false, because no source says that the values are measured. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
+| 3 | Electrical Power Measurement `FeatureMap` | design | The direct current sensor of a solar power device measures direct current, so only feature DirectCurrent is set. | Application Cluster, 2.13.4 Features; Device Library, Solar Power Device Type: Element Requirements on Component Device Types |
+| 3 | Electrical Power Measurement `ActivePower sign` | design | The direct current power of an inverter is generated power and never negative, so ActivePower of the direct current sensor of a solar power device is its negated value. | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| 3 | Electrical Energy Measurement `Accuracy` | design | No element states the accuracy of the energy of the direct current sensor of a solar power device, so the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is false, because no source says that the energy is measured. | Application Cluster, 2.12.6.1 Accuracy Attribute; Application Cluster, 2.12.5.1.2 MeasurementAccuracyStruct Type |
+| 3 | Electrical Energy Measurement `CumulativeEnergyExported.EndTimestamp` | design | The energy of the direct current sensor of a solar power device counts up to the time of the observation, so EndTimestamp of CumulativeEnergyExported is that time and no start is stated. An observation time that is not on clock.utc makes CumulativeEnergyExported null. | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyExported Attribute; Application Cluster, 2.12.5.2 EnergyMeasurementStruct Type |
+| 3 | Electrical Energy Measurement `FeatureMap` | design | A solar power device exports energy on its direct current side and publishes the energy as a running total, so features ExportedEnergy and CumulativeEnergy are set. | Application Cluster, 2.12.4 Features; Device Library, Solar Power Device Type: Element Requirements on Component Device Types |
+
+`ClusterRevision` is a clause constant of each cluster: Power Source 3, Power
+Topology 1, Electrical Power Measurement 3, Electrical Energy Measurement 2.
+
+### Battery Storage
+
+A battery storage device is one battery pack. It has a wired source and a
+battery, a sensor on each side, and a Device Energy Management endpoint. The
+rows of that endpoint are the `energy.esa` rows under [Heat Pump](#heat-pump).
+
+| Element | Attribute, cluster / id | Conversion | Bounds | If not published | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- | --- |
+| `storage.state.soc` | BatPercentRemaining `0x002F` / `0x000C` | × 200 | 0 to 200 | null | Core, Power Source Cluster: BatPercentRemaining Attribute |
+| `storage.status.charge_level` | BatChargeLevel `0x002F` / `0x000E` | ok 0, warning 1, critical 2 | 0 to 2 | endpoint withheld | Core, Power Source Cluster: BatChargeLevel Attribute |
+| `storage.status.replacement_needed` | BatReplacementNeeded `0x002F` / `0x000F` | false 0, true 1 | 0 to 1 | endpoint withheld | Core, Power Source Cluster: BatReplacementNeeded Attribute |
+| `storage.status.faults` | ActiveBatFaults `0x002F` / `0x0012` | unspecified 0, over_temperature 1, under_temperature 2 | 0 to 2 | endpoint withheld | Core, Power Source Cluster: ActiveBatFaults Attribute |
+| `storage.status.charge_faults` | ActiveBatChargeFaults `0x002F` / `0x001E` | unspecified 0, ambient_too_hot 1, ambient_too_cold 2, battery_too_hot 3, battery_too_cold 4, battery_absent 5, battery_over_voltage 6, battery_under_voltage 7, charger_over_voltage 8, charger_under_voltage 9, safety_timeout 10 | 0 to 10 | endpoint withheld | Core, Power Source Cluster: ActiveBatChargeFaults Attribute |
+| `storage.interface.ac_power` | ActivePower `0x0090` / `0x0008` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| `storage.pack.power` | ActivePower `0x0090` / `0x0008` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| `storage.pack.voltage` | Voltage `0x0090` / `0x0004` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.5 Voltage Attribute |
+| `storage.pack.current` | ActiveCurrent `0x0090` / `0x0005` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.6 ActiveCurrent Attribute |
+| `storage.energy.charged` | CumulativeEnergyImported.Energy `0x0091` / `0x0001` | × 5 / 18 | 0 to 4611686018427387904 | null | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyImported Attribute |
+| `storage.energy.discharged` | CumulativeEnergyExported.Energy `0x0091` / `0x0002` | × 5 / 18 | 0 to 4611686018427387904 | null | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyExported Attribute |
+
+| Endpoint | Value | Basis | Sentence | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- |
+| 0 | Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
+| 1 | Descriptor `TagList` | design | The wired source of a battery storage device carries number 1 of the Common Number namespace. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
+| 1 | Power Source `Status` | design | No element states the supply state of the wired source of a battery storage device, so Status is Unspecified. | Core, 11.7.7.1 Status Attribute; Core, 11.7.6.4 PowerSourceStatusEnum Type |
+| 1 | Power Source `Order` | design | The wired source of a battery storage device comes first, so its Order is 0. | Core, 11.7.7.2 Order Attribute |
+| 1 | Power Source `Description` | design | The wired source of a battery storage device is described as "Mains". | Core, 11.7.7.3 Description Attribute |
+| 1 | Power Source `WiredCurrentType` | design | The wired source of a battery storage device is on alternating current, so WiredCurrentType is AC. | Core, 11.7.7.6 WiredCurrentType Attribute; Core, 11.7.6.5 WiredCurrentTypeEnum Type |
+| 1 | Power Source `EndpointList` | design | The wired source of a battery storage device belongs to its endpoint and all its parts, so EndpointList names exactly those endpoints; the implementation that allocates them fills in the numbers. | Core, 11.7.7.32 EndpointList Attribute |
+| 1 | Power Source `FeatureMap` | design | The wired source of a battery storage device is no battery, so only feature Wired is set. | Core, 11.7.4 Features; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
+| 2 | Descriptor `TagList` | design | The battery of a battery storage device carries number 2 of the Common Number namespace. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
+| 2 | Power Source `Status` | design | No element states the supply state of a battery pack, so Status is Unspecified. | Core, 11.7.7.1 Status Attribute; Core, 11.7.6.4 PowerSourceStatusEnum Type |
+| 2 | Power Source `Order` | design | The battery of a battery storage device comes after its wired source, so its Order is 1. | Core, 11.7.7.2 Order Attribute |
+| 2 | Power Source `Description` | design | The battery of a battery storage device is described as "Battery". | Core, 11.7.7.3 Description Attribute |
+| 2 | Power Source `EndpointList` | design | The battery of a battery storage device belongs to its endpoint and all its parts, so EndpointList names exactly those endpoints; the implementation that allocates them fills in the numbers. | Core, 11.7.7.32 EndpointList Attribute |
+| 2 | Power Source `BatVoltage` | design | BatVoltage is null: the attribute names no unit that this target can cite, so no conversion of storage.pack.voltage is declared. | Core, Power Source Cluster: BatVoltage Attribute; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
+| 2 | Power Source `BatTimeRemaining` | design | BatTimeRemaining is null: the attribute names no unit that this target can cite, so no conversion of storage.state.time_remaining is declared. | Core, Power Source Cluster: BatTimeRemaining Attribute; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
+| 2 | Power Source `BatReplaceability` | design | No element states whether a battery pack can be replaced, so BatReplaceability is Unspecified. | Core, Power Source Cluster: BatReplaceability Attribute |
+| 2 | Power Source `BatChargeState` | design | No element with a Matter correspondence states the charge state of a battery pack, so BatChargeState is Unknown. | Core, Power Source Cluster: BatChargeState Attribute |
+| 2 | Power Source `BatTimeToFullCharge` | design | BatTimeToFullCharge is null: the attribute names no unit that this target can cite, so no conversion of storage.state.time_to_full is declared. | Core, Power Source Cluster: BatTimeToFullCharge Attribute; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
+| 2 | Power Source `BatFunctionalWhileCharging` | design | A battery storage device stays in service while its battery charges, so BatFunctionalWhileCharging is true. | Core, Power Source Cluster: BatFunctionalWhileCharging Attribute |
+| 2 | Power Source `BatChargingCurrent` | design | BatChargingCurrent is null: the attribute names no unit that this target can cite, so no conversion of storage.pack.current is declared. | Core, Power Source Cluster: BatChargingCurrent Attribute; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
+| 2 | Power Source `FeatureMap` | design | The battery of a battery storage device is charged and discharged, so features Battery and Rechargeable are set. | Core, 11.7.4 Features; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
+| 3 | Descriptor `TagList` | design | The alternating current sensor of a battery storage device carries number 1 of the Common Number namespace. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
+| 3 | Power Topology `FeatureMap` | design | The alternating current sensor measures the battery storage device and its parts, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
+| 3 | Electrical Power Measurement `PowerMode` | design | The alternating current sensor of a battery storage device measures alternating current, so PowerMode is AC. | Application Cluster, 2.13.6.1 PowerMode Attribute; Application Cluster, 2.13.5.1 PowerModeEnum Type |
+| 3 | Electrical Power Measurement `NumberOfMeasurementTypes` | design | The alternating current sensor of a battery storage device has one Accuracy entry each for ActivePower, Voltage and ActiveCurrent, so NumberOfMeasurementTypes is the length of that list, 3. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
+| 3 | Electrical Power Measurement `Accuracy` | design | No element states the accuracy of the values of the alternating current sensor of a battery storage device, so the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is false, because no source says that the values are measured. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
+| 3 | Electrical Power Measurement `FeatureMap` | design | The alternating current sensor of a battery storage device measures alternating current, so only feature AlternatingCurrent is set. | Application Cluster, 2.13.4 Features; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
+| 3 | Electrical Power Measurement `ActivePower sign` | design | Charging power enters the device, so ActivePower of the alternating current sensor of a battery storage device is positive while it charges and negative while it discharges. | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| 3 | Electrical Energy Measurement `Accuracy` | design | No element states the accuracy of the energy of the alternating current sensor of a battery storage device, so the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is false, because no source says that the energy is measured. | Application Cluster, 2.12.6.1 Accuracy Attribute; Application Cluster, 2.12.5.1.2 MeasurementAccuracyStruct Type |
+| 3 | Electrical Energy Measurement `FeatureMap` | design | A battery storage device exports energy on its alternating current side and publishes the energy as a running total, so features ExportedEnergy and CumulativeEnergy are set. | Application Cluster, 2.12.4 Features; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
+| 3 | Electrical Power Measurement `Voltage` | design | No element states the voltage of the alternating current side of a battery pack, so Voltage is null. | Application Cluster, 2.13.6.5 Voltage Attribute; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
+| 3 | Electrical Power Measurement `ActiveCurrent` | design | No element states the current of the alternating current side of a battery pack, so ActiveCurrent is null. | Application Cluster, 2.13.6.6 ActiveCurrent Attribute; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
+| 3 | Electrical Energy Measurement `CumulativeEnergyExported` | design | No element states the energy of the alternating current side of one battery pack, so CumulativeEnergyExported is null. | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyExported Attribute |
+| 4 | Descriptor `TagList` | design | The direct current sensor of a battery storage device carries number 2 of the Common Number namespace. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
+| 4 | Power Topology `FeatureMap` | design | The direct current sensor measures the battery storage device and its parts, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
+| 4 | Electrical Power Measurement `PowerMode` | design | The direct current sensor of a battery storage device measures direct current, so PowerMode is DC. | Application Cluster, 2.13.6.1 PowerMode Attribute; Application Cluster, 2.13.5.1 PowerModeEnum Type |
+| 4 | Electrical Power Measurement `NumberOfMeasurementTypes` | design | The direct current sensor of a battery storage device has one Accuracy entry each for ActivePower, Voltage and ActiveCurrent, so NumberOfMeasurementTypes is the length of that list, 3. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
+| 4 | Electrical Power Measurement `Accuracy` | design | The direct current sensor of a battery storage device takes each published value of the accuracy elements of the pack. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
+| 4 | Electrical Power Measurement `FeatureMap` | design | The direct current sensor of a battery storage device measures direct current, so only feature DirectCurrent is set. | Application Cluster, 2.13.4 Features; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
+| 4 | Electrical Power Measurement `ActivePower sign` | design | Charging power enters the pack, so ActivePower and ActiveCurrent of the direct current sensor of a battery storage device are positive while the pack charges and negative while it discharges. | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| 4 | Electrical Energy Measurement `Accuracy` | design | The direct current sensor of a battery storage device takes the published ratio and measured flag of measurement type electrical_energy of the pack. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. | Application Cluster, 2.12.6.1 Accuracy Attribute; Application Cluster, 2.12.5.1.2 MeasurementAccuracyStruct Type |
+| 4 | Electrical Energy Measurement `CumulativeEnergyImported.EndTimestamp` | design | The energy of the direct current sensor of a battery storage device counts up to the time of the observation, so EndTimestamp of CumulativeEnergyImported is that time and no start is stated. An observation time that is not on clock.utc makes CumulativeEnergyImported null. | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyImported Attribute; Application Cluster, 2.12.5.2 EnergyMeasurementStruct Type |
+| 4 | Electrical Energy Measurement `CumulativeEnergyExported.EndTimestamp` | design | The energy of the direct current sensor of a battery storage device counts up to the time of the observation, so EndTimestamp of CumulativeEnergyExported is that time and no start is stated. An observation time that is not on clock.utc makes CumulativeEnergyExported null. | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyExported Attribute; Application Cluster, 2.12.5.2 EnergyMeasurementStruct Type |
+| 4 | Electrical Energy Measurement `FeatureMap` | design | A battery pack imports and exports energy and publishes the energy as a running total, so features ImportedEnergy, ExportedEnergy and CumulativeEnergy are set. | Application Cluster, 2.12.4 Features; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
+| 5 | Device Energy Management `FeatureMap` | design | The Battery Storage device type requires feature PowerAdjustment, so it is set also for a battery that publishes no adjustment. No other feature is set, because no forecast and no other adjustment is mapped. | Application Cluster, 9.2.4 Features; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
+| 5 | Device Energy Management `PowerAdjustmentCapability` | design | PowerAdjustmentCapability has one entry for each adjustment range that the subject publishes with all four elements, in the order of the range index, and the published cause. Without such a range or without a cause it is null, which states that no power adjustment is possible. | Application Cluster, 9.2.8.6 PowerAdjustmentCapability Attribute; Application Cluster, 9.2.7.11 PowerAdjustCapabilityStruct Type; Application Cluster, 9.2.7.12 PowerAdjustCapability; Application Cluster, 9.2.7.10 PowerAdjustStruct Type |
+
+`ClusterRevision` is a clause constant of each cluster: Power Source 3, Power
+Topology 1, Electrical Power Measurement 3, Electrical Energy Measurement 2,
+Device Energy Management 4.
+
+### Energy EVSE
+
+A charger is one EVSE with one connector. Its sensor measures the whole charger;
+the sensor of one charger phase is the
+[pilot](#electrical-sensor-pilot-every-mandatory-value-and-its-source).
+`MaximumChargeCurrent` is the allocated current, because `EnableCharging` sets
+that element. The Device Energy Management rows are the `energy.esa` rows under
+[Heat Pump](#heat-pump).
+
+| Element | Attribute, cluster / id | Conversion | Bounds | If not published | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- | --- |
+| `evse.energy.session` | SessionEnergyCharged `0x0099` / `0x0042` | × 5 / 18 | 0 to 9223372036854775807 | null | Application Cluster, Energy EVSE Cluster: SessionEnergyCharged Attribute |
+| `evse.limit.allocated_current` | MaximumChargeCurrent `0x0099` / `0x0007` | × 1000 | 0 to 9223372036854775807 | endpoint withheld | Application Cluster, Energy EVSE Cluster: MaximumChargeCurrent Attribute |
+| `evse.limit.charging_enabled_until` | ChargingEnabledUntil `0x0099` / `0x0003` | - 946684800 s | 0 to 4294967295 | null | Application Cluster, Energy EVSE Cluster: ChargingEnabledUntil Attribute |
+| `evse.limit.configured_current` | CircuitCapacity `0x0099` / `0x0005` | × 1000 | 0 to 9223372036854775807 | endpoint withheld | Application Cluster, Energy EVSE Cluster: CircuitCapacity Attribute |
+| `evse.limit.minimum_charge_current` | MinimumChargeCurrent `0x0099` / `0x0006` | × 1000 | 0 to 9223372036854775807 | endpoint withheld | Application Cluster, Energy EVSE Cluster: MinimumChargeCurrent Attribute |
+| `evse.limit.user_maximum_charge_current` | UserMaximumChargeCurrent `0x0099` / `0x0009` | × 1000 | 0 to 9223372036854775807 | attribute left out | Application Cluster, Energy EVSE Cluster: UserMaximumChargeCurrent Attribute |
+| `evse.session.duration` | SessionDuration `0x0099` / `0x0041` | × 1 | 0 to 4294967295 | null | Application Cluster, Energy EVSE Cluster: SessionDuration Attribute |
+| `evse.status.fault_cause` | FaultState `0x0099` / `0x0002` | no_error 0, meter_failure 1, over_voltage 2, under_voltage 3, over_current 4, contact_wet_failure 5, contact_dry_failure 6, ground_fault 7, power_loss 8, power_quality 9, pilot_short_circuit 10, emergency_stop 11, ev_disconnected 12, wrong_power_supply 13, live_neutral_swap 14, over_temperature 15, other 255 | 0 to 255 | endpoint withheld | Application Cluster, Energy EVSE Cluster: FaultState Attribute |
+| `evse.status.state` | State `0x0099` / `0x0000` | not_plugged_in 0, plugged_in_no_demand 1, plugged_in_demand 2, plugged_in_charging 3, session_ending 5, fault 6, plugged_in_discharging null | 0 to 6 | null | Application Cluster, Energy EVSE Cluster: State Attribute |
+| `evse.status.supply` | SupplyState `0x0099` / `0x0001` | disabled 0, discharging_enabled 0, charging_enabled 1, enabled 1, disabled_error 3, disabled_diagnostics 4 | 0 to 4 | endpoint withheld | Application Cluster, Energy EVSE Cluster: SupplyState Attribute |
+| `evse.target.next_required_energy` | NextChargeRequiredEnergy `0x0099` / `0x0025` | × 5 / 18 | 0 to 9223372036854775807 | null | Application Cluster, Energy EVSE Cluster: NextChargeRequiredEnergy Attribute |
+| `evse.target.next_start` | NextChargeStartTime `0x0099` / `0x0023` | - 946684800 s | 0 to 4294967295 | null | Application Cluster, Energy EVSE Cluster: NextChargeStartTime Attribute |
+| `evse.target.next_state_of_charge` | NextChargeTargetSoC `0x0099` / `0x0026` | × 100 | 0 to 100 | null | Application Cluster, Energy EVSE Cluster: NextChargeTargetSoC Attribute |
+| `evse.target.next_target_time` | NextChargeTargetTime `0x0099` / `0x0024` | - 946684800 s | 0 to 4294967295 | null | Application Cluster, Energy EVSE Cluster: NextChargeTargetTime Attribute |
+| `evse.ac.total_active_power` | ActivePower `0x0090` / `0x0008` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| `evse.ac.frequency` | Frequency `0x0090` / `0x000E` | × 1000 | 0 to 1000000 | null | Application Cluster, Electrical Power Measurement Cluster: Frequency Attribute |
+| `evse.energy.lifetime` | CumulativeEnergyImported.Energy `0x0091` / `0x0001` | × 5 / 18 | 0 to 4611686018427387904 | null | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyImported Attribute |
+| `evse.ac.active_power` | ActivePower `0x0090` / `0x0008` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| `evse.ac.voltage` | Voltage `0x0090` / `0x0004` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.5 Voltage Attribute |
+
+An epoch time counts seconds from the start of 2000 in UTC, so 946684800 is
+taken from the seconds since 1970. A time that is not on `clock.utc` is null. A
+null `ChargingEnabledUntil` says that no end is published.
+
+| Endpoint | Value | Basis | Sentence | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- |
+| 0 | Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
+| 0 | Energy EVSE `SessionID` | design | The session identifier of a charger is a text and SessionID is a number, so SessionID is null. | Application Cluster, Energy EVSE Cluster: SessionID Attribute |
+| 0 | Energy EVSE `FeatureMap` | design | The Energy EVSE device type requires feature ChargingPreferences. No other feature is set, because no charger of this target exposes discharging, the vehicle or a card. | Application Cluster, Energy EVSE Cluster: Features; Device Library, Energy EVSE Device Type: Element Requirements |
+| 0 | Energy EVSE Mode `SupportedModes` | design | No published format gives the labels and tags of evse.mode_supported, so SupportedModes has the two modes of every charger with charging commands and charging targets: Manual and Time of use. | Application Cluster, 1.10.6.1 SupportedModes Attribute; Application Cluster, 1.10.5.2.1 Label Field; Application Cluster, 1.10.5.2.3 ModeTags Field; Application Cluster, Energy EVSE Mode Cluster: SupportedModes Attribute |
+| 0 | Energy EVSE Mode `CurrentMode` | design | No element says that a charger follows charging targets, so CurrentMode is Manual. A request for Manual changes nothing, and a request for the other mode is answered with InvalidInMode. | Application Cluster, 1.10.6.2 CurrentMode Attribute; Application Cluster, 1.10.7.1 ChangeToMode Command |
+| 0 | Energy EVSE Mode `FeatureMap` | clause | The one feature of the cluster is not allowed, so FeatureMap is 0. | Application Cluster, Energy EVSE Mode Cluster: Features |
+| 1 | Power Source `Status` | design | No element states the supply state of the wired source of a charger, so Status is Unspecified. | Core, 11.7.7.1 Status Attribute; Core, 11.7.6.4 PowerSourceStatusEnum Type |
+| 1 | Power Source `Order` | design | A charger has one power source, so its Order is 0. | Core, 11.7.7.2 Order Attribute |
+| 1 | Power Source `Description` | design | The power source of a charger is described as "Mains". | Core, 11.7.7.3 Description Attribute |
+| 1 | Power Source `WiredCurrentType` | design | The wired source of a charger is on alternating current, so WiredCurrentType is AC. | Core, 11.7.7.6 WiredCurrentType Attribute; Core, 11.7.6.5 WiredCurrentTypeEnum Type |
+| 1 | Power Source `EndpointList` | design | The wired source of a charger belongs to its endpoint and all its parts, so EndpointList names exactly those endpoints; the implementation that allocates them fills in the numbers. | Core, 11.7.7.32 EndpointList Attribute |
+| 1 | Power Source `FeatureMap` | design | The wired source of a charger is no battery, so only feature Wired is set. | Core, 11.7.4 Features |
+| 2 | Power Topology `FeatureMap` | design | The sensor of a charger measures the charger and its parts, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
+| 2 | Electrical Power Measurement `PowerMode` | design | The sensor of a charger measures alternating current, so PowerMode is AC. | Application Cluster, 2.13.6.1 PowerMode Attribute; Application Cluster, 2.13.5.1 PowerModeEnum Type |
+| 2 | Electrical Power Measurement `NumberOfMeasurementTypes` | design | The sensor of a charger has one Accuracy entry each for ActivePower and Frequency, so NumberOfMeasurementTypes is the length of that list, 2. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
+| 2 | Electrical Power Measurement `Accuracy` | design | The sensor of a charger takes each published value of the accuracy elements of the meter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
+| 2 | Electrical Power Measurement `FeatureMap` | design | The sensor of a charger measures alternating current, so only feature AlternatingCurrent is set. | Application Cluster, 2.13.4 Features |
+| 2 | Electrical Power Measurement `ActivePower sign` | design | Charging power enters the charger, so ActivePower of the sensor of a charger is positive while it charges and negative while the vehicle supplies power. | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| 2 | Electrical Energy Measurement `Accuracy` | design | The sensor of a charger takes the published ratio and measured flag of measurement type electrical_energy of the meter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. | Application Cluster, 2.12.6.1 Accuracy Attribute; Application Cluster, 2.12.5.1.2 MeasurementAccuracyStruct Type |
+| 2 | Electrical Energy Measurement `CumulativeEnergyImported.EndTimestamp` | design | The energy of the sensor of a charger counts up to the time of the observation, so EndTimestamp of CumulativeEnergyImported is that time and no start is stated. An observation time that is not on clock.utc makes CumulativeEnergyImported null. | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyImported Attribute; Application Cluster, 2.12.5.2 EnergyMeasurementStruct Type |
+| 2 | Electrical Energy Measurement `FeatureMap` | design | A charger imports energy and publishes the energy as a running total, so features ImportedEnergy and CumulativeEnergy are set. | Application Cluster, 2.12.4 Features |
+| 3 | Device Energy Management `FeatureMap` | design | The Energy EVSE device type requires feature PowerForecastReporting. Feature PowerAdjustment is set too, because the energy subject carries its state and its adjustment ranges. | Application Cluster, 9.2.4 Features; Device Library, Energy EVSE Device Type: Element Requirements on Component Device Types |
+| 3 | Device Energy Management `PowerAdjustmentCapability` | design | PowerAdjustmentCapability has one entry for each adjustment range that the subject publishes with all four elements, in the order of the range index, and the published cause. Without such a range or without a cause it is null, which states that no power adjustment is possible. | Application Cluster, 9.2.8.6 PowerAdjustmentCapability Attribute; Application Cluster, 9.2.7.11 PowerAdjustCapabilityStruct Type; Application Cluster, 9.2.7.12 PowerAdjustCapability; Application Cluster, 9.2.7.10 PowerAdjustStruct Type |
+| 3 | Device Energy Management `Forecast` | design | No forecast is mapped, so Forecast is null. | Application Cluster, Device Energy Management Cluster: Forecast Attribute |
+
+`ClusterRevision` is a clause constant of each cluster: Energy EVSE 4, Energy
+EVSE Mode 2, Power Source 3, Power Topology 1, Electrical Power Measurement 3,
+Electrical Energy Measurement 2, Device Energy Management 4.
+
+### Electrical Sensor
+
+This is the sensor of a grid connection: endpoint 0 is the whole connection, and
+endpoint 1 is one of its phases.
+
+| Element | Attribute, cluster / id | Conversion | Bounds | If not published | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- | --- |
+| `infrastructure.power.pcc` | ActivePower `0x0090` / `0x0008` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| `infrastructure.ac.frequency` | Frequency `0x0090` / `0x000E` | × 1000 | 0 to 1000000 | null | Application Cluster, Electrical Power Measurement Cluster: Frequency Attribute |
+| `infrastructure.energy.import` | CumulativeEnergyImported.Energy `0x0091` / `0x0001` | × 5 / 18 | 0 to 4611686018427387904 | null | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyImported Attribute |
+| `infrastructure.energy.export` | CumulativeEnergyExported.Energy `0x0091` / `0x0002` | × 5 / 18 | 0 to 4611686018427387904 | null | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyExported Attribute |
+| `infrastructure.ac.active_power` | ActivePower `0x0090` / `0x0008` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| `infrastructure.ac.voltage` | Voltage `0x0090` / `0x0004` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.5 Voltage Attribute |
+| `infrastructure.ac.current` | ActiveCurrent `0x0090` / `0x0005` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.6 ActiveCurrent Attribute |
+
+| Endpoint | Value | Basis | Sentence | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- |
+| 0 | Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
+| 0 | Power Topology `FeatureMap` | design | The sensor of a grid connection measures its own endpoint and the endpoints below it, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
+| 0 | Electrical Power Measurement `PowerMode` | design | The sensor of a grid connection measures alternating current, so PowerMode is AC. | Application Cluster, 2.13.6.1 PowerMode Attribute; Application Cluster, 2.13.5.1 PowerModeEnum Type |
+| 0 | Electrical Power Measurement `NumberOfMeasurementTypes` | design | The sensor of a grid connection has one Accuracy entry each for ActivePower and Frequency, so NumberOfMeasurementTypes is the length of that list, 2. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
+| 0 | Electrical Power Measurement `Accuracy` | design | The sensor of a grid connection takes each published value of the accuracy elements of the meter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
+| 0 | Electrical Power Measurement `FeatureMap` | design | The sensor of a grid connection measures alternating current, so only feature AlternatingCurrent is set. | Application Cluster, 2.13.4 Features |
+| 0 | Electrical Power Measurement `ActivePower sign` | design | Power from the grid enters the premises, so ActivePower of the sensor of a grid connection is positive for import and negative for export. | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| 0 | Electrical Energy Measurement `Accuracy` | design | The sensor of a grid connection takes the published ratio and measured flag of measurement type electrical_energy of the meter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. | Application Cluster, 2.12.6.1 Accuracy Attribute; Application Cluster, 2.12.5.1.2 MeasurementAccuracyStruct Type |
+| 0 | Electrical Energy Measurement `CumulativeEnergyImported.EndTimestamp` | design | The energy of the sensor of a grid connection counts up to the time of the observation, so EndTimestamp of CumulativeEnergyImported is that time and no start is stated. An observation time that is not on clock.utc makes CumulativeEnergyImported null. | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyImported Attribute; Application Cluster, 2.12.5.2 EnergyMeasurementStruct Type |
+| 0 | Electrical Energy Measurement `CumulativeEnergyExported.EndTimestamp` | design | The energy of the sensor of a grid connection counts up to the time of the observation, so EndTimestamp of CumulativeEnergyExported is that time and no start is stated. An observation time that is not on clock.utc makes CumulativeEnergyExported null. | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyExported Attribute; Application Cluster, 2.12.5.2 EnergyMeasurementStruct Type |
+| 0 | Electrical Energy Measurement `FeatureMap` | design | A grid connection imports and exports energy and publishes the energy as a running total, so features ImportedEnergy, ExportedEnergy and CumulativeEnergy are set. | Application Cluster, 2.12.4 Features |
+| 1 | Power Topology `FeatureMap` | design | The sensor of one phase of a grid connection measures its own endpoint and the endpoints below it, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
+| 1 | Electrical Power Measurement `PowerMode` | design | The sensor of one phase of a grid connection measures alternating current, so PowerMode is AC. | Application Cluster, 2.13.6.1 PowerMode Attribute; Application Cluster, 2.13.5.1 PowerModeEnum Type |
+| 1 | Electrical Power Measurement `NumberOfMeasurementTypes` | design | The sensor of one phase of a grid connection has one Accuracy entry each for ActivePower, Voltage and ActiveCurrent, so NumberOfMeasurementTypes is the length of that list, 3. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
+| 1 | Electrical Power Measurement `Accuracy` | design | No element states the accuracy of the values of the sensor of one phase of a grid connection, so the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is false, because no source says that the values are measured. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
+| 1 | Electrical Power Measurement `FeatureMap` | design | The sensor of one phase of a grid connection measures alternating current, so only feature AlternatingCurrent is set. | Application Cluster, 2.13.4 Features |
+| 1 | Electrical Power Measurement `ActivePower sign` | design | Power from the grid enters the premises, so ActivePower of the sensor of one phase is positive for import and negative for export. | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| 1 | Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
+
+`ClusterRevision` is a clause constant of each cluster: Power Topology 1,
+Electrical Power Measurement 3, Electrical Energy Measurement 2.
+
+### Charger operations
+
+| Operation | Argument | Cluster | Routes | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- |
+| `evse.operation.set_supply` | `evse.status.supply` | Energy EVSE `0x0099` | command `Disable`, command `EnableCharging`, command `EnableDischarging` | Application Cluster, Energy EVSE Cluster: SupplyState Attribute; Energy EVSE Cluster: Disable Command; EnableCharging Command; EnableDischarging Command |
+| `evse.operation.set_user_maximum_charge_current` | `evse.limit.user_maximum_charge_current` | Energy EVSE `0x0099` | write of `UserMaximumChargeCurrent` | Application Cluster, Energy EVSE Cluster: UserMaximumChargeCurrent Attribute |
+
+- `EnableCharging` requests `charging_enabled`. `ChargingEnabledUntil` fills
+  `evse.limit.charging_enabled_until`, and null sends no such parameter.
+  `MinimumChargeCurrent` fills `evse.limit.minimum_charge_current` and
+  `MaximumChargeCurrent` fills `evse.limit.allocated_current`.
+- `Disable` requests `disabled`. It is the way to stop charging; a current of 0
+  A is not.
+- `EnableDischarging` requests `discharging_enabled` and needs feature V2X. The
+  feature is not set, so the command is refused.
+- A write of `UserMaximumChargeCurrent` requests the charging current limit of
+  the user, in amperes, exactly.
+
+### Gaps and requirements that are not met
+
+- Battery Storage: `BatCapacity` has no source: the attribute is not nullable,
+  and neither its meaning nor its unit is established for
+  storage.capacity.full_charge, so no conversion and no constant is declared.
+  The battery endpoint does not conform without it.
+- Battery Storage: `BatVoltage`, `BatTimeRemaining`, `BatTimeToFullCharge` and
+  `BatChargingCurrent` are null until their units can be cited.
+- The scale of `BatPercentRemaining`, 200 for a full battery, and of
+  `Frequency`, millihertz, is read from their ranges, 0 to 200 and 0 to 1000000.
+  No clause that names the scale is recorded.
+- Clause numbers of the Energy EVSE and Energy EVSE Mode clusters, of the Solar
+  Power, Battery Storage and Energy EVSE device types, and of the attributes
+  named without a number are not recorded.
+- Semantic tags: the tag values that name a solar or battery source, and an
+  alternating or direct current sensor, are not established. The parts carry
+  Common Number tags instead.
+- Solar Power: the condition under which a Device Energy Management part is
+  required is not established, so the composition has none.
+- Energy EVSE: `SessionID` is a number and the catalog has a text, so it is
+  null. The labels of `evse.mode_supported` have no published format, so the
+  modes are declared.
+- Energy EVSE: feature ChargingPreferences also asks for the commands
+  `SetTargets`, `GetTargets` and `ClearTargets`, which are not mapped here.
+- Energy EVSE: the events `EVConnected`, `EVNotDetected`,
+  `EnergyTransferStarted`, `EnergyTransferStopped` and `Fault` have no mapped
+  catalog event.
+- A charger without a published supply state, fault cause or current limit, a
+  pack without a published charge level, replacement flag or fault list, and a
+  subject without the required `energy.esa` values have that endpoint withheld.
+
 ## Explicit losses and compatibility
 
 The `evse.ac.current` row retains the historical unit-loss declaration: only exact
@@ -839,7 +1237,7 @@ representation bounds, a missing requested item of any pack and kind, a
 requested service, a requested event, weakened phase admission, rounding
 permission on the `evse.ac.current` row, a dropped or wrong relation citation, a
 promoted relation or service, or erased loss must independently fail. A mandatory
-attribute of the four device types without a source, an attribute with two
+attribute of the eight device types without a source, an attribute with two
 sources, a protocol declaration without its specification, version and clause, a
 pump limit without the feature that asks for it, a Descriptor or global list
 without a source, a lost write route and an

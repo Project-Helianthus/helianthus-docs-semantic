@@ -250,13 +250,131 @@ PUMP_MODES = {'PRSCONST': 'constant_pressure', 'PRSCOMP': 'proportional_pressure
 # Fields of Boost that need a feature, and the field that bounds each one.
 BOOST_GATES = {'BoostInfo.TargetPercentage': ('TankPercent', None),
                'BoostInfo.TargetReheat': ('TankPercent', 'BoostInfo.TargetPercentage')}
-TRANSFORMED = {'evse.ac.current'} | set(QUANTITIES) | set(CODES) | set(BOOLEANS) | set(OPERATIONS)
+# Solar Power, Battery Storage, Energy EVSE, Electrical Sensor and the charger phase sensor.
+# Literal expectations: cluster, attribute, factor, divisor, minimum, maximum, value when absent.
+EPM, EEM, PS, EVSE, DEM = 0x0090, 0x0091, 0x002F, 0x0099, 0x0098
+POWER = (EPM, 0x0008, 1000, 1, -(2**62), 2**62, 'null')
+VOLTS = (EPM, 0x0004, 1000, 1, -(2**62), 2**62, 'null')
+AMPS = (EPM, 0x0005, 1000, 1, -(2**62), 2**62, 'null')
+HERTZ = (EPM, 0x000E, 1000, 1, 0, 1000000, 'null')
+IMPORTED = (EEM, 0x0001, 5, 18, 0, 2**62, 'null')
+EXPORTED = (EEM, 0x0002, 5, 18, 0, 2**62, 'null')
+EPOCH = (1, 1, 0, 2**32 - 1, 'null')
+ENERGY_QUANTITIES = {
+    'pv.ac.aggregate_active_power': POWER, 'pv.ac.aggregate_voltage': VOLTS,
+    'pv.ac.aggregate_current': AMPS, 'pv.ac.frequency': HERTZ, 'pv.energy.generated': EXPORTED,
+    'pv.dc.aggregate_power': (EPM, 0x0008, -1000, 1, -(2**62), 2**62, 'null'),
+    'pv.dc.aggregate_voltage': VOLTS, 'pv.dc.aggregate_current': AMPS,
+    'pv.dc.aggregate_energy': EXPORTED,
+    'storage.interface.ac_power': POWER, 'storage.pack.power': POWER,
+    'storage.pack.voltage': VOLTS, 'storage.pack.current': AMPS,
+    'storage.energy.charged': IMPORTED, 'storage.energy.discharged': EXPORTED,
+    'storage.state.soc': (PS, 0x000C, 200, 1, 0, 200, 'null'),
+    'evse.ac.active_power': POWER, 'evse.ac.voltage': VOLTS,
+    'evse.ac.total_active_power': POWER, 'evse.ac.frequency': HERTZ,
+    'evse.energy.lifetime': IMPORTED,
+    'evse.limit.configured_current': (EVSE, 0x0005, 1000, 1, 0, 2**63 - 1, 'endpoint_withheld'),
+    'evse.limit.minimum_charge_current': (EVSE, 0x0006, 1000, 1, 0, 2**63 - 1, 'endpoint_withheld'),
+    'evse.limit.allocated_current': (EVSE, 0x0007, 1000, 1, 0, 2**63 - 1, 'endpoint_withheld'),
+    'evse.limit.user_maximum_charge_current': (EVSE, 0x0009, 1000, 1, 0, 2**63 - 1, 'attribute_omitted'),
+    'evse.limit.charging_enabled_until': (EVSE, 0x0003) + EPOCH,
+    'evse.target.next_start': (EVSE, 0x0023) + EPOCH,
+    'evse.target.next_target_time': (EVSE, 0x0024) + EPOCH,
+    'evse.target.next_required_energy': (EVSE, 0x0025, 5, 18, 0, 2**63 - 1, 'null'),
+    'evse.target.next_state_of_charge': (EVSE, 0x0026, 100, 1, 0, 100, 'null'),
+    'evse.session.duration': (EVSE, 0x0041, 1, 1, 0, 2**32 - 1, 'null'),
+    'evse.energy.session': (EVSE, 0x0042, 5, 18, 0, 2**63 - 1, 'null'),
+    'infrastructure.power.pcc': POWER, 'infrastructure.ac.frequency': HERTZ,
+    'infrastructure.energy.import': IMPORTED, 'infrastructure.energy.export': EXPORTED,
+    'infrastructure.ac.active_power': POWER, 'infrastructure.ac.voltage': VOLTS,
+    'infrastructure.ac.current': AMPS,
+}
+TIMES = {'evse.limit.charging_enabled_until', 'evse.target.next_start', 'evse.target.next_target_time'}
+# Facts whose sign the source states: import is positive in Matter.
+SIGNED = {'pv.ac.aggregate_active_power', 'storage.interface.ac_power', 'storage.pack.power',
+          'storage.pack.current', 'evse.ac.active_power', 'evse.ac.total_active_power',
+          'infrastructure.power.pcc', 'infrastructure.ac.active_power'}
+SIGN_RULE = {'reference': 'import_positive', 'source_import_positive': 'unchanged',
+             'source_export_positive': 'negated', 'source_sign_not_stated': 'null'}
+ENERGY_CODES = {
+    'storage.status.charge_level': (PS, 0x000E, 'endpoint_withheld', '', {
+        'ok': 0, 'warning': 1, 'critical': 2}),
+    'storage.status.faults': (PS, 0x0012, 'endpoint_withheld', '', {
+        'unspecified': 0, 'over_temperature': 1, 'under_temperature': 2}),
+    'storage.status.charge_faults': (PS, 0x001E, 'endpoint_withheld', '', {
+        'unspecified': 0, 'ambient_too_hot': 1, 'ambient_too_cold': 2, 'battery_too_hot': 3,
+        'battery_too_cold': 4, 'battery_absent': 5, 'battery_over_voltage': 6,
+        'battery_under_voltage': 7, 'charger_over_voltage': 8, 'charger_under_voltage': 9,
+        'safety_timeout': 10}),
+    'evse.status.state': (EVSE, 0x0000, 'null', 'evse.status.state.', {
+        'not_plugged_in': 0, 'plugged_in_no_demand': 1, 'plugged_in_demand': 2,
+        'plugged_in_charging': 3, 'session_ending': 5, 'fault': 6}),
+    'evse.status.supply': (EVSE, 0x0001, 'endpoint_withheld', 'evse.status.supply.', {
+        'disabled': 0, 'charging_enabled': 1, 'disabled_error': 3, 'disabled_diagnostics': 4,
+        'enabled': 1, 'discharging_enabled': 0}),
+    'evse.status.fault_cause': (EVSE, 0x0002, 'endpoint_withheld', 'evse.status.fault_cause.', {
+        'no_error': 0, 'meter_failure': 1, 'over_voltage': 2, 'under_voltage': 3, 'over_current': 4,
+        'contact_wet_failure': 5, 'contact_dry_failure': 6, 'ground_fault': 7, 'power_loss': 8,
+        'power_quality': 9, 'pilot_short_circuit': 10, 'emergency_stop': 11, 'ev_disconnected': 12,
+        'wrong_power_supply': 13, 'live_neutral_swap': 14, 'over_temperature': 15, 'other': 255}),
+}
+LIST_CODES = {'storage.status.faults': 8, 'storage.status.charge_faults': 16}
+ENERGY_BOOLEANS = {'storage.status.replacement_needed': (PS, 0x000F)}
+# Published accuracy elements: the field of one Accuracy entry each one fills.
+ACCURACY_SUBJECTS = {'pv': 'pv.dimension.inverter', 'storage': 'storage.dimension.pack',
+                     'evse': 'evse.dimension.meter', 'infrastructure': 'infrastructure.dimension.meter'}
+ACCURACY_LIMITS = {'measured_minimum': 'MinMeasuredValue', 'measured_maximum': 'MaxMeasuredValue',
+                   'range_minimum': 'AccuracyRanges.RangeMin', 'range_maximum': 'AccuracyRanges.RangeMax'}
+ACCURACY = {}
+for _pack in ACCURACY_SUBJECTS:
+    ACCURACY[_pack + '.accuracy.measured'] = ('Accuracy.Measured', None, 1, 0, 1)
+    ACCURACY[_pack + '.accuracy.ratio_maximum'] = (
+        'Accuracy.AccuracyRanges.PercentMax', None, 10000, 0, 10000)
+    for _type in ('active_current', 'active_power'):
+        for _name, _field in ACCURACY_LIMITS.items():
+            ACCURACY['%s.accuracy.%s_%s' % (_pack, _name, _type)] = (
+                'Accuracy.' + _field, _type, 1000, -(2**62), 2**62)
+MEASUREMENT_TYPES = {'active_power': 5, 'voltage': 1, 'active_current': 2, 'frequency': 11}
+# Relations that lead from the resource of an endpoint to the subject of a fact.
+RELATED = {'pv.energy.generated': ['pv.relation.system_inverter'],
+           'storage.interface.ac_power': ['storage.relation.pack_interface'],
+           'evse.energy.lifetime': ['evse.relation.evse_meter'],
+           'evse.status.state': ['evse.relation.evse_connector'],
+           'evse.limit.minimum_charge_current': ['evse.relation.evse_connector'],
+           'evse.limit.allocated_current': ['evse.relation.evse_connector'],
+           'evse.session.duration': ['evse.relation.evse_connector', 'evse.relation.connector_session'],
+           'evse.energy.session': ['evse.relation.evse_connector', 'evse.relation.connector_session'],
+           'infrastructure.energy.import': ['infrastructure.relation.grid_connection_meter'],
+           'infrastructure.energy.export': ['infrastructure.relation.grid_connection_meter']}
+RELATED.update((ident, ['evse.relation.evse_meter' if ident.startswith('evse.') else
+                        'infrastructure.relation.grid_connection_meter'])
+               for ident in ACCURACY if ident.startswith(('evse.', 'infrastructure.')))
+ENERGY_FACTS = set(ENERGY_QUANTITIES) | set(ENERGY_CODES) | set(ENERGY_BOOLEANS) | set(ACCURACY)
+# operation: attribute, argument, routes as command or None for a write, feature and parameters.
+ENERGY_OPERATIONS = {
+    'evse.operation.set_supply': (0x0001, 'evse.status.supply', [
+        ('Disable', 1, None, 'evse.status.supply.disabled', {}),
+        ('EnableCharging', 2, None, 'evse.status.supply.charging_enabled', {
+            'ChargingEnabledUntil': 'evse.limit.charging_enabled_until',
+            'MinimumChargeCurrent': 'evse.limit.minimum_charge_current',
+            'MaximumChargeCurrent': 'evse.limit.allocated_current'}),
+        ('EnableDischarging', 3, 'V2X', 'evse.status.supply.discharging_enabled', {
+            'DischargingEnabledUntil': 'evse.limit.discharging_enabled_until',
+            'MaximumDischargeCurrent': 'evse.limit.maximum_discharge_current'})]),
+    'evse.operation.set_user_maximum_charge_current': (
+        0x0009, 'evse.limit.user_maximum_charge_current', [(None, None, None, None, {})]),
+}
+TRANSFORMED = ({'evse.ac.current'} | set(QUANTITIES) | set(CODES) | set(BOOLEANS) | set(OPERATIONS)
+               | ENERGY_FACTS | set(ENERGY_OPERATIONS))
 # The rows whose target names a member of a list entry or of a struct.
 FIELDS = {'thermal.mode.dhw_supported': 'SupportedModes.Mode',
           'thermal.energy.electrical_consumed': 'PeriodicEnergyImported.Energy',
           'energy.esa.adjustment_cause': 'PowerAdjustmentCapability.Cause'} | {
               ident: 'PowerAdjustmentCapability.PowerAdjustCapability.' + field
               for ident, field in RANGE_FIELDS.items()}
+FIELDS.update((ident, 'CumulativeEnergy%s.Energy' % ('Imported' if spec[1] == 1 else 'Exported'))
+              for ident, spec in ENERGY_QUANTITIES.items() if spec[0] == EEM)
+FIELDS.update((ident, spec[0]) for ident, spec in ACCURACY.items())
 CITED_REASON = 'matter.cited_conversion.v1'
 
 # Mandatory attributes of the four device types, literal from the conformance of
@@ -296,6 +414,84 @@ ENDPOINTS = {
                   (0x0510, 1, [0x001D, 0x0090, 0x0091, 0x009C], []),
                   (0x050D, 3, [0x001D, 0x0098], [])],
 }
+# Mandatory attributes of Solar Power, Battery Storage, Energy EVSE and Electrical Sensor, and
+# their required parts, literal: for each endpoint the device type, its revision, its parts, the
+# clusters with their mandatory attributes, and the elements that feed it.
+POWER_SOURCE = [0x0000, 0x0001, 0x0002, 0x0005, 0x001F] + GLOBALS
+MEASURED = [0x0000, 0x0001, 0x0002, 0x0004, 0x0005, 0x0008] + GLOBALS
+BATTERY = [0x0000, 0x0001, 0x0002, 0x000B, 0x000C, 0x000D, 0x000E, 0x000F, 0x0010, 0x0012, 0x0018,
+           0x001A, 0x001B, 0x001C, 0x001D, 0x001E, 0x001F] + GLOBALS
+MANAGED = [0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0007] + GLOBALS
+CHARGER = [0x0000, 0x0001, 0x0002, 0x0003, 0x0005, 0x0006, 0x0007, 0x0023, 0x0024, 0x0025, 0x0026,
+           0x0040, 0x0041, 0x0042] + GLOBALS
+ESA = [i for i in list(QUANTITIES) + list(CODES) + list(BOOLEANS) if i.startswith('energy.esa.')]
+
+
+def accuracy_of(pack):
+    return [ident for ident in ACCURACY if ident.startswith(pack + '.')]
+
+
+ENERGY_DEVICES = {
+    'Solar Power': (0x0017, 1, [
+        (0x0017, 1, [0x0011, 0x0510, 0x0510], {}, []),
+        (0x0011, 1, [], {PS: POWER_SOURCE}, []),
+        (0x0510, 1, [], {EPM: MEASURED, EEM: [0x0000, 0x0002] + GLOBALS, 0x009C: GLOBALS},
+         ['pv.ac.aggregate_active_power', 'pv.ac.aggregate_voltage', 'pv.ac.aggregate_current',
+          'pv.ac.frequency', 'pv.energy.generated'] + accuracy_of('pv')),
+        (0x0510, 1, [], {EPM: MEASURED, EEM: [0x0000, 0x0002] + GLOBALS, 0x009C: GLOBALS},
+         ['pv.dc.aggregate_power', 'pv.dc.aggregate_voltage', 'pv.dc.aggregate_current',
+          'pv.dc.aggregate_energy'])]),
+    'Battery Storage': (0x0018, 2, [
+        (0x0018, 2, [0x0011, 0x0011, 0x0510, 0x0510, 0x050D], {}, []),
+        (0x0011, 1, [], {PS: POWER_SOURCE}, []),
+        (0x0011, 1, [], {PS: BATTERY}, [
+            'storage.state.soc', 'storage.status.charge_level', 'storage.status.replacement_needed',
+            'storage.status.faults', 'storage.status.charge_faults']),
+        (0x0510, 1, [], {EPM: MEASURED, EEM: [0x0000, 0x0002] + GLOBALS, 0x009C: GLOBALS},
+         ['storage.interface.ac_power']),
+        (0x0510, 1, [], {EPM: MEASURED, EEM: [0x0000, 0x0001, 0x0002] + GLOBALS, 0x009C: GLOBALS},
+         ['storage.pack.power', 'storage.pack.voltage', 'storage.pack.current',
+          'storage.energy.charged', 'storage.energy.discharged'] + accuracy_of('storage')),
+        (0x050D, 3, [], {DEM: MANAGED}, ESA)]),
+    'Energy EVSE': (0x050C, 2, [
+        (0x050C, 2, [0x0011, 0x0510, 0x050D], {EVSE: CHARGER, 0x009D: [0x0000, 0x0001] + GLOBALS},
+         [i for i, spec in {**ENERGY_QUANTITIES, **ENERGY_CODES}.items() if spec[0] == EVSE]),
+        (0x0011, 1, [], {PS: POWER_SOURCE}, []),
+        (0x0510, 1, [], {EPM: [0x0000, 0x0001, 0x0002, 0x0008] + GLOBALS,
+                         EEM: [0x0000, 0x0001] + GLOBALS, 0x009C: GLOBALS},
+         ['evse.ac.total_active_power', 'evse.ac.frequency', 'evse.energy.lifetime']
+         + accuracy_of('evse')),
+        (0x050D, 3, [], {DEM: MANAGED + [0x0006]}, ESA)]),
+    'Electrical Sensor': (0x0510, 1, [
+        (0x0510, 1, [], {EPM: [0x0000, 0x0001, 0x0002, 0x0008] + GLOBALS,
+                         EEM: [0x0000, 0x0001, 0x0002] + GLOBALS, 0x009C: GLOBALS},
+         ['infrastructure.power.pcc', 'infrastructure.ac.frequency', 'infrastructure.energy.import',
+          'infrastructure.energy.export'] + accuracy_of('infrastructure')),
+        (0x0510, 1, [], {EPM: [0x0000, 0x0001, 0x0002, 0x0008] + GLOBALS, 0x009C: GLOBALS},
+         ['infrastructure.ac.active_power', 'infrastructure.ac.voltage',
+          'infrastructure.ac.current'])]),
+}
+# The one mandatory attribute without a source: device type, endpoint, cluster, attribute.
+UNSOURCED = [('Battery Storage', 2, PS, 0x0018)]
+# Feature bits each device type requires of an endpoint: endpoint, cluster, bits.
+ENERGY_FEATURES = {
+    'Solar Power': [(1, PS, 1), (2, EPM, 2), (2, EEM, 2), (3, EPM, 1), (3, EEM, 2)],
+    'Battery Storage': [(1, PS, 1), (2, PS, 2), (3, EPM, 2), (3, EEM, 2), (4, EPM, 1), (4, EEM, 2),
+                        (5, DEM, 1)],
+    'Energy EVSE': [(0, EVSE, 1), (2, EPM, 2), (3, DEM, 2)],
+    'Electrical Sensor': [(0, EPM, 2), (1, EPM, 2)],
+}
+# Current type of the elements beside each PowerMode: 1 is direct, 2 is alternating current.
+DC_ELEMENTS = {'pv.dc.aggregate_power', 'pv.dc.aggregate_voltage', 'pv.dc.aggregate_current',
+               'storage.pack.power', 'storage.pack.voltage', 'storage.pack.current'}
+AC_ELEMENTS = {'pv.ac.aggregate_active_power', 'pv.ac.aggregate_voltage', 'pv.ac.aggregate_current',
+               'pv.ac.frequency', 'storage.interface.ac_power', 'evse.ac.active_power',
+               'evse.ac.voltage', 'evse.ac.current', 'evse.ac.total_active_power',
+               'evse.ac.frequency', 'infrastructure.power.pcc', 'infrastructure.ac.frequency',
+               'infrastructure.ac.active_power', 'infrastructure.ac.voltage',
+               'infrastructure.ac.current'}
+PILOT_ELEMENTS = ['evse.ac.active_power', 'evse.ac.voltage', 'evse.ac.current']
+PILOT_MANDATORY = {EPM: [0x0000, 0x0001, 0x0002, 0x0008] + GLOBALS, 0x009C: GLOBALS}
 # Mandatory Descriptor attributes, and the global lists of every cluster.
 DESCRIPTOR = {0x0000: 'DeviceTypeList', 0x0001: 'ServerList', 0x0002: 'ClientList',
               0x0003: 'PartsList', 0xFFFC: 'FeatureMap', 0xFFFD: 'ClusterRevision'}
@@ -305,6 +501,9 @@ GLOBAL_LISTS = {0xFFF8: 'GeneratedCommandList', 0xFFF9: 'AcceptedCommandList',
 # declaration names the specification, its version, the clause and the clause title.
 SOURCE = re.compile(r'Matter 1\.6\.1, (?:(?:Core|Application Cluster|Device Library) Specification'
                     r'|Standard Namespaces), \d+(?:\.\d+)* [A-Z]\w.*')
+# A clause whose number is not recorded is named by its cluster or device type and its title.
+TITLED = re.compile(r'Matter 1\.6\.1, (?:Core|Application Cluster|Device Library) Specification, '
+                    r'[A-Z][\w ]+ (?:Cluster|Device Type): [A-Z]\w.*')
 APP, CORE, LIBRARY = ('Matter 1.6.1, %s Specification, ' % name
                       for name in ('Application Cluster', 'Core', 'Device Library'))
 # cluster: name, specification, cluster ID, revision, features, attributes, commands.
@@ -318,21 +517,27 @@ CLUSTERS = {
     0x0091: ('Electrical Energy Measurement', APP, '2.12.3', '2.12.1', '2.12.4', '2.12.6', None),
     0x0094: ('Water Heater Management', APP, '9.5.3', '9.5.1', '9.5.4', '9.5.7', '9.5.8'),
     0x0098: ('Device Energy Management', APP, '9.2.3', '9.2.1', '9.2.4', '9.2.8', '9.2.9'),
+    0x0099: ('Energy EVSE', APP, None, None, None, None, None),
     0x009C: ('Power Topology', CORE, '11.8.3', '11.8.1', '11.8.4', '11.8.5', None),
+    0x009D: ('Energy EVSE Mode', APP, None, None, None, None, None),
     0x009E: ('Water Heater Mode', APP, '9.6.3', '9.6.1', '9.6.4', '9.6.6', '1.10.7'),
     0x0200: ('Pump Configuration and Control', APP, '4.2.3', '4.2.1', '4.2.4', '4.2.7', None),
     0x0201: ('Thermostat', APP, '4.3.3', '4.3.1', '4.3.4', '4.3.11', '4.3.12'),
 }
 # device type: name, classification, revision and conformance clauses.
 REQUIREMENTS = 'Cluster Requirements'
+PART_REQUIREMENTS = ['Device Type Requirements', 'Element Requirements on Component Device Types']
 DEVICE_CLAUSES = {
     0x0011: ('Power Source', '2.2.2', '2.2.1', ['2.2.3 ' + REQUIREMENTS]),
+    0x0017: ('Solar Power', None, None, [REQUIREMENTS] + PART_REQUIREMENTS),
+    0x0018: ('Battery Storage', None, None, [REQUIREMENTS] + PART_REQUIREMENTS),
     0x0301: ('Thermostat', '9.1.2', '9.1.1', ['9.1.5 ' + REQUIREMENTS]),
     0x0303: ('Pump', '5.5.2', '5.5.1', ['5.5.5 ' + REQUIREMENTS]),
     0x0309: ('Heat Pump', '14.5.3', '14.5.2', [
         '14.5.5 ' + REQUIREMENTS, '14.5.6 Device Type Requirements',
         '14.5.6.1 Cluster Requirements on Component Device Types',
         '14.5.6.2 Element Requirements on Component Device Types']),
+    0x050C: ('Energy EVSE', None, None, [REQUIREMENTS, 'Element Requirements'] + PART_REQUIREMENTS),
     0x050D: ('Device Energy Management', '2.7.2', '2.7.1', ['2.7.4 ' + REQUIREMENTS]),
     0x050F: ('Water Heater', '14.2.3', '14.2.2', [
         '14.2.5 ' + REQUIREMENTS, '14.2.6 Element Requirements']),
@@ -353,6 +558,7 @@ ATTRIBUTE_CLAUSES = {
     0x0094: ('9.5.7', {0: '1 HeaterTypes', 1: '2 HeatDemand', 5: '6 BoostState'}),
     0x0098: ('9.2.8', {0: '1 ESAType', 1: '2 ESACanGenerate', 2: '3 ESAState', 3: '4 AbsMinPower',
                        4: '5 AbsMaxPower', 5: '6 PowerAdjustmentCapability', 7: '8 OptOutState'}),
+    0x009D: ('1.10.6', {0: '1 SupportedModes', 1: '2 CurrentMode'}),
     0x009E: ('1.10.6', {0: '1 SupportedModes', 1: '2 CurrentMode'}),
     0x0200: ('4.2.7', {0: '1 MaxPressure', 1: '2 MaxSpeed', 2: '3 MaxFlow', 3: '4 MinConstPressure',
                        4: '5 MaxConstPressure', 5: '6 MinCompPressure', 6: '7 MaxCompPressure',
@@ -367,6 +573,22 @@ ATTRIBUTE_CLAUSES = {
                         22: '16 MaxHeatSetpointLimit', 23: '17 MinCoolSetpointLimit',
                         24: '18 MaxCoolSetpointLimit', 27: '21 ControlSequenceOfOperation',
                         28: '22 SystemMode'}),
+}
+ATTRIBUTE_TITLES = {
+    0x002F: {0x0B: 'BatVoltage', 0x0C: 'BatPercentRemaining', 0x0D: 'BatTimeRemaining',
+             0x0E: 'BatChargeLevel', 0x0F: 'BatReplacementNeeded', 0x10: 'BatReplaceability',
+             0x12: 'ActiveBatFaults', 0x1A: 'BatChargeState', 0x1B: 'BatTimeToFullCharge',
+             0x1C: 'BatFunctionalWhileCharging', 0x1D: 'BatChargingCurrent',
+             0x1E: 'ActiveBatChargeFaults'},
+    0x0090: {0x0E: 'Frequency'},
+    0x0091: {0x01: 'CumulativeEnergyImported', 0x02: 'CumulativeEnergyExported'},
+    0x0098: {0x06: 'Forecast'},
+    0x0099: {0x00: 'State', 0x01: 'SupplyState', 0x02: 'FaultState', 0x03: 'ChargingEnabledUntil',
+             0x05: 'CircuitCapacity', 0x06: 'MinimumChargeCurrent', 0x07: 'MaximumChargeCurrent',
+             0x09: 'UserMaximumChargeCurrent', 0x23: 'NextChargeStartTime',
+             0x24: 'NextChargeTargetTime', 0x25: 'NextChargeRequiredEnergy',
+             0x26: 'NextChargeTargetSoC', 0x40: 'SessionID', 0x41: 'SessionDuration',
+             0x42: 'SessionEnergyCharged'},
 }
 FIELD_CLAUSES = {'SupportedModes.Label': '1.10.5.2.1 Label Field',
                  'SupportedModes.ModeTags': '1.10.5.2.3 ModeTags Field'}
@@ -388,21 +610,44 @@ PUMP_SCALES = {
     (20000, 1, 0, 0, 32767): ('0.005 percent', '0 to 163.835 percent')}
 
 
+def titled(cluster, title):
+    return '%s%s Cluster: %s' % (CLUSTERS[cluster][1], CLUSTERS[cluster][0], title)
+
+
 def attribute_clause(cluster, attribute):
+    if attribute in ATTRIBUTE_TITLES.get(cluster, {}):
+        return titled(cluster, ATTRIBUTE_TITLES[cluster][attribute] + ' Attribute')
     require(attribute in ATTRIBUTE_CLAUSES.get(cluster, ('', {}))[1], 'an attribute with a clause')
     base, attributes = ATTRIBUTE_CLAUSES[cluster]
     return '%s%s.%s Attribute' % (CLUSTERS[cluster][1], base, attributes[attribute])
 
 
 def feature_clause(cluster):
-    _, specification, _, _, features, _, _ = CLUSTERS[cluster]
+    _, specification, ident, _, features, _, _ = CLUSTERS[cluster]
+    if ident is None:
+        return titled(cluster, 'Features')
     # A cluster without a Features clause has the feature map the Core Specification gives it.
     return specification + features + ' Features' if features else CORE + '7.13.2 FeatureMap Attribute'
+
+
+def revision_clause(cluster):
+    if CLUSTERS[cluster][3] is None:
+        return titled(cluster, 'Revision History')
+    return CLUSTERS[cluster][1] + CLUSTERS[cluster][3] + ' Revision History'
 
 
 def expected_evidence():
     clusters = []
     for ident, (name, spec, cluster, revision, _, attributes, commands) in CLUSTERS.items():
+        if cluster is None:
+            clusters.append({'cluster_id': ident, 'name': name} | {
+                key: titled(ident, title) for key, title in [
+                    ('identifier', 'Cluster ID'), ('revision', 'Revision History'),
+                    ('features', 'Features')]} | {
+                'attributes': [titled(ident, 'Attributes')] + (
+                    [APP + '1.10.6 Attributes'] if ident == 0x009D else []),
+                'commands': titled(ident, 'Commands')})
+            continue
         entry = {'cluster_id': ident, 'name': name, 'identifier': spec + cluster + ' Cluster ID',
                  'revision': spec + revision + ' Revision History',
                  'features': feature_clause(ident), 'attributes': [spec + attributes + ' Attributes']}
@@ -412,11 +657,15 @@ def expected_evidence():
             entry['commands'] = spec + commands + ' Commands'
         clusters.append(entry)
     pump = sorted((spec[2], spec[4:]) for spec in QUANTITIES.values() if spec[1] == 0x0200)
+
+    def library(name, clause, title):
+        return LIBRARY + (clause + ' ' if clause else name + ' Device Type: ') + title
     return {
         'device_types': [{'device_type_id': ident, 'name': name,
-                          'identifier': LIBRARY + clause + ' Classification',
-                          'revision': LIBRARY + revision + ' Revision History',
-                          'conformance': [LIBRARY + title for title in conformance]}
+                          'identifier': library(name, clause, 'Classification'),
+                          'revision': library(name, revision, 'Revision History'),
+                          'conformance': [LIBRARY + title if clause else library(name, None, title)
+                                          for title in conformance]}
                          for ident, (name, clause, revision, conformance) in DEVICE_CLAUSES.items()],
         'clusters': clusters, 'global_elements': CORE + '7.13 Global Elements',
         'scales': [{'attribute': ATTRIBUTE_CLAUSES[0x0200][1][attribute].split()[1],
@@ -707,34 +956,13 @@ def check_loss(d):
         require(row['loss'] == expected, 'explicit irreversible loss')
 
 
-PILOT_UNSOURCED = [
-    ('Power Topology', 156, 'FeatureMap', 65532),
-    ('Electrical Power Measurement', 144, 'FeatureMap', 65532),
-    ('Electrical Power Measurement', 144, 'PowerMode', 0),
-    ('Electrical Power Measurement', 144, 'NumberOfMeasurementTypes', 1),
-    ('Electrical Power Measurement', 144, 'Accuracy.MinMeasuredValue', 2),
-    ('Electrical Power Measurement', 144, 'Accuracy.MaxMeasuredValue', 2),
-    ('Electrical Power Measurement', 144, 'Accuracy.AccuracyRanges.RangeMin', 2),
-    ('Electrical Power Measurement', 144, 'Accuracy.AccuracyRanges.RangeMax', 2),
-    ('Electrical Power Measurement', 144, 'Accuracy.MeasurementType', 2),
-    ('Electrical Power Measurement', 144, 'Accuracy.Measured', 2),
-    ('Electrical Power Measurement', 144, 'ActivePower', 8),
-]
-
-
 def check_pilot(d):
     pilot = d['electrical_sensor_pilot']
-    require(set(pilot) == {'device_type_id', 'declared_values', 'unsourced'}, 'pilot members')
+    require(set(pilot) == {'device_type_id', 'elements', 'declared_values', 'unsourced'}, 'pilot members')
     require(pilot['device_type_id'] == 1296, 'pilot device type')
-    require(pilot['declared_values'] == [], 'no declared value without a recorded sentence')
-    entries = pilot['unsourced']
-    require([(e['cluster'], e['cluster_id'], e['attribute'], e['attribute_id'])
-             for e in entries] == PILOT_UNSOURCED, 'unsourced values')
-    for entry in entries:
-        require(set(entry) == {'cluster', 'cluster_id', 'attribute', 'attribute_id',
-                               'status', 'reason'}, 'unsourced entry members')
-        require(entry['status'] == 'unsourced', 'unsourced status')
-        require(isinstance(entry['reason'], str) and entry['reason'] != '', 'reason')
+    require(pilot['elements'] == PILOT_ELEMENTS, 'pilot elements')
+    require(pilot['unsourced'] == [], 'every mandatory value of the pilot has a source')
+    check_endpoint_sources(d, 0x0510, PILOT_MANDATORY, pilot['elements'], pilot['declared_values'], set())
     for row in d['rows']:
         target = row.get('target', {})
         require('declared' not in target, 'a roster row is never a declared constant')
@@ -752,16 +980,18 @@ def transformed_target(rows, ident):
     require(citation[0] == attribute_clause(row['target']['cluster_id'],
                                             row['target']['attribute_id']), 'citation')
     require([part for part in citation if part.startswith('command: ')] ==
-            ['command: %s %s Command' % (COMMAND_CLAUSES[r['command']], r['command'])
+            [('command: %s %s Command' % (COMMAND_CLAUSES[r['command']], r['command']))
+             if r['command'] in COMMAND_CLAUSES else
+             'command: %s Cluster: %s Command' % (CLUSTERS[r['cluster_id']][0], r['command'])
              for r in row['target']['value'].get('routes', []) if r['kind'] == 'command'],
             'each command cites its clause')
     return row['target'], row['target']['value']
 
 
 def mapped_facts(d):
-    # The EVSE pilot row has a sensor of its own and is no source of a heat pump attribute.
+    # The other electrical rows have endpoints of their own and are no source of a heat pump.
     return [(i, row) for i, row in enumerate(d['rows']) if row['disposition'] == 'transformed'
-            and row['kind'] == 'fact' and row['ref'] != POSITIVE_REF]
+            and row['ref']['id'] in (set(QUANTITIES) | set(CODES) | set(BOOLEANS))]
 
 
 def target_ids(target):
@@ -836,7 +1066,7 @@ def check_transformed_operations(d):
     rows = rows_by_id(d)
     catalog = {pack_ref(element['ref'])['id']: element for element, _ in items()}
     found = {ident for ident, row in rows.items() if row['kind'] == 'operation'}
-    require(found == set(OPERATIONS), 'exact set of transformed operations')
+    require(found == set(OPERATIONS) | set(ENERGY_OPERATIONS), 'exact set of transformed operations')
     for ident, (device, cluster, attribute, argument, commands) in OPERATIONS.items():
         element = catalog.get(ident)
         require(element is not None and element['element_kind'] == 'operation', 'existing catalog operation')
@@ -1004,7 +1234,7 @@ def check_composition(d):
                     'a composition value names its clause')
     require([r.get('member') for r in composition['descriptor'][:4]] ==
             ['device_type_list', 'server_list', 'client_list', 'parts_list'], 'list members')
-    for entry in sources['device_types']:
+    for entry in sources['device_types'][:len(ENDPOINTS)]:
         require(entry['endpoints'] == [
             {'device_type_list': [{'DeviceType': device, 'Revision': revision}],
              'server_list': servers, 'client_list': [], 'parts_list': parts}
@@ -1018,14 +1248,15 @@ def check_composition(d):
 def check_declared_source(value):
     # The first source defines the attribute; every source names version, clause and title.
     sources, cluster = value.get('source', []), value['cluster_id']
-    require(bool(sources) and all(SOURCE.fullmatch(source) for source in sources),
+    require(bool(sources) and all(SOURCE.fullmatch(source) or TITLED.fullmatch(source)
+                                  for source in sources),
             'a protocol declaration names specification, version and clause')
     if 'field' in value and value['field'] in FIELD_CLAUSES:
         first = APP + FIELD_CLAUSES[value['field']]
     elif value['attribute_id'] == 0xFFFC:
         first = feature_clause(cluster)
     elif value['attribute_id'] == 0xFFFD:
-        first = CLUSTERS[cluster][1] + CLUSTERS[cluster][3] + ' Revision History'
+        first = revision_clause(cluster)
     else:
         first = attribute_clause(cluster, value['attribute_id'])
     require(sources[0] == first, 'the clause of the declared attribute')
@@ -1036,9 +1267,10 @@ def check_device_types(d):
     require(set(sources) == {'evidence', 'composition', 'device_types'}, 'device type members')
     require(sources['evidence'] == expected_evidence(), 'specification, version and clause')
     require([(e['name'], e['device_type_id'], e['revision']) for e in sources['device_types']] ==
-            [(name, spec[0], spec[1]) for name, spec in MANDATORY.items()], 'four device types')
+            [(name, spec[0], spec[1]) for name, spec in {**MANDATORY, **ENERGY_DEVICES}.items()],
+            'eight device types')
     mapped = {target_ids(row['target']) for _, row in mapped_facts(d)}
-    for entry in sources['device_types']:
+    for entry in sources['device_types'][:len(MANDATORY)]:
         declared = {}
         for value in entry['declared_values']:
             require(value['basis'] in ('clause', 'design') and value['declared'].endswith('.'),
@@ -1058,12 +1290,248 @@ def check_device_types(d):
             require(key in mapped or key in whole, 'mandatory attribute without a source')
 
 
+def check_endpoint_sources(d, device, mandatory, elements, values, unsourced):
+    """Each mandatory attribute of one endpoint has one source; returns the declared values."""
+    rows = rows_by_id(d)
+    require(all(i in rows for i in elements), 'an element of an endpoint is transformed')
+    targets = [(rows[i]['target'], rows[i]['target']['value'].get('emission', {})) for i in elements]
+    require(all(t['device_type_id'] == device and t['cluster_id'] in mandatory for t, _ in targets),
+            'an element of an endpoint feeds a cluster of that endpoint')
+    # A row with a declared fallback refines the declared value and does not replace it.
+    mapped = {(t['cluster_id'], t['attribute_id']) for t, e in targets
+              if e.get('absent') != 'declared_value'}
+    refined = {(t['cluster_id'], t['attribute_id']) for t, e in targets
+               if e.get('absent') == 'declared_value'}
+    whole, fields = {}, {}
+    for value in values:
+        require(value['basis'] in ('clause', 'design') and value['declared'].endswith('.'),
+                'a declared value carries its sentence')
+        require(len({'value', 'cases'} & set(value)) == 1, 'one declared value')
+        require(value['device_type_id'] == device and
+                value['cluster'] == CLUSTERS[value['cluster_id']][0], 'device type and cluster')
+        check_declared_source(value)
+        key = (value['cluster_id'], value['attribute_id'])
+        place = fields if 'field' in value else whole
+        require((key, value.get('field')) not in place, 'one declaration per value')
+        place[key, value.get('field')] = value
+    whole = {key: value for (key, _), value in whole.items()}
+    require(not set(whole) & mapped, 'an attribute has one source')
+    require(refined <= set(whole), 'a fallback for each refined attribute')
+    needed = {(c, a) for c, attributes in mandatory.items() for a in attributes}
+    require(needed - mapped - set(whole) == unsourced and not unsourced & (mapped | set(whole)),
+            'mandatory attribute without a source')
+    require({key for key in whole if key[0] != 0x001D} <= needed, 'no other declared attribute')
+    return whole
+
+
+def energy_entries(d):
+    return d['device_type_sources']['device_types'][len(MANDATORY):]
+
+
+def endpoint_values(entry, number):
+    return [v for v in entry['declared_values'] if v['endpoint'] == number]
+
+
+def check_energy_devices(d):
+    for entry in energy_entries(d):
+        ident, revision, endpoints = ENERGY_DEVICES[entry['name']]
+        require((entry['device_type_id'], entry['revision']) == (ident, revision), 'device type')
+        require(len(entry['endpoints']) == len(endpoints) and
+                {v['endpoint'] for v in entry['declared_values']} <= set(range(len(endpoints))),
+                'endpoints')
+        gaps = [(entry['name'], u['endpoint'], u['cluster_id'], u['attribute_id'])
+                for u in entry.get('unsourced', []) if u['reason'] and u['status'] == 'unsourced']
+        require(gaps == [u for u in UNSOURCED if u[0] == entry['name']] and
+                len(gaps) == len(entry.get('unsourced', [])), 'named gaps')
+        for number, (device, rev, parts, clusters, elements) in enumerate(endpoints):
+            endpoint = entry['endpoints'][number]
+            require({k: v for k, v in endpoint.items() if k not in ('when', 'elements')} == {
+                'device_type_list': [{'DeviceType': device, 'Revision': rev}],
+                'server_list': sorted([0x001D] + list(clusters)), 'client_list': [],
+                'parts_list': parts}, 'endpoint with its parts')
+            require(sorted(endpoint['elements']) == sorted(elements), 'elements of the endpoint')
+            check_endpoint_sources(
+                d, device, clusters, endpoint['elements'], endpoint_values(entry, number),
+                {(c, a) for name, e, c, a in UNSOURCED if (name, e) == (entry['name'], number)})
+        for number, cluster, bits in ENERGY_FEATURES[entry['name']]:
+            value = next(v['value'] for v in endpoint_values(entry, number)
+                         if (v['cluster_id'], v['attribute_id']) == (cluster, 0xFFFC))
+            require(value & bits == bits, 'a feature the device type requires')
+
+
+def sensors(d):
+    """Elements and declared values of every electrical sensor of this section and the pilot."""
+    pilot = d['electrical_sensor_pilot']
+    found = [(pilot['elements'], pilot['declared_values'])]
+    for entry in energy_entries(d):
+        found += [(e['elements'], endpoint_values(entry, i)) for i, e in enumerate(entry['endpoints'])
+                  if e['device_type_list'][0]['DeviceType'] == 0x0510]
+    return found
+
+
+def declared_value(values, cluster, attribute):
+    return next(v for v in values if (v['cluster_id'], v['attribute_id']) == (cluster, attribute)
+                and 'field' not in v)
+
+
+def check_power_modes(d):
+    # The mode and the feature follow from the current type of the elements beside them.
+    for elements, values in sensors(d):
+        electrical = {i for i in elements if i in AC_ELEMENTS | DC_ELEMENTS}
+        require(electrical <= AC_ELEMENTS or electrical <= DC_ELEMENTS, 'one current type')
+        expected = 1 if electrical <= DC_ELEMENTS else 2
+        require(bool(electrical) and declared_value(values, EPM, 0x0000)['value'] == expected,
+                'PowerMode of the elements')
+        require(declared_value(values, EPM, 0xFFFC)['value'] == expected, 'feature of the mode')
+
+
+def widest_entry(kind):
+    low, high = {11: (0, 1000000), 14: (0, 2**62)}.get(kind, (-(2**62), 2**62))
+    return {'MeasurementType': kind, 'Measured': False, 'MinMeasuredValue': low,
+            'MaxMeasuredValue': high,
+            'AccuracyRanges': [{'RangeMin': low, 'RangeMax': high, 'PercentMax': 10000}]}
+
+
+def check_accuracy(d):
+    rows = rows_by_id(d)
+    kinds = {0x0008: 5, 0x0004: 1, 0x0005: 2, 0x000E: 11}
+    for elements, values in sensors(d):
+        measured = {rows[i]['target']['attribute_id'] for i in elements
+                    if rows[i]['target']['cluster_id'] == EPM and i not in ACCURACY}
+        measured |= {v['attribute_id'] for v in values if v['cluster_id'] == EPM
+                     and v['attribute_id'] in kinds and 'field' not in v}
+        entries = declared_value(values, EPM, 0x0002)['value']
+        require({e['MeasurementType'] for e in entries} == {kinds[a] for a in measured},
+                'one entry for each measured attribute')
+        require(entries == [widest_entry(e['MeasurementType']) for e in entries],
+                'the widest accuracy where the source states none')
+        require(declared_value(values, EPM, 0x0001)['value'] == len(entries),
+                'the number of measurement types is the length of the list')
+        published = next((i.split('.')[0] for i in elements if i in ACCURACY), None)
+        if any(v['cluster_id'] == EEM for v in values):
+            energy = declared_value(values, EEM, 0x0000)
+            require(energy['value'] == widest_entry(14), 'the widest energy accuracy')
+            require(energy.get('published') == (published and {
+                'qualifier': {published + '.dimension.measurement_type': 'electrical_energy'},
+                'Measured': published + '.accuracy.measured',
+                'AccuracyRanges.PercentMax': published + '.accuracy.ratio_maximum'}),
+                    'published energy accuracy')
+
+
+def check_signs(d):
+    rows = rows_by_id(d)
+    for ident in ENERGY_FACTS:
+        require(rows[ident]['target']['value']['emission'].get('sign_rule') == (
+            SIGN_RULE if ident in SIGNED else None), 'sign rule of a row')
+    for elements, values in sensors(d):
+        rule_ = [v for v in values if v.get('field') == 'ActivePower sign']
+        require(len(rule_) == 1, 'one sign rule for each sensor')
+        signed = any(i in SIGNED for i in elements)
+        require([c['value'] for c in rule_[0]['cases']] == (
+            ['unchanged', 'negated', None] if signed else ['negated']), 'sign cases')
+
+
+def check_energy_facts(d):
+    rows = rows_by_id(d)
+    catalog = catalog_attributes()
+    expected = {**ENERGY_QUANTITIES, **ENERGY_CODES, **ENERGY_BOOLEANS}
+    for ident in ENERGY_FACTS:
+        target, value = transformed_target(rows, ident)
+        require(rows[ident]['kind'] == 'fact', 'a fact')
+        cluster, attribute = expected[ident][:2] if ident in expected else (EPM, 0x0002)
+        device = {EPM: 0x0510, EEM: 0x0510, PS: 0x0011, EVSE: 0x050C}[cluster]
+        require(target_ids(target) == (device, cluster, attribute), 'fact target')
+        emission, conversion, bounds = value['emission'], value['conversion'], value['representation']
+        require(emission['required_dimension'] == catalog[ident]['subject']['dimension']['id'] and
+                emission['eligible_source_keys'] == 1, 'one source key of the subject')
+        require(emission.get('related_by') == RELATED.get(ident), 'relation to the subject')
+        absent = {**{i: s[6] for i, s in ENERGY_QUANTITIES.items()},
+                  **{i: s[2] for i, s in ENERGY_CODES.items()},
+                  **dict.fromkeys(ENERGY_BOOLEANS, 'endpoint_withheld'),
+                  **dict.fromkeys(ACCURACY, 'declared_value')}[ident]
+        nullable = absent == 'null'
+        require(emission['absent'] == absent and bounds['nullable'] is nullable and
+                emission['value_must_be_non_null'] is not nullable, 'null rule')
+        require(value['on_nonrepresentable'] == 'whole_document_no_payload', 'refusal')
+        if ident in ENERGY_QUANTITIES or ident in ACCURACY:
+            factor, divisor, low, high = (ENERGY_QUANTITIES[ident][2:6] if ident in ENERGY_QUANTITIES
+                                          else (ACCURACY[ident][2], 1) + ACCURACY[ident][3:])
+            offset = -946684800 if ident in TIMES else 0
+            require((conversion['factor'], conversion['divisor'], conversion['offset'],
+                     bounds['minimum'], bounds['maximum']) == (factor, divisor, offset, low, high),
+                    'quantity conversion')
+            boolean = ident.endswith('.accuracy.measured')
+            require((conversion['algorithm'], conversion['rounding']) == (
+                ('boolean', 'exact') if boolean else
+                ('epoch_seconds' if ident in TIMES else 'affine', 'nearest_ties_to_even')), 'rounding')
+        if ident in ENERGY_CODES:
+            _, _, _, prefix, symbols = ENERGY_CODES[ident]
+            require(conversion['codes'] == {prefix + s: c for s, c in symbols.items()}, 'symbol codes')
+            require((bounds['minimum'], bounds['maximum']) == (0, max(symbols.values())), 'code bounds')
+            require(emission.get('maximum_entries') == LIST_CODES.get(ident) and
+                    (conversion['algorithm'] == 'one_entry_per_code') is (ident in LIST_CODES),
+                    'list of codes')
+            nulls = ['evse.status.state.plugged_in_discharging'] if ident == 'evse.status.state' else None
+            require(conversion.get('null_symbols') == nulls, 'a state without a code is null')
+        if ident in ACCURACY:
+            kind = ACCURACY[ident][1]
+            qualifier = ident.split('.')[0] + '.dimension.measurement_type'
+            require(emission.get('required_qualifiers') == ({qualifier: kind} if kind else None) and
+                    emission.get('one_entry_per_qualifier') == (None if kind else qualifier) and
+                    emission.get('measurement_types') == (None if kind else MEASUREMENT_TYPES),
+                    'the entry of a measurement type')
+        clock = ({'value_clock': 'clock.utc'} if ident in TIMES else
+                 {'observation_clock': 'clock.utc'} if cluster == EEM else None)
+        require(emission.get('required_time_inputs') == clock and
+                emission.get('time_inputs_absent') == ('null' if clock else None), 'clock of a time')
+
+
+def check_energy_operations(d):
+    rows = rows_by_id(d)
+    catalog = catalog_attributes()
+    for ident, (attribute, argument, routes) in ENERGY_OPERATIONS.items():
+        element = catalog[ident]
+        target, value = transformed_target(rows, ident)
+        require(rows[ident]['kind'] == 'operation' and
+                target_ids(target) == (0x050C, EVSE, attribute), 'operation target')
+        require(value['argument'] == pack_ref(element['argument']) and
+                value['argument']['id'] == argument, 'operation argument')
+        require(value['conversion']['direction'] == 'target_to_source' and
+                value['on_nonrepresentable'] == 'refuse_request', 'operation direction')
+        require([(r.get('command'), r.get('command_id'), r.get('only_with_feature'),
+                  r.get('argument_symbol'), {p['field']: p['item']['id'] for p in r.get('parameters', [])})
+                 for r in value['routes']] == routes, 'operation routes')
+        require([r['kind'] for r in value['routes']] ==
+                ['command' if r[0] else 'attribute_write' for r in routes], 'route kinds')
+        named = [p['item'] for r in value['routes'] for p in r.get('parameters', [])]
+        require(sorted(p['id'] for p in named) == sorted(
+            pack_ref(p)['id'] for p in element.get('parameters', [])), 'operation parameters')
+        for route in value['routes']:
+            for parameter in route.get('parameters', []):
+                time = parameter['field'].endswith('Until')
+                require((parameter['conversion']['factor'], parameter['conversion']['offset'],
+                         parameter['representation'], parameter.get('null_value')) == (
+                    (1, -946684800, {'minimum': 0, 'maximum': 2**32 - 1}, 'no_parameter') if time else
+                    (1000, 0, {'minimum': 0, 'maximum': 2**63 - 1}, None)), 'parameter conversion')
+    supply = rows['evse.operation.set_supply']['target']['value']['conversion']
+    require(supply['symbols'] == {'0': 'evse.status.supply.disabled',
+                                  '1': 'evse.status.supply.charging_enabled',
+                                  '2': 'evse.status.supply.discharging_enabled'} and
+            supply['code_features'] == {'2': 'V2X'}, 'supply symbols')
+    limit = rows['evse.operation.set_user_maximum_charge_current']['target']['value']
+    require((limit['conversion']['factor'], limit['conversion']['divisor'], limit['conversion']['offset'],
+             limit['representation']['minimum'], limit['representation']['maximum']) ==
+            (1000, 1, 0, 0, 2**63 - 1), 'current limit conversion')
+
+
 CHECKS = [check_model, check_roster, check_dispositions, check_relations,
           check_source, check_target, check_phase, check_conversion,
           check_guards, check_loss, check_pilot, check_transformed_facts,
           check_transformed_operations, check_device_types, check_composition,
           check_required_qualifiers, check_pump_features, check_control_sequence_writes,
-          check_shared_hot_water_mode, check_power_adjustment, check_required_features]
+          check_shared_hot_water_mode, check_power_adjustment, check_required_features,
+          check_energy_devices, check_power_modes, check_accuracy, check_signs, check_energy_facts,
+          check_energy_operations]
 
 
 class Matter161TargetTests(unittest.TestCase):
@@ -2690,55 +3158,49 @@ class Matter161TargetTests(unittest.TestCase):
             self.assertNotIn('target', row)
         self.assertGreater(seen, 0)
 
-    def test_pilot_accuracy_rows_stay_unknown_without_a_target(self):
-        # Expectations are literal ids from the Matter field list: no cited
-        # one-target conversion exists for a field of the Accuracy struct.
-        rows = {r['ref']['id']: r for r in self.document['rows']}
-        for ident in ('pv.accuracy.measured', 'pv.accuracy.ratio_maximum',
-                      'infrastructure.accuracy.measured',
-                      'infrastructure.accuracy.ratio_maximum',
-                      'evse.ac.active_power'):
-            with self.subTest(ident=ident):
-                row = rows[ident]
-                self.assertEqual(row['disposition'], 'unknown')
-                self.assertEqual(row['reason'], 'matter.unmapped.v1')
-                self.assertNotIn('target', row)
+    def test_transformed_rows_are_exactly_the_expected_ones(self):
         transformed = [r['ref']['id'] for r in self.document['rows']
                        if r['disposition'] in ('exact', 'transformed')]
-        self.assertEqual(set(transformed), TRANSFORMED)
+        self.assertEqual(sorted(transformed), sorted(TRANSFORMED))
 
-    def test_pilot_unsourced_values_are_named(self):
+    def test_pilot_values_all_have_a_source(self):
         pilot = self.document['electrical_sensor_pilot']
-        self.assertEqual(pilot['declared_values'], [])
-        named = {(e['cluster_id'], e['attribute']) for e in pilot['unsourced']}
+        self.assertEqual(pilot['unsourced'], [])
+        named = {(v['cluster_id'], v['attribute']) for v in pilot['declared_values']}
         for key in [(156, 'FeatureMap'), (144, 'FeatureMap'), (144, 'PowerMode'),
-                    (144, 'NumberOfMeasurementTypes')]:
+                    (144, 'NumberOfMeasurementTypes'), (144, 'Accuracy')]:
             with self.subTest(value=key):
                 self.assertIn(key, named)
+        # Power mode is never Unknown.
+        self.assertEqual([v['value'] for v in pilot['declared_values']
+                          if v['attribute'] == 'PowerMode'], [2])
 
-    def test_pilot_unsourced_entry_field_mutants(self):
-        # Each field of an entry is varied alone; the production mutation it
-        # catches is the same field changed in the descriptor.
-        # cluster: a value moved to the other cluster; cluster_id: a wrong id;
-        # attribute: a renamed value; attribute_id: a wrong id; status: a
-        # value called sourced; reason: an erased reason.
-        for i, _ in enumerate(PILOT_UNSOURCED):
-            for field, value in [('cluster', 'Other'), ('cluster_id', 1),
-                                 ('attribute', 'Other'), ('attribute_id', 9999),
-                                 ('status', 'declared'), ('reason', '')]:
-                with self.subTest(entry=i, field=field):
-                    self.reject(check_pilot,
-                                ('electrical_sensor_pilot', 'unsourced', i, field), value)
+    def test_pilot_field_mutants(self):
+        """Fields of the pilot and the production mutation each one catches:
 
-    def test_pilot_declared_value_and_dropped_entry_mutants(self):
-        self.reject(check_pilot, ('electrical_sensor_pilot', 'declared_values'),
-                    [{'attribute': 'PowerMode', 'value': 0}])
-        self.reject(check_pilot, ('electrical_sensor_pilot', 'unsourced'),
-                    self.document['electrical_sensor_pilot']['unsourced'][1:])
-        self.reject(check_pilot, ('electrical_sensor_pilot', 'device_type_id'), 1295)
+        device_type_id: another device type. elements: a dropped element.
+        unsourced: a value called unsourced again.
+        Of each declared value, device_type_id, cluster, cluster_id, attribute_id: a constant
+        moved elsewhere; basis: neither clause nor design; declared: an erased sentence;
+        source: no clause; the whole entry: a dropped constant.
+        """
+        pilot = 'electrical_sensor_pilot'
+        self.reject(check_pilot, (pilot, 'device_type_id'), 1295)
+        self.reject(check_pilot, (pilot, 'elements'), PILOT_ELEMENTS[1:])
+        self.reject(check_pilot, (pilot, 'unsourced'), [{'attribute': 'PowerMode'}])
+        values = self.document[pilot]['declared_values']
+        for i, value in enumerate(values):
+            for field, wrong in [('device_type_id', 1295), ('cluster', 'Other'), ('cluster_id', 6),
+                                 ('attribute_id', 9999), ('basis', 'assumed'), ('declared', ''),
+                                 ('source', [])]:
+                with self.subTest(entry=value['attribute'], field=field):
+                    self.reject(check_pilot, (pilot, 'declared_values', i, field), wrong)
+            if 'field' not in value:
+                with self.subTest(dropped=value['attribute']):
+                    self.reject(check_pilot, (pilot, 'declared_values'), values[:i] + values[i + 1:])
 
-    def test_pv_measured_range_and_accuracy_range_rows_are_unknown(self):
-        """One unknown row per added element, each with its own subtests.
+    def test_pv_measured_range_and_accuracy_range_rows_are_transformed(self):
+        """One transformed row per added element, each with its own subtests.
 
         Expectations are literal ids, never read back from the catalog.
         """
@@ -2757,9 +3219,9 @@ class Matter161TargetTests(unittest.TestCase):
             with self.subTest(ident=ident):
                 row = rows[ident]
                 self.assertEqual(row['kind'], 'fact')
-                self.assertEqual(row['disposition'], 'unknown')
-                self.assertEqual(row['reason'], 'matter.unmapped.v1')
-                self.assertNotIn('target', row)
+                self.assertEqual(row['disposition'], 'transformed')
+                self.assertEqual(row['reason'], CITED_REASON)
+                self.assertEqual(target_ids(row['target']), (0x0510, 0x0090, 0x0002))
                 self.assertEqual(row['loss'][0]['source_items'], [ident])
                 self.assertEqual(row['source']['requested']['item_id'], ident)
                 self.assertEqual(row['source']['fact_keys'][0]['fact_id'], ident)
@@ -2797,7 +3259,7 @@ class Matter161TargetTests(unittest.TestCase):
         """The first fault of one added row, or None.
 
         Every identity field of the row is compared: ref pack id, ref pack version, ref id,
-        ref version, kind, disposition, reason, the target member, the loss source item, the
+        ref version, kind, disposition, reason, the target attribute, the loss source item, the
         requested item id, kind and version, and the fact key pack id, pack version, fact id,
         dimension definition pack id, pack version, id and version.
         """
@@ -2808,9 +3270,9 @@ class Matter161TargetTests(unittest.TestCase):
             (ref['id'] == ident, 'ref id'),
             (ref['version'] == version, 'ref version'),
             (row['kind'] == 'fact', 'kind'),
-            (row['disposition'] == 'unknown', 'disposition'),
-            (row['reason'] == 'matter.unmapped.v1', 'reason'),
-            ('target' not in row, 'target member'),
+            (row['disposition'] == 'transformed', 'disposition'),
+            (row['reason'] == CITED_REASON, 'reason'),
+            (target_ids(row['target']) == (0x0510, 0x0090, 0x0002), 'target attribute'),
             (row['loss'][0]['source_items'] == [ident], 'loss source item'),
             (row['source']['requested']['item_id'] == ident, 'requested item id'),
             (row['source']['requested']['kind'] == 'fact', 'requested kind'),
@@ -2825,8 +3287,8 @@ class Matter161TargetTests(unittest.TestCase):
         ]
         return next((label for ok, label in checks if not ok), None)
 
-    def test_storage_evse_and_meter_accuracy_rows_are_unknown(self):
-        """One unknown row per added element; expectations are literal, never read from the catalog."""
+    def test_storage_evse_and_meter_accuracy_rows_are_transformed(self):
+        """One transformed row per added element; expectations are literal, never read from the catalog."""
         rows = {r['ref']['id']: r for r in self.document['rows']}
         expected = self.cr02_expected()
         self.assertEqual(len(expected), 28)
@@ -2845,7 +3307,7 @@ class Matter161TargetTests(unittest.TestCase):
 
         ref pack id, ref pack version, ref id and ref version: another value is reported.
         kind, disposition and reason: another value is reported.
-        target member: adding one is reported.
+        target attribute: another attribute is reported.
         loss source item, requested item id, kind and version: another value is reported.
         fact key pack id, pack version and fact id: another value is reported.
         dimension definition pack id, pack version, id and version: another value is reported.
@@ -2859,9 +3321,9 @@ class Matter161TargetTests(unittest.TestCase):
             'ref id': (('ref', 'id'), 'storage.accuracy.ratio_maximum'),
             'ref version': (('ref', 'version'), '1.0.0'),
             'kind': (('kind',), 'service'),
-            'disposition': (('disposition',), 'transformed'),
+            'disposition': (('disposition',), 'unknown'),
             'reason': (('reason',), 'matter.service_not_requested_item.v1'),
-            'target member': (('target',), {'device_type_id': 1296}),
+            'target attribute': (('target', 'attribute_id'), 8),
             'loss source item': (('loss', 0, 'source_items'), ['storage.accuracy.ratio_maximum']),
             'requested item id': (('source', 'requested', 'item_id'), 'storage.accuracy.ratio_maximum'),
             'requested kind': (('source', 'requested', 'kind'), 'capability'),
@@ -2905,7 +3367,7 @@ class Matter161TargetTests(unittest.TestCase):
         - evse.ac.current disposition: demoting it is rejected while the second row stays.
         """
         ref = {'pack': {'id': 'helianthus.pack.evse', 'version': '1.0.0'},
-               'id': 'evse.ac.voltage', 'version': '1.0.0'}
+               'id': 'evse.limit.advertised_current', 'version': '1.0.0'}
 
         def cited(document):
             row = document['rows'][self.index(ref)]
@@ -3072,8 +3534,8 @@ class Matter161TargetTests(unittest.TestCase):
                 self.assertEqual(result, expected)
 
 
-class Matter161DeviceTypeSourceTests(unittest.TestCase):
-    """Sources of Thermostat, Water Heater, Pump and Heat Pump."""
+class Matter161Refusals:
+    """One document and the refusal of a changed copy of it."""
 
     @classmethod
     def setUpClass(cls):
@@ -3098,10 +3560,15 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
     def index(self, ident):
         return next(i for i, r in enumerate(self.document['rows']) if r['ref']['id'] == ident)
 
+
+class Matter161DeviceTypeSourceTests(Matter161Refusals, unittest.TestCase):
+    """Sources of Thermostat, Water Heater, Pump and Heat Pump."""
+
     def test_mandatory_attributes_have_a_transformed_or_declared_source(self):
         check_device_types(self.document)
         facts = {target_ids(row['target']): i for i, row in mapped_facts(self.document)}
-        for position, entry in enumerate(self.document['device_type_sources']['device_types']):
+        for position, entry in enumerate(
+                self.document['device_type_sources']['device_types'][:len(MANDATORY)]):
             declared = {target_ids(v): i for i, v in enumerate(entry['declared_values'])
                         if 'field' not in v}
             for key in MANDATORY[entry['name']][2]:
@@ -3218,7 +3685,9 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
     def test_the_section_states_no_origin_of_its_protocol_data(self):
         """The section names the specification, and no tool, research file or repository."""
         page = (ROOT / 'api/v1/targets/matter-1.6.1-v1.md').read_text()
-        section = page.split('## Thermostat, Water Heater, Pump and Heat Pump\n')[1].split('\n## ')[0]
+        section = '\n'.join(page.split('\n## %s\n' % title)[1].split('\n## ')[0] for title in [
+            'Thermostat, Water Heater, Pump and Heat Pump',
+            'Solar Power, Battery Storage, Energy EVSE and Electrical Sensor'])
         sources = self.document['device_type_sources']
         rows = [r for r in self.document['rows'] if r['ref']['id'] in TRANSFORMED - {'evse.ac.current'}]
         published = section + json.dumps(sources) + json.dumps(rows)
@@ -3257,17 +3726,6 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
                     with self.subTest(member=member, entry=i, key=key):
                         self.refuse(check_device_types, prefix + (member, i, key))
         self.refuse(check_device_types, prefix + ('global_elements',), 'established')
-        devices = self.document['device_type_sources']['device_types']
-        for i, entry in enumerate(devices):
-            for j, value in enumerate(entry['declared_values']):
-                path = ('device_type_sources', 'device_types', i, 'declared_values', j, 'source')
-                with self.subTest(device=entry['name'], attribute=value['attribute']):
-                    self.refuse(check_device_types, path)
-                    first = value['source'][0]
-                    # No version, no clause number, no clause title, another specification.
-                    for broken in [first.replace(' 1.6.1', ''), re.sub(r', \d[\d.]* ', ', ', first),
-                                   first[:first.rindex(', ')], 'go-fabric']:
-                        self.refuse(check_device_types, path + (0,), broken)
         for member, attributes in [('descriptor', DESCRIPTOR), ('every_cluster', GLOBAL_LISTS)]:
             for i, name in enumerate(attributes.values()):
                 with self.subTest(attribute=name):
@@ -3278,6 +3736,21 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
             path = ('rows', self.index(ident), 'target', 'value', 'citation')
             with self.subTest(row=ident):
                 self.refuse(checker, path, 'Matter 1.6.1, the cluster of the attribute')
+
+    def test_every_declared_value_names_specification_version_and_clause(self):
+        devices = self.document['device_type_sources']['device_types']
+        for i, entry in enumerate(devices):
+            checker = check_device_types if i < len(MANDATORY) else check_energy_devices
+            for j, value in enumerate(entry['declared_values']):
+                path = ('device_type_sources', 'device_types', i, 'declared_values', j, 'source')
+                with self.subTest(device=entry['name'], attribute=value['attribute']):
+                    self.refuse(checker, path)
+                    first = value['source'][0]
+                    # No version, no clause number, no clause title, another specification.
+                    for broken in [first.replace(' 1.6.1', ''), re.sub(r', \d[\d.]* ', ', ', first),
+                                   first[:first.rindex(', ')], 'go-fabric']:
+                        if broken != first:
+                            self.refuse(checker, path + (0,), broken)
 
     def pump_attributes(self, published, control):
         """Limit attributes of one pump as the descriptor emits them, with null for no value.
@@ -3446,11 +3919,12 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
                     self.refuse(check_composition, prefix + (member, i))
                     self.refuse(check_composition, prefix + (member, i, 'declared'), '')
         for i, entry in enumerate(self.document['device_type_sources']['device_types']):
+            checker = check_composition if i < len(MANDATORY) else check_energy_devices
             for j, _ in enumerate(entry['endpoints']):
                 path = ('device_type_sources', 'device_types', i, 'endpoints', j)
                 for member in ['device_type_list', 'server_list', 'parts_list']:
                     with self.subTest(device=entry['name'], endpoint=j, member=member):
-                        self.refuse(check_composition, path + (member,), [0x0016])
+                        self.refuse(checker, path + (member,), [0x0016])
 
     def test_capacity_has_one_source_and_the_step_of_its_clause(self):
         row = self.document['rows'][self.index('thermal.measurement.pump_capacity')]
@@ -3529,7 +4003,7 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
             with self.subTest(ident=ident):
                 self.refuse(check_loss, row, [])
                 self.refuse(check_loss, row + (0, 'reversible'), True)
-                self.refuse(check_loss, row + (0, 'source_items'), ['evse.ac.voltage'])
+                self.refuse(check_loss, row + (0, 'source_items'), ['evse.ac.current'])
 
     def test_cooling_is_declared_only_with_a_cooling_element(self):
         values = {(v['cluster'], v['attribute']): v for v in
@@ -3720,8 +4194,9 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
     def test_page_names_the_rows_that_use_field(self):
         page = (ROOT / 'api/v1/targets/matter-1.6.1-v1.md').read_text()
         sentence = page.split('rows use `field`:')[1].split('No roster row uses')[0]
-        self.assertEqual(set(re.findall(r'`([a-z_.]+)`', sentence)), set(FIELDS))
-        self.assertIn('Seven rows use `field`:', page)
+        self.assertEqual(set(re.findall(r'`([a-z_.]+)`', sentence)), set(FIELDS) - set(ACCURACY))
+        self.assertIn('%d rows use `field`:' % len(FIELDS), page)
+        self.assertIn('the %d accuracy facts named above' % len(ACCURACY), ' '.join(sentence.split()))
 
     def test_hot_water_modes_have_one_label_and_tag_list_each(self):
         values = {v.get('field'): v for v in
@@ -3899,7 +4374,9 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
         for ident in TRANSFORMED:
             with self.subTest(row=ident):
                 self.assertIn('`%s`' % ident, page)
-        for entry in self.document['device_type_sources']['device_types']:
+        entries = self.document['device_type_sources']['device_types'] + [
+            {'name': 'pilot', **self.document['electrical_sensor_pilot']}]
+        for entry in entries:
             for value in entry['declared_values']:
                 if value['attribute'] != 'ClusterRevision':
                     with self.subTest(device=entry['name'], value=value['attribute']):
@@ -3928,6 +4405,276 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
                 self.assertEqual(result, expected)
                 self.assertLessEqual(value['representation']['minimum'], result)
                 self.assertLessEqual(result, value['representation']['maximum'])
+
+
+class Matter161EnergyDeviceTests(Matter161Refusals, unittest.TestCase):
+    """Sources of Solar Power, Battery Storage, Energy EVSE and Electrical Sensor."""
+
+    def entry_path(self, name):
+        devices = self.document['device_type_sources']['device_types']
+        position = next(i for i, e in enumerate(devices) if e['name'] == name)
+        return ('device_type_sources', 'device_types', position), devices[position]
+
+    def test_mandatory_attributes_and_parts_have_a_transformed_or_declared_source(self):
+        """Each mandatory attribute of each endpoint is transformed, declared or a named gap.
+
+        Production mutations: a deleted declared value, a transformed row back to unknown, an
+        element dropped from its endpoint, a missing part and a missing endpoint are refused.
+        """
+        check_energy_devices(self.document)
+        rows = rows_by_id(self.document)
+        self.assertEqual([e['name'] for e in energy_entries(self.document)], list(ENERGY_DEVICES))
+        for name, (_, _, endpoints) in ENERGY_DEVICES.items():
+            path, entry = self.entry_path(name)
+            for number, (_, _, parts, clusters, elements) in enumerate(endpoints):
+                place = path + ('endpoints', number)
+                declared = {(v['cluster_id'], v['attribute_id']): i
+                            for i, v in enumerate(entry['declared_values'])
+                            if v['endpoint'] == number and 'field' not in v}
+                for cluster, attributes in clusters.items():
+                    for attribute in attributes:
+                        with self.subTest(device=name, endpoint=number, attribute=(cluster, attribute)):
+                            feeds = [i for i in elements if i not in ACCURACY and target_ids(
+                                rows[i]['target'])[1:] == (cluster, attribute)]
+                            key = (cluster, attribute)
+                            if (name, number) + key in UNSOURCED:
+                                self.assertTrue(key not in declared and not feeds)
+                                continue
+                            self.assertTrue((key in declared) != bool(feeds))
+                            if feeds:
+                                for ident in feeds:
+                                    self.refuse(check_energy_devices,
+                                                ('rows', self.index(ident), 'disposition'), 'unknown')
+                            else:
+                                self.refuse(check_energy_devices,
+                                            path + ('declared_values', declared[key]))
+                if elements:
+                    self.refuse(check_energy_devices, place + ('elements', 0))
+                for part in range(len(parts)):
+                    with self.subTest(device=name, part=parts[part]):
+                        self.refuse(check_energy_devices, place + ('parts_list', part))
+                with self.subTest(device=name, endpoint=number):
+                    self.refuse(check_energy_devices, place)
+
+    def test_power_mode_follows_from_the_element_it_accompanies(self):
+        """Alternating current for ac elements, direct current for dc elements.
+
+        Production mutations: each PowerMode set to every other value of the enumeration, and
+        each FeatureMap set to the other current type, are refused.
+        """
+        check_power_modes(self.document)
+        modes = {}
+        for elements, values in sensors(self.document):
+            for ident in elements:
+                if ident in AC_ELEMENTS | DC_ELEMENTS:
+                    modes[ident] = declared_value(values, EPM, 0x0000)['value']
+        self.assertEqual(modes, {**dict.fromkeys(AC_ELEMENTS, 2), **dict.fromkeys(DC_ELEMENTS, 1)})
+        # Every ac or dc element says so in its own name or by its subject.
+        for ident in modes:
+            if '.ac.' in ident or '.dc.' in ident:
+                with self.subTest(element=ident):
+                    self.assertEqual(modes[ident], 1 if '.dc.' in ident else 2)
+        groups = [(('electrical_sensor_pilot',), self.document['electrical_sensor_pilot'])]
+        groups += [self.entry_path(name) for name in ENERGY_DEVICES]
+        seen = 0
+        for path, holder in groups:
+            for i, value in enumerate(holder['declared_values']):
+                if value['cluster_id'] == EPM and value['attribute_id'] in (0x0000, 0xFFFC):
+                    seen += 1
+                    for wrong in {0, 1, 2} - {value['value']}:
+                        with self.subTest(place=path[-1], value=value['attribute'], wrong=wrong):
+                            self.refuse(check_power_modes, path + ('declared_values', i, 'value'), wrong)
+        self.assertEqual(seen, 2 * len(sensors(self.document)))
+
+    def test_declared_value_field_mutants(self):
+        """Fields of each declared value and the production mutation each one catches:
+
+        endpoint: a constant moved to another endpoint. device_type_id, cluster, cluster_id,
+        attribute_id: a constant moved to another attribute. basis: neither clause nor design.
+        declared: an erased sentence. value or cases: a constant without its value.
+        """
+        for name in ENERGY_DEVICES:
+            path, entry = self.entry_path(name)
+            for i, value in enumerate(entry['declared_values']):
+                place = path + ('declared_values', i)
+                for field, wrong in [('endpoint', 9), ('device_type_id', 0x002B), ('cluster', 'Other'),
+                                     ('cluster_id', 0x0006), ('attribute_id', 0x0999),
+                                     ('basis', 'assumed'), ('declared', '')]:
+                    with self.subTest(device=name, value=value['attribute'], field=field):
+                        self.refuse(check_energy_devices, place + (field,), wrong)
+                self.refuse(check_energy_devices, place + ('value' if 'value' in value else 'cases',))
+            for field, wrong in [('name', 'Fan'), ('device_type_id', 0x002B), ('revision', 9)]:
+                with self.subTest(device=name, field=field):
+                    self.refuse(check_device_types, path + (field,), wrong)
+
+    def test_required_features_mutants(self):
+        for name, features in ENERGY_FEATURES.items():
+            path, entry = self.entry_path(name)
+            for number, cluster, bits in features:
+                place = next(i for i, v in enumerate(entry['declared_values']) if (
+                    v['endpoint'], v['cluster_id'], v['attribute_id']) == (number, cluster, 0xFFFC))
+                with self.subTest(device=name, endpoint=number, cluster=cluster):
+                    self.refuse(check_energy_devices, path + ('declared_values', place, 'value'),
+                                entry['declared_values'][place]['value'] & ~bits)
+
+    def test_named_gap_mutants(self):
+        path, entry = self.entry_path('Battery Storage')
+        self.assertEqual(len(entry['unsourced']), 1)
+        self.refuse(check_energy_devices, path + ('unsourced',), [])
+        for field, wrong in [('endpoint', 1), ('cluster_id', EPM), ('attribute_id', 0x0C),
+                             ('status', 'declared'), ('reason', '')]:
+            with self.subTest(field=field):
+                self.refuse(check_energy_devices, path + ('unsourced', 0, field), wrong)
+
+    def test_accuracy_mutants(self):
+        """Production mutations: a dropped entry, another count, a claimed precision, a claimed
+        measurement and a narrower range are refused, and so is a lost published element."""
+        for name in ENERGY_DEVICES:
+            path, entry = self.entry_path(name)
+            for i, value in enumerate(entry['declared_values']):
+                place = path + ('declared_values', i)
+                key = (value['cluster_id'], value['attribute_id'])
+                with self.subTest(device=name, value=value['attribute'], endpoint=value['endpoint']):
+                    if key == (EPM, 0x0001):
+                        self.refuse(check_accuracy, place + ('value',), value['value'] + 1)
+                    if key == (EPM, 0x0002):
+                        self.refuse(check_accuracy, place + ('value', 0))
+                    if key in [(EPM, 0x0002), (EEM, 0x0000)]:
+                        first = place + (('value', 0) if key[0] == EPM else ('value',))
+                        for field, wrong in [('Measured', True), ('MinMeasuredValue', 1),
+                                             ('MaxMeasuredValue', 1), ('MeasurementType', 9)]:
+                            self.refuse(check_accuracy, first + (field,), wrong)
+                        for field, wrong in [('PercentMax', 100), ('RangeMin', 1), ('RangeMax', 1)]:
+                            self.refuse(check_accuracy, first + ('AccuracyRanges', 0, field), wrong)
+                    if 'published' in value:
+                        self.refuse(check_accuracy, place + ('published',))
+
+    def test_sign_rule_mutants(self):
+        """Production mutations: a dropped rule on a signed row, a kept sign for an exporting
+        source, a guessed sign, and exchanged cases of a sensor are refused."""
+        check_signs(self.document)
+        for ident in sorted(SIGNED):
+            rule_ = ('rows', self.index(ident), 'target', 'value', 'emission', 'sign_rule')
+            with self.subTest(ident=ident):
+                self.refuse(check_signs, rule_)
+                self.refuse(check_signs, rule_ + ('source_export_positive',), 'unchanged')
+                self.refuse(check_signs, rule_ + ('source_import_positive',), 'negated')
+                self.refuse(check_signs, rule_ + ('source_sign_not_stated',), 'unchanged')
+        for name in ENERGY_DEVICES:
+            path, entry = self.entry_path(name)
+            for i, value in enumerate(entry['declared_values']):
+                if value.get('field') == 'ActivePower sign':
+                    with self.subTest(device=name, endpoint=value['endpoint']):
+                        self.refuse(check_signs, path + ('declared_values', i))
+                        self.refuse(check_signs, path + ('declared_values', i, 'cases', 0, 'value'), None)
+
+    def test_fact_target_and_conversion_mutants(self):
+        """Every identity and conversion field of each row is varied alone."""
+        for ident in sorted(ENERGY_FACTS):
+            row = ('rows', self.index(ident))
+            value = row + ('target', 'value')
+            nullable = self.document['rows'][self.index(ident)]['target']['value']['representation'][
+                'nullable']
+            cases = [(row + ('target', 'device_type_id'), 0x002B),
+                     (row + ('target', 'cluster_id'), 0x0202),
+                     (row + ('target', 'attribute_id'), 0x0055),
+                     (value + ('emission', 'required_dimension'), 'evse.dimension.vehicle'),
+                     (value + ('emission', 'eligible_source_keys'), 2),
+                     (value + ('emission', 'absent'), 'guessed'),
+                     (value + ('emission', 'value_must_be_non_null'), nullable),
+                     (value + ('emission', 'related_by'), ['evse.relation.asset_evse']),
+                     (value + ('representation', 'nullable'), not nullable),
+                     (value + ('on_nonrepresentable',), 'partial_payload'),
+                     (value + ('citation',), ''), (row + ('reason',), 'matter.unmapped.v1')]
+            if ident in ENERGY_CODES:
+                prefix, symbols = ENERGY_CODES[ident][3:]
+                cases += [(value + ('conversion', 'codes', prefix + s), 77) for s in symbols]
+            elif ident not in ENERGY_BOOLEANS:
+                cases += [(value + ('conversion', field), 7) for field in ('factor', 'divisor', 'offset')]
+                cases += [(value + ('conversion', 'rounding'), 'down'),
+                          (value + ('conversion', 'algorithm'), 'guess')]
+            if ident not in ENERGY_BOOLEANS:
+                cases += [(value + ('representation', 'minimum'), 7),
+                          (value + ('representation', 'maximum'), 7)]
+            for path, replacement in cases:
+                with self.subTest(fact=ident, field=path[2:]):
+                    self.refuse(check_energy_facts, path, replacement)
+        for ident in sorted(ACCURACY):
+            emission = ('rows', self.index(ident), 'target', 'value', 'emission')
+            member = 'required_qualifiers' if ACCURACY[ident][1] else 'one_entry_per_qualifier'
+            with self.subTest(accuracy=ident):
+                self.refuse(check_energy_facts, emission + (member,))
+
+    def test_charger_operations_enable_disable_and_limit_charging(self):
+        """Identity fields of each operation row and the production mutation each one catches:
+
+        argument pack id, pack version, id, version: another argument. device type, cluster,
+        attribute: another target. direction: a read used as a write. routes: a dropped route.
+        command, command_id, argument_symbol: another command. parameters: a dropped field.
+        """
+        check_energy_operations(self.document)
+        for ident, (_, _, routes) in ENERGY_OPERATIONS.items():
+            row = ('rows', self.index(ident))
+            value = row + ('target', 'value')
+            cases = [(value + ('argument', 'pack', 'id'), 'helianthus.pack.pv'),
+                     (value + ('argument', 'pack', 'version'), '9.0.0'),
+                     (value + ('argument', 'id'), 'evse.mode'),
+                     (value + ('argument', 'version'), '9.0.0'),
+                     (row + ('target', 'device_type_id'), 0x002B),
+                     (row + ('target', 'cluster_id'), 0x0202),
+                     (row + ('target', 'attribute_id'), 0x0055),
+                     (value + ('conversion', 'direction'), 'source_to_target'),
+                     (value + ('on_nonrepresentable',), 'partial_payload'),
+                     (value + ('citation',), ''), (row + ('reason',), 'matter.unmapped.v1')]
+            for i, (command, _, feature, _, parameters) in enumerate(routes):
+                route = value + ('routes', i)
+                cases.append((route + ('kind',), 'none'))
+                if command:
+                    cases += [(route + ('command',), 'Pause'), (route + ('command_id',), 77),
+                              (route + ('argument_symbol',), 'evse.status.supply.enabled')]
+                if feature:
+                    cases.append((route + ('only_with_feature',), 'RFID'))
+                for j in range(len(parameters)):
+                    cases += [(route + ('parameters', j, 'field'), 'Other'),
+                              (route + ('parameters', j, 'item', 'id'), 'evse.mode'),
+                              (route + ('parameters', j, 'conversion', 'factor'), 7),
+                              (route + ('parameters', j, 'representation'), {})]
+                    self.refuse(check_energy_operations, route + ('parameters', j))
+                self.refuse(check_energy_operations, route)
+            for path, replacement in cases:
+                with self.subTest(operation=ident, field=path[2:]):
+                    self.refuse(check_energy_operations, path, replacement)
+
+    def test_conversion_examples(self):
+        # Independent rational arithmetic; round() on a Fraction takes ties to even.
+        for ident, source, expected in [
+                ('pv.ac.aggregate_voltage', '230.4', 230400), ('pv.ac.frequency', '50.01', 50010),
+                ('pv.dc.aggregate_power', '1500', -1500000), ('pv.energy.generated', '3600000', 1000000),
+                ('storage.state.soc', '0.505', 101), ('storage.state.soc', '1', 200),
+                ('evse.limit.allocated_current', '16', 16000),
+                ('evse.target.next_state_of_charge', '0.8', 80),
+                ('evse.limit.charging_enabled_until', '946684800', 0),
+                ('pv.accuracy.ratio_maximum', '0.02', 200)]:
+            with self.subTest(ident=ident, source=source):
+                value = self.document['rows'][self.index(ident)]['target']['value']
+                conversion = value['conversion']
+                result = round(Fraction(source) * conversion['factor'] / conversion['divisor']
+                               + conversion['offset'])
+                self.assertEqual(result, expected)
+                self.assertLessEqual(value['representation']['minimum'], result)
+                self.assertLessEqual(result, value['representation']['maximum'])
+
+    def test_state_of_a_vehicle_that_supplies_power_needs_no_unset_feature(self):
+        # Discharging codes 2, 4 and 5 of the charger need feature V2X, which is not set.
+        path, entry = self.entry_path('Energy EVSE')
+        features = next(v for v in entry['declared_values']
+                        if (v['cluster_id'], v['attribute']) == (EVSE, 'FeatureMap'))
+        self.assertEqual(features['value'] & 1 << 4, 0)
+        rows = rows_by_id(self.document)
+        for ident, codes in [('evse.status.state', {4}), ('evse.status.supply', {2, 5})]:
+            with self.subTest(ident=ident):
+                used = set(rows[ident]['target']['value']['conversion']['codes'].values())
+                self.assertFalse(used & codes)
 
 
 class Matter161ProjectionPageTests(unittest.TestCase):
@@ -3990,7 +4737,6 @@ class Matter161ProjectionPageTests(unittest.TestCase):
         self.assertIn('have no roster row', self.text)
         self.assertIn('matter.unmapped.v1', self.text)
         self.assertIn('no struct is published', self.text)
-        self.assertIn('does not deliver', self.text)
         self.assertIn('withheld', self.text)
 
     def test_storage_evse_and_meter_accuracy_facts_are_stated(self):
@@ -4018,25 +4764,31 @@ class Matter161ProjectionPageTests(unittest.TestCase):
         )
         self.assertNotIn('NumberOfMeasurementTypes', measured)
 
-    def test_measurement_type_count_is_a_separate_unsourced_endpoint_requirement(self):
-        _, _, pilot = self.text.partition('## Electrical Sensor pilot:')
-        pilot = pilot.split('\n## ', 1)[0]
-        _, _, count = pilot.partition('- `NumberOfMeasurementTypes`')
-        count = ' '.join(count.split('\n- ', 1)[0].split())
-        self.assertIn('a separate mandatory `uint8` count of measurement types', count)
-        self.assertIn('no catalog count and no recorded design sentence', count)
-        self.assertIn('gives no evidence of any measured flag', count)
+    def test_measurement_type_count_is_the_length_of_the_accuracy_list(self):
+        flat = ' '.join(self.text.split())
+        self.assertIn('`NumberOfMeasurementTypes` is the length of the `Accuracy` list', flat)
 
-    def test_unsourced_values_and_shape_are_stated(self):
-        for text in ['electrical_sensor_pilot', 'declared_values', '`unsourced`',
-                     'Power Topology `FeatureMap`',
-                     'Electrical Power Measurement `FeatureMap`', '`PowerMode`',
-                     '`NumberOfMeasurementTypes`', '`MinMeasuredValue`',
-                     '`MaxMeasuredValue`', '`RangeMin`', '`RangeMax`',
-                     '`ActivePower`', 'ActivePower` is null for the pilot',
-                     '`field`', '`declared`', 'native_convention']:
+    def test_chosen_power_mode_and_sign_rule_are_stated(self):
+        flat = ' '.join(self.text.split())
+        for text in ['electrical_sensor_pilot', 'declared_values', '`field`', '`declared`',
+                     '`PowerMode` follows from the element it accompanies: alternating current for ac '
+                     'elements and direct current for dc elements',
+                     'Import is positive in `ActivePower`',
+                     'declares the widest accuracy range the attribute allows, over the full value range']:
             with self.subTest(text=text):
-                self.assertIn(text, self.text)
+                self.assertIn(text, flat)
+        # The two statements the chosen rules replace.
+        for text in ['Unknown value of the specification is not selected',
+                     'ActivePower` is null for the pilot', '`native_convention`, and no cited fact',
+                     'is therefore not a complete endpoint']:
+            with self.subTest(replaced=text):
+                self.assertNotIn(text, flat)
+
+    def test_the_named_gap_of_a_battery_is_on_the_page(self):
+        flat = ' '.join(self.text.split())
+        entry = next(e for e in energy_entries(load(LEDGER)) if e['name'] == 'Battery Storage')
+        self.assertIn('`BatCapacity`', flat)
+        self.assertIn(entry['unsourced'][0]['reason'], flat)
 
     def test_no_false_unresolved_subject_schema_cause(self):
         self.assertNotIn('unresolved subject', self.text)
@@ -4045,8 +4797,7 @@ class Matter161ProjectionPageTests(unittest.TestCase):
     def test_internal_table_names_are_not_cited_as_source(self):
         self.assertNotIn('PE03', self.text)
         self.assertNotIn('PE10', self.text)
-        self.assertIn('The ratio association remains unverified as a complete target projection.',
-                      self.text)
+        self.assertNotIn('unverified as a complete target projection', self.text)
 
     def test_page_does_not_treat_unqualified_as_a_payload_guard(self):
         self.assertNotIn('unqualified', self.text)
