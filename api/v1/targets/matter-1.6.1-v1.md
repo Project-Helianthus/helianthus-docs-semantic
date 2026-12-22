@@ -281,20 +281,72 @@ the public native documentation owner's contract before a semantic mapping.
 
 Each mandatory attribute of Thermostat `0x0301`, Water Heater `0x050F`, Pump
 `0x0303` and Heat Pump `0x0309` has one source: a catalog element with one
-cited conversion, or a declared value. The element rows are in the roster. The
-declared values are in the member `device_type_sources`, one entry per device
-type. The basis of a declared value is `clause`, when the specification fixes
-it, or `design`, when a sentence of this project does.
+cited conversion, or a declared value. The exceptions are under
+[Requirements that are not met](#requirements-that-are-not-met). The element
+rows are in the roster. The declared values are in the member
+`device_type_sources`, one entry per device type. The basis of a declared value
+is `clause`, when the specification fixes it, or `design`, when a sentence of
+this project does.
 
 Mandatory means mandatory for the device type, or mandatory under a feature
 this target sets. The Descriptor attributes and the global lists follow from
 the [composition](#composition-of-the-endpoints).
 
-The identifiers, types and conformance in this section are established. Their
-agreement with the tag in `model_source` is not, because the two were not
-compared. For Pump Configuration and Control, the steps of 0.1 kPa, 1 rpm,
-0.1 cubic metre per hour and 0.01 degree Celsius and their ranges are
-established. The step of `Capacity` is not, so its element stays `unknown`.
+### Evidence
+
+Every identifier, type, conformance statement and pump scale of this section
+comes from the Matter 1.6.1 specifications of the Connectivity Standards
+Alliance: the Application Cluster Specification, the Device Library
+Specification, the Core Specification and the Standard Namespaces. The member
+`evidence` names the clause for each one, and the tables of this section repeat
+it. A basis of `design` marks a choice of this project; the clause beside it
+defines the attribute and does not state the choice.
+
+| Device type | Identifier | Revision | Cluster and element conformance |
+| --- | --- | --- | --- |
+| Power Source `0x0011` | Device Library, 2.2.2 Classification | Device Library, 2.2.1 Revision History | Device Library, 2.2.3 Cluster Requirements |
+| Thermostat `0x0301` | Device Library, 9.1.2 Classification | Device Library, 9.1.1 Revision History | Device Library, 9.1.5 Cluster Requirements |
+| Pump `0x0303` | Device Library, 5.5.2 Classification | Device Library, 5.5.1 Revision History | Device Library, 5.5.5 Cluster Requirements |
+| Heat Pump `0x0309` | Device Library, 14.5.3 Classification | Device Library, 14.5.2 Revision History | Device Library, 14.5.5 Cluster Requirements; Device Library, 14.5.6 Device Type Requirements; Device Library, 14.5.6.1 Cluster Requirements on Component Device Types; Device Library, 14.5.6.2 Element Requirements on Component Device Types |
+| Device Energy Management `0x050D` | Device Library, 2.7.2 Classification | Device Library, 2.7.1 Revision History | Device Library, 2.7.4 Cluster Requirements |
+| Water Heater `0x050F` | Device Library, 14.2.3 Classification | Device Library, 14.2.2 Revision History | Device Library, 14.2.5 Cluster Requirements; Device Library, 14.2.6 Element Requirements |
+| Electrical Sensor `0x0510` | Device Library, 2.6.2 Classification | Device Library, 2.6.1 Revision History | Device Library, 2.6.3 Cluster Requirements |
+
+| Cluster | Identifier | Revision | Features | Attributes and commands |
+| --- | --- | --- | --- | --- |
+| Identify `0x0003` | Application Cluster, 1.2.3 Cluster ID | Application Cluster, 1.2.1 Revision History | Core, 7.13.2 FeatureMap Attribute | Application Cluster, 1.2.5 Attributes |
+| On/Off `0x0006` | Application Cluster, 1.5.3 Cluster ID | Application Cluster, 1.5.1 Revision History | Application Cluster, 1.5.4 Features | Application Cluster, 1.5.6 Attributes; Application Cluster, 1.5.7 Commands |
+| Descriptor `0x001D` | Core, 9.5.3 Cluster ID | Core, 9.5.1 Revision History | Core, 9.5.4 Features | Core, 9.5.6 Attributes |
+| Power Source `0x002F` | Core, 11.7.3 Cluster ID | Core, 11.7.1 Revision History | Core, 11.7.4 Features | Core, 11.7.7 Attributes |
+| Electrical Power Measurement `0x0090` | Application Cluster, 2.13.3 Cluster ID | Application Cluster, 2.13.1 Revision History | Application Cluster, 2.13.4 Features | Application Cluster, 2.13.6 Attributes |
+| Electrical Energy Measurement `0x0091` | Application Cluster, 2.12.3 Cluster ID | Application Cluster, 2.12.1 Revision History | Application Cluster, 2.12.4 Features | Application Cluster, 2.12.6 Attributes |
+| Water Heater Management `0x0094` | Application Cluster, 9.5.3 Cluster ID | Application Cluster, 9.5.1 Revision History | Application Cluster, 9.5.4 Features | Application Cluster, 9.5.7 Attributes; Application Cluster, 9.5.8 Commands |
+| Device Energy Management `0x0098` | Application Cluster, 9.2.3 Cluster ID | Application Cluster, 9.2.1 Revision History | Application Cluster, 9.2.4 Features | Application Cluster, 9.2.8 Attributes |
+| Power Topology `0x009C` | Core, 11.8.3 Cluster ID | Core, 11.8.1 Revision History | Core, 11.8.4 Features | Core, 11.8.5 Attributes |
+| Water Heater Mode `0x009E` | Application Cluster, 9.6.3 Cluster ID | Application Cluster, 9.6.1 Revision History | Application Cluster, 9.6.4 Features | Application Cluster, 9.6.6 Attributes; Application Cluster, 1.10.6 Attributes; Application Cluster, 1.10.7 Commands |
+| Pump Configuration and Control `0x0200` | Application Cluster, 4.2.3 Cluster ID | Application Cluster, 4.2.1 Revision History | Application Cluster, 4.2.4 Features | Application Cluster, 4.2.7 Attributes |
+| Thermostat `0x0201` | Application Cluster, 4.3.3 Cluster ID | Application Cluster, 4.3.1 Revision History | Application Cluster, 4.3.4 Features | Application Cluster, 4.3.11 Attributes; Application Cluster, 4.3.12 Commands |
+
+The global attributes of every cluster are in Core, 7.13 Global Elements.
+
+Steps and ranges of the mapped quantities of Pump Configuration and Control:
+
+| Attribute | Step | Range | Matter 1.6.1 clause |
+| --- | --- | --- | --- |
+| MaxPressure `0x0000` | 0.1 kPa | -3276.7 to 3276.7 kPa | Application Cluster, 4.2.7.1 MaxPressure Attribute |
+| MaxSpeed `0x0001` | 1 rpm | 0 to 65534 rpm | Application Cluster, 4.2.7.2 MaxSpeed Attribute |
+| MaxFlow `0x0002` | 0.1 cubic metre per hour | 0 to 6553.4 cubic metre per hour | Application Cluster, 4.2.7.3 MaxFlow Attribute |
+| MinConstPressure `0x0003` | 0.1 kPa | -3276.7 to 3276.7 kPa | Application Cluster, 4.2.7.4 MinConstPressure Attribute |
+| MaxConstPressure `0x0004` | 0.1 kPa | -3276.7 to 3276.7 kPa | Application Cluster, 4.2.7.5 MaxConstPressure Attribute |
+| MinCompPressure `0x0005` | 0.1 kPa | -3276.7 to 3276.7 kPa | Application Cluster, 4.2.7.6 MinCompPressure Attribute |
+| MaxCompPressure `0x0006` | 0.1 kPa | -3276.7 to 3276.7 kPa | Application Cluster, 4.2.7.7 MaxCompPressure Attribute |
+| MinConstSpeed `0x0007` | 1 rpm | 0 to 65534 rpm | Application Cluster, 4.2.7.8 MinConstSpeed Attribute |
+| MaxConstSpeed `0x0008` | 1 rpm | 0 to 65534 rpm | Application Cluster, 4.2.7.9 MaxConstSpeed Attribute |
+| MinConstFlow `0x0009` | 0.1 cubic metre per hour | 0 to 6553.4 cubic metre per hour | Application Cluster, 4.2.7.10 MinConstFlow Attribute |
+| MaxConstFlow `0x000A` | 0.1 cubic metre per hour | 0 to 6553.4 cubic metre per hour | Application Cluster, 4.2.7.11 MaxConstFlow Attribute |
+| MinConstTemp `0x000B` | 0.01 degree Celsius | -273.15 to 327.67 degree Celsius | Application Cluster, 4.2.7.12 MinConstTemp Attribute |
+| MaxConstTemp `0x000C` | 0.01 degree Celsius | -273.15 to 327.67 degree Celsius | Application Cluster, 4.2.7.13 MaxConstTemp Attribute |
+| Capacity `0x0013` | 0.005 percent | 0 to 163.835 percent | Application Cluster, 4.2.7.17 Capacity Attribute |
 
 ### Composition of the endpoints
 
@@ -312,15 +364,15 @@ The member `composition` gives the source of each mandatory Descriptor
 | Heat Pump part | `0x0510`, 1 | `0x001D`, `0x0090`, `0x0091`, `0x009C` | none |
 | Heat Pump part | `0x050D`, 3 | `0x001D`, `0x0098` | none |
 
-- `DeviceTypeList`: DeviceTypeList names the device type of the endpoint and its revision.
-- `ServerList`: ServerList names the server clusters of the endpoint.
-- `ClientList`: ClientList names the client clusters of the endpoint; no endpoint of this target has one.
-- `PartsList`: PartsList names the endpoints below the endpoint; the descriptor gives their device types, and the implementation that allocates them fills in the numbers.
-- `FeatureMap`: Feature TagList is set on an endpoint that carries a semantic tag, and on no other.
-- `ClusterRevision`: ClusterRevision is the revision of the cluster in Matter 1.6.1.
-- `GeneratedCommandList`: GeneratedCommandList names the response commands the mounted cluster sends.
-- `AcceptedCommandList`: AcceptedCommandList names the commands the mounted cluster accepts.
-- `AttributeList`: AttributeList names the attributes the mounted cluster has, the global ones included.
+- `DeviceTypeList`: DeviceTypeList names the device type of the endpoint and its revision. (Core, 9.5.6.1 DeviceTypeList Attribute)
+- `ServerList`: ServerList names the server clusters of the endpoint. (Core, 9.5.6.2 ServerList Attribute)
+- `ClientList`: ClientList names the client clusters of the endpoint; no endpoint of this target has one. (Core, 9.5.6.3 ClientList Attribute)
+- `PartsList`: PartsList names the endpoints below the endpoint; the descriptor gives their device types, and the implementation that allocates them fills in the numbers. (Core, 9.5.6.4 PartsList Attribute)
+- `FeatureMap`: Feature TagList is set on an endpoint that carries a semantic tag, and on no other. (Core, 9.5.4.1 TagList Feature)
+- `ClusterRevision`: ClusterRevision is the revision of the cluster in Matter 1.6.1. (Core, 9.5.1 Revision History)
+- `GeneratedCommandList`: GeneratedCommandList names the response commands the mounted cluster sends. (Core, 7.13.5 GeneratedCommandList Attribute)
+- `AcceptedCommandList`: AcceptedCommandList names the commands the mounted cluster accepts. (Core, 7.13.4 AcceptedCommandList Attribute)
+- `AttributeList`: AttributeList names the attributes the mounted cluster has, the global ones included. (Core, 7.13.3 AttributeList Attribute)
 
 ### How a value is converted
 
@@ -335,42 +387,42 @@ Each zone, hot water circuit, pump, heat generator and energy subject has its
 own endpoint, so one source key is required per endpoint. This target still
 allocates no endpoint. If the resource does not publish the element:
 
-- `null`: the attribute is nullable and is null.
+- `null`: the attribute is nullable and is null, where the endpoint has it.
 - `feature_not_set`: the feature that asks for the attribute is not set.
 - `attribute_omitted`: the optional attribute is left out.
 - `endpoint_withheld`: the endpoint has no complete source and is withheld.
 
 ### Thermostat
 
-| Element | Attribute, cluster / id | Conversion | Bounds |
-| --- | --- | --- | --- |
-| `thermal.measurement.air_temperature` | LocalTemperature `0x0201` / `0x0000` | × 100 − 27315 | -27315 to 32767, null |
-| `thermal.limit.absolute_minimum_heating_setpoint` | AbsMinHeatSetpointLimit `0x0201` / `0x0003` | × 100 − 27315 | -27315 to 32767 |
-| `thermal.limit.absolute_maximum_heating_setpoint` | AbsMaxHeatSetpointLimit `0x0201` / `0x0004` | × 100 − 27315 | -27315 to 32767 |
-| `thermal.limit.absolute_minimum_cooling_setpoint` | AbsMinCoolSetpointLimit `0x0201` / `0x0005` | × 100 − 27315 | -27315 to 32767 |
-| `thermal.limit.absolute_maximum_cooling_setpoint` | AbsMaxCoolSetpointLimit `0x0201` / `0x0006` | × 100 − 27315 | -27315 to 32767 |
-| `thermal.setpoint.occupied_cooling` | OccupiedCoolingSetpoint `0x0201` / `0x0011` | × 100 − 27315 | -27315 to 32767 |
-| `thermal.setpoint.occupied_heating` | OccupiedHeatingSetpoint `0x0201` / `0x0012` | × 100 − 27315 | -27315 to 32767 |
-| `thermal.setpoint.temperature_setpoint` | OccupiedHeatingSetpoint `0x0201` / `0x0012` | × 100 − 27315 | -27315 to 32767 |
-| `thermal.limit.minimum_heating_setpoint` | MinHeatSetpointLimit `0x0201` / `0x0015` | × 100 − 27315 | -27315 to 32767 |
-| `thermal.limit.maximum_heating_setpoint` | MaxHeatSetpointLimit `0x0201` / `0x0016` | × 100 − 27315 | -27315 to 32767 |
-| `thermal.limit.minimum_cooling_setpoint` | MinCoolSetpointLimit `0x0201` / `0x0017` | × 100 − 27315 | -27315 to 32767 |
-| `thermal.limit.maximum_cooling_setpoint` | MaxCoolSetpointLimit `0x0201` / `0x0018` | × 100 − 27315 | -27315 to 32767 |
-| `thermal.mode.zone` | SystemMode `0x0201` / `0x001C` | off 0; auto, comfort, eco and on 4 | 0 to 9 |
+| Element | Attribute, cluster / id | Conversion | Bounds | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- |
+| `thermal.measurement.air_temperature` | LocalTemperature `0x0201` / `0x0000` | × 100 − 27315 | -27315 to 32767, null | Application Cluster, 4.3.11.2 LocalTemperature Attribute |
+| `thermal.limit.absolute_minimum_heating_setpoint` | AbsMinHeatSetpointLimit `0x0201` / `0x0003` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.5 AbsMinHeatSetpointLimit Attribute |
+| `thermal.limit.absolute_maximum_heating_setpoint` | AbsMaxHeatSetpointLimit `0x0201` / `0x0004` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.6 AbsMaxHeatSetpointLimit Attribute |
+| `thermal.limit.absolute_minimum_cooling_setpoint` | AbsMinCoolSetpointLimit `0x0201` / `0x0005` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.7 AbsMinCoolSetpointLimit Attribute |
+| `thermal.limit.absolute_maximum_cooling_setpoint` | AbsMaxCoolSetpointLimit `0x0201` / `0x0006` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.8 AbsMaxCoolSetpointLimit Attribute |
+| `thermal.setpoint.occupied_cooling` | OccupiedCoolingSetpoint `0x0201` / `0x0011` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.11 OccupiedCoolingSetpoint Attribute |
+| `thermal.setpoint.occupied_heating` | OccupiedHeatingSetpoint `0x0201` / `0x0012` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.12 OccupiedHeatingSetpoint Attribute |
+| `thermal.setpoint.temperature_setpoint` | OccupiedHeatingSetpoint `0x0201` / `0x0012` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.12 OccupiedHeatingSetpoint Attribute |
+| `thermal.limit.minimum_heating_setpoint` | MinHeatSetpointLimit `0x0201` / `0x0015` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.15 MinHeatSetpointLimit Attribute |
+| `thermal.limit.maximum_heating_setpoint` | MaxHeatSetpointLimit `0x0201` / `0x0016` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.16 MaxHeatSetpointLimit Attribute |
+| `thermal.limit.minimum_cooling_setpoint` | MinCoolSetpointLimit `0x0201` / `0x0017` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.17 MinCoolSetpointLimit Attribute |
+| `thermal.limit.maximum_cooling_setpoint` | MaxCoolSetpointLimit `0x0201` / `0x0018` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.18 MaxCoolSetpointLimit Attribute |
+| `thermal.mode.zone` | SystemMode `0x0201` / `0x001C` | off 0; auto, comfort, eco and on 4 | 0 to 9 | Application Cluster, 4.3.11.22 SystemMode Attribute; 4.3.10.20 SystemModeEnum Type |
 
 `thermal.setpoint.temperature_setpoint` is the source of
 `OccupiedHeatingSetpoint` only in a zone that does not publish
 `thermal.setpoint.occupied_heating`. The two are different facts, so a zone
 that publishes both uses the occupied one.
 
-| Value | Basis | Sentence |
-| --- | --- | --- |
-| Thermostat `FeatureMap` | design | The feature map follows the one mode a zone publishes: Heating with a heating setpoint, Cooling with a cooling setpoint and no heating setpoint, and no other feature. A zone with both kinds has Heating alone, because thermal.mode.zone gives the heating mode and no element with a Matter correspondence gives the cooling mode. AutoMode is not set, because the zone symbol auto names a time program and not an automatic changeover. |
-| Thermostat `ControlSequenceOfOperation` | design | The control sequence follows the feature map: HeatingOnly with Heating and CoolingOnly with Cooling. No reheat is claimed. A write of that sequence is accepted and changes nothing; every other value is refused. |
-| Identify `IdentifyTime` | design | No identification runs until a client starts one, so IdentifyTime starts at 0 and the Identify server counts a started time down. |
-| Identify `IdentifyType` | design | The heating equipment gives no identification signal of its own, so IdentifyType is None. |
-| Identify `FeatureMap` | clause | The Identify cluster defines no feature. |
-| Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. |
+| Value | Basis | Sentence | Matter 1.6.1 clause |
+| --- | --- | --- | --- |
+| Thermostat `FeatureMap` | design | The feature map follows the one mode a zone publishes: Heating with a heating setpoint, Cooling with a cooling setpoint and no heating setpoint, and no other feature. A zone with both kinds has Heating alone, because thermal.mode.zone gives the heating mode and no element with a Matter correspondence gives the cooling mode. AutoMode is not set, because the zone symbol auto names a time program and not an automatic changeover. | Application Cluster, 4.3.4 Features |
+| Thermostat `ControlSequenceOfOperation` | design | The control sequence follows the feature map: HeatingOnly with Heating and CoolingOnly with Cooling. No reheat is claimed. A write of that sequence is accepted and changes nothing; every other value is refused. | Application Cluster, 4.3.11.21 ControlSequenceOfOperation Attribute; Application Cluster, 4.3.10.16 ControlSequenceOfOperationEnum Type |
+| Identify `IdentifyTime` | design | No identification runs until a client starts one, so IdentifyTime starts at 0 and the Identify server counts a started time down. | Application Cluster, 1.2.5.1 IdentifyTime Attribute |
+| Identify `IdentifyType` | design | The heating equipment gives no identification signal of its own, so IdentifyType is None. | Application Cluster, 1.2.5.2 IdentifyType Attribute; Application Cluster, 1.2.4.1 IdentifyTypeEnum Type |
+| Identify `FeatureMap` | clause | The Identify cluster defines no feature. | Core, 7.13.2 FeatureMap Attribute |
+| Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
 
 `ClusterRevision` is a clause constant of each cluster: Thermostat 11, Identify 6.
 
@@ -393,26 +445,26 @@ or reheat.
 
 ### Water Heater
 
-| Element | Attribute, cluster / id | Conversion | Bounds |
-| --- | --- | --- | --- |
-| `thermal.dhw.heater_types` | HeaterTypes `0x0094` / `0x0000` | immersion_element_1 1, immersion_element_2 2, heat_pump 4, boiler 8, other 16 | 0 to 31 |
-| `thermal.dhw.heat_demand` | HeatDemand `0x0094` / `0x0001` | immersion_element_1 1, immersion_element_2 2, heat_pump 4, boiler 8, other 16 | 0 to 31 |
-| `thermal.dhw.boost_state` | BoostState `0x0094` / `0x0005` | inactive 0, active 1 | 0 to 1 |
-| `thermal.mode.dhw_supported` | SupportedModes.Mode `0x009E` / `0x0000` | off 0, auto 1, eco 2, manual 3, on 4, timed 5, vacation 6 | 0 to 255 |
-| `thermal.mode.dhw` | CurrentMode `0x009E` / `0x0001` | off 0, auto 1, eco 2, manual 3, on 4, timed 5, vacation 6 | 0 to 255 |
-| `thermal.measurement.dhw_temperature` | LocalTemperature `0x0201` / `0x0000` | × 100 − 27315 | -27315 to 32767, null |
-| `thermal.setpoint.dhw_temperature_setpoint` | OccupiedHeatingSetpoint `0x0201` / `0x0012` | × 100 − 27315 | -27315 to 32767 |
+| Element | Attribute, cluster / id | Conversion | Bounds | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- |
+| `thermal.dhw.heater_types` | HeaterTypes `0x0094` / `0x0000` | immersion_element_1 1, immersion_element_2 2, heat_pump 4, boiler 8, other 16 | 0 to 31 | Application Cluster, 9.5.7.1 HeaterTypes Attribute; 9.5.6.1 WaterHeaterHeatSourceBitmap Type |
+| `thermal.dhw.heat_demand` | HeatDemand `0x0094` / `0x0001` | immersion_element_1 1, immersion_element_2 2, heat_pump 4, boiler 8, other 16 | 0 to 31 | Application Cluster, 9.5.7.2 HeatDemand Attribute; 9.5.6.1 WaterHeaterHeatSourceBitmap Type |
+| `thermal.dhw.boost_state` | BoostState `0x0094` / `0x0005` | inactive 0, active 1 | 0 to 1 | Application Cluster, 9.5.7.6 BoostState Attribute; 9.5.6.2 BoostStateEnum Type |
+| `thermal.mode.dhw_supported` | SupportedModes.Mode `0x009E` / `0x0000` | off 0, auto 1, eco 2, manual 3, on 4, timed 5, vacation 6 | 0 to 255 | Application Cluster, 1.10.6.1 SupportedModes Attribute |
+| `thermal.mode.dhw` | CurrentMode `0x009E` / `0x0001` | off 0, auto 1, eco 2, manual 3, on 4, timed 5, vacation 6 | 0 to 255 | Application Cluster, 1.10.6.2 CurrentMode Attribute |
+| `thermal.measurement.dhw_temperature` | LocalTemperature `0x0201` / `0x0000` | × 100 − 27315 | -27315 to 32767, null | Application Cluster, 4.3.11.2 LocalTemperature Attribute |
+| `thermal.setpoint.dhw_temperature_setpoint` | OccupiedHeatingSetpoint `0x0201` / `0x0012` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.12 OccupiedHeatingSetpoint Attribute |
 
-| Value | Basis | Sentence |
-| --- | --- | --- |
-| Thermostat `FeatureMap` | clause | The Water Heater device type requires the Thermostat cluster with feature Heating; no other feature is set. |
-| Thermostat `ControlSequenceOfOperation` | clause | With feature Heating alone the only control sequence without reheat is HeatingOnly. |
-| Thermostat `SystemMode` | design | The thermostat of a hot water circuit is Off while thermal.mode.dhw is off and Heat in every other mode; the exact mode is in Water Heater Mode. |
-| Water Heater Mode `SupportedModes.Label` | design | The label of a hot water mode is the English name of its symbol. |
-| Water Heater Mode `SupportedModes.ModeTags` | design | The mode tags of a hot water mode state its meaning: off is Off, auto is Auto and Timed, eco is LowEnergy, manual and on are Manual, timed is Timed, vacation is Vacation. |
-| Water Heater Mode `FeatureMap` | clause | The only feature bit of Water Heater Mode, OnOff, is disallowed. |
-| Water Heater Management `FeatureMap` | design | Neither EnergyManagement nor TankPercent is set, because the elements behind them stay unmapped. |
-| Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. |
+| Value | Basis | Sentence | Matter 1.6.1 clause |
+| --- | --- | --- | --- |
+| Thermostat `FeatureMap` | clause | The Water Heater device type requires the Thermostat cluster with feature Heating; no other feature is set. | Application Cluster, 4.3.4 Features; Device Library, 14.2.6 Element Requirements |
+| Thermostat `ControlSequenceOfOperation` | clause | With feature Heating alone the only control sequence without reheat is HeatingOnly. | Application Cluster, 4.3.11.21 ControlSequenceOfOperation Attribute; Application Cluster, 4.3.10.16 ControlSequenceOfOperationEnum Type |
+| Thermostat `SystemMode` | design | The thermostat of a hot water circuit is Off while thermal.mode.dhw is off and Heat in every other mode; the exact mode is in Water Heater Mode. | Application Cluster, 4.3.11.22 SystemMode Attribute; Application Cluster, 4.3.10.20 SystemModeEnum Type |
+| Water Heater Mode `SupportedModes.Label` | design | The label of a hot water mode is the English name of its symbol. | Application Cluster, 1.10.5.2.1 Label Field |
+| Water Heater Mode `SupportedModes.ModeTags` | design | The mode tags of a hot water mode state its meaning: off is Off, auto is Auto and Timed, eco is LowEnergy, manual and on are Manual, timed is Timed, vacation is Vacation. | Application Cluster, 1.10.5.2.3 ModeTags Field; Application Cluster, 9.6.7.1 Mode Tags |
+| Water Heater Mode `FeatureMap` | clause | The only feature bit of Water Heater Mode, OnOff, is disallowed. | Application Cluster, 9.6.4 Features |
+| Water Heater Management `FeatureMap` | design | Neither EnergyManagement nor TankPercent is set, because the elements behind them stay unmapped. | Application Cluster, 9.5.4 Features |
+| Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
 
 `ClusterRevision` is a clause constant of each cluster: Thermostat 11, Water Heater Mode 1, Water Heater Management 2.
 
@@ -426,53 +478,66 @@ is not in it is not representable.
 
 ### Pump
 
-| Element | Attribute, cluster / id | Conversion | Bounds |
-| --- | --- | --- | --- |
-| `thermal.status.pump_running` | OnOff `0x0006` / `0x0000` | off 0, on 1 | 0 to 1 |
-| `thermal.nameplate.pump_maximum_pressure` | MaxPressure `0x0200` / `0x0000` | × 1 / 100 | -32767 to 32767, null |
-| `thermal.nameplate.pump_maximum_speed` | MaxSpeed `0x0200` / `0x0001` | × 60 | 0 to 65534, null |
-| `thermal.nameplate.pump_maximum_flow` | MaxFlow `0x0200` / `0x0002` | × 36000 | 0 to 65534, null |
-| `thermal.nameplate.pump_minimum_constant_pressure` | MinConstPressure `0x0200` / `0x0003` | × 1 / 100 | -32767 to 32767, null |
-| `thermal.nameplate.pump_maximum_constant_pressure` | MaxConstPressure `0x0200` / `0x0004` | × 1 / 100 | -32767 to 32767, null |
-| `thermal.nameplate.pump_minimum_compensated_pressure` | MinCompPressure `0x0200` / `0x0005` | × 1 / 100 | -32767 to 32767, null |
-| `thermal.nameplate.pump_maximum_compensated_pressure` | MaxCompPressure `0x0200` / `0x0006` | × 1 / 100 | -32767 to 32767, null |
-| `thermal.nameplate.pump_minimum_constant_speed` | MinConstSpeed `0x0200` / `0x0007` | × 60 | 0 to 65534, null |
-| `thermal.nameplate.pump_maximum_constant_speed` | MaxConstSpeed `0x0200` / `0x0008` | × 60 | 0 to 65534, null |
-| `thermal.nameplate.pump_minimum_constant_flow` | MinConstFlow `0x0200` / `0x0009` | × 36000 | 0 to 65534, null |
-| `thermal.nameplate.pump_maximum_constant_flow` | MaxConstFlow `0x0200` / `0x000A` | × 36000 | 0 to 65534, null |
-| `thermal.nameplate.pump_minimum_constant_temperature` | MinConstTemp `0x0200` / `0x000B` | × 100 − 27315 | -27315 to 32767, null |
-| `thermal.nameplate.pump_maximum_constant_temperature` | MaxConstTemp `0x0200` / `0x000C` | × 100 − 27315 | -27315 to 32767, null |
-| `thermal.mode.pump_effective_operation` | EffectiveOperationMode `0x0200` / `0x0011` | normal 0, minimum 1, maximum 2, local 3 | 0 to 3 |
-| `thermal.mode.pump_effective_control` | EffectiveControlMode `0x0200` / `0x0012` | constant_speed 0, constant_pressure 1, proportional_pressure 2, constant_flow 3, constant_temperature 5, automatic 7 | 0 to 7 |
-| `thermal.mode.pump_operation` | OperationMode `0x0200` / `0x0020` | normal 0, minimum 1, maximum 2, local 3 | 0 to 3 |
+| Element | Attribute, cluster / id | Conversion | Bounds | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- |
+| `thermal.status.pump_running` | OnOff `0x0006` / `0x0000` | off 0, on 1 | 0 to 1 | Application Cluster, 1.5.6.2 OnOff Attribute |
+| `thermal.nameplate.pump_maximum_pressure` | MaxPressure `0x0200` / `0x0000` | × 1 / 100 | -32767 to 32767, null | Application Cluster, 4.2.7.1 MaxPressure Attribute |
+| `thermal.nameplate.pump_maximum_speed` | MaxSpeed `0x0200` / `0x0001` | × 60 | 0 to 65534, null | Application Cluster, 4.2.7.2 MaxSpeed Attribute |
+| `thermal.nameplate.pump_maximum_flow` | MaxFlow `0x0200` / `0x0002` | × 36000 | 0 to 65534, null | Application Cluster, 4.2.7.3 MaxFlow Attribute |
+| `thermal.nameplate.pump_minimum_constant_pressure` | MinConstPressure `0x0200` / `0x0003` | × 1 / 100 | -32767 to 32767, null | Application Cluster, 4.2.7.4 MinConstPressure Attribute |
+| `thermal.nameplate.pump_maximum_constant_pressure` | MaxConstPressure `0x0200` / `0x0004` | × 1 / 100 | -32767 to 32767, null | Application Cluster, 4.2.7.5 MaxConstPressure Attribute |
+| `thermal.nameplate.pump_minimum_compensated_pressure` | MinCompPressure `0x0200` / `0x0005` | × 1 / 100 | -32767 to 32767, null | Application Cluster, 4.2.7.6 MinCompPressure Attribute |
+| `thermal.nameplate.pump_maximum_compensated_pressure` | MaxCompPressure `0x0200` / `0x0006` | × 1 / 100 | -32767 to 32767, null | Application Cluster, 4.2.7.7 MaxCompPressure Attribute |
+| `thermal.nameplate.pump_minimum_constant_speed` | MinConstSpeed `0x0200` / `0x0007` | × 60 | 0 to 65534, null | Application Cluster, 4.2.7.8 MinConstSpeed Attribute |
+| `thermal.nameplate.pump_maximum_constant_speed` | MaxConstSpeed `0x0200` / `0x0008` | × 60 | 0 to 65534, null | Application Cluster, 4.2.7.9 MaxConstSpeed Attribute |
+| `thermal.nameplate.pump_minimum_constant_flow` | MinConstFlow `0x0200` / `0x0009` | × 36000 | 0 to 65534, null | Application Cluster, 4.2.7.10 MinConstFlow Attribute |
+| `thermal.nameplate.pump_maximum_constant_flow` | MaxConstFlow `0x0200` / `0x000A` | × 36000 | 0 to 65534, null | Application Cluster, 4.2.7.11 MaxConstFlow Attribute |
+| `thermal.nameplate.pump_minimum_constant_temperature` | MinConstTemp `0x0200` / `0x000B` | × 100 − 27315 | -27315 to 32767, null | Application Cluster, 4.2.7.12 MinConstTemp Attribute |
+| `thermal.nameplate.pump_maximum_constant_temperature` | MaxConstTemp `0x0200` / `0x000C` | × 100 − 27315 | -27315 to 32767, null | Application Cluster, 4.2.7.13 MaxConstTemp Attribute |
+| `thermal.mode.pump_effective_operation` | EffectiveOperationMode `0x0200` / `0x0011` | normal 0, minimum 1, maximum 2, local 3 | 0 to 3 | Application Cluster, 4.2.7.15 EffectiveOperationMode Attribute; 4.2.6.2 OperationModeEnum Type |
+| `thermal.mode.pump_effective_control` | EffectiveControlMode `0x0200` / `0x0012` | constant_speed 0, constant_pressure 1, proportional_pressure 2, constant_flow 3, constant_temperature 5, automatic 7 | 0 to 7 | Application Cluster, 4.2.7.16 EffectiveControlMode Attribute; 4.2.6.3 ControlModeEnum Type |
+| `thermal.measurement.pump_capacity` | Capacity `0x0200` / `0x0013` | × 20000 | 0 to 32767, null | Application Cluster, 4.2.7.17 Capacity Attribute |
+| `thermal.mode.pump_operation` | OperationMode `0x0200` / `0x0020` | normal 0, minimum 1, maximum 2, local 3 | 0 to 3 | Application Cluster, 4.2.7.22 OperationMode Attribute; 4.2.6.2 OperationModeEnum Type |
 
-| Value | Basis | Sentence |
-| --- | --- | --- |
-| Pump Configuration and Control `FeatureMap` | design | The feature map is derived from what the pump publishes: a control mode is a feature when the pump publishes a limit of that mode or runs in it. SPD is also set while an operation mode is minimum or maximum, and LOCAL while one is local, because those modes require the feature. The cluster requires at least one of the five constant or compensated modes, so a pump that shows none has no endpoint. |
-| Pump Configuration and Control `Capacity` | design | The step of Capacity is not established, so thermal.measurement.pump_capacity stays unmapped and Capacity is null. |
-| On/Off `FeatureMap` | design | A pump is no light and accepts On as well as Off, so no feature of the On/Off cluster is set. |
-| Identify `IdentifyTime` | design | No identification runs until a client starts one, so IdentifyTime starts at 0 and the Identify server counts a started time down. |
-| Identify `IdentifyType` | design | The heating equipment gives no identification signal of its own, so IdentifyType is None. |
-| Identify `FeatureMap` | clause | The Identify cluster defines no feature. |
-| Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. |
+| Value | Basis | Sentence | Matter 1.6.1 clause |
+| --- | --- | --- | --- |
+| Pump Configuration and Control `FeatureMap` | design | The feature map is derived from what the pump publishes: a control mode is a feature when the pump publishes a limit of that mode or runs in it. SPD is also set while an operation mode is minimum or maximum, and LOCAL while one is local, because those modes require the feature. The cluster requires at least one of the five constant or compensated modes, so a pump that shows none has no endpoint. | Application Cluster, 4.2.4 Features; Application Cluster, 4.2.6.2 OperationModeEnum Type; Application Cluster, 4.2.6.3 ControlModeEnum Type; Application Cluster, 4.2.7 Attributes |
+| On/Off `FeatureMap` | design | A pump is no light and accepts On as well as Off, so no feature of the On/Off cluster is set. | Application Cluster, 1.5.4 Features |
+| Identify `IdentifyTime` | design | No identification runs until a client starts one, so IdentifyTime starts at 0 and the Identify server counts a started time down. | Application Cluster, 1.2.5.1 IdentifyTime Attribute |
+| Identify `IdentifyType` | design | The heating equipment gives no identification signal of its own, so IdentifyType is None. | Application Cluster, 1.2.5.2 IdentifyType Attribute; Application Cluster, 1.2.4.1 IdentifyTypeEnum Type |
+| Identify `FeatureMap` | clause | The Identify cluster defines no feature. | Core, 7.13.2 FeatureMap Attribute |
+| Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
+
+Ten limits belong to one control mode each. The pump has such an attribute only
+with the feature of that mode or with AUTO, as its conformance states. With
+neither, the attribute is not exposed at all, not even as null. An exposed limit
+that the pump does not publish is null.
+
+| Feature, or AUTO | Attributes |
+| --- | --- |
+| PRSCONST | MinConstPressure, MaxConstPressure |
+| PRSCOMP | MinCompPressure, MaxCompPressure |
+| SPD | MinConstSpeed, MaxConstSpeed |
+| FLW | MinConstFlow, MaxConstFlow |
+| TEMP | MinConstTemp, MaxConstTemp |
 
 `ClusterRevision` is a clause constant of each cluster: Pump Configuration and Control 5, On/Off 6, Identify 6.
 
 ### Heat Pump
 
-Whether Heat Pump requires a Power Source `0x0011`, an Electrical Sensor
-`0x0510` and a Device Energy Management `0x050D` endpoint is not established.
-This target gives a source for all three, which covers both readings.
+A Heat Pump is composed of at least a Power Source `0x0011`, an Electrical
+Sensor `0x0510` and a Device Energy Management `0x050D` endpoint (Device
+Library, 14.5.6 Device Type Requirements).
 
-| Element | Attribute, cluster / id | Conversion | Bounds |
-| --- | --- | --- | --- |
-| `thermal.measurement.electrical_power` | ActivePower `0x0090` / `0x0008` | × 1000 | -4611686018427387904 to 4611686018427387904, null |
-| `thermal.energy.electrical_consumed` | PeriodicEnergyImported.Energy `0x0091` / `0x0003` | × 5 / 18 | 0 to 4611686018427387904, null |
-| `energy.esa.type` | ESAType `0x0098` / `0x0000` | evse 0, space_heating 1, water_heating 2, space_cooling 3, space_heating_cooling 4, battery_storage 5, solar_pv 6, fridge_freezer 7, washing_machine 8, dishwasher 9, cooking 10, home_water_pump 11, irrigation_water_pump 12, pool_pump 13, other 255 | 0 to 255 |
-| `energy.esa.can_generate` | ESACanGenerate `0x0098` / `0x0001` | false 0, true 1 | 0 to 1 |
-| `energy.esa.state` | ESAState `0x0098` / `0x0002` | offline 0, online 1, fault 2, power_adjust_active 1, paused 1 | 0 to 2 |
-| `energy.esa.minimum_power` | AbsMinPower `0x0098` / `0x0003` | × 1000 | -9223372036854775808 to 9223372036854775807 |
-| `energy.esa.maximum_power` | AbsMaxPower `0x0098` / `0x0004` | × 1000 | -9223372036854775808 to 9223372036854775807 |
+| Element | Attribute, cluster / id | Conversion | Bounds | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- |
+| `thermal.measurement.electrical_power` | ActivePower `0x0090` / `0x0008` | × 1000 | -4611686018427387904 to 4611686018427387904, null | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| `thermal.energy.electrical_consumed` | PeriodicEnergyImported.Energy `0x0091` / `0x0003` | × 5 / 18 | 0 to 4611686018427387904, null | Application Cluster, 2.12.6.4 PeriodicEnergyImported Attribute |
+| `energy.esa.type` | ESAType `0x0098` / `0x0000` | evse 0, space_heating 1, water_heating 2, space_cooling 3, space_heating_cooling 4, battery_storage 5, solar_pv 6, fridge_freezer 7, washing_machine 8, dishwasher 9, cooking 10, home_water_pump 11, irrigation_water_pump 12, pool_pump 13, other 255 | 0 to 255 | Application Cluster, 9.2.8.1 ESAType Attribute; 9.2.7.2 ESATypeEnum Type |
+| `energy.esa.can_generate` | ESACanGenerate `0x0098` / `0x0001` | false 0, true 1 | 0 to 1 | Application Cluster, 9.2.8.2 ESACanGenerate Attribute |
+| `energy.esa.state` | ESAState `0x0098` / `0x0002` | offline 0, online 1, fault 2, power_adjust_active 1, paused 1 | 0 to 2 | Application Cluster, 9.2.8.3 ESAState Attribute; 9.2.7.3 ESAStateEnum Type |
+| `energy.esa.minimum_power` | AbsMinPower `0x0098` / `0x0003` | × 1000 | -9223372036854775808 to 9223372036854775807 | Application Cluster, 9.2.8.4 AbsMinPower Attribute |
+| `energy.esa.maximum_power` | AbsMaxPower `0x0098` / `0x0004` | × 1000 | -9223372036854775808 to 9223372036854775807 | Application Cluster, 9.2.8.5 AbsMaxPower Attribute |
 
 Power drawn by the generator is positive, in line with the import sense of
 `ActivePower`. The energy row carries the element with period `day` and period
@@ -485,25 +550,25 @@ The time zone is the element `equipment.time.timezone` of the unit of the meter.
 A text that does not fix the local midnight counts as missing. An observation
 time on another clock is never read as UTC.
 
-| Value | Basis | Sentence |
-| --- | --- | --- |
-| Power Source `Status` | design | No element states the supply state of a heat generator, so Status is Unspecified. |
-| Power Source `Order` | design | A heat pump has one power source, so its Order is 0. |
-| Power Source `Description` | design | The power source of a heat pump is described as "Mains". |
-| Power Source `WiredCurrentType` | design | A heat pump is supplied with alternating current, so WiredCurrentType is AC. |
-| Power Source `EndpointList` | design | The power source of a heat pump supplies the Heat Pump endpoint and all its parts, so EndpointList names exactly those endpoints; the implementation that allocates them fills in the numbers. |
-| Power Source `FeatureMap` | design | A heat pump is supplied by wire and not by a battery, so only feature Wired is set. |
-| Power Topology `FeatureMap` | design | The electrical sensor of a heat pump measures the Heat Pump endpoint and its parts, so Power Topology has feature TreeTopology. |
-| Electrical Power Measurement `PowerMode` | design | A heat pump is supplied with alternating current, so PowerMode is AC. |
-| Electrical Power Measurement `NumberOfMeasurementTypes` | design | The sensor of a heat pump measures active power only, so NumberOfMeasurementTypes is 1. |
-| Electrical Power Measurement `Accuracy` | design | No element states the accuracy of the electrical power of a heat generator, so the entry claims none: Measured is false, the range is the whole range of the type and the largest error is 100 percent. |
-| Electrical Power Measurement `FeatureMap` | design | The power of a heat pump is measured on alternating current, so only feature AlternatingCurrent is set. |
-| Electrical Energy Measurement `Accuracy` | design | No element states the accuracy of the electrical energy of a heat generator, so the entry claims none: Measured is false, the range is the whole range of the type and the largest error is 100 percent. |
-| Electrical Energy Measurement `PeriodicEnergyImported.StartTimestamp and PeriodicEnergyImported.EndTimestamp` | design | The energy of the current day starts at midnight in the time zone of the meter and ends at the time of the observation. Both need a published time zone of the meter and an observation time on clock.utc; without either one PeriodicEnergyImported is null. |
-| Electrical Energy Measurement `FeatureMap` | design | A heat pump imports energy and publishes it by period, so features ImportedEnergy and PeriodicEnergy are set. |
-| Device Energy Management `FeatureMap` | design | No energy adjustment is mapped, so no adjustment feature is set; the forecast feature the cluster then requires is PowerForecastReporting. |
-| Device Energy Management `Forecast` | design | No forecast is mapped, so Forecast is null. |
-| Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. |
+| Value | Basis | Sentence | Matter 1.6.1 clause |
+| --- | --- | --- | --- |
+| Power Source `Status` | design | No element states the supply state of a heat generator, so Status is Unspecified. | Core, 11.7.7.1 Status Attribute; Core, 11.7.6.4 PowerSourceStatusEnum Type |
+| Power Source `Order` | design | A heat pump has one power source, so its Order is 0. | Core, 11.7.7.2 Order Attribute |
+| Power Source `Description` | design | The power source of a heat pump is described as "Mains". | Core, 11.7.7.3 Description Attribute |
+| Power Source `WiredCurrentType` | design | A heat pump is supplied with alternating current, so WiredCurrentType is AC. | Core, 11.7.7.6 WiredCurrentType Attribute; Core, 11.7.6.5 WiredCurrentTypeEnum Type |
+| Power Source `EndpointList` | design | The power source of a heat pump supplies the Heat Pump endpoint and all its parts, so EndpointList names exactly those endpoints; the implementation that allocates them fills in the numbers. | Core, 11.7.7.32 EndpointList Attribute |
+| Power Source `FeatureMap` | design | A heat pump is supplied by wire and not by a battery, so only feature Wired is set. | Core, 11.7.4 Features; Device Library, 14.5.6.2 Element Requirements on Component Device Types |
+| Power Topology `FeatureMap` | design | The electrical sensor of a heat pump measures the Heat Pump endpoint and its parts, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
+| Electrical Power Measurement `PowerMode` | design | A heat pump is supplied with alternating current, so PowerMode is AC. | Application Cluster, 2.13.6.1 PowerMode Attribute; Application Cluster, 2.13.5.1 PowerModeEnum Type |
+| Electrical Power Measurement `NumberOfMeasurementTypes` | design | The sensor of a heat pump measures active power only, so NumberOfMeasurementTypes is 1. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
+| Electrical Power Measurement `Accuracy` | design | No element states the accuracy of the electrical power of a heat generator, so the entry claims none: Measured is false, the range is the whole range of the type and the largest error is 100 percent. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
+| Electrical Power Measurement `FeatureMap` | design | The power of a heat pump is measured on alternating current, so only feature AlternatingCurrent is set. | Application Cluster, 2.13.4 Features; Device Library, 14.5.6.2 Element Requirements on Component Device Types |
+| Electrical Energy Measurement `Accuracy` | design | No element states the accuracy of the electrical energy of a heat generator, so the entry claims none: Measured is false, the range is the whole range of the type and the largest error is 100 percent. | Application Cluster, 2.12.6.1 Accuracy Attribute; Application Cluster, 2.12.5.1.2 MeasurementAccuracyStruct Type |
+| Electrical Energy Measurement `PeriodicEnergyImported.StartTimestamp and PeriodicEnergyImported.EndTimestamp` | design | The energy of the current day starts at midnight in the time zone of the meter and ends at the time of the observation. Both need a published time zone of the meter and an observation time on clock.utc; without either one PeriodicEnergyImported is null. | Application Cluster, 2.12.6.4 PeriodicEnergyImported Attribute; Application Cluster, 2.12.5.2 EnergyMeasurementStruct Type |
+| Electrical Energy Measurement `FeatureMap` | design | A heat pump imports energy and publishes it by period, so features ImportedEnergy and PeriodicEnergy are set. | Application Cluster, 2.12.4 Features |
+| Device Energy Management `FeatureMap` | design | No energy adjustment is mapped, so no adjustment feature is set; the forecast feature the cluster then requires is PowerForecastReporting. | Application Cluster, 9.2.4 Features |
+| Device Energy Management `Forecast` | design | No forecast is mapped, so Forecast is null. | Application Cluster, 9.2.8.7 Forecast Attribute |
+| Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
 
 `ClusterRevision` is a clause constant of each cluster: Power Source 3, Power Topology 1, Electrical Power Measurement 3, Electrical Energy Measurement 2, Device Energy Management 4.
 
@@ -519,21 +584,21 @@ conversion is the one of the attribute, read from the target to the source. A
 value that no symbol or bound admits is refused; it is never replaced by
 another value.
 
-| Operation | Argument | Cluster | Routes |
-| --- | --- | --- | --- |
-| `thermal.operation.set_occupied_cooling` | `thermal.setpoint.occupied_cooling` | Thermostat `0x0201` | write of `OccupiedCoolingSetpoint`, command `SetpointRaiseLower` |
-| `thermal.operation.set_occupied_heating` | `thermal.setpoint.occupied_heating` | Thermostat `0x0201` | write of `OccupiedHeatingSetpoint`, command `SetpointRaiseLower` |
-| `thermal.operation.set_temperature` | `thermal.setpoint.temperature_setpoint` | Thermostat `0x0201` | write of `OccupiedHeatingSetpoint`, command `SetpointRaiseLower` |
-| `thermal.operation.set_minimum_heating_setpoint` | `thermal.limit.minimum_heating_setpoint` | Thermostat `0x0201` | write of `MinHeatSetpointLimit` |
-| `thermal.operation.set_maximum_heating_setpoint` | `thermal.limit.maximum_heating_setpoint` | Thermostat `0x0201` | write of `MaxHeatSetpointLimit` |
-| `thermal.operation.set_minimum_cooling_setpoint` | `thermal.limit.minimum_cooling_setpoint` | Thermostat `0x0201` | write of `MinCoolSetpointLimit` |
-| `thermal.operation.set_maximum_cooling_setpoint` | `thermal.limit.maximum_cooling_setpoint` | Thermostat `0x0201` | write of `MaxCoolSetpointLimit` |
-| `thermal.operation.set_zone_mode` | `thermal.mode.zone` | Thermostat `0x0201` | write of `SystemMode` |
-| `thermal.operation.set_dhw_boost` | `thermal.dhw.boost_state` | Water Heater Management `0x0094` | command `Boost`, command `CancelBoost` |
-| `thermal.operation.set_dhw_mode` | `thermal.mode.dhw` | Water Heater Mode `0x009E` | command `ChangeToMode`, write of `SystemMode` |
-| `thermal.operation.set_dhw_temperature` | `thermal.setpoint.dhw_temperature_setpoint` | Thermostat `0x0201` | write of `OccupiedHeatingSetpoint`, command `SetpointRaiseLower` |
-| `thermal.operation.set_pump_running` | `thermal.status.pump_running` | On/Off `0x0006` | command `Off`, command `On`, command `Toggle` |
-| `thermal.operation.set_pump_operation_mode` | `thermal.mode.pump_operation` | Pump Configuration and Control `0x0200` | write of `OperationMode` |
+| Operation | Argument | Cluster | Routes | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- |
+| `thermal.operation.set_occupied_cooling` | `thermal.setpoint.occupied_cooling` | Thermostat `0x0201` | write of `OccupiedCoolingSetpoint`, command `SetpointRaiseLower` | Application Cluster, 4.3.11.11 OccupiedCoolingSetpoint Attribute; 4.3.12.1 SetpointRaiseLower Command |
+| `thermal.operation.set_occupied_heating` | `thermal.setpoint.occupied_heating` | Thermostat `0x0201` | write of `OccupiedHeatingSetpoint`, command `SetpointRaiseLower` | Application Cluster, 4.3.11.12 OccupiedHeatingSetpoint Attribute; 4.3.12.1 SetpointRaiseLower Command |
+| `thermal.operation.set_temperature` | `thermal.setpoint.temperature_setpoint` | Thermostat `0x0201` | write of `OccupiedHeatingSetpoint`, command `SetpointRaiseLower` | Application Cluster, 4.3.11.12 OccupiedHeatingSetpoint Attribute; 4.3.12.1 SetpointRaiseLower Command |
+| `thermal.operation.set_minimum_heating_setpoint` | `thermal.limit.minimum_heating_setpoint` | Thermostat `0x0201` | write of `MinHeatSetpointLimit` | Application Cluster, 4.3.11.15 MinHeatSetpointLimit Attribute |
+| `thermal.operation.set_maximum_heating_setpoint` | `thermal.limit.maximum_heating_setpoint` | Thermostat `0x0201` | write of `MaxHeatSetpointLimit` | Application Cluster, 4.3.11.16 MaxHeatSetpointLimit Attribute |
+| `thermal.operation.set_minimum_cooling_setpoint` | `thermal.limit.minimum_cooling_setpoint` | Thermostat `0x0201` | write of `MinCoolSetpointLimit` | Application Cluster, 4.3.11.17 MinCoolSetpointLimit Attribute |
+| `thermal.operation.set_maximum_cooling_setpoint` | `thermal.limit.maximum_cooling_setpoint` | Thermostat `0x0201` | write of `MaxCoolSetpointLimit` | Application Cluster, 4.3.11.18 MaxCoolSetpointLimit Attribute |
+| `thermal.operation.set_zone_mode` | `thermal.mode.zone` | Thermostat `0x0201` | write of `SystemMode` | Application Cluster, 4.3.11.22 SystemMode Attribute; 4.3.10.20 SystemModeEnum Type |
+| `thermal.operation.set_dhw_boost` | `thermal.dhw.boost_state` | Water Heater Management `0x0094` | command `Boost`, command `CancelBoost` | Application Cluster, 9.5.7.6 BoostState Attribute; 9.5.6.2 BoostStateEnum Type; 9.5.8.1 Boost Command; 9.5.8.2 CancelBoost Command |
+| `thermal.operation.set_dhw_mode` | `thermal.mode.dhw` | Water Heater Mode `0x009E` | command `ChangeToMode`, write of `SystemMode` | Application Cluster, 1.10.6.2 CurrentMode Attribute; 1.10.7.1 ChangeToMode Command; 4.3.11.22 SystemMode Attribute |
+| `thermal.operation.set_dhw_temperature` | `thermal.setpoint.dhw_temperature_setpoint` | Thermostat `0x0201` | write of `OccupiedHeatingSetpoint`, command `SetpointRaiseLower` | Application Cluster, 4.3.11.12 OccupiedHeatingSetpoint Attribute; 4.3.12.1 SetpointRaiseLower Command |
+| `thermal.operation.set_pump_running` | `thermal.status.pump_running` | On/Off `0x0006` | command `Off`, command `On`, command `Toggle` | Application Cluster, 1.5.6.2 OnOff Attribute; 1.5.7.1 Off Command; 1.5.7.2 On Command; 1.5.7.3 Toggle Command |
+| `thermal.operation.set_pump_operation_mode` | `thermal.mode.pump_operation` | Pump Configuration and Control `0x0200` | write of `OperationMode` | Application Cluster, 4.2.7.22 OperationMode Attribute; 4.2.6.2 OperationModeEnum Type |
 
 - `SetpointRaiseLower` carries a signed `Amount` in steps of 0.1 kelvin. The
   argument is the last observed setpoint plus that amount. Mode Heat uses the
@@ -563,6 +628,37 @@ The rules of the first two entries, the default `auto` for Heat and the
 sum for `SetpointRaiseLower`, are design sentences of this project, as are the
 write rule of `ControlSequenceOfOperation`, the rounding rule, the mode numbers
 and the choice between the two heating setpoints.
+
+### Requirements that are not met
+
+The specification asks for the following, and this target has no source or rule
+for it. An endpoint that lacks one of these does not conform yet, and this
+target does not claim that it does.
+
+- Thermostat: a node that is always able to communicate also has the Groups
+  cluster `0x0004` (Device Library, 9.1.5 Cluster Requirements).
+- Thermostat, Water Heater: a write of `ControlSequenceOfOperation` is ignored
+  without an error (Application Cluster, 4.3.11.21 ControlSequenceOfOperation
+  Attribute). This target refuses a value other than the declared one.
+- Thermostat, Water Heater: `SetpointRaiseLower` stops at the setpoint limits
+  (Application Cluster, 4.3.12.1.3 Effect on Receipt). This target has no rule
+  for that.
+- Water Heater: `SupportedModes` has a mode with tag Off and one with tag Manual
+  (Application Cluster, 9.6.6.1 SupportedModes Attribute), one with tag Timed
+  (Device Library, 14.2.6 Element Requirements), and no two modes with the same
+  tags (Application Cluster, 1.10.6.1 SupportedModes Attribute). A circuit need
+  not report such modes, and `manual` and `on` have the same tags here.
+- Water Heater: the events `BoostStarted` and `BoostEnded` (Application Cluster,
+  9.5.9 Events) have no catalog event.
+- Heat Pump: Device Energy Management has feature PowerAdjustment, and the sensor
+  has `Voltage` and `ActiveCurrent` (Device Library, 14.5.6.2 Element
+  Requirements on Component Device Types). The feature also needs
+  `PowerAdjustmentCapability` and `OptOutState` (Application Cluster, 9.2.8
+  Attributes). None of them has a source.
+- Heat Pump: the Power Source endpoint carries the tag Grid (Device Library,
+  14.5.6.3 Semantic Tag Requirements on Component Device Types), and a Thermostat
+  endpoint or client belongs to the device (Device Library, 14.5.6 Device Type
+  Requirements). The composition has neither.
 
 ### Optional attributes that stay unmapped
 
@@ -653,7 +749,9 @@ requested service, a requested event, weakened phase admission, rounding
 permission on the `evse.ac.current` row, a dropped or wrong relation citation, a
 promoted relation or service, or erased loss must independently fail. A mandatory
 attribute of the four device types without a source, an attribute with two
-sources, a Descriptor or global list without a source, a lost write route and an
+sources, a protocol declaration without its specification, version and clause, a
+pump limit without the feature that asks for it, a Descriptor or global list
+without a source, a lost write route and an
 operation row whose argument is not the catalog argument fail too.
 `evse.ac.current` remains one of the transformed rows. Row identity, source binding and cited
 relation axes are varied independently with valid sibling values; all other

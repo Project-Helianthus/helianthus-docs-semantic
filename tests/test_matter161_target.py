@@ -2,6 +2,7 @@
 
 import copy
 import json
+import re
 from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
@@ -91,13 +92,14 @@ QUANTITIES = {
     'thermal.nameplate.pump_maximum_constant_flow': (0x0303, 0x0200, 0x000A, PUMP) + FLOW,
     'thermal.nameplate.pump_minimum_constant_temperature': (0x0303, 0x0200, 0x000B, PUMP) + CENTI_CELSIUS,
     'thermal.nameplate.pump_maximum_constant_temperature': (0x0303, 0x0200, 0x000C, PUMP) + CENTI_CELSIUS,
+    'thermal.measurement.pump_capacity': (0x0303, 0x0200, 0x0013, PUMP, 20000, 1, 0, 0, 32767),
     'thermal.measurement.electrical_power': (0x0510, 0x0090, 0x0008, GENERATOR, 1000, 1, 0, -(2**62), 2**62),
     'thermal.energy.electrical_consumed': (0x0510, 0x0091, 0x0003, GENERATOR, 5, 18, 0, 0, 2**62),
     'energy.esa.minimum_power': (0x050D, 0x0098, 0x0003, SUBJECT, 1000, 1, 0, -(2**63), 2**63 - 1),
     'energy.esa.maximum_power': (0x050D, 0x0098, 0x0004, SUBJECT, 1000, 1, 0, -(2**63), 2**63 - 1),
 }
 NULL_WHEN_ABSENT = {'thermal.measurement.air_temperature', 'thermal.measurement.dhw_temperature',
-                    'thermal.measurement.electrical_power',
+                    'thermal.measurement.electrical_power', 'thermal.measurement.pump_capacity',
                     'thermal.energy.electrical_consumed'} | {
                         ident for ident in QUANTITIES if ident.startswith('thermal.nameplate.pump_')}
 HEAT_SOURCES = {'immersion_element_1': 1, 'immersion_element_2': 2, 'heat_pump': 4,
@@ -175,6 +177,21 @@ FEATURE_GATES = dict.fromkeys(COOLING_FACTS, 'Cooling') | dict.fromkeys([
     'thermal.limit.absolute_maximum_heating_setpoint',
     'thermal.limit.minimum_heating_setpoint', 'thermal.limit.maximum_heating_setpoint',
     'thermal.mode.zone'], 'Heating')
+# Limits of one pump control mode: the attribute exists with the feature of that mode or
+# with AUTO, as its conformance states, and not at all without either.
+PUMP_LIMITS = {
+    'PRSCONST': ['minimum_constant_pressure', 'maximum_constant_pressure'],
+    'PRSCOMP': ['minimum_compensated_pressure', 'maximum_compensated_pressure'],
+    'SPD': ['minimum_constant_speed', 'maximum_constant_speed'],
+    'FLW': ['minimum_constant_flow', 'maximum_constant_flow'],
+    'TEMP': ['minimum_constant_temperature', 'maximum_constant_temperature'],
+}
+PUMP_GATES = {'thermal.nameplate.pump_' + limit: [feature, 'AUTO']
+              for feature, limits in PUMP_LIMITS.items() for limit in limits}
+# Control mode symbol that sets each feature of the pump.
+PUMP_MODES = {'PRSCONST': 'constant_pressure', 'PRSCOMP': 'proportional_pressure',
+              'SPD': 'constant_speed', 'FLW': 'constant_flow', 'TEMP': 'constant_temperature',
+              'AUTO': 'automatic'}
 # Fields of Boost that need a feature, and the field that bounds each one.
 BOOST_GATES = {'BoostInfo.TargetPercentage': ('TankPercent', None),
                'BoostInfo.TargetReheat': ('TankPercent', 'BoostInfo.TargetPercentage')}
@@ -222,13 +239,127 @@ DESCRIPTOR = {0x0000: 'DeviceTypeList', 0x0001: 'ServerList', 0x0002: 'ClientLis
               0x0003: 'PartsList', 0xFFFC: 'FeatureMap', 0xFFFD: 'ClusterRevision'}
 GLOBAL_LISTS = {0xFFF8: 'GeneratedCommandList', 0xFFF9: 'AcceptedCommandList',
                 0xFFFB: 'AttributeList'}
-# What the section establishes and what it does not.
-EVIDENCE = {
-    'identifiers': 'established: the identifiers, types and conformance of the clusters of this '
-                   'member; not established: their agreement with the tag in model_source, which '
-                   'was not compared',
-    'scales': 'established: the ranges and steps of the pressure, speed, flow and temperature '
-              'attributes of Pump Configuration and Control; not established: the step of Capacity'}
+# Clauses of Matter 1.6.1, literal from the published specifications. Every protocol
+# declaration names the specification, its version, the clause and the clause title.
+SOURCE = re.compile(r'Matter 1\.6\.1, (?:(?:Core|Application Cluster|Device Library) Specification'
+                    r'|Standard Namespaces), \d+(?:\.\d+)* [A-Z]\w.*')
+APP, CORE, LIBRARY = ('Matter 1.6.1, %s Specification, ' % name
+                      for name in ('Application Cluster', 'Core', 'Device Library'))
+# cluster: name, specification, cluster ID, revision, features, attributes, commands.
+CLUSTERS = {
+    0x0003: ('Identify', APP, '1.2.3', '1.2.1', None, '1.2.5', None),
+    0x0006: ('On/Off', APP, '1.5.3', '1.5.1', '1.5.4', '1.5.6', '1.5.7'),
+    0x001D: ('Descriptor', CORE, '9.5.3', '9.5.1', '9.5.4', '9.5.6', None),
+    0x002F: ('Power Source', CORE, '11.7.3', '11.7.1', '11.7.4', '11.7.7', None),
+    0x0090: ('Electrical Power Measurement', APP, '2.13.3', '2.13.1', '2.13.4', '2.13.6', None),
+    0x0091: ('Electrical Energy Measurement', APP, '2.12.3', '2.12.1', '2.12.4', '2.12.6', None),
+    0x0094: ('Water Heater Management', APP, '9.5.3', '9.5.1', '9.5.4', '9.5.7', '9.5.8'),
+    0x0098: ('Device Energy Management', APP, '9.2.3', '9.2.1', '9.2.4', '9.2.8', None),
+    0x009C: ('Power Topology', CORE, '11.8.3', '11.8.1', '11.8.4', '11.8.5', None),
+    0x009E: ('Water Heater Mode', APP, '9.6.3', '9.6.1', '9.6.4', '9.6.6', '1.10.7'),
+    0x0200: ('Pump Configuration and Control', APP, '4.2.3', '4.2.1', '4.2.4', '4.2.7', None),
+    0x0201: ('Thermostat', APP, '4.3.3', '4.3.1', '4.3.4', '4.3.11', '4.3.12'),
+}
+# device type: name, classification, revision and conformance clauses.
+REQUIREMENTS = 'Cluster Requirements'
+DEVICE_CLAUSES = {
+    0x0011: ('Power Source', '2.2.2', '2.2.1', ['2.2.3 ' + REQUIREMENTS]),
+    0x0301: ('Thermostat', '9.1.2', '9.1.1', ['9.1.5 ' + REQUIREMENTS]),
+    0x0303: ('Pump', '5.5.2', '5.5.1', ['5.5.5 ' + REQUIREMENTS]),
+    0x0309: ('Heat Pump', '14.5.3', '14.5.2', [
+        '14.5.5 ' + REQUIREMENTS, '14.5.6 Device Type Requirements',
+        '14.5.6.1 Cluster Requirements on Component Device Types',
+        '14.5.6.2 Element Requirements on Component Device Types']),
+    0x050D: ('Device Energy Management', '2.7.2', '2.7.1', ['2.7.4 ' + REQUIREMENTS]),
+    0x050F: ('Water Heater', '14.2.3', '14.2.2', [
+        '14.2.5 ' + REQUIREMENTS, '14.2.6 Element Requirements']),
+    0x0510: ('Electrical Sensor', '2.6.2', '2.6.1', ['2.6.3 ' + REQUIREMENTS]),
+}
+# Clause of each mapped or declared attribute, below the attribute clause of its cluster.
+# Water Heater Mode takes its attributes from the Mode Base cluster.
+ATTRIBUTE_CLAUSES = {
+    0x0003: ('1.2.5', {0: '1 IdentifyTime', 1: '2 IdentifyType'}),
+    0x0006: ('1.5.6', {0: '2 OnOff'}),
+    0x001D: ('9.5.6', {4: '5 TagList'}),
+    0x002F: ('11.7.7', {0: '1 Status', 1: '2 Order', 2: '3 Description', 5: '6 WiredCurrentType',
+                        31: '32 EndpointList'}),
+    0x0090: ('2.13.6', {0: '1 PowerMode', 1: '2 NumberOfMeasurementTypes', 2: '3 Accuracy',
+                        8: '9 ActivePower'}),
+    0x0091: ('2.12.6', {0: '1 Accuracy', 3: '4 PeriodicEnergyImported'}),
+    0x0094: ('9.5.7', {0: '1 HeaterTypes', 1: '2 HeatDemand', 5: '6 BoostState'}),
+    0x0098: ('9.2.8', {0: '1 ESAType', 1: '2 ESACanGenerate', 2: '3 ESAState', 3: '4 AbsMinPower',
+                       4: '5 AbsMaxPower', 6: '7 Forecast'}),
+    0x009E: ('1.10.6', {0: '1 SupportedModes', 1: '2 CurrentMode'}),
+    0x0200: ('4.2.7', {0: '1 MaxPressure', 1: '2 MaxSpeed', 2: '3 MaxFlow', 3: '4 MinConstPressure',
+                       4: '5 MaxConstPressure', 5: '6 MinCompPressure', 6: '7 MaxCompPressure',
+                       7: '8 MinConstSpeed', 8: '9 MaxConstSpeed', 9: '10 MinConstFlow',
+                       10: '11 MaxConstFlow', 11: '12 MinConstTemp', 12: '13 MaxConstTemp',
+                       17: '15 EffectiveOperationMode', 18: '16 EffectiveControlMode',
+                       19: '17 Capacity', 32: '22 OperationMode'}),
+    0x0201: ('4.3.11', {0: '2 LocalTemperature', 3: '5 AbsMinHeatSetpointLimit',
+                        4: '6 AbsMaxHeatSetpointLimit', 5: '7 AbsMinCoolSetpointLimit',
+                        6: '8 AbsMaxCoolSetpointLimit', 17: '11 OccupiedCoolingSetpoint',
+                        18: '12 OccupiedHeatingSetpoint', 21: '15 MinHeatSetpointLimit',
+                        22: '16 MaxHeatSetpointLimit', 23: '17 MinCoolSetpointLimit',
+                        24: '18 MaxCoolSetpointLimit', 27: '21 ControlSequenceOfOperation',
+                        28: '22 SystemMode'}),
+}
+FIELD_CLAUSES = {'SupportedModes.Label': '1.10.5.2.1 Label Field',
+                 'SupportedModes.ModeTags': '1.10.5.2.3 ModeTags Field'}
+COMMAND_CLAUSES = {'SetpointRaiseLower': '4.3.12.1', 'Off': '1.5.7.1', 'On': '1.5.7.2',
+                   'Toggle': '1.5.7.3', 'Boost': '9.5.8.1', 'CancelBoost': '9.5.8.2',
+                   'ChangeToMode': '1.10.7.1'}
+COMPOSITION_CLAUSES = {
+    0x0000: '9.5.6.1 DeviceTypeList Attribute', 0x0001: '9.5.6.2 ServerList Attribute',
+    0x0002: '9.5.6.3 ClientList Attribute', 0x0003: '9.5.6.4 PartsList Attribute',
+    0xFFFC: '9.5.4.1 TagList Feature', 0xFFFD: '9.5.1 Revision History',
+    0xFFF8: '7.13.5 GeneratedCommandList Attribute',
+    0xFFF9: '7.13.4 AcceptedCommandList Attribute', 0xFFFB: '7.13.3 AttributeList Attribute'}
+# Step and range of each mapped pump quantity, in the unit of the specification.
+PUMP_SCALES = {
+    PRESSURE: ('0.1 kPa', '-3276.7 to 3276.7 kPa'), SPEED: ('1 rpm', '0 to 65534 rpm'),
+    FLOW: ('0.1 cubic metre per hour', '0 to 6553.4 cubic metre per hour'),
+    CENTI_CELSIUS: ('0.01 degree Celsius', '-273.15 to 327.67 degree Celsius'),
+    (20000, 1, 0, 0, 32767): ('0.005 percent', '0 to 163.835 percent')}
+
+
+def attribute_clause(cluster, attribute):
+    require(attribute in ATTRIBUTE_CLAUSES.get(cluster, ('', {}))[1], 'an attribute with a clause')
+    base, attributes = ATTRIBUTE_CLAUSES[cluster]
+    return '%s%s.%s Attribute' % (CLUSTERS[cluster][1], base, attributes[attribute])
+
+
+def feature_clause(cluster):
+    _, specification, _, _, features, _, _ = CLUSTERS[cluster]
+    # A cluster without a Features clause has the feature map the Core Specification gives it.
+    return specification + features + ' Features' if features else CORE + '7.13.2 FeatureMap Attribute'
+
+
+def expected_evidence():
+    clusters = []
+    for ident, (name, spec, cluster, revision, _, attributes, commands) in CLUSTERS.items():
+        entry = {'cluster_id': ident, 'name': name, 'identifier': spec + cluster + ' Cluster ID',
+                 'revision': spec + revision + ' Revision History',
+                 'features': feature_clause(ident), 'attributes': [spec + attributes + ' Attributes']}
+        if ident == 0x009E:
+            entry['attributes'].append(APP + '1.10.6 Attributes')
+        if commands:
+            entry['commands'] = spec + commands + ' Commands'
+        clusters.append(entry)
+    pump = sorted((spec[2], spec[4:]) for spec in QUANTITIES.values() if spec[1] == 0x0200)
+    return {
+        'device_types': [{'device_type_id': ident, 'name': name,
+                          'identifier': LIBRARY + clause + ' Classification',
+                          'revision': LIBRARY + revision + ' Revision History',
+                          'conformance': [LIBRARY + title for title in conformance]}
+                         for ident, (name, clause, revision, conformance) in DEVICE_CLAUSES.items()],
+        'clusters': clusters, 'global_elements': CORE + '7.13 Global Elements',
+        'scales': [{'attribute': ATTRIBUTE_CLAUSES[0x0200][1][attribute].split()[1],
+                    'attribute_id': attribute, 'step': PUMP_SCALES[scale][0],
+                    'range': PUMP_SCALES[scale][1], 'source': attribute_clause(0x0200, attribute)}
+                   for attribute, scale in pump]}
+
+
 # Optional attributes that stay unmapped, with the element whose row says so.
 OPTIONAL_UNMAPPED = {
     'OutdoorTemperature': 'thermal.measurement.outdoor_air_temperature',
@@ -548,8 +679,13 @@ def rows_by_id(d):
 def transformed_target(rows, ident):
     row = rows[ident]
     require(row['reason'] == CITED_REASON, 'cited conversion reason')
-    require('citation' in row['target']['value'] and
-            row['target']['value']['citation'].startswith('Matter 1.6.1, '), 'citation')
+    citation = row['target']['value'].get('citation', '').split('; ')
+    require(citation[0] == attribute_clause(row['target']['cluster_id'],
+                                            row['target']['attribute_id']), 'citation')
+    require([part for part in citation if part.startswith('command: ')] ==
+            ['command: %s %s Command' % (COMMAND_CLAUSES[r['command']], r['command'])
+             for r in row['target']['value'].get('routes', []) if r['kind'] == 'command'],
+            'each command cites its clause')
     return row['target'], row['target']['value']
 
 
@@ -574,6 +710,8 @@ def check_transformed_facts(d):
         require(value['on_nonrepresentable'] == 'whole_document_no_payload', 'refusal')
         require(emission.get('only_with_feature') == FEATURE_GATES.get(ident),
                 'a value is carried only with the feature it needs')
+        require(emission.get('only_with_any_feature') == PUMP_GATES.get(ident),
+                'a limit of one control mode needs its feature or AUTO')
         conversion, bounds = value['conversion'], value['representation']
         if ident in QUANTITIES:
             require((conversion['factor'], conversion['divisor'], conversion['offset'],
@@ -683,6 +821,8 @@ def check_composition(d):
             require(rule_['basis'] in ('clause', 'design') and rule_['declared'].endswith('.'),
                     'a composition value carries its sentence')
             require(len({'member', 'value', 'cases'} & set(rule_)) == 1, 'one composition source')
+            require(rule_.get('source') == [CORE + COMPOSITION_CLAUSES[rule_['attribute_id']]],
+                    'a composition value names its clause')
     require([r.get('member') for r in composition['descriptor'][:4]] ==
             ['device_type_list', 'server_list', 'client_list', 'parts_list'], 'list members')
     for entry in sources['device_types']:
@@ -695,10 +835,26 @@ def check_composition(d):
         require(used == listed, 'every cluster with a mandatory attribute is a server')
 
 
+def check_declared_source(value):
+    # The first source defines the attribute; every source names version, clause and title.
+    sources, cluster = value.get('source', []), value['cluster_id']
+    require(bool(sources) and all(SOURCE.fullmatch(source) for source in sources),
+            'a protocol declaration names specification, version and clause')
+    if 'field' in value and value['field'] in FIELD_CLAUSES:
+        first = APP + FIELD_CLAUSES[value['field']]
+    elif value['attribute_id'] == 0xFFFC:
+        first = feature_clause(cluster)
+    elif value['attribute_id'] == 0xFFFD:
+        first = CLUSTERS[cluster][1] + CLUSTERS[cluster][3] + ' Revision History'
+    else:
+        first = attribute_clause(cluster, value['attribute_id'])
+    require(sources[0] == first, 'the clause of the declared attribute')
+
+
 def check_device_types(d):
     sources = d['device_type_sources']
     require(set(sources) == {'evidence', 'composition', 'device_types'}, 'device type members')
-    require(sources['evidence'] == EVIDENCE, 'what is and is not established, without an origin')
+    require(sources['evidence'] == expected_evidence(), 'specification, version and clause')
     require([(e['name'], e['device_type_id'], e['revision']) for e in sources['device_types']] ==
             [(name, spec[0], spec[1]) for name, spec in MANDATORY.items()], 'four device types')
     mapped = {target_ids(row['target']) for row in d['rows']
@@ -710,6 +866,7 @@ def check_device_types(d):
                     'a declared value carries its sentence')
             require(len({'value', 'values', 'cases', 'bits'} & set(value)) == 1, 'one declared value')
             key = target_ids(value)
+            check_declared_source(value)
             require((key, value.get('field')) not in declared, 'one declaration per value')
             declared[key, value.get('field')] = value
         whole = {key for key, field in declared if field is None}
@@ -2875,18 +3032,117 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
                         device, 'declared_values', place, field), 'HeatingOnly is requested.')
 
     def test_the_section_states_no_origin_of_its_protocol_data(self):
+        """The section names the specification, and no tool, research file or repository."""
         page = (ROOT / 'api/v1/targets/matter-1.6.1-v1.md').read_text()
         section = page.split('## Thermostat, Water Heater, Pump and Heat Pump\n')[1].split('\n## ')[0]
-        published = section + json.dumps(self.document['device_type_sources'])
-        for origin in ['connectedhomeip', 'SDK', 'target-research', 'go-fabric', 'https://',
-                       'source accounting', 'generated de', 'same source']:
+        sources = self.document['device_type_sources']
+        rows = [r for r in self.document['rows'] if r['ref']['id'] in TRANSFORMED - {'evse.ac.current'}]
+        published = section + json.dumps(sources) + json.dumps(rows)
+        for origin in ['connectedhomeip', 'SDK', 'target-research', 'go-fabric', 'github.com',
+                       'source accounting', 'generated de', 'same source', 'model_source',
+                       'schema.json', '_gen.go', 'not compared']:
             with self.subTest(origin=origin):
                 self.assertNotIn(origin, published)
-        self.assertIn('The step of `Capacity` is not', section)
-        for member in EVIDENCE:
-            with self.subTest(member=member):
-                self.refuse(check_device_types,
-                            ('device_type_sources', 'evidence', member), 'as an example states')
+        # The page repeats the clause of every declaration beside it.
+        def cell(source):
+            return source.replace('Matter 1.6.1, ', '').replace(' Specification, ', ', ')
+        lines = section.split('\n')
+        for row in rows:
+            line = next(x for x in lines if x.startswith('| `%s` |' % row['ref']['id']))
+            with self.subTest(row=row['ref']['id']):
+                self.assertIn(cell(row['target']['value']['citation'].split('; ')[0]), line)
+        evidence = sources['evidence']
+        named = [[e['identifier'], e['revision'], *e.get('conformance', []), *e.get('attributes', []),
+                  *[e[k] for k in ('features', 'commands') if k in e]]
+                 for e in evidence['device_types'] + evidence['clusters']]
+        named += [[e['source']] for e in evidence['scales']] + [[evidence['global_elements']]]
+        named += [v['source'] for e in sources['device_types'] for v in e['declared_values']
+                  if v['attribute'] != 'ClusterRevision']
+        named += [r['source'] for rules in sources['composition'].values() for r in rules]
+        for group in named:
+            with self.subTest(sources=group):
+                self.assertTrue(any(all(cell(x) in line for x in group) for line in lines))
+
+    def test_every_protocol_declaration_names_specification_version_and_clause(self):
+        prefix = ('device_type_sources', 'evidence')
+        evidence = self.document['device_type_sources']['evidence']
+        check_device_types(self.document)
+        for member in ('device_types', 'clusters', 'scales'):
+            for i, entry in enumerate(evidence[member]):
+                for key in entry:
+                    with self.subTest(member=member, entry=i, key=key):
+                        self.refuse(check_device_types, prefix + (member, i, key))
+        self.refuse(check_device_types, prefix + ('global_elements',), 'established')
+        devices = self.document['device_type_sources']['device_types']
+        for i, entry in enumerate(devices):
+            for j, value in enumerate(entry['declared_values']):
+                path = ('device_type_sources', 'device_types', i, 'declared_values', j, 'source')
+                with self.subTest(device=entry['name'], attribute=value['attribute']):
+                    self.refuse(check_device_types, path)
+                    first = value['source'][0]
+                    # No version, no clause number, no clause title, another specification.
+                    for broken in [first.replace(' 1.6.1', ''), re.sub(r', \d[\d.]* ', ', ', first),
+                                   first[:first.rindex(', ')], 'go-fabric']:
+                        self.refuse(check_device_types, path + (0,), broken)
+        for member, attributes in [('descriptor', DESCRIPTOR), ('every_cluster', GLOBAL_LISTS)]:
+            for i, name in enumerate(attributes.values()):
+                with self.subTest(attribute=name):
+                    self.refuse(check_composition,
+                                ('device_type_sources', 'composition', member, i, 'source'))
+        for ident, checker in [('thermal.nameplate.pump_maximum_speed', check_transformed_facts),
+                               ('thermal.operation.set_pump_running', check_transformed_operations)]:
+            path = ('rows', self.index(ident), 'target', 'value', 'citation')
+            with self.subTest(row=ident):
+                self.refuse(checker, path, 'Matter 1.6.1, the cluster of the attribute')
+
+    def pump_attributes(self, published, control):
+        """Limit attributes of one pump as the descriptor emits them, with null for no value.
+
+        published: the limit elements the pump publishes. control: its effective control mode.
+        """
+        bits = next(v for v in self.document['device_type_sources']['device_types'][2][
+            'declared_values'] if (v['cluster_id'], v['attribute']) == (0x0200, 'FeatureMap'))['bits']
+        when = {bit['feature']: bit['when'] for bit in bits}
+        features = set()
+        for feature, symbol in PUMP_MODES.items():
+            limits = ['thermal.nameplate.pump_' + limit for limit in PUMP_LIMITS.get(feature, [])]
+            for limit in limits:
+                self.assertIn(limit, when[feature])
+            self.assertIn('thermal.mode.pump_effective_control is ' + symbol, when[feature])
+            if control == symbol or set(limits) & set(published):
+                features.add(feature)
+        exposed = {}
+        for ident in QUANTITIES:
+            if not ident.startswith('thermal.nameplate.pump_'):
+                continue
+            target = self.document['rows'][self.index(ident)]['target']
+            emission = target['value']['emission']
+            needed = emission.get('only_with_any_feature')
+            if needed is None or features & set(needed):
+                self.assertEqual(emission['absent'], 'null')
+                exposed[target['attribute_id']] = published.get(ident)
+        return exposed
+
+    def test_pump_limits_need_their_feature_or_auto(self):
+        always = {0x0000: None, 0x0001: None, 0x0002: None}
+        # A constant-speed pump without limits or automatic control: SPD alone.
+        self.assertEqual(self.pump_attributes({}, 'constant_speed'),
+                         always | {0x0007: None, 0x0008: None})
+        # Its own feature: the limit the pump does not publish is null.
+        self.assertEqual(
+            self.pump_attributes({'thermal.nameplate.pump_maximum_compensated_pressure': 60000},
+                                 'proportional_pressure'),
+            always | {0x0005: None, 0x0006: 60000})
+        # AUTO alone exposes every limit.
+        self.assertEqual(self.pump_attributes({}, 'automatic'),
+                         dict.fromkeys(range(0x0000, 0x000D)))
+        self.assertEqual(len(PUMP_GATES), 10)
+        for ident, gate in PUMP_GATES.items():
+            path = ('rows', self.index(ident), 'target', 'value', 'emission', 'only_with_any_feature')
+            with self.subTest(limit=ident):
+                self.refuse(check_transformed_facts, path)
+                self.refuse(check_transformed_facts, path, gate[:1])
+                self.refuse(check_transformed_facts, path, ['LOCAL', 'AUTO'])
 
     def test_values_and_requests_stay_within_the_advertised_features(self):
         """Each case is the production mutation that lets one unadvertised value through."""
@@ -2955,15 +3211,18 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
                     with self.subTest(device=entry['name'], endpoint=j, member=member):
                         self.refuse(check_composition, path + (member,), [0x0016])
 
-    def test_capacity_without_an_established_step_is_null(self):
+    def test_capacity_has_one_source_and_the_step_of_its_clause(self):
         row = self.document['rows'][self.index('thermal.measurement.pump_capacity')]
-        self.assertEqual((row['disposition'], row['reason']), UNMAPPED[:2])
-        self.assertNotIn('target', row)
-        capacity = [v for v in self.document['device_type_sources']['device_types'][2][
-            'declared_values'] if v['attribute'] == 'Capacity']
-        self.assertEqual([v['value'] for v in capacity], [None])
-        self.assertIn('not established: the step of Capacity',
-                      self.document['device_type_sources']['evidence']['scales'])
+        self.assertEqual((row['disposition'], row['reason']), ('transformed', CITED_REASON))
+        self.assertEqual([v for v in self.document['device_type_sources']['device_types'][2][
+            'declared_values'] if v['attribute'] == 'Capacity'], [])
+        scale = next(x for x in self.document['device_type_sources']['evidence']['scales']
+                     if x['attribute'] == 'Capacity')
+        self.assertEqual((scale['step'], scale['source']),
+                         ('0.005 percent', APP + '4.2.7.17 Capacity Attribute'))
+        # The step in the descriptor is the step of the clause: 1 / 20000 is 0.005 percent.
+        conversion = row['target']['value']['conversion']
+        self.assertEqual(Fraction(conversion['divisor'], conversion['factor']), Fraction(5, 100000))
 
     def test_energy_period_needs_qualified_time_inputs(self):
         period = next(v for v in self.document['device_type_sources']['device_types'][3][
@@ -3089,6 +3348,8 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
                 ('thermal.nameplate.pump_maximum_pressure', '60000', 600),
                 ('thermal.nameplate.pump_maximum_speed', '50', 3000),
                 ('thermal.nameplate.pump_maximum_flow', '0.001', 36),
+                ('thermal.measurement.pump_capacity', '0.5', 10000),
+                ('thermal.measurement.pump_capacity', '1.63835', 32767),
                 ('thermal.measurement.electrical_power', '1234.5', 1234500),
                 ('thermal.energy.electrical_consumed', '3600000', 1000000)]:
             with self.subTest(ident=ident, source=source):

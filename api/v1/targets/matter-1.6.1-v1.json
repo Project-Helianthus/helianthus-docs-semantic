@@ -1859,7 +1859,7 @@
             "required_dimension": "energy.dimension.subject",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, Device Energy Management cluster, ESACanGenerate",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.2 ESACanGenerate Attribute",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -1942,7 +1942,7 @@
             "required_dimension": "energy.dimension.subject",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, Device Energy Management cluster, AbsMaxPower; data type power-mW, signed 64 bits, no narrower constraint",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.5 AbsMaxPower Attribute; data type power-mW, signed 64 bits, not below AbsMinPower",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -2025,7 +2025,7 @@
             "required_dimension": "energy.dimension.subject",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, Device Energy Management cluster, AbsMinPower; data type power-mW, signed 64 bits, no narrower constraint",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.4 AbsMinPower Attribute; data type power-mW, signed 64 bits, no narrower constraint",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -2431,7 +2431,7 @@
             "required_dimension": "energy.dimension.subject",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, Device Energy Management cluster, ESAState",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.3 ESAState Attribute; values: 9.2.7.3 ESAStateEnum Type",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -2529,7 +2529,7 @@
             "required_dimension": "energy.dimension.subject",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, Device Energy Management cluster, ESAType",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.1 ESAType Attribute; values: 9.2.7.2 ESATypeEnum Type",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -64699,7 +64699,7 @@
             "required_dimension": "thermal.dimension.dhw",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, Water Heater Management cluster, BoostState",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.5.7.6 BoostState Attribute; values: 9.5.6.2 BoostStateEnum Type",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -65160,7 +65160,7 @@
             "required_dimension": "thermal.dimension.dhw",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, Water Heater Management cluster, HeatDemand",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.5.7.2 HeatDemand Attribute; values: 9.5.6.1 WaterHeaterHeatSourceBitmap Type",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -65248,7 +65248,7 @@
             "required_dimension": "thermal.dimension.dhw",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, Water Heater Management cluster, HeaterTypes",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.5.7.1 HeaterTypes Attribute; values: 9.5.6.1 WaterHeaterHeatSourceBitmap Type",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -65881,7 +65881,7 @@
             },
             "time_inputs_absent": "null"
           },
-          "citation": "Matter 1.6.1, Electrical Energy Measurement cluster, PeriodicEnergyImported; data type energy-mWh, 0 to 2^62; 1 mWh is 3.6 J",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 2.12.6.4 PeriodicEnergyImported Attribute; data type energy-mWh, 0 to 2^62; 1 mWh is 3.6 J",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -67876,7 +67876,7 @@
             "absent": "attribute_omitted",
             "only_with_feature": "Cooling"
           },
-          "citation": "Matter 1.6.1, Thermostat cluster, AbsMaxCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.8 AbsMaxCoolSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -67960,7 +67960,7 @@
             "absent": "attribute_omitted",
             "only_with_feature": "Heating"
           },
-          "citation": "Matter 1.6.1, Thermostat cluster, AbsMaxHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.6 AbsMaxHeatSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -68044,7 +68044,7 @@
             "absent": "attribute_omitted",
             "only_with_feature": "Cooling"
           },
-          "citation": "Matter 1.6.1, Thermostat cluster, AbsMinCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.7 AbsMinCoolSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -68128,7 +68128,7 @@
             "absent": "attribute_omitted",
             "only_with_feature": "Heating"
           },
-          "citation": "Matter 1.6.1, Thermostat cluster, AbsMinHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.5 AbsMinHeatSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -68424,7 +68424,7 @@
             "absent": "attribute_omitted",
             "only_with_feature": "Cooling"
           },
-          "citation": "Matter 1.6.1, Thermostat cluster, MaxCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.18 MaxCoolSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -68508,7 +68508,7 @@
             "absent": "attribute_omitted",
             "only_with_feature": "Heating"
           },
-          "citation": "Matter 1.6.1, Thermostat cluster, MaxHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.16 MaxHeatSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -68592,7 +68592,7 @@
             "absent": "attribute_omitted",
             "only_with_feature": "Cooling"
           },
-          "citation": "Matter 1.6.1, Thermostat cluster, MinCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.17 MinCoolSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -68676,7 +68676,7 @@
             "absent": "attribute_omitted",
             "only_with_feature": "Heating"
           },
-          "citation": "Matter 1.6.1, Thermostat cluster, MinHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.15 MinHeatSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -68918,7 +68918,7 @@
             "required_dimension": "thermal.dimension.zone",
             "absent": "null"
           },
-          "citation": "Matter 1.6.1, Thermostat cluster, LocalTemperature; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.2 LocalTemperature Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -69584,7 +69584,7 @@
             "required_dimension": "thermal.dimension.dhw",
             "absent": "null"
           },
-          "citation": "Matter 1.6.1, Thermostat cluster, LocalTemperature; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.2 LocalTemperature Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -69667,7 +69667,7 @@
             "required_dimension": "thermal.dimension.heat_generator",
             "absent": "null"
           },
-          "citation": "Matter 1.6.1, Electrical Power Measurement cluster, ActivePower; data type power-mW, -2^62 to 2^62",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 2.13.6.9 ActivePower Attribute; data type power-mW, -2^62 to 2^62",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -70348,18 +70348,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.measurement.pump_capacity"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 19,
+        "value": {
+          "from_unit": "unit.ratio",
+          "to_unit": "0.005-percent",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 20000,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": 0,
+            "maximum": 32767,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.17 Capacity Attribute; steps of 0.005 percent; a value below zero has no physical meaning",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -71984,7 +72014,7 @@
             "absent": "endpoint_withheld",
             "member_of": "thermal.mode.dhw_supported"
           },
-          "citation": "Matter 1.6.1, Water Heater Mode cluster, CurrentMode",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 1.10.6.2 CurrentMode Attribute",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -72075,7 +72105,7 @@
             "required_dimension": "thermal.dimension.dhw",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, Water Heater Mode cluster, SupportedModes, 2 to 255 entries",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 1.10.6.1 SupportedModes Attribute; 2 to 255 entries",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -72217,7 +72247,7 @@
             "required_dimension": "thermal.dimension.pump",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, EffectiveControlMode",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.16 EffectiveControlMode Attribute; values: 4.2.6.3 ControlModeEnum Type",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -72304,7 +72334,7 @@
             "required_dimension": "thermal.dimension.pump",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, EffectiveOperationMode",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.15 EffectiveOperationMode Attribute; values: 4.2.6.2 OperationModeEnum Type",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -72391,7 +72421,7 @@
             "required_dimension": "thermal.dimension.pump",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, OperationMode",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.22 OperationMode Attribute; values: 4.2.6.2 OperationModeEnum Type",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -72639,7 +72669,7 @@
             "absent": "endpoint_withheld",
             "only_with_feature": "Heating"
           },
-          "citation": "Matter 1.6.1, Thermostat cluster, SystemMode",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.22 SystemMode Attribute; values: 4.3.10.20 SystemModeEnum Type",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -72826,9 +72856,13 @@
             "value_must_be_non_null": false,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.pump",
-            "absent": "null"
+            "absent": "null",
+            "only_with_any_feature": [
+              "PRSCOMP",
+              "AUTO"
+            ]
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxCompPressure; steps of 0.1 kPa",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.7 MaxCompPressure Attribute; steps of 0.1 kPa",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -72909,9 +72943,13 @@
             "value_must_be_non_null": false,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.pump",
-            "absent": "null"
+            "absent": "null",
+            "only_with_any_feature": [
+              "FLW",
+              "AUTO"
+            ]
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxConstFlow; steps of 0.1 cubic metre per hour",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.11 MaxConstFlow Attribute; steps of 0.1 cubic metre per hour",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -72992,9 +73030,13 @@
             "value_must_be_non_null": false,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.pump",
-            "absent": "null"
+            "absent": "null",
+            "only_with_any_feature": [
+              "PRSCONST",
+              "AUTO"
+            ]
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxConstPressure; steps of 0.1 kPa",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.5 MaxConstPressure Attribute; steps of 0.1 kPa",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -73075,9 +73117,13 @@
             "value_must_be_non_null": false,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.pump",
-            "absent": "null"
+            "absent": "null",
+            "only_with_any_feature": [
+              "SPD",
+              "AUTO"
+            ]
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxConstSpeed; steps of 1 rpm",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.9 MaxConstSpeed Attribute; steps of 1 rpm",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -73158,9 +73204,13 @@
             "value_must_be_non_null": false,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.pump",
-            "absent": "null"
+            "absent": "null",
+            "only_with_any_feature": [
+              "TEMP",
+              "AUTO"
+            ]
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxConstTemp; steps of 0.01 degree Celsius, minimum -27315",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.13 MaxConstTemp Attribute; steps of 0.01 degree Celsius, minimum -27315",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -73243,7 +73293,7 @@
             "required_dimension": "thermal.dimension.pump",
             "absent": "null"
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxFlow; steps of 0.1 cubic metre per hour",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.3 MaxFlow Attribute; steps of 0.1 cubic metre per hour",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -73326,7 +73376,7 @@
             "required_dimension": "thermal.dimension.pump",
             "absent": "null"
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxPressure; steps of 0.1 kPa",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.1 MaxPressure Attribute; steps of 0.1 kPa",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -73409,7 +73459,7 @@
             "required_dimension": "thermal.dimension.pump",
             "absent": "null"
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxSpeed; steps of 1 rpm",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.2 MaxSpeed Attribute; steps of 1 rpm",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -73490,9 +73540,13 @@
             "value_must_be_non_null": false,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.pump",
-            "absent": "null"
+            "absent": "null",
+            "only_with_any_feature": [
+              "PRSCOMP",
+              "AUTO"
+            ]
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MinCompPressure; steps of 0.1 kPa",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.6 MinCompPressure Attribute; steps of 0.1 kPa",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -73573,9 +73627,13 @@
             "value_must_be_non_null": false,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.pump",
-            "absent": "null"
+            "absent": "null",
+            "only_with_any_feature": [
+              "FLW",
+              "AUTO"
+            ]
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MinConstFlow; steps of 0.1 cubic metre per hour",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.10 MinConstFlow Attribute; steps of 0.1 cubic metre per hour",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -73656,9 +73714,13 @@
             "value_must_be_non_null": false,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.pump",
-            "absent": "null"
+            "absent": "null",
+            "only_with_any_feature": [
+              "PRSCONST",
+              "AUTO"
+            ]
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MinConstPressure; steps of 0.1 kPa",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.4 MinConstPressure Attribute; steps of 0.1 kPa",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -73739,9 +73801,13 @@
             "value_must_be_non_null": false,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.pump",
-            "absent": "null"
+            "absent": "null",
+            "only_with_any_feature": [
+              "SPD",
+              "AUTO"
+            ]
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MinConstSpeed; steps of 1 rpm",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.8 MinConstSpeed Attribute; steps of 1 rpm",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -73822,9 +73888,13 @@
             "value_must_be_non_null": false,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.pump",
-            "absent": "null"
+            "absent": "null",
+            "only_with_any_feature": [
+              "TEMP",
+              "AUTO"
+            ]
           },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MinConstTemp; steps of 0.01 degree Celsius, minimum -27315",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.12 MinConstTemp Attribute; steps of 0.01 degree Celsius, minimum -27315",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -74485,7 +74555,7 @@
               "parameters": []
             }
           ],
-          "citation": "Matter 1.6.1, Water Heater Management cluster, BoostState; commands Boost and CancelBoost",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.5.7.6 BoostState Attribute; values: 9.5.6.2 BoostStateEnum Type; command: 9.5.8.1 Boost Command; command: 9.5.8.2 CancelBoost Command",
           "on_nonrepresentable": "refuse_request"
         }
       },
@@ -74580,7 +74650,7 @@
               }
             }
           ],
-          "citation": "Matter 1.6.1, Water Heater Mode cluster, CurrentMode; command ChangeToMode",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 1.10.6.2 CurrentMode Attribute; command: 1.10.7.1 ChangeToMode Command; write: 4.3.11.22 SystemMode Attribute",
           "on_nonrepresentable": "refuse_request",
           "member_of": "thermal.mode.dhw_supported"
         }
@@ -74673,7 +74743,7 @@
               "argument_value": "observed argument value plus Amount"
             }
           ],
-          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedHeatingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.12 OccupiedHeatingSetpoint Attribute; command: 4.3.12.1 SetpointRaiseLower Command; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "refuse_request"
         }
       },
@@ -75285,7 +75355,7 @@
               "kind": "attribute_write"
             }
           ],
-          "citation": "Matter 1.6.1, Thermostat cluster, MaxCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.18 MaxCoolSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "refuse_request"
         }
       },
@@ -75357,7 +75427,7 @@
               "kind": "attribute_write"
             }
           ],
-          "citation": "Matter 1.6.1, Thermostat cluster, MaxHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.16 MaxHeatSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "refuse_request"
         }
       },
@@ -75429,7 +75499,7 @@
               "kind": "attribute_write"
             }
           ],
-          "citation": "Matter 1.6.1, Thermostat cluster, MinCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.17 MinCoolSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "refuse_request"
         }
       },
@@ -75501,7 +75571,7 @@
               "kind": "attribute_write"
             }
           ],
-          "citation": "Matter 1.6.1, Thermostat cluster, MinHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.15 MinHeatSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "refuse_request"
         }
       },
@@ -75629,7 +75699,7 @@
               "argument_value": "observed argument value plus Amount"
             }
           ],
-          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedCoolingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.11 OccupiedCoolingSetpoint Attribute; command: 4.3.12.1 SetpointRaiseLower Command; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "refuse_request"
         }
       },
@@ -75721,7 +75791,7 @@
               "argument_value": "observed argument value plus Amount"
             }
           ],
-          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedHeatingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.12 OccupiedHeatingSetpoint Attribute; command: 4.3.12.1 SetpointRaiseLower Command; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "refuse_request"
         }
       },
@@ -76308,7 +76378,7 @@
               "kind": "attribute_write"
             }
           ],
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, OperationMode",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.2.7.22 OperationMode Attribute; values: 4.2.6.2 OperationModeEnum Type",
           "on_nonrepresentable": "refuse_request"
         }
       },
@@ -76402,7 +76472,7 @@
               "argument_value": "the other symbol than the observed one"
             }
           ],
-          "citation": "Matter 1.6.1, On/Off cluster, OnOff; commands Off, On and Toggle",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 1.5.6.2 OnOff Attribute; command: 1.5.7.1 Off Command; command: 1.5.7.2 On Command; command: 1.5.7.3 Toggle Command",
           "on_nonrepresentable": "refuse_request"
         }
       },
@@ -76602,7 +76672,7 @@
               "argument_value": "observed argument value plus Amount"
             }
           ],
-          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedHeatingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.12 OccupiedHeatingSetpoint Attribute; command: 4.3.12.1 SetpointRaiseLower Command; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "refuse_request",
           "only_without": "thermal.setpoint.occupied_heating"
         }
@@ -77187,7 +77257,7 @@
               "kind": "attribute_write"
             }
           ],
-          "citation": "Matter 1.6.1, Thermostat cluster, SystemMode",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.22 SystemMode Attribute; values: 4.3.10.20 SystemModeEnum Type",
           "on_nonrepresentable": "refuse_request"
         }
       },
@@ -82815,7 +82885,7 @@
             "required_dimension": "thermal.dimension.dhw",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedHeatingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.12 OccupiedHeatingSetpoint Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -82952,7 +83022,7 @@
             "absent": "feature_not_set",
             "only_with_feature": "Cooling"
           },
-          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedCoolingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.11 OccupiedCoolingSetpoint Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -83035,7 +83105,7 @@
             "required_dimension": "thermal.dimension.zone",
             "absent": "feature_not_set"
           },
-          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedHeatingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.12 OccupiedHeatingSetpoint Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -83172,7 +83242,7 @@
             "absent": "feature_not_set",
             "only_without": "thermal.setpoint.occupied_heating"
           },
-          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedHeatingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.12 OccupiedHeatingSetpoint Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -84105,7 +84175,7 @@
             "required_dimension": "thermal.dimension.pump",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, On/Off cluster, OnOff",
+          "citation": "Matter 1.6.1, Application Cluster Specification, 1.5.6.2 OnOff Attribute",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -85553,8 +85623,303 @@
   },
   "device_type_sources": {
     "evidence": {
-      "identifiers": "established: the identifiers, types and conformance of the clusters of this member; not established: their agreement with the tag in model_source, which was not compared",
-      "scales": "established: the ranges and steps of the pressure, speed, flow and temperature attributes of Pump Configuration and Control; not established: the step of Capacity"
+      "device_types": [
+        {
+          "device_type_id": 17,
+          "name": "Power Source",
+          "identifier": "Matter 1.6.1, Device Library Specification, 2.2.2 Classification",
+          "revision": "Matter 1.6.1, Device Library Specification, 2.2.1 Revision History",
+          "conformance": [
+            "Matter 1.6.1, Device Library Specification, 2.2.3 Cluster Requirements"
+          ]
+        },
+        {
+          "device_type_id": 769,
+          "name": "Thermostat",
+          "identifier": "Matter 1.6.1, Device Library Specification, 9.1.2 Classification",
+          "revision": "Matter 1.6.1, Device Library Specification, 9.1.1 Revision History",
+          "conformance": [
+            "Matter 1.6.1, Device Library Specification, 9.1.5 Cluster Requirements"
+          ]
+        },
+        {
+          "device_type_id": 771,
+          "name": "Pump",
+          "identifier": "Matter 1.6.1, Device Library Specification, 5.5.2 Classification",
+          "revision": "Matter 1.6.1, Device Library Specification, 5.5.1 Revision History",
+          "conformance": [
+            "Matter 1.6.1, Device Library Specification, 5.5.5 Cluster Requirements"
+          ]
+        },
+        {
+          "device_type_id": 777,
+          "name": "Heat Pump",
+          "identifier": "Matter 1.6.1, Device Library Specification, 14.5.3 Classification",
+          "revision": "Matter 1.6.1, Device Library Specification, 14.5.2 Revision History",
+          "conformance": [
+            "Matter 1.6.1, Device Library Specification, 14.5.5 Cluster Requirements",
+            "Matter 1.6.1, Device Library Specification, 14.5.6 Device Type Requirements",
+            "Matter 1.6.1, Device Library Specification, 14.5.6.1 Cluster Requirements on Component Device Types",
+            "Matter 1.6.1, Device Library Specification, 14.5.6.2 Element Requirements on Component Device Types"
+          ]
+        },
+        {
+          "device_type_id": 1293,
+          "name": "Device Energy Management",
+          "identifier": "Matter 1.6.1, Device Library Specification, 2.7.2 Classification",
+          "revision": "Matter 1.6.1, Device Library Specification, 2.7.1 Revision History",
+          "conformance": [
+            "Matter 1.6.1, Device Library Specification, 2.7.4 Cluster Requirements"
+          ]
+        },
+        {
+          "device_type_id": 1295,
+          "name": "Water Heater",
+          "identifier": "Matter 1.6.1, Device Library Specification, 14.2.3 Classification",
+          "revision": "Matter 1.6.1, Device Library Specification, 14.2.2 Revision History",
+          "conformance": [
+            "Matter 1.6.1, Device Library Specification, 14.2.5 Cluster Requirements",
+            "Matter 1.6.1, Device Library Specification, 14.2.6 Element Requirements"
+          ]
+        },
+        {
+          "device_type_id": 1296,
+          "name": "Electrical Sensor",
+          "identifier": "Matter 1.6.1, Device Library Specification, 2.6.2 Classification",
+          "revision": "Matter 1.6.1, Device Library Specification, 2.6.1 Revision History",
+          "conformance": [
+            "Matter 1.6.1, Device Library Specification, 2.6.3 Cluster Requirements"
+          ]
+        }
+      ],
+      "clusters": [
+        {
+          "cluster_id": 3,
+          "name": "Identify",
+          "identifier": "Matter 1.6.1, Application Cluster Specification, 1.2.3 Cluster ID",
+          "revision": "Matter 1.6.1, Application Cluster Specification, 1.2.1 Revision History",
+          "features": "Matter 1.6.1, Core Specification, 7.13.2 FeatureMap Attribute",
+          "attributes": [
+            "Matter 1.6.1, Application Cluster Specification, 1.2.5 Attributes"
+          ]
+        },
+        {
+          "cluster_id": 6,
+          "name": "On/Off",
+          "identifier": "Matter 1.6.1, Application Cluster Specification, 1.5.3 Cluster ID",
+          "revision": "Matter 1.6.1, Application Cluster Specification, 1.5.1 Revision History",
+          "features": "Matter 1.6.1, Application Cluster Specification, 1.5.4 Features",
+          "attributes": [
+            "Matter 1.6.1, Application Cluster Specification, 1.5.6 Attributes"
+          ],
+          "commands": "Matter 1.6.1, Application Cluster Specification, 1.5.7 Commands"
+        },
+        {
+          "cluster_id": 29,
+          "name": "Descriptor",
+          "identifier": "Matter 1.6.1, Core Specification, 9.5.3 Cluster ID",
+          "revision": "Matter 1.6.1, Core Specification, 9.5.1 Revision History",
+          "features": "Matter 1.6.1, Core Specification, 9.5.4 Features",
+          "attributes": [
+            "Matter 1.6.1, Core Specification, 9.5.6 Attributes"
+          ]
+        },
+        {
+          "cluster_id": 47,
+          "name": "Power Source",
+          "identifier": "Matter 1.6.1, Core Specification, 11.7.3 Cluster ID",
+          "revision": "Matter 1.6.1, Core Specification, 11.7.1 Revision History",
+          "features": "Matter 1.6.1, Core Specification, 11.7.4 Features",
+          "attributes": [
+            "Matter 1.6.1, Core Specification, 11.7.7 Attributes"
+          ]
+        },
+        {
+          "cluster_id": 144,
+          "name": "Electrical Power Measurement",
+          "identifier": "Matter 1.6.1, Application Cluster Specification, 2.13.3 Cluster ID",
+          "revision": "Matter 1.6.1, Application Cluster Specification, 2.13.1 Revision History",
+          "features": "Matter 1.6.1, Application Cluster Specification, 2.13.4 Features",
+          "attributes": [
+            "Matter 1.6.1, Application Cluster Specification, 2.13.6 Attributes"
+          ]
+        },
+        {
+          "cluster_id": 145,
+          "name": "Electrical Energy Measurement",
+          "identifier": "Matter 1.6.1, Application Cluster Specification, 2.12.3 Cluster ID",
+          "revision": "Matter 1.6.1, Application Cluster Specification, 2.12.1 Revision History",
+          "features": "Matter 1.6.1, Application Cluster Specification, 2.12.4 Features",
+          "attributes": [
+            "Matter 1.6.1, Application Cluster Specification, 2.12.6 Attributes"
+          ]
+        },
+        {
+          "cluster_id": 148,
+          "name": "Water Heater Management",
+          "identifier": "Matter 1.6.1, Application Cluster Specification, 9.5.3 Cluster ID",
+          "revision": "Matter 1.6.1, Application Cluster Specification, 9.5.1 Revision History",
+          "features": "Matter 1.6.1, Application Cluster Specification, 9.5.4 Features",
+          "attributes": [
+            "Matter 1.6.1, Application Cluster Specification, 9.5.7 Attributes"
+          ],
+          "commands": "Matter 1.6.1, Application Cluster Specification, 9.5.8 Commands"
+        },
+        {
+          "cluster_id": 152,
+          "name": "Device Energy Management",
+          "identifier": "Matter 1.6.1, Application Cluster Specification, 9.2.3 Cluster ID",
+          "revision": "Matter 1.6.1, Application Cluster Specification, 9.2.1 Revision History",
+          "features": "Matter 1.6.1, Application Cluster Specification, 9.2.4 Features",
+          "attributes": [
+            "Matter 1.6.1, Application Cluster Specification, 9.2.8 Attributes"
+          ]
+        },
+        {
+          "cluster_id": 156,
+          "name": "Power Topology",
+          "identifier": "Matter 1.6.1, Core Specification, 11.8.3 Cluster ID",
+          "revision": "Matter 1.6.1, Core Specification, 11.8.1 Revision History",
+          "features": "Matter 1.6.1, Core Specification, 11.8.4 Features",
+          "attributes": [
+            "Matter 1.6.1, Core Specification, 11.8.5 Attributes"
+          ]
+        },
+        {
+          "cluster_id": 158,
+          "name": "Water Heater Mode",
+          "identifier": "Matter 1.6.1, Application Cluster Specification, 9.6.3 Cluster ID",
+          "revision": "Matter 1.6.1, Application Cluster Specification, 9.6.1 Revision History",
+          "features": "Matter 1.6.1, Application Cluster Specification, 9.6.4 Features",
+          "attributes": [
+            "Matter 1.6.1, Application Cluster Specification, 9.6.6 Attributes",
+            "Matter 1.6.1, Application Cluster Specification, 1.10.6 Attributes"
+          ],
+          "commands": "Matter 1.6.1, Application Cluster Specification, 1.10.7 Commands"
+        },
+        {
+          "cluster_id": 512,
+          "name": "Pump Configuration and Control",
+          "identifier": "Matter 1.6.1, Application Cluster Specification, 4.2.3 Cluster ID",
+          "revision": "Matter 1.6.1, Application Cluster Specification, 4.2.1 Revision History",
+          "features": "Matter 1.6.1, Application Cluster Specification, 4.2.4 Features",
+          "attributes": [
+            "Matter 1.6.1, Application Cluster Specification, 4.2.7 Attributes"
+          ]
+        },
+        {
+          "cluster_id": 513,
+          "name": "Thermostat",
+          "identifier": "Matter 1.6.1, Application Cluster Specification, 4.3.3 Cluster ID",
+          "revision": "Matter 1.6.1, Application Cluster Specification, 4.3.1 Revision History",
+          "features": "Matter 1.6.1, Application Cluster Specification, 4.3.4 Features",
+          "attributes": [
+            "Matter 1.6.1, Application Cluster Specification, 4.3.11 Attributes"
+          ],
+          "commands": "Matter 1.6.1, Application Cluster Specification, 4.3.12 Commands"
+        }
+      ],
+      "global_elements": "Matter 1.6.1, Core Specification, 7.13 Global Elements",
+      "scales": [
+        {
+          "attribute": "MaxPressure",
+          "attribute_id": 0,
+          "step": "0.1 kPa",
+          "range": "-3276.7 to 3276.7 kPa",
+          "source": "Matter 1.6.1, Application Cluster Specification, 4.2.7.1 MaxPressure Attribute"
+        },
+        {
+          "attribute": "MaxSpeed",
+          "attribute_id": 1,
+          "step": "1 rpm",
+          "range": "0 to 65534 rpm",
+          "source": "Matter 1.6.1, Application Cluster Specification, 4.2.7.2 MaxSpeed Attribute"
+        },
+        {
+          "attribute": "MaxFlow",
+          "attribute_id": 2,
+          "step": "0.1 cubic metre per hour",
+          "range": "0 to 6553.4 cubic metre per hour",
+          "source": "Matter 1.6.1, Application Cluster Specification, 4.2.7.3 MaxFlow Attribute"
+        },
+        {
+          "attribute": "MinConstPressure",
+          "attribute_id": 3,
+          "step": "0.1 kPa",
+          "range": "-3276.7 to 3276.7 kPa",
+          "source": "Matter 1.6.1, Application Cluster Specification, 4.2.7.4 MinConstPressure Attribute"
+        },
+        {
+          "attribute": "MaxConstPressure",
+          "attribute_id": 4,
+          "step": "0.1 kPa",
+          "range": "-3276.7 to 3276.7 kPa",
+          "source": "Matter 1.6.1, Application Cluster Specification, 4.2.7.5 MaxConstPressure Attribute"
+        },
+        {
+          "attribute": "MinCompPressure",
+          "attribute_id": 5,
+          "step": "0.1 kPa",
+          "range": "-3276.7 to 3276.7 kPa",
+          "source": "Matter 1.6.1, Application Cluster Specification, 4.2.7.6 MinCompPressure Attribute"
+        },
+        {
+          "attribute": "MaxCompPressure",
+          "attribute_id": 6,
+          "step": "0.1 kPa",
+          "range": "-3276.7 to 3276.7 kPa",
+          "source": "Matter 1.6.1, Application Cluster Specification, 4.2.7.7 MaxCompPressure Attribute"
+        },
+        {
+          "attribute": "MinConstSpeed",
+          "attribute_id": 7,
+          "step": "1 rpm",
+          "range": "0 to 65534 rpm",
+          "source": "Matter 1.6.1, Application Cluster Specification, 4.2.7.8 MinConstSpeed Attribute"
+        },
+        {
+          "attribute": "MaxConstSpeed",
+          "attribute_id": 8,
+          "step": "1 rpm",
+          "range": "0 to 65534 rpm",
+          "source": "Matter 1.6.1, Application Cluster Specification, 4.2.7.9 MaxConstSpeed Attribute"
+        },
+        {
+          "attribute": "MinConstFlow",
+          "attribute_id": 9,
+          "step": "0.1 cubic metre per hour",
+          "range": "0 to 6553.4 cubic metre per hour",
+          "source": "Matter 1.6.1, Application Cluster Specification, 4.2.7.10 MinConstFlow Attribute"
+        },
+        {
+          "attribute": "MaxConstFlow",
+          "attribute_id": 10,
+          "step": "0.1 cubic metre per hour",
+          "range": "0 to 6553.4 cubic metre per hour",
+          "source": "Matter 1.6.1, Application Cluster Specification, 4.2.7.11 MaxConstFlow Attribute"
+        },
+        {
+          "attribute": "MinConstTemp",
+          "attribute_id": 11,
+          "step": "0.01 degree Celsius",
+          "range": "-273.15 to 327.67 degree Celsius",
+          "source": "Matter 1.6.1, Application Cluster Specification, 4.2.7.12 MinConstTemp Attribute"
+        },
+        {
+          "attribute": "MaxConstTemp",
+          "attribute_id": 12,
+          "step": "0.01 degree Celsius",
+          "range": "-273.15 to 327.67 degree Celsius",
+          "source": "Matter 1.6.1, Application Cluster Specification, 4.2.7.13 MaxConstTemp Attribute"
+        },
+        {
+          "attribute": "Capacity",
+          "attribute_id": 19,
+          "step": "0.005 percent",
+          "range": "0 to 163.835 percent",
+          "source": "Matter 1.6.1, Application Cluster Specification, 4.2.7.17 Capacity Attribute"
+        }
+      ]
     },
     "composition": {
       "descriptor": [
@@ -85563,28 +85928,40 @@
           "attribute_id": 0,
           "basis": "clause",
           "declared": "DeviceTypeList names the device type of the endpoint and its revision.",
-          "member": "device_type_list"
+          "member": "device_type_list",
+          "source": [
+            "Matter 1.6.1, Core Specification, 9.5.6.1 DeviceTypeList Attribute"
+          ]
         },
         {
           "attribute": "ServerList",
           "attribute_id": 1,
           "basis": "clause",
           "declared": "ServerList names the server clusters of the endpoint.",
-          "member": "server_list"
+          "member": "server_list",
+          "source": [
+            "Matter 1.6.1, Core Specification, 9.5.6.2 ServerList Attribute"
+          ]
         },
         {
           "attribute": "ClientList",
           "attribute_id": 2,
           "basis": "clause",
           "declared": "ClientList names the client clusters of the endpoint; no endpoint of this target has one.",
-          "member": "client_list"
+          "member": "client_list",
+          "source": [
+            "Matter 1.6.1, Core Specification, 9.5.6.3 ClientList Attribute"
+          ]
         },
         {
           "attribute": "PartsList",
           "attribute_id": 3,
           "basis": "clause",
           "declared": "PartsList names the endpoints below the endpoint; the descriptor gives their device types, and the implementation that allocates them fills in the numbers.",
-          "member": "parts_list"
+          "member": "parts_list",
+          "source": [
+            "Matter 1.6.1, Core Specification, 9.5.6.4 PartsList Attribute"
+          ]
         },
         {
           "attribute": "FeatureMap",
@@ -85600,6 +85977,9 @@
               "when": "the endpoint carries no semantic tag",
               "value": 0
             }
+          ],
+          "source": [
+            "Matter 1.6.1, Core Specification, 9.5.4.1 TagList Feature"
           ]
         },
         {
@@ -85607,7 +85987,10 @@
           "attribute_id": 65533,
           "basis": "clause",
           "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
-          "value": 3
+          "value": 3,
+          "source": [
+            "Matter 1.6.1, Core Specification, 9.5.1 Revision History"
+          ]
         }
       ],
       "every_cluster": [
@@ -85616,21 +85999,30 @@
           "attribute_id": 65528,
           "basis": "clause",
           "declared": "GeneratedCommandList names the response commands the mounted cluster sends.",
-          "value": "mounted_response_commands"
+          "value": "mounted_response_commands",
+          "source": [
+            "Matter 1.6.1, Core Specification, 7.13.5 GeneratedCommandList Attribute"
+          ]
         },
         {
           "attribute": "AcceptedCommandList",
           "attribute_id": 65529,
           "basis": "clause",
           "declared": "AcceptedCommandList names the commands the mounted cluster accepts.",
-          "value": "mounted_accepted_commands"
+          "value": "mounted_accepted_commands",
+          "source": [
+            "Matter 1.6.1, Core Specification, 7.13.4 AcceptedCommandList Attribute"
+          ]
         },
         {
           "attribute": "AttributeList",
           "attribute_id": 65531,
           "basis": "clause",
           "declared": "AttributeList names the attributes the mounted cluster has, the global ones included.",
-          "value": "mounted_attributes"
+          "value": "mounted_attributes",
+          "source": [
+            "Matter 1.6.1, Core Specification, 7.13.3 AttributeList Attribute"
+          ]
         }
       ]
     },
@@ -85679,6 +86071,9 @@
                 "when": "the zone publishes a heating setpoint and thermal.setpoint.occupied_cooling",
                 "value": 1
               }
+            ],
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.3.4 Features"
             ]
           },
           {
@@ -85702,6 +86097,10 @@
                 "when": "the zone publishes a heating setpoint and thermal.setpoint.occupied_cooling",
                 "value": 2
               }
+            ],
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.3.11.21 ControlSequenceOfOperation Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 4.3.10.16 ControlSequenceOfOperationEnum Type"
             ]
           },
           {
@@ -85712,7 +86111,10 @@
             "attribute_id": 65533,
             "basis": "clause",
             "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
-            "value": 11
+            "value": 11,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.3.1 Revision History"
+            ]
           },
           {
             "device_type_id": 769,
@@ -85722,7 +86124,10 @@
             "attribute_id": 0,
             "basis": "design",
             "declared": "No identification runs until a client starts one, so IdentifyTime starts at 0 and the Identify server counts a started time down.",
-            "value": 0
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.2.5.1 IdentifyTime Attribute"
+            ]
           },
           {
             "device_type_id": 769,
@@ -85732,7 +86137,11 @@
             "attribute_id": 1,
             "basis": "design",
             "declared": "The heating equipment gives no identification signal of its own, so IdentifyType is None.",
-            "value": 0
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.2.5.2 IdentifyType Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 1.2.4.1 IdentifyTypeEnum Type"
+            ]
           },
           {
             "device_type_id": 769,
@@ -85742,7 +86151,10 @@
             "attribute_id": 65532,
             "basis": "clause",
             "declared": "The Identify cluster defines no feature.",
-            "value": 0
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Core Specification, 7.13.2 FeatureMap Attribute"
+            ]
           },
           {
             "device_type_id": 769,
@@ -85752,7 +86164,10 @@
             "attribute_id": 65533,
             "basis": "clause",
             "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
-            "value": 6
+            "value": 6,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.2.1 Revision History"
+            ]
           },
           {
             "device_type_id": 769,
@@ -85766,7 +86181,12 @@
               "MfgCode": null,
               "NamespaceID": 7,
               "Tag": "ordinal"
-            }
+            },
+            "source": [
+              "Matter 1.6.1, Core Specification, 9.5.6.5 TagList Attribute",
+              "Matter 1.6.1, Core Specification, 9.2.9 Disambiguation",
+              "Matter 1.6.1, Standard Namespaces, 8 Common Number Semantic Tag Namespace"
+            ]
           }
         ]
       },
@@ -85802,7 +86222,11 @@
             "attribute_id": 65532,
             "basis": "clause",
             "declared": "The Water Heater device type requires the Thermostat cluster with feature Heating; no other feature is set.",
-            "value": 1
+            "value": 1,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.3.4 Features",
+              "Matter 1.6.1, Device Library Specification, 14.2.6 Element Requirements"
+            ]
           },
           {
             "device_type_id": 1295,
@@ -85813,7 +86237,11 @@
             "basis": "clause",
             "declared": "With feature Heating alone the only control sequence without reheat is HeatingOnly.",
             "value": 2,
-            "write": "HeatingOnly is accepted and changes nothing; every other value is refused."
+            "write": "HeatingOnly is accepted and changes nothing; every other value is refused.",
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.3.11.21 ControlSequenceOfOperation Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 4.3.10.16 ControlSequenceOfOperationEnum Type"
+            ]
           },
           {
             "device_type_id": 1295,
@@ -85832,6 +86260,10 @@
                 "when": "thermal.mode.dhw is any other symbol",
                 "value": 4
               }
+            ],
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.3.11.22 SystemMode Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 4.3.10.20 SystemModeEnum Type"
             ]
           },
           {
@@ -85842,7 +86274,10 @@
             "attribute_id": 65533,
             "basis": "clause",
             "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
-            "value": 11
+            "value": 11,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.3.1 Revision History"
+            ]
           },
           {
             "device_type_id": 1295,
@@ -85861,7 +86296,10 @@
               "thermal.mode.dhw_supported.on": "On",
               "thermal.mode.dhw_supported.timed": "Timed",
               "thermal.mode.dhw_supported.vacation": "Vacation"
-            }
+            },
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.10.5.2.1 Label Field"
+            ]
           },
           {
             "device_type_id": 1295,
@@ -85895,7 +86333,11 @@
               "thermal.mode.dhw_supported.vacation": [
                 5
               ]
-            }
+            },
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.10.5.2.3 ModeTags Field",
+              "Matter 1.6.1, Application Cluster Specification, 9.6.7.1 Mode Tags"
+            ]
           },
           {
             "device_type_id": 1295,
@@ -85905,7 +86347,10 @@
             "attribute_id": 65532,
             "basis": "clause",
             "declared": "The only feature bit of Water Heater Mode, OnOff, is disallowed.",
-            "value": 0
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 9.6.4 Features"
+            ]
           },
           {
             "device_type_id": 1295,
@@ -85915,7 +86360,10 @@
             "attribute_id": 65533,
             "basis": "clause",
             "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
-            "value": 1
+            "value": 1,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 9.6.1 Revision History"
+            ]
           },
           {
             "device_type_id": 1295,
@@ -85925,7 +86373,10 @@
             "attribute_id": 65532,
             "basis": "design",
             "declared": "Neither EnergyManagement nor TankPercent is set, because the elements behind them stay unmapped.",
-            "value": 0
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 9.5.4 Features"
+            ]
           },
           {
             "device_type_id": 1295,
@@ -85935,7 +86386,10 @@
             "attribute_id": 65533,
             "basis": "clause",
             "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
-            "value": 2
+            "value": 2,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 9.5.1 Revision History"
+            ]
           },
           {
             "device_type_id": 1295,
@@ -85949,7 +86403,12 @@
               "MfgCode": null,
               "NamespaceID": 7,
               "Tag": "ordinal"
-            }
+            },
+            "source": [
+              "Matter 1.6.1, Core Specification, 9.5.6.5 TagList Attribute",
+              "Matter 1.6.1, Core Specification, 9.2.9 Disambiguation",
+              "Matter 1.6.1, Standard Namespaces, 8 Common Number Semantic Tag Namespace"
+            ]
           }
         ]
       },
@@ -86021,6 +86480,12 @@
                 "feature": "LOCAL",
                 "when": "its thermal.mode.pump_operation or thermal.mode.pump_effective_operation is local"
               }
+            ],
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.2.4 Features",
+              "Matter 1.6.1, Application Cluster Specification, 4.2.6.2 OperationModeEnum Type",
+              "Matter 1.6.1, Application Cluster Specification, 4.2.6.3 ControlModeEnum Type",
+              "Matter 1.6.1, Application Cluster Specification, 4.2.7 Attributes"
             ]
           },
           {
@@ -86031,17 +86496,10 @@
             "attribute_id": 65533,
             "basis": "clause",
             "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
-            "value": 5
-          },
-          {
-            "device_type_id": 771,
-            "cluster": "Pump Configuration and Control",
-            "cluster_id": 512,
-            "attribute": "Capacity",
-            "attribute_id": 19,
-            "basis": "design",
-            "declared": "The step of Capacity is not established, so thermal.measurement.pump_capacity stays unmapped and Capacity is null.",
-            "value": null
+            "value": 5,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.2.1 Revision History"
+            ]
           },
           {
             "device_type_id": 771,
@@ -86051,7 +86509,10 @@
             "attribute_id": 65532,
             "basis": "design",
             "declared": "A pump is no light and accepts On as well as Off, so no feature of the On/Off cluster is set.",
-            "value": 0
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.5.4 Features"
+            ]
           },
           {
             "device_type_id": 771,
@@ -86061,7 +86522,10 @@
             "attribute_id": 65533,
             "basis": "clause",
             "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
-            "value": 6
+            "value": 6,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.5.1 Revision History"
+            ]
           },
           {
             "device_type_id": 771,
@@ -86071,7 +86535,10 @@
             "attribute_id": 0,
             "basis": "design",
             "declared": "No identification runs until a client starts one, so IdentifyTime starts at 0 and the Identify server counts a started time down.",
-            "value": 0
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.2.5.1 IdentifyTime Attribute"
+            ]
           },
           {
             "device_type_id": 771,
@@ -86081,7 +86548,11 @@
             "attribute_id": 1,
             "basis": "design",
             "declared": "The heating equipment gives no identification signal of its own, so IdentifyType is None.",
-            "value": 0
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.2.5.2 IdentifyType Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 1.2.4.1 IdentifyTypeEnum Type"
+            ]
           },
           {
             "device_type_id": 771,
@@ -86091,7 +86562,10 @@
             "attribute_id": 65532,
             "basis": "clause",
             "declared": "The Identify cluster defines no feature.",
-            "value": 0
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Core Specification, 7.13.2 FeatureMap Attribute"
+            ]
           },
           {
             "device_type_id": 771,
@@ -86101,7 +86575,10 @@
             "attribute_id": 65533,
             "basis": "clause",
             "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
-            "value": 6
+            "value": 6,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.2.1 Revision History"
+            ]
           },
           {
             "device_type_id": 771,
@@ -86115,7 +86592,12 @@
               "MfgCode": null,
               "NamespaceID": 7,
               "Tag": "ordinal"
-            }
+            },
+            "source": [
+              "Matter 1.6.1, Core Specification, 9.5.6.5 TagList Attribute",
+              "Matter 1.6.1, Core Specification, 9.2.9 Disambiguation",
+              "Matter 1.6.1, Standard Namespaces, 8 Common Number Semantic Tag Namespace"
+            ]
           }
         ]
       },
@@ -86201,7 +86683,11 @@
             "attribute_id": 0,
             "basis": "design",
             "declared": "No element states the supply state of a heat generator, so Status is Unspecified.",
-            "value": 0
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Core Specification, 11.7.7.1 Status Attribute",
+              "Matter 1.6.1, Core Specification, 11.7.6.4 PowerSourceStatusEnum Type"
+            ]
           },
           {
             "device_type_id": 17,
@@ -86211,7 +86697,10 @@
             "attribute_id": 1,
             "basis": "design",
             "declared": "A heat pump has one power source, so its Order is 0.",
-            "value": 0
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Core Specification, 11.7.7.2 Order Attribute"
+            ]
           },
           {
             "device_type_id": 17,
@@ -86221,7 +86710,10 @@
             "attribute_id": 2,
             "basis": "design",
             "declared": "The power source of a heat pump is described as \"Mains\".",
-            "value": "Mains"
+            "value": "Mains",
+            "source": [
+              "Matter 1.6.1, Core Specification, 11.7.7.3 Description Attribute"
+            ]
           },
           {
             "device_type_id": 17,
@@ -86231,7 +86723,11 @@
             "attribute_id": 5,
             "basis": "design",
             "declared": "A heat pump is supplied with alternating current, so WiredCurrentType is AC.",
-            "value": 0
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Core Specification, 11.7.7.6 WiredCurrentType Attribute",
+              "Matter 1.6.1, Core Specification, 11.7.6.5 WiredCurrentTypeEnum Type"
+            ]
           },
           {
             "device_type_id": 17,
@@ -86241,7 +86737,10 @@
             "attribute_id": 31,
             "basis": "design",
             "declared": "The power source of a heat pump supplies the Heat Pump endpoint and all its parts, so EndpointList names exactly those endpoints; the implementation that allocates them fills in the numbers.",
-            "value": "heat_pump_endpoint_and_parts"
+            "value": "heat_pump_endpoint_and_parts",
+            "source": [
+              "Matter 1.6.1, Core Specification, 11.7.7.32 EndpointList Attribute"
+            ]
           },
           {
             "device_type_id": 17,
@@ -86251,7 +86750,11 @@
             "attribute_id": 65532,
             "basis": "design",
             "declared": "A heat pump is supplied by wire and not by a battery, so only feature Wired is set.",
-            "value": 1
+            "value": 1,
+            "source": [
+              "Matter 1.6.1, Core Specification, 11.7.4 Features",
+              "Matter 1.6.1, Device Library Specification, 14.5.6.2 Element Requirements on Component Device Types"
+            ]
           },
           {
             "device_type_id": 17,
@@ -86261,7 +86764,10 @@
             "attribute_id": 65533,
             "basis": "clause",
             "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
-            "value": 3
+            "value": 3,
+            "source": [
+              "Matter 1.6.1, Core Specification, 11.7.1 Revision History"
+            ]
           },
           {
             "device_type_id": 1296,
@@ -86271,7 +86777,10 @@
             "attribute_id": 65532,
             "basis": "design",
             "declared": "The electrical sensor of a heat pump measures the Heat Pump endpoint and its parts, so Power Topology has feature TreeTopology.",
-            "value": 2
+            "value": 2,
+            "source": [
+              "Matter 1.6.1, Core Specification, 11.8.4 Features"
+            ]
           },
           {
             "device_type_id": 1296,
@@ -86281,7 +86790,10 @@
             "attribute_id": 65533,
             "basis": "clause",
             "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
-            "value": 1
+            "value": 1,
+            "source": [
+              "Matter 1.6.1, Core Specification, 11.8.1 Revision History"
+            ]
           },
           {
             "device_type_id": 1296,
@@ -86291,7 +86803,11 @@
             "attribute_id": 0,
             "basis": "design",
             "declared": "A heat pump is supplied with alternating current, so PowerMode is AC.",
-            "value": 2
+            "value": 2,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 2.13.6.1 PowerMode Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 2.13.5.1 PowerModeEnum Type"
+            ]
           },
           {
             "device_type_id": 1296,
@@ -86301,7 +86817,10 @@
             "attribute_id": 1,
             "basis": "design",
             "declared": "The sensor of a heat pump measures active power only, so NumberOfMeasurementTypes is 1.",
-            "value": 1
+            "value": 1,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 2.13.6.2 NumberOfMeasurementTypes Attribute"
+            ]
           },
           {
             "device_type_id": 1296,
@@ -86325,6 +86844,10 @@
                   }
                 ]
               }
+            ],
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 2.13.6.3 Accuracy Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 2.13.5.2.2 MeasurementAccuracyStruct Type"
             ]
           },
           {
@@ -86335,7 +86858,11 @@
             "attribute_id": 65532,
             "basis": "design",
             "declared": "The power of a heat pump is measured on alternating current, so only feature AlternatingCurrent is set.",
-            "value": 2
+            "value": 2,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 2.13.4 Features",
+              "Matter 1.6.1, Device Library Specification, 14.5.6.2 Element Requirements on Component Device Types"
+            ]
           },
           {
             "device_type_id": 1296,
@@ -86345,7 +86872,10 @@
             "attribute_id": 65533,
             "basis": "clause",
             "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
-            "value": 3
+            "value": 3,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 2.13.1 Revision History"
+            ]
           },
           {
             "device_type_id": 1296,
@@ -86367,7 +86897,11 @@
                   "PercentMax": 10000
                 }
               ]
-            }
+            },
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 2.12.6.1 Accuracy Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 2.12.5.1.2 MeasurementAccuracyStruct Type"
+            ]
           },
           {
             "device_type_id": 1296,
@@ -86387,6 +86921,10 @@
                 "when": "the time zone is missing or does not fix the local midnight, or the observation time has another clock_id",
                 "value": null
               }
+            ],
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 2.12.6.4 PeriodicEnergyImported Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 2.12.5.2 EnergyMeasurementStruct Type"
             ]
           },
           {
@@ -86397,7 +86935,10 @@
             "attribute_id": 65532,
             "basis": "design",
             "declared": "A heat pump imports energy and publishes it by period, so features ImportedEnergy and PeriodicEnergy are set.",
-            "value": 9
+            "value": 9,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 2.12.4 Features"
+            ]
           },
           {
             "device_type_id": 1296,
@@ -86407,7 +86948,10 @@
             "attribute_id": 65533,
             "basis": "clause",
             "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
-            "value": 2
+            "value": 2,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 2.12.1 Revision History"
+            ]
           },
           {
             "device_type_id": 1293,
@@ -86417,7 +86961,10 @@
             "attribute_id": 65532,
             "basis": "design",
             "declared": "No energy adjustment is mapped, so no adjustment feature is set; the forecast feature the cluster then requires is PowerForecastReporting.",
-            "value": 2
+            "value": 2,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 9.2.4 Features"
+            ]
           },
           {
             "device_type_id": 1293,
@@ -86427,7 +86974,10 @@
             "attribute_id": 6,
             "basis": "design",
             "declared": "No forecast is mapped, so Forecast is null.",
-            "value": null
+            "value": null,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 9.2.8.7 Forecast Attribute"
+            ]
           },
           {
             "device_type_id": 1293,
@@ -86437,7 +86987,10 @@
             "attribute_id": 65533,
             "basis": "clause",
             "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
-            "value": 4
+            "value": 4,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 9.2.1 Revision History"
+            ]
           },
           {
             "device_type_id": 777,
@@ -86451,7 +87004,12 @@
               "MfgCode": null,
               "NamespaceID": 7,
               "Tag": "ordinal"
-            }
+            },
+            "source": [
+              "Matter 1.6.1, Core Specification, 9.5.6.5 TagList Attribute",
+              "Matter 1.6.1, Core Specification, 9.2.9 Disambiguation",
+              "Matter 1.6.1, Standard Namespaces, 8 Common Number Semantic Tag Namespace"
+            ]
           }
         ]
       }
