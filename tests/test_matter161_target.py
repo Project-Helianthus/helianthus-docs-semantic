@@ -97,15 +97,30 @@ QUANTITIES = {
     'thermal.energy.electrical_consumed': (0x0510, 0x0091, 0x0003, GENERATOR, 5, 18, 0, 0, 2**62),
     'energy.esa.minimum_power': (0x050D, 0x0098, 0x0003, SUBJECT, 1000, 1, 0, -(2**63), 2**63 - 1),
     'energy.esa.maximum_power': (0x050D, 0x0098, 0x0004, SUBJECT, 1000, 1, 0, -(2**63), 2**63 - 1),
+    'energy.esa.adjustment_minimum_power': (
+        0x050D, 0x0098, 0x0005, SUBJECT, 1000, 1, 0, -(2**63), 2**63 - 1),
+    'energy.esa.adjustment_maximum_power': (
+        0x050D, 0x0098, 0x0005, SUBJECT, 1000, 1, 0, -(2**63), 2**63 - 1),
+    'energy.esa.adjustment_minimum_duration': (
+        0x050D, 0x0098, 0x0005, SUBJECT, 1, 1, 0, 0, 2**32 - 1),
+    'energy.esa.adjustment_maximum_duration': (
+        0x050D, 0x0098, 0x0005, SUBJECT, 1, 1, 0, 0, 2**32 - 1),
 }
+# Limits of one adjustment range: the four fields of one PowerAdjustStruct entry.
+RANGE_FIELDS = {'energy.esa.adjustment_minimum_power': 'MinPower',
+                'energy.esa.adjustment_maximum_power': 'MaxPower',
+                'energy.esa.adjustment_minimum_duration': 'MinDuration',
+                'energy.esa.adjustment_maximum_duration': 'MaxDuration'}
 NULL_WHEN_ABSENT = {'thermal.measurement.air_temperature', 'thermal.measurement.dhw_temperature',
                     'thermal.measurement.electrical_power', 'thermal.measurement.pump_capacity',
-                    'thermal.energy.electrical_consumed'} | {
+                    'thermal.energy.electrical_consumed',
+                    'energy.esa.adjustment_cause'} | set(RANGE_FIELDS) | {
                         ident for ident in QUANTITIES if ident.startswith('thermal.nameplate.pump_')}
 HEAT_SOURCES = {'immersion_element_1': 1, 'immersion_element_2': 2, 'heat_pump': 4,
                 'boiler': 8, 'other': 16}
 OPERATION_MODES = {'normal': 0, 'minimum': 1, 'maximum': 2, 'local': 3}
-DHW_MODES = {'off': 0, 'auto': 1, 'eco': 2, 'manual': 3, 'on': 4, 'timed': 5, 'vacation': 6}
+# manual and on have the same mode tags, so they are one mode.
+DHW_MODES = {'off': 0, 'auto': 1, 'eco': 2, 'manual': 3, 'on': 3, 'timed': 5, 'vacation': 6}
 CODES = {
     'thermal.mode.zone': (0x0301, 0x0201, 0x001C, ZONE,
                           {'off': 0, 'auto': 4, 'comfort': 4, 'eco': 4, 'on': 4}),
@@ -126,7 +141,11 @@ CODES = {
         'washing_machine': 8, 'dishwasher': 9, 'cooking': 10, 'home_water_pump': 11,
         'irrigation_water_pump': 12, 'pool_pump': 13, 'other': 255}),
     'energy.esa.state': (0x050D, 0x0098, 0x0002, SUBJECT, {
-        'offline': 0, 'online': 1, 'fault': 2, 'power_adjust_active': 1, 'paused': 1}),
+        'offline': 0, 'online': 1, 'fault': 2, 'power_adjust_active': 3, 'paused': 1}),
+    'energy.esa.adjustment_cause': (0x050D, 0x0098, 0x0005, SUBJECT, {
+        'no_adjustment': 0, 'local_optimization': 1, 'grid_optimization': 2}),
+    'energy.esa.opt_out': (0x050D, 0x0098, 0x0007, SUBJECT, {
+        'no_opt_out': 0, 'local_opt_out': 1, 'grid_opt_out': 2, 'opt_out': 3}),
 }
 BOOLEANS = {'energy.esa.can_generate': (0x050D, 0x0098, 0x0001, SUBJECT)}
 # operation: device type, cluster, attribute it changes, argument, commands.
@@ -155,9 +174,21 @@ OPERATIONS = {
         0x0303, 0x0006, 0x0000, 'thermal.status.pump_running', ['Off', 'On', 'Toggle']),
     'thermal.operation.set_pump_operation_mode': (
         0x0303, 0x0200, 0x0020, 'thermal.mode.pump_operation', []),
+    'energy.operation.adjust_power': (0x050D, 0x0098, 0x0002, 'energy.esa.requested_power', [
+        'PowerAdjustRequest', 'CancelPowerAdjustRequest']),
+}
+# Conditions under which the cluster rejects a command, in order, with their status.
+REFUSALS = {
+    'PowerAdjustRequest': [
+        ('PowerAdjustmentCapability is null', 'CONSTRAINT_ERROR'),
+        ('no entry of PowerAdjustmentCapability admits both Power and Duration', 'CONSTRAINT_ERROR'),
+        ('OptOutState does not permit Cause', 'CONSTRAINT_ERROR'),
+        ('ESAState is neither Online nor PowerAdjustActive', 'FAILURE')],
+    'CancelPowerAdjustRequest': [('ESAState is not PowerAdjustActive', 'INVALID_IN_STATE')],
 }
 # Operations no attribute write reaches, and the write that names another attribute.
-COMMAND_ONLY = {'thermal.operation.set_dhw_boost', 'thermal.operation.set_pump_running'}
+COMMAND_ONLY = {'thermal.operation.set_dhw_boost', 'thermal.operation.set_pump_running',
+                'energy.operation.adjust_power'}
 OTHER_WRITE = {'thermal.operation.set_dhw_mode': (0x0201, 0x001C)}
 # Symbols a write of a Thermostat enumeration requests, and the feature each code needs.
 ENUM_WRITES = {
@@ -198,7 +229,10 @@ BOOST_GATES = {'BoostInfo.TargetPercentage': ('TankPercent', None),
 TRANSFORMED = {'evse.ac.current'} | set(QUANTITIES) | set(CODES) | set(BOOLEANS) | set(OPERATIONS)
 # The rows whose target names a member of a list entry or of a struct.
 FIELDS = {'thermal.mode.dhw_supported': 'SupportedModes.Mode',
-          'thermal.energy.electrical_consumed': 'PeriodicEnergyImported.Energy'}
+          'thermal.energy.electrical_consumed': 'PeriodicEnergyImported.Energy',
+          'energy.esa.adjustment_cause': 'PowerAdjustmentCapability.Cause'} | {
+              ident: 'PowerAdjustmentCapability.PowerAdjustCapability.' + field
+              for ident, field in RANGE_FIELDS.items()}
 CITED_REASON = 'matter.cited_conversion.v1'
 
 # Mandatory attributes of the four device types, literal from the conformance of
@@ -219,10 +253,12 @@ MANDATORY = {
     'Heat Pump': (0x0309, 1, [
         (0x0011, 0x002F, a) for a in [0x0000, 0x0001, 0x0002, 0x0005, 0x001F] + GLOBALS] + [
         (0x0510, 0x009C, a) for a in GLOBALS] + [
-        (0x0510, 0x0090, a) for a in [0x0000, 0x0001, 0x0002, 0x0008] + GLOBALS] + [
+        (0x0510, 0x0090, a) for a in [0x0000, 0x0001, 0x0002, 0x0004, 0x0005, 0x0008] + GLOBALS] + [
         (0x0510, 0x0091, a) for a in [0x0000, 0x0003] + GLOBALS] + [
-        (0x050D, 0x0098, a) for a in [0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0006] + GLOBALS]),
+        (0x050D, 0x0098, a) for a in [0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0007] + GLOBALS]),
 }
+# Features the Heat Pump device type requires of its parts, by cluster and feature bit.
+REQUIRED_FEATURES = {0x002F: 0, 0x0090: 1, 0x0098: 0}
 # Endpoints of each device type: device type, revision, server clusters and parts.
 # The server clusters are those of the attributes above, with Descriptor.
 ENDPOINTS = {
@@ -254,7 +290,7 @@ CLUSTERS = {
     0x0090: ('Electrical Power Measurement', APP, '2.13.3', '2.13.1', '2.13.4', '2.13.6', None),
     0x0091: ('Electrical Energy Measurement', APP, '2.12.3', '2.12.1', '2.12.4', '2.12.6', None),
     0x0094: ('Water Heater Management', APP, '9.5.3', '9.5.1', '9.5.4', '9.5.7', '9.5.8'),
-    0x0098: ('Device Energy Management', APP, '9.2.3', '9.2.1', '9.2.4', '9.2.8', None),
+    0x0098: ('Device Energy Management', APP, '9.2.3', '9.2.1', '9.2.4', '9.2.8', '9.2.9'),
     0x009C: ('Power Topology', CORE, '11.8.3', '11.8.1', '11.8.4', '11.8.5', None),
     0x009E: ('Water Heater Mode', APP, '9.6.3', '9.6.1', '9.6.4', '9.6.6', '1.10.7'),
     0x0200: ('Pump Configuration and Control', APP, '4.2.3', '4.2.1', '4.2.4', '4.2.7', None),
@@ -284,11 +320,11 @@ ATTRIBUTE_CLAUSES = {
     0x002F: ('11.7.7', {0: '1 Status', 1: '2 Order', 2: '3 Description', 5: '6 WiredCurrentType',
                         31: '32 EndpointList'}),
     0x0090: ('2.13.6', {0: '1 PowerMode', 1: '2 NumberOfMeasurementTypes', 2: '3 Accuracy',
-                        8: '9 ActivePower'}),
+                        4: '5 Voltage', 5: '6 ActiveCurrent', 8: '9 ActivePower'}),
     0x0091: ('2.12.6', {0: '1 Accuracy', 3: '4 PeriodicEnergyImported'}),
     0x0094: ('9.5.7', {0: '1 HeaterTypes', 1: '2 HeatDemand', 5: '6 BoostState'}),
     0x0098: ('9.2.8', {0: '1 ESAType', 1: '2 ESACanGenerate', 2: '3 ESAState', 3: '4 AbsMinPower',
-                       4: '5 AbsMaxPower', 6: '7 Forecast'}),
+                       4: '5 AbsMaxPower', 5: '6 PowerAdjustmentCapability', 7: '8 OptOutState'}),
     0x009E: ('1.10.6', {0: '1 SupportedModes', 1: '2 CurrentMode'}),
     0x0200: ('4.2.7', {0: '1 MaxPressure', 1: '2 MaxSpeed', 2: '3 MaxFlow', 3: '4 MinConstPressure',
                        4: '5 MaxConstPressure', 5: '6 MinCompPressure', 6: '7 MaxCompPressure',
@@ -308,7 +344,8 @@ FIELD_CLAUSES = {'SupportedModes.Label': '1.10.5.2.1 Label Field',
                  'SupportedModes.ModeTags': '1.10.5.2.3 ModeTags Field'}
 COMMAND_CLAUSES = {'SetpointRaiseLower': '4.3.12.1', 'Off': '1.5.7.1', 'On': '1.5.7.2',
                    'Toggle': '1.5.7.3', 'Boost': '9.5.8.1', 'CancelBoost': '9.5.8.2',
-                   'ChangeToMode': '1.10.7.1'}
+                   'ChangeToMode': '1.10.7.1', 'PowerAdjustRequest': '9.2.9.1',
+                   'CancelPowerAdjustRequest': '9.2.9.2'}
 COMPOSITION_CLAUSES = {
     0x0000: '9.5.6.1 DeviceTypeList Attribute', 0x0001: '9.5.6.2 ServerList Attribute',
     0x0002: '9.5.6.3 ClientList Attribute', 0x0003: '9.5.6.4 PartsList Attribute',
@@ -401,7 +438,6 @@ OPTIONAL_UNMAPPED = {
     'Power': 'thermal.measurement.pump_power',
     'LifetimeEnergyConsumed': 'thermal.energy.pump_consumed',
     'ControlMode': 'thermal.mode.pump_control',
-    'OptOutState': 'energy.esa.opt_out',
 }
 
 
@@ -694,6 +730,12 @@ def transformed_target(rows, ident):
     return row['target'], row['target']['value']
 
 
+def mapped_facts(d):
+    # The EVSE pilot row has a sensor of its own and is no source of a heat pump attribute.
+    return [(i, row) for i, row in enumerate(d['rows']) if row['disposition'] == 'transformed'
+            and row['kind'] == 'fact' and row['ref'] != POSITIVE_REF]
+
+
 def target_ids(target):
     return target['device_type_id'], target['cluster_id'], target['attribute_id']
 
@@ -744,7 +786,7 @@ def check_transformed_facts(d):
     require(rows['thermal.mode.dhw']['target']['value']['emission'].get('member_of') ==
             'thermal.mode.dhw_supported', 'the current mode is a supported mode')
     state = rows['energy.esa.state']['target']['value']['representation']
-    require(state['maximum'] == 2, 'no state of a feature that is not set')
+    require(state['maximum'] == 3, 'no state of a feature that is not set')
 
 
 def check_transformed_operations(d):
@@ -786,15 +828,66 @@ def check_transformed_operations(d):
                         BOOST_GATES.get(parameter['field'], (None, None)), 'conformance of a Boost field')
 
 
+def check_shared_hot_water_mode(d):
+    # manual and on are one mode: manual is requested where the circuit offers it, else on.
+    rows = rows_by_id(d)
+    supported = rows['thermal.mode.dhw_supported']['target']['value']['conversion']
+    require(supported['algorithm'] == 'one_entry_per_code', 'one entry per mode number')
+    conversion = rows['thermal.operation.set_dhw_mode']['target']['value']['conversion']
+    shared = {'thermal.mode.dhw.manual': 'thermal.mode.dhw.on'}
+    require(conversion['symbols'] == {
+        str(code): 'thermal.mode.dhw.' + symbol for symbol, code in DHW_MODES.items()
+        if symbol != 'on'} and conversion.get('if_not_supported') == shared, 'request of each mode')
+
+
+def check_power_adjustment(d):
+    rows = rows_by_id(d)
+    for ident in RANGE_FIELDS:
+        emission = rows[ident]['target']['value']['emission']
+        require((emission.get('one_entry_per_qualifier'), emission.get('maximum_entries')) ==
+                ('energy.dimension.adjustment_range', 8), 'one entry per adjustment range')
+    value = rows['energy.operation.adjust_power']['target']['value']
+    request, cancel = value['routes']
+    require((value['conversion']['factor'], value['conversion']['divisor'],
+             value['conversion']['offset'], request['field']) == (1000, 1, 0, 'Power'), 'power field')
+    for route in (request, cancel):
+        require([(r['when'], r['status']) for r in route['refusals']] == REFUSALS[route['command']],
+                'the status the specification gives')
+    duration, cause = request['parameters']
+    require((duration['field'], duration['item']['id'], duration['conversion']['factor'],
+             duration['representation']) ==
+            ('Duration', 'energy.esa.requested_duration', 1, {'minimum': 0, 'maximum': 2**32 - 1}),
+            'duration field')
+    prefix = 'energy.esa.request_cause'
+    require((cause['field'], cause['item']['id'], cause['conversion']['symbols']) ==
+            ('Cause', prefix, {'0': prefix + '.local_optimization', '1': prefix + '.grid_optimization'}),
+            'cause field')
+    require(cancel['argument_value'] == 'the observed argument value' and
+            [(p['item']['id'], p['value']) for p in cancel['fixed_parameters']] ==
+            [('energy.esa.requested_duration', 0)], 'a cancel ends the adjustment')
+
+
+def check_required_features(d):
+    values = d['device_type_sources']['device_types'][3]['declared_values']
+    for cluster, bit in REQUIRED_FEATURES.items():
+        value = next(v['value'] for v in values
+                     if (v['cluster_id'], v['attribute_id']) == (cluster, 0xFFFC))
+        require(value >> bit & 1 == 1, 'a feature the device type requires')
+
+
 def check_required_qualifiers(d):
     # A source key is selected by the values the catalog declares, spelled as it declares them.
     catalog = catalog_attributes()
     for ident, row in rows_by_id(d).items():
         if row['kind'] != 'fact':
             continue
-        required = row['target']['value']['emission'].get('required_qualifiers', {})
+        emission = row['target']['value']['emission']
+        required = emission.get('required_qualifiers', {})
+        # A qualifier has one wanted value, or each of its values gives one list entry.
+        listed = {emission['one_entry_per_qualifier']} if 'one_entry_per_qualifier' in emission else set()
         declared = catalog[ident].get('qualifiers', [])
-        require(set(required) == {ref['id'] for ref in declared}, 'each qualifier of the fact')
+        require(not listed & set(required) and
+                set(required) | listed == {ref['id'] for ref in declared}, 'each qualifier of the fact')
         for name, wanted in required.items():
             dimension = catalog[name]
             require(dimension['role'] == 'qualifier', 'a qualifier dimension')
@@ -883,8 +976,7 @@ def check_device_types(d):
     require(sources['evidence'] == expected_evidence(), 'specification, version and clause')
     require([(e['name'], e['device_type_id'], e['revision']) for e in sources['device_types']] ==
             [(name, spec[0], spec[1]) for name, spec in MANDATORY.items()], 'four device types')
-    mapped = {target_ids(row['target']) for row in d['rows']
-              if row['disposition'] == 'transformed' and row['kind'] == 'fact'}
+    mapped = {target_ids(row['target']) for _, row in mapped_facts(d)}
     for entry in sources['device_types']:
         declared = {}
         for value in entry['declared_values']:
@@ -905,7 +997,8 @@ CHECKS = [check_model, check_roster, check_dispositions, check_relations,
           check_source, check_target, check_phase, check_conversion,
           check_guards, check_loss, check_pilot, check_transformed_facts,
           check_transformed_operations, check_device_types, check_composition,
-          check_required_qualifiers, check_pump_features, check_control_sequence_writes]
+          check_required_qualifiers, check_pump_features, check_control_sequence_writes,
+          check_shared_hot_water_mode, check_power_adjustment, check_required_features]
 
 
 class Matter161TargetTests(unittest.TestCase):
@@ -2942,8 +3035,7 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
 
     def test_mandatory_attributes_have_a_transformed_or_declared_source(self):
         check_device_types(self.document)
-        facts = {target_ids(row['target']): i for i, row in enumerate(self.document['rows'])
-                 if row['disposition'] == 'transformed' and row['kind'] == 'fact'}
+        facts = {target_ids(row['target']): i for i, row in mapped_facts(self.document)}
         for position, entry in enumerate(self.document['device_type_sources']['device_types']):
             declared = {target_ids(v): i for i, v in enumerate(entry['declared_values'])
                         if 'field' not in v}
@@ -2958,8 +3050,7 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
         # Production mutation: the row goes back to unknown and nothing replaces it.
         needed = {key for spec in MANDATORY.values() for key in spec[2]}
         for key in needed:
-            rows = [i for i, r in enumerate(self.document['rows']) if r['kind'] == 'fact'
-                    and r['disposition'] == 'transformed' and target_ids(r['target']) == key]
+            rows = [i for i, r in mapped_facts(self.document) if target_ids(r['target']) == key]
             if not rows:
                 continue
             candidate = dict(self.document, rows=[
@@ -3270,9 +3361,10 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
     def test_energy_management_states_need_no_unset_feature(self):
         declared = next(v for v in self.document['device_type_sources']['device_types'][3][
             'declared_values'] if (v['cluster_id'], v['attribute']) == (0x0098, 'FeatureMap'))
-        self.assertEqual(declared['value'], 2)
+        # PowerAdjustment alone: its state has its own code, and paused still has none.
+        self.assertEqual(declared['value'], 1)
         row = ('rows', self.index('energy.esa.state'), 'target', 'value')
-        for symbol, code in [('power_adjust_active', 3), ('paused', 4)]:
+        for symbol, code in [('power_adjust_active', 1), ('paused', 4)]:
             with self.subTest(symbol=symbol):
                 self.refuse(check_transformed_facts,
                             row + ('conversion', 'codes', 'energy.esa.state.' + symbol), code)
@@ -3399,7 +3491,154 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
             'thermal.mode.dhw_supported.on': [0x4001],
             'thermal.mode.dhw_supported.timed': [0x4002],
             'thermal.mode.dhw_supported.vacation': [5]})
-        self.assertEqual(len(set(DHW_MODES.values())), len(DHW_MODES))
+
+    def hot_water_entries(self, reported):
+        """SupportedModes of a circuit that reports these symbols: number, label and tags."""
+        values = {v.get('field'): v['values'] for v in self.document['device_type_sources'][
+            'device_types'][1]['declared_values'] if 'values' in v}
+        codes = self.value_of('thermal.mode.dhw_supported')['conversion']['codes']
+        entries = {(codes[ident], values['SupportedModes.Label'][ident],
+                    frozenset(values['SupportedModes.ModeTags'][ident]))
+                   for ident in ('thermal.mode.dhw_supported.' + s for s in reported)}
+        # Number, label and tag set are each unique in the list.
+        for part in zip(*entries):
+            self.assertEqual(len(set(part)), len(entries))
+        return entries
+
+    def value_of(self, ident):
+        return self.document['rows'][self.index(ident)]['target']['value']
+
+    def requested_mode(self, code, reported):
+        conversion = self.value_of('thermal.operation.set_dhw_mode')['conversion']
+        symbol = conversion['symbols'].get(str(code))
+        if symbol is None:
+            return None
+        if symbol.rsplit('.', 1)[1] not in reported:
+            symbol = conversion['if_not_supported'].get(symbol, symbol)
+        symbol = symbol.rsplit('.', 1)[1]
+        return symbol if symbol in reported else None
+
+    def test_manual_and_on_are_one_hot_water_mode(self):
+        check_shared_hot_water_mode(self.document)
+        manual = (3, 'Manual', frozenset([0x4001]))
+        off = (0, 'Off', frozenset([0x4000]))
+        read = self.value_of('thermal.mode.dhw')['conversion']['codes']
+        for reported, wanted in [({'off', 'manual', 'on'}, 'manual'), ({'off', 'manual'}, 'manual'),
+                                 ({'off', 'on'}, 'on'), ({'off', 'eco'}, None)]:
+            with self.subTest(reported=sorted(reported)):
+                entries = self.hot_water_entries(reported)
+                self.assertEqual(manual in entries, wanted is not None)
+                self.assertIn(off, entries)
+                self.assertEqual(self.requested_mode(3, reported), wanted)
+                self.assertIsNone(self.requested_mode(4, reported))
+                for symbol in reported & {'manual', 'on'}:
+                    self.assertEqual(read['thermal.mode.dhw.' + symbol], 3)
+        self.assertEqual(len(self.hot_water_entries(DHW_MODES)), len(DHW_MODES) - 1)
+        write = ('rows', self.index('thermal.operation.set_dhw_mode'), 'target', 'value', 'conversion')
+        self.refuse(check_shared_hot_water_mode, write + ('if_not_supported',))
+        self.refuse(check_shared_hot_water_mode, write + ('symbols', '3'), 'thermal.mode.dhw.on')
+        self.refuse(check_shared_hot_water_mode, write + ('symbols', '4'), 'thermal.mode.dhw.on')
+        self.refuse(check_shared_hot_water_mode, (
+            'rows', self.index('thermal.mode.dhw_supported'), 'target', 'value', 'conversion',
+            'algorithm'), 'one_entry_per_symbol')
+
+    def capability(self, ranges, cause):
+        """PowerAdjustmentCapability of a subject: ranges by index, limits in SI units."""
+        declared = next(v for v in self.document['device_type_sources']['device_types'][3][
+            'declared_values'] if v.get('field') == 'PowerAdjustmentCapability')
+        self.assertEqual([c['value'] for c in declared['cases']], ['one_entry_per_complete_range', None])
+        entries = []
+        for index in sorted(ranges):
+            if set(ranges[index]) == set(RANGE_FIELDS):
+                entries.append({RANGE_FIELDS[ident]: limit * self.value_of(ident)['conversion']['factor']
+                                for ident, limit in ranges[index].items()})
+        if not entries or cause is None:
+            return None
+        codes = self.value_of('energy.esa.adjustment_cause')['conversion']['codes']
+        return {'PowerAdjustCapability': entries, 'Cause': codes['energy.esa.adjustment_cause.' + cause]}
+
+    def answer(self, command, state, capability=None, opt_out=0, fields=(0, 0, 0)):
+        """Status of the first published refusal that holds, or the request that is sent."""
+        power, duration, cause = fields
+        value = self.value_of('energy.operation.adjust_power')
+        route = next(r for r in value['routes'] if r['command'] == command)
+        entries = (capability or {'PowerAdjustCapability': []})['PowerAdjustCapability']
+        holds = {
+            'PowerAdjustmentCapability is null': capability is None,
+            'no entry of PowerAdjustmentCapability admits both Power and Duration': not any(
+                e['MinPower'] <= power <= e['MaxPower'] and
+                e['MinDuration'] <= duration <= e['MaxDuration'] for e in entries),
+            'OptOutState does not permit Cause': bool(opt_out >> cause & 1),
+            'ESAState is neither Online nor PowerAdjustActive': state not in (1, 3),
+            'ESAState is not PowerAdjustActive': state != 3}
+        for refusal in route['refusals']:
+            if holds[refusal['when']]:
+                return refusal['status']
+        if 'fixed_parameters' in route:
+            return route['fixed_parameters'][0]['value']
+        return (Fraction(power, value['conversion']['factor']), duration,
+                route['parameters'][1]['conversion']['symbols'][str(cause)].rsplit('.', 1)[1])
+
+    def test_power_adjustment_without_a_published_range_is_null_and_refused(self):
+        limits = dict(zip(RANGE_FIELDS, [500, 2000, 60, 3600]))
+        partial = dict(list(limits.items())[:3])
+        for ranges, cause in [({}, None), ({}, 'no_adjustment'), ({0: partial}, 'no_adjustment'),
+                              ({0: limits}, None)]:
+            with self.subTest(ranges=len(ranges), cause=cause):
+                capability = self.capability(ranges, cause)
+                self.assertIsNone(capability)
+                self.assertEqual(self.answer('PowerAdjustRequest', 1, capability,
+                                             fields=(1000000, 600, 0)), 'CONSTRAINT_ERROR')
+        capability = self.capability({1: partial, 0: limits}, 'no_adjustment')
+        self.assertEqual(capability, {'Cause': 0, 'PowerAdjustCapability': [
+            {'MinPower': 500000, 'MaxPower': 2000000, 'MinDuration': 60, 'MaxDuration': 3600}]})
+        for state, opt_out, fields, wanted in [
+                (1, 0, (1000000, 600, 0), (1000, 600, 'local_optimization')),
+                (3, 1, (1000000, 600, 1), (1000, 600, 'grid_optimization')),
+                (1, 0, (3000000, 600, 0), 'CONSTRAINT_ERROR'),
+                (1, 0, (1000000, 30, 0), 'CONSTRAINT_ERROR'),
+                (1, 1, (1000000, 600, 0), 'CONSTRAINT_ERROR'),
+                (1, 2, (1000000, 600, 1), 'CONSTRAINT_ERROR'),
+                (1, 3, (1000000, 600, 1), 'CONSTRAINT_ERROR'),
+                (0, 0, (1000000, 600, 0), 'FAILURE'), (2, 0, (1000000, 600, 0), 'FAILURE')]:
+            with self.subTest(state=state, opt_out=opt_out, fields=fields):
+                self.assertEqual(self.answer('PowerAdjustRequest', state, capability, opt_out, fields),
+                                 wanted)
+        self.assertEqual(self.answer('CancelPowerAdjustRequest', 1), 'INVALID_IN_STATE')
+        self.assertEqual(self.answer('CancelPowerAdjustRequest', 3), 0)
+
+    def test_power_adjustment_mutants(self):
+        check_power_adjustment(self.document)
+        for ident in RANGE_FIELDS:
+            emission = ('rows', self.index(ident), 'target', 'value', 'emission')
+            with self.subTest(limit=ident):
+                self.refuse(check_power_adjustment, emission + ('maximum_entries',), 9)
+                self.refuse(check_required_qualifiers, emission + ('one_entry_per_qualifier',))
+        routes = ('rows', self.index('energy.operation.adjust_power'), 'target', 'value', 'routes')
+        for path, value in [((0, 'refusals'), []), ((0, 'refusals', 0, 'status'), 'SUCCESS'),
+                            ((1, 'refusals'), []), ((1, 'fixed_parameters'), []),
+                            ((0, 'field'), 'Duration'), ((0, 'parameters', 0, 'conversion', 'factor'), 60),
+                            ((0, 'parameters', 1, 'conversion', 'symbols', '0'),
+                             'energy.esa.request_cause.grid_optimization')]:
+            with self.subTest(path=path):
+                self.refuse(check_power_adjustment, routes + path, value)
+
+    def test_heat_pump_parts_have_the_required_features_and_attributes(self):
+        entry = self.document['device_type_sources']['device_types'][3]
+        for i, value in enumerate(entry['declared_values']):
+            if value['attribute'] == 'FeatureMap' and value['cluster_id'] in REQUIRED_FEATURES:
+                with self.subTest(cluster=value['cluster']):
+                    self.refuse(check_required_features, ('device_type_sources', 'device_types', 3,
+                                'declared_values', i, 'value'), 0)
+        values = {v['attribute']: v for v in entry['declared_values'] if v['cluster_id'] == 0x0090}
+        for name in ('Voltage', 'ActiveCurrent'):
+            self.assertIsNone(values[name]['value'])
+        # One accuracy entry for each measurement type of the sensor, ActivePower included.
+        self.assertEqual([e['MeasurementType'] for e in values['Accuracy']['value']], [5, 1, 2])
+        self.assertEqual(values['NumberOfMeasurementTypes']['value'], 3)
+        # Neither forecast feature is set, so the cluster has no Forecast attribute.
+        self.assertNotIn((0x0098, 0x0006), {(v['cluster_id'], v['attribute_id'])
+                                            for v in entry['declared_values']})
 
     def test_optional_unmapped_attributes_keep_their_reason(self):
         rows = {r['ref']['id']: r for r in self.document['rows']}

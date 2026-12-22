@@ -72,10 +72,9 @@ mapping. An event the catalog does not admit has no roster row. Dimensions,
 effect rules and read portals have no roster row.
 
 `helianthus.pack.energy_management` 1.0.0 adds one unknown row, reason
-`matter.unmapped.v1`, for each of its capabilities, operations and events, and
-for each of its facts except the five that feed Device Energy Management
-below: `energy.esa.type`, `energy.esa.can_generate`, `energy.esa.state`,
-`energy.esa.minimum_power` and `energy.esa.maximum_power`. `energy.service.subject` is unsupported, reason
+`matter.unmapped.v1`, for each of its facts, capabilities, operations and events,
+except the eleven facts under [Heat Pump](#heat-pump) and the operation
+`energy.operation.adjust_power`. `energy.service.subject` is unsupported, reason
 `matter.service_not_requested_item.v1`.
 
 `helianthus.pack.equipment` 1.0.0 adds one unknown row, reason
@@ -293,9 +292,9 @@ Cooling, so a zone that publishes a cooling setpoint shows none in Matter. The
 rows of five cooling facts and three cooling operations state a cited
 conversion, but they are not counted as mapped: `thermal.setpoint.occupied_cooling`,
 the four cooling limits under [Thermostat](#thermostat), and the operations that
-set the occupied cooling setpoint and its minimum and maximum. Without them, 40
-facts and 10 operations of this section are mapped. A separate change delivers
-cooling.
+set the occupied cooling setpoint and its minimum and maximum. Without them, 46
+facts and 11 operations of this section are mapped. Cooling is delivered in the
+same release by helianthus-docs-semantic#492.
 
 Mandatory means mandatory for the device type, or mandatory under a feature
 this target sets. The Descriptor attributes and the global lists follow from
@@ -330,7 +329,7 @@ defines the attribute and does not state the choice.
 | Electrical Power Measurement `0x0090` | Application Cluster, 2.13.3 Cluster ID | Application Cluster, 2.13.1 Revision History | Application Cluster, 2.13.4 Features | Application Cluster, 2.13.6 Attributes |
 | Electrical Energy Measurement `0x0091` | Application Cluster, 2.12.3 Cluster ID | Application Cluster, 2.12.1 Revision History | Application Cluster, 2.12.4 Features | Application Cluster, 2.12.6 Attributes |
 | Water Heater Management `0x0094` | Application Cluster, 9.5.3 Cluster ID | Application Cluster, 9.5.1 Revision History | Application Cluster, 9.5.4 Features | Application Cluster, 9.5.7 Attributes; Application Cluster, 9.5.8 Commands |
-| Device Energy Management `0x0098` | Application Cluster, 9.2.3 Cluster ID | Application Cluster, 9.2.1 Revision History | Application Cluster, 9.2.4 Features | Application Cluster, 9.2.8 Attributes |
+| Device Energy Management `0x0098` | Application Cluster, 9.2.3 Cluster ID | Application Cluster, 9.2.1 Revision History | Application Cluster, 9.2.4 Features | Application Cluster, 9.2.8 Attributes; Application Cluster, 9.2.9 Commands |
 | Power Topology `0x009C` | Core, 11.8.3 Cluster ID | Core, 11.8.1 Revision History | Core, 11.8.4 Features | Core, 11.8.5 Attributes |
 | Water Heater Mode `0x009E` | Application Cluster, 9.6.3 Cluster ID | Application Cluster, 9.6.1 Revision History | Application Cluster, 9.6.4 Features | Application Cluster, 9.6.6 Attributes; Application Cluster, 1.10.6 Attributes; Application Cluster, 1.10.7 Commands |
 | Pump Configuration and Control `0x0200` | Application Cluster, 4.2.3 Cluster ID | Application Cluster, 4.2.1 Revision History | Application Cluster, 4.2.4 Features | Application Cluster, 4.2.7 Attributes |
@@ -390,7 +389,7 @@ offset is added. The result is rounded to the nearest step of the target type,
 and a tie goes to the even step. A result outside the bounds gives no payload
 for the whole document, as for every transformed row. A symbol becomes the code
 listed for it. A symbol set becomes the sum of the listed bits, or one list
-entry per symbol for the supported hot water modes.
+entry per mode number for the supported hot water modes.
 
 Each zone, hot water circuit, pump, heat generator and energy subject has its
 own endpoint, so one source key is required per endpoint. This target still
@@ -461,8 +460,8 @@ or reheat.
 | `thermal.dhw.heater_types` | HeaterTypes `0x0094` / `0x0000` | immersion_element_1 1, immersion_element_2 2, heat_pump 4, boiler 8, other 16 | 0 to 31 | Application Cluster, 9.5.7.1 HeaterTypes Attribute; 9.5.6.1 WaterHeaterHeatSourceBitmap Type |
 | `thermal.dhw.heat_demand` | HeatDemand `0x0094` / `0x0001` | immersion_element_1 1, immersion_element_2 2, heat_pump 4, boiler 8, other 16 | 0 to 31 | Application Cluster, 9.5.7.2 HeatDemand Attribute; 9.5.6.1 WaterHeaterHeatSourceBitmap Type |
 | `thermal.dhw.boost_state` | BoostState `0x0094` / `0x0005` | inactive 0, active 1 | 0 to 1 | Application Cluster, 9.5.7.6 BoostState Attribute; 9.5.6.2 BoostStateEnum Type |
-| `thermal.mode.dhw_supported` | SupportedModes.Mode `0x009E` / `0x0000` | off 0, auto 1, eco 2, manual 3, on 4, timed 5, vacation 6 | 0 to 255 | Application Cluster, 1.10.6.1 SupportedModes Attribute |
-| `thermal.mode.dhw` | CurrentMode `0x009E` / `0x0001` | off 0, auto 1, eco 2, manual 3, on 4, timed 5, vacation 6 | 0 to 255 | Application Cluster, 1.10.6.2 CurrentMode Attribute |
+| `thermal.mode.dhw_supported` | SupportedModes.Mode `0x009E` / `0x0000` | off 0, auto 1, eco 2, manual and on 3, timed 5, vacation 6 | 0 to 255 | Application Cluster, 1.10.6.1 SupportedModes Attribute |
+| `thermal.mode.dhw` | CurrentMode `0x009E` / `0x0001` | off 0, auto 1, eco 2, manual and on 3, timed 5, vacation 6 | 0 to 255 | Application Cluster, 1.10.6.2 CurrentMode Attribute |
 | `thermal.measurement.dhw_temperature` | LocalTemperature `0x0201` / `0x0000` | × 100 − 27315 | -27315 to 32767, null | Application Cluster, 4.3.11.2 LocalTemperature Attribute |
 | `thermal.setpoint.dhw_temperature_setpoint` | OccupiedHeatingSetpoint `0x0201` / `0x0012` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.12 OccupiedHeatingSetpoint Attribute |
 
@@ -471,21 +470,25 @@ or reheat.
 | Thermostat `FeatureMap` | clause | The Water Heater device type requires the Thermostat cluster with feature Heating; no other feature is set. | Application Cluster, 4.3.4 Features; Device Library, 14.2.6 Element Requirements |
 | Thermostat `ControlSequenceOfOperation` | clause | With feature Heating alone the only control sequence without reheat is HeatingOnly. | Application Cluster, 4.3.11.21 ControlSequenceOfOperation Attribute; Application Cluster, 4.3.10.16 ControlSequenceOfOperationEnum Type |
 | Thermostat `SystemMode` | design | The thermostat of a hot water circuit is Off while thermal.mode.dhw is off and Heat in every other mode; the exact mode is in Water Heater Mode. | Application Cluster, 4.3.11.22 SystemMode Attribute; Application Cluster, 4.3.10.20 SystemModeEnum Type |
-| Water Heater Mode `SupportedModes.Label` | design | The label of a hot water mode is the English name of its symbol. | Application Cluster, 1.10.5.2.1 Label Field |
-| Water Heater Mode `SupportedModes.ModeTags` | design | The mode tags of a hot water mode state its meaning: off is Off, auto is Auto and Timed, eco is LowEnergy, manual and on are Manual, timed is Timed, vacation is Vacation. | Application Cluster, 1.10.5.2.3 ModeTags Field; Application Cluster, 9.6.7.1 Mode Tags |
+| Water Heater Mode `SupportedModes.Label` | design | The label of a hot water mode is the English name of its symbol; the entry that manual and on share is Manual. | Application Cluster, 1.10.5.2.1 Label Field |
+| Water Heater Mode `SupportedModes.ModeTags` | design | The mode tags of a hot water mode state its meaning: off is Off, auto is Auto and Timed, eco is LowEnergy, manual and on are Manual, timed is Timed, vacation is Vacation. No two entries have the same tags, so manual and on are one entry. | Application Cluster, 1.10.5.2.3 ModeTags Field; Application Cluster, 9.6.7.1 Mode Tags; Application Cluster, 1.10.6.1 SupportedModes Attribute |
 | Water Heater Mode `FeatureMap` | clause | The only feature bit of Water Heater Mode, OnOff, is disallowed. | Application Cluster, 9.6.4 Features |
 | Water Heater Management `FeatureMap` | design | Neither EnergyManagement nor TankPercent is set, because the elements behind them stay unmapped. | Application Cluster, 9.5.4 Features |
 | Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
 
 `ClusterRevision` is a clause constant of each cluster: Thermostat 11, Water Heater Mode 1, Water Heater Management 2.
 
-`SupportedModes` holds one entry for each symbol the circuit reports in
-`thermal.mode.dhw_supported`. Every symbol has its own fixed mode number, so
-reading or writing a number needs no search through the mode tags. The
-attribute takes 2 to 255 entries; a circuit that reports fewer than two modes
-is withheld. `CurrentMode` is always one of these entries: the last part of the
-symbol of `thermal.mode.dhw` must be in the reported list. A current mode that
-is not in it is not representable.
+`SupportedModes` holds one entry for each mode number of the symbols the circuit
+reports in `thermal.mode.dhw_supported`. The numbers are fixed, so reading or
+writing one needs no search through the mode tags. `manual` and `on` have the
+same tags, and no two entries may (Application Cluster, 1.10.6.1 SupportedModes
+Attribute). They share mode 3, labelled Manual, whether the circuit reports both
+or only one. Reading either gives mode 3. Choosing mode 3 requests `manual` where
+the circuit offers it and `on` otherwise. The attribute takes 2 to 255 entries; a
+circuit whose modes give fewer than two entries is withheld. `CurrentMode` is
+always one of these entries: the last part of the symbol of `thermal.mode.dhw`
+must be in the reported list. A current mode that is not in it is not
+representable.
 
 ### Pump
 
@@ -546,16 +549,28 @@ Library, 14.5.6 Device Type Requirements).
 | `thermal.energy.electrical_consumed` | PeriodicEnergyImported.Energy `0x0091` / `0x0003` | × 5 / 18 | 0 to 4611686018427387904, null | Application Cluster, 2.12.6.4 PeriodicEnergyImported Attribute |
 | `energy.esa.type` | ESAType `0x0098` / `0x0000` | evse 0, space_heating 1, water_heating 2, space_cooling 3, space_heating_cooling 4, battery_storage 5, solar_pv 6, fridge_freezer 7, washing_machine 8, dishwasher 9, cooking 10, home_water_pump 11, irrigation_water_pump 12, pool_pump 13, other 255 | 0 to 255 | Application Cluster, 9.2.8.1 ESAType Attribute; 9.2.7.2 ESATypeEnum Type |
 | `energy.esa.can_generate` | ESACanGenerate `0x0098` / `0x0001` | false 0, true 1 | 0 to 1 | Application Cluster, 9.2.8.2 ESACanGenerate Attribute |
-| `energy.esa.state` | ESAState `0x0098` / `0x0002` | offline 0, online 1, fault 2, power_adjust_active 1, paused 1 | 0 to 2 | Application Cluster, 9.2.8.3 ESAState Attribute; 9.2.7.3 ESAStateEnum Type |
+| `energy.esa.state` | ESAState `0x0098` / `0x0002` | offline 0, online 1, fault 2, power_adjust_active 3, paused 1 | 0 to 3 | Application Cluster, 9.2.8.3 ESAState Attribute; 9.2.7.3 ESAStateEnum Type |
 | `energy.esa.minimum_power` | AbsMinPower `0x0098` / `0x0003` | × 1000 | -9223372036854775808 to 9223372036854775807 | Application Cluster, 9.2.8.4 AbsMinPower Attribute |
 | `energy.esa.maximum_power` | AbsMaxPower `0x0098` / `0x0004` | × 1000 | -9223372036854775808 to 9223372036854775807 | Application Cluster, 9.2.8.5 AbsMaxPower Attribute |
+| `energy.esa.adjustment_minimum_power` | PowerAdjustmentCapability.PowerAdjustCapability.MinPower `0x0098` / `0x0005` | × 1000 | -9223372036854775808 to 9223372036854775807, null | Application Cluster, 9.2.8.6 PowerAdjustmentCapability Attribute; 9.2.7.10.1 MinPower Field |
+| `energy.esa.adjustment_maximum_power` | PowerAdjustmentCapability.PowerAdjustCapability.MaxPower `0x0098` / `0x0005` | × 1000 | -9223372036854775808 to 9223372036854775807, null | Application Cluster, 9.2.8.6 PowerAdjustmentCapability Attribute; 9.2.7.10.2 MaxPower Field |
+| `energy.esa.adjustment_minimum_duration` | PowerAdjustmentCapability.PowerAdjustCapability.MinDuration `0x0098` / `0x0005` | × 1 | 0 to 4294967295, null | Application Cluster, 9.2.8.6 PowerAdjustmentCapability Attribute; 9.2.7.10.3 MinDuration field |
+| `energy.esa.adjustment_maximum_duration` | PowerAdjustmentCapability.PowerAdjustCapability.MaxDuration `0x0098` / `0x0005` | × 1 | 0 to 4294967295, null | Application Cluster, 9.2.8.6 PowerAdjustmentCapability Attribute; 9.2.7.10.4 MaxDuration field |
+| `energy.esa.adjustment_cause` | PowerAdjustmentCapability.Cause `0x0098` / `0x0005` | no_adjustment 0, local_optimization 1, grid_optimization 2 | 0 to 2, null | Application Cluster, 9.2.8.6 PowerAdjustmentCapability Attribute; 9.2.7.12.1 Cause field; 9.2.7.8 PowerAdjustReasonEnum Type |
+| `energy.esa.opt_out` | OptOutState `0x0098` / `0x0007` | no_opt_out 0, local_opt_out 1, grid_opt_out 2, opt_out 3 | 0 to 3 | Application Cluster, 9.2.8.8 OptOutState Attribute; 9.2.7.4 OptOutStateEnum Type |
 
 Power drawn by the generator is positive, in line with the import sense of
 `ActivePower`. The energy row carries the element with period `day` and period
-offset 0. The five Device Energy Management values come from the energy subject
-of the same generator. The own codes of `power_adjust_active` and `paused` need
-features PowerAdjustment and Pausable. Neither is set, so both states become
-Online and the row declares the loss.
+offset 0. The Device Energy Management values come from the energy subject of the
+same generator. The own code of `paused` needs feature Pausable, which is not set,
+so that state becomes Online and the row declares the loss.
+
+`PowerAdjustmentCapability` takes at most eight entries (Application Cluster,
+9.2.7.11 PowerAdjustCapabilityStruct Type). A subject with more ranges is not
+representable. The attribute is nullable, and null states that no adjustment is
+possible (Application Cluster, 9.2.8.6 PowerAdjustmentCapability Attribute).
+`OptOutState` is not nullable, so a generator that publishes no
+`energy.esa.opt_out` is withheld, as for the other values of this cluster.
 
 The time zone is the element `equipment.time.timezone` of the unit of the meter.
 A text that does not fix the local midnight counts as missing. An observation
@@ -571,14 +586,16 @@ time on another clock is never read as UTC.
 | Power Source `FeatureMap` | design | A heat pump is supplied by wire and not by a battery, so only feature Wired is set. | Core, 11.7.4 Features; Device Library, 14.5.6.2 Element Requirements on Component Device Types |
 | Power Topology `FeatureMap` | design | The electrical sensor of a heat pump measures the Heat Pump endpoint and its parts, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
 | Electrical Power Measurement `PowerMode` | design | A heat pump is supplied with alternating current, so PowerMode is AC. | Application Cluster, 2.13.6.1 PowerMode Attribute; Application Cluster, 2.13.5.1 PowerModeEnum Type |
-| Electrical Power Measurement `NumberOfMeasurementTypes` | design | The sensor of a heat pump measures active power only, so NumberOfMeasurementTypes is 1. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
-| Electrical Power Measurement `Accuracy` | design | No element states the accuracy of the electrical power of a heat generator, so the entry claims none: Measured is false, the range is the whole range of the type and the largest error is 100 percent. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
+| Electrical Power Measurement `NumberOfMeasurementTypes` | design | The sensor of a heat pump has ActivePower, Voltage and ActiveCurrent, so NumberOfMeasurementTypes is 3. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
+| Electrical Power Measurement `Accuracy` | design | No element states the accuracy of the electrical power, voltage or current of a heat generator, so each of the three entries claims none: Measured is false, the range is the whole range of the type and the largest error is 100 percent. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
+| Electrical Power Measurement `Voltage` | clause | No element states the voltage of a heat generator, and a voltage that cannot be measured is null. | Application Cluster, 2.13.6.5 Voltage Attribute; Device Library, 14.5.6.2 Element Requirements on Component Device Types |
+| Electrical Power Measurement `ActiveCurrent` | clause | No element states the current of a heat generator, and a current that cannot be measured is null. | Application Cluster, 2.13.6.6 ActiveCurrent Attribute; Device Library, 14.5.6.2 Element Requirements on Component Device Types |
 | Electrical Power Measurement `FeatureMap` | design | The power of a heat pump is measured on alternating current, so only feature AlternatingCurrent is set. | Application Cluster, 2.13.4 Features; Device Library, 14.5.6.2 Element Requirements on Component Device Types |
 | Electrical Energy Measurement `Accuracy` | design | No element states the accuracy of the electrical energy of a heat generator, so the entry claims none: Measured is false, the range is the whole range of the type and the largest error is 100 percent. | Application Cluster, 2.12.6.1 Accuracy Attribute; Application Cluster, 2.12.5.1.2 MeasurementAccuracyStruct Type |
 | Electrical Energy Measurement `PeriodicEnergyImported.StartTimestamp and PeriodicEnergyImported.EndTimestamp` | design | The energy of the current day starts at midnight in the time zone of the meter and ends at the time of the observation. Both need a published time zone of the meter and an observation time on clock.utc; without either one PeriodicEnergyImported is null. | Application Cluster, 2.12.6.4 PeriodicEnergyImported Attribute; Application Cluster, 2.12.5.2 EnergyMeasurementStruct Type |
 | Electrical Energy Measurement `FeatureMap` | design | A heat pump imports energy and publishes it by period, so features ImportedEnergy and PeriodicEnergy are set. | Application Cluster, 2.12.4 Features |
-| Device Energy Management `FeatureMap` | design | No energy adjustment is mapped, so no adjustment feature is set; the forecast feature the cluster then requires is PowerForecastReporting. | Application Cluster, 9.2.4 Features |
-| Device Energy Management `Forecast` | design | No forecast is mapped, so Forecast is null. | Application Cluster, 9.2.8.7 Forecast Attribute |
+| Device Energy Management `FeatureMap` | design | The Heat Pump device type requires feature PowerAdjustment, so it is set also for a generator that publishes no adjustment. No other feature is set, because no forecast and no other adjustment is mapped. | Application Cluster, 9.2.4 Features; Device Library, 14.5.6.2 Element Requirements on Component Device Types |
+| Device Energy Management `PowerAdjustmentCapability` | design | PowerAdjustmentCapability has one entry for each adjustment range that the subject publishes with all four elements, in the order of the range index, and the published cause. Without such a range or without a cause it is null, which states that no power adjustment is possible. | Application Cluster, 9.2.8.6 PowerAdjustmentCapability Attribute; Application Cluster, 9.2.7.11 PowerAdjustCapabilityStruct Type; Application Cluster, 9.2.7.12 PowerAdjustCapability; Application Cluster, 9.2.7.10 PowerAdjustStruct Type |
 | Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
 
 `ClusterRevision` is a clause constant of each cluster: Power Source 3, Power Topology 1, Electrical Power Measurement 3, Electrical Energy Measurement 2, Device Energy Management 4.
@@ -610,6 +627,7 @@ another value.
 | `thermal.operation.set_dhw_temperature` | `thermal.setpoint.dhw_temperature_setpoint` | Thermostat `0x0201` | write of `OccupiedHeatingSetpoint`, command `SetpointRaiseLower` | Application Cluster, 4.3.11.12 OccupiedHeatingSetpoint Attribute; 4.3.12.1 SetpointRaiseLower Command |
 | `thermal.operation.set_pump_running` | `thermal.status.pump_running` | On/Off `0x0006` | command `Off`, command `On`, command `Toggle` | Application Cluster, 1.5.6.2 OnOff Attribute; 1.5.7.1 Off Command; 1.5.7.2 On Command; 1.5.7.3 Toggle Command |
 | `thermal.operation.set_pump_operation_mode` | `thermal.mode.pump_operation` | Pump Configuration and Control `0x0200` | write of `OperationMode` | Application Cluster, 4.2.7.22 OperationMode Attribute; 4.2.6.2 OperationModeEnum Type |
+| `energy.operation.adjust_power` | `energy.esa.requested_power` | Device Energy Management `0x0098` | command `PowerAdjustRequest`, command `CancelPowerAdjustRequest` | Application Cluster, 9.2.8.3 ESAState Attribute; 9.2.9.1 PowerAdjustRequest Command; 9.2.9.2 CancelPowerAdjustRequest Command |
 
 - `SetpointRaiseLower` carries a signed `Amount` in steps of 0.1 kelvin. The
   argument is the last observed setpoint plus that amount. Mode Heat uses the
@@ -621,7 +639,8 @@ another value.
 - `SystemMode` Off requests the symbol `off` and Heat requests `auto`, for a
   zone and for a hot water circuit. Both need feature Heating. No other
   `SystemMode` value has a symbol, so Cool is refused.
-- `ChangeToMode` requests the symbol whose number is in `NewMode`.
+- `ChangeToMode` requests the symbol whose number is in `NewMode`. Mode 3
+  requests `manual`, or `on` where the circuit does not offer `manual`.
 - A request for a hot water mode that is not in `SupportedModes` is refused.
   This holds for `ChangeToMode` and for the `SystemMode` write.
 - `Boost` requests `active` and `CancelBoost` requests `inactive`. The fields of
@@ -633,6 +652,17 @@ another value.
 - `OperationMode` Minimum and Maximum are accepted only with feature SPD, and
   Local only with feature LOCAL.
 - `Toggle` requests the other symbol than the observed one.
+- `PowerAdjustRequest` requests the power in `Power`, with `Duration` and `Cause`
+  as the two declared parameters. It is rejected with `CONSTRAINT_ERROR` when
+  `PowerAdjustmentCapability` is null, when none of its entries admits both power
+  and duration, or when `OptOutState` does not permit the cause. It is rejected
+  with `FAILURE` when `ESAState` is neither Online nor PowerAdjustActive
+  (Application Cluster, 9.2.9.1.4 Effect on receipt; 9.2.8.8 OptOutState
+  Attribute). A generator without a published adjustment therefore answers every
+  such request with `CONSTRAINT_ERROR`.
+- `CancelPowerAdjustRequest` requests the observed power with duration 0, which
+  ends the adjustment. It is rejected with `INVALID_IN_STATE` when `ESAState` is
+  not PowerAdjustActive (Application Cluster, 9.2.9.2.1 Effect on receipt).
 - `ControlSequenceOfOperation` is read as declared. For a zone and for a Water
   Heater, a write of the declared value is accepted, sends no request and
   changes nothing. Every other value is refused. No write reaches
@@ -640,8 +670,9 @@ another value.
 
 The rules of the first two entries, the default `auto` for Heat and the
 sum for `SetpointRaiseLower`, are design sentences of this project, as are the
-write rule of `ControlSequenceOfOperation`, the rounding rule, the mode numbers
-and the choice between the two heating setpoints.
+write rule of `ControlSequenceOfOperation`, the rounding rule, the mode numbers,
+the duration 0 of `CancelPowerAdjustRequest` and the choice between the two
+heating setpoints.
 
 ### Requirements that are not met
 
@@ -658,17 +689,17 @@ target does not claim that it does.
   (Application Cluster, 4.3.12.1.3 Effect on Receipt). This target has no rule
   for that.
 - Water Heater: `SupportedModes` has a mode with tag Off and one with tag Manual
-  (Application Cluster, 9.6.6.1 SupportedModes Attribute), one with tag Timed
-  (Device Library, 14.2.6 Element Requirements), and no two modes with the same
-  tags (Application Cluster, 1.10.6.1 SupportedModes Attribute). A circuit need
-  not report such modes, and `manual` and `on` have the same tags here.
+  (Application Cluster, 9.6.6.1 SupportedModes Attribute), and one with tag Timed
+  (Device Library, 14.2.6 Element Requirements). A circuit need not report such
+  modes.
 - Water Heater: the events `BoostStarted` and `BoostEnded` (Application Cluster,
   9.5.9 Events) have no catalog event.
-- Heat Pump: Device Energy Management has feature PowerAdjustment, and the sensor
-  has `Voltage` and `ActiveCurrent` (Device Library, 14.5.6.2 Element
-  Requirements on Component Device Types). The feature also needs
-  `PowerAdjustmentCapability` and `OptOutState` (Application Cluster, 9.2.8
-  Attributes). None of them has a source.
+- Heat Pump: a Device Energy Management endpoint that accepts adjustment commands
+  also has the Device Energy Management Mode cluster `0x009F` (Device Library,
+  2.7.3 Conditions; Device Library, 2.7.4 Cluster Requirements).
+  `energy.esa.mode` is its mode number. `energy.esa.mode_supported` is a text
+  without a published format, so the labels and tags of `SupportedModes` cannot be
+  read from it yet.
 - Heat Pump: the Power Source endpoint carries the tag Grid (Device Library,
   14.5.6.3 Semantic Tag Requirements on Component Device Types), and a Thermostat
   endpoint or client belongs to the device (Device Library, 14.5.6 Device Type
@@ -717,10 +748,9 @@ target does not claim that it does.
 | `Power` | `thermal.measurement.pump_power` | `matter.unmapped.v1` |
 | `LifetimeEnergyConsumed` | `thermal.energy.pump_consumed` | `matter.unmapped.v1` |
 | `ControlMode` | `thermal.mode.pump_control` | `matter.unmapped.v1` |
-| `OptOutState` | `energy.esa.opt_out` | `matter.unmapped.v1` |
 
 An optional attribute that is not in this table and not in a table above has no
-catalog element of its own, or only qualified preset, program, slot or
+catalog element of its own, or only qualified preset, program, series, slot or
 suggestion elements. Those rows keep reason `matter.unmapped.v1` as well.
 
 ## Explicit losses and compatibility

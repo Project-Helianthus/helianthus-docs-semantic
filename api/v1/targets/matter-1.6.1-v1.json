@@ -1505,18 +1505,52 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "energy.esa.adjustment_cause"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol is replaced by the numeric code of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "attribute_id": 5,
+        "field": "PowerAdjustmentCapability.Cause",
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "energy.esa.adjustment_cause.no_adjustment": 0,
+              "energy.esa.adjustment_cause.local_optimization": 1,
+              "energy.esa.adjustment_cause.grid_optimization": 2
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 2,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "energy.dimension.subject",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.6 PowerAdjustmentCapability Attribute; field: 9.2.7.12.1 Cause field; values: 9.2.7.8 PowerAdjustReasonEnum Type",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -1611,18 +1645,51 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "energy.esa.adjustment_maximum_duration"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "attribute_id": 5,
+        "field": "PowerAdjustmentCapability.PowerAdjustCapability.MaxDuration",
+        "value": {
+          "from_unit": "unit.second",
+          "to_unit": "elapsed-s",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 4294967295,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "energy.dimension.subject",
+            "absent": "null",
+            "one_entry_per_qualifier": "energy.dimension.adjustment_range",
+            "maximum_entries": 8
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.6 PowerAdjustmentCapability Attribute; field: 9.2.7.10.4 MaxDuration field; data type elapsed-s, unsigned 32 bits, not below MinDuration",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -1664,18 +1731,51 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "energy.esa.adjustment_maximum_power"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "attribute_id": 5,
+        "field": "PowerAdjustmentCapability.PowerAdjustCapability.MaxPower",
+        "value": {
+          "from_unit": "unit.watt",
+          "to_unit": "power-mW",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1000,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "energy.dimension.subject",
+            "absent": "null",
+            "one_entry_per_qualifier": "energy.dimension.adjustment_range",
+            "maximum_entries": 8
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.6 PowerAdjustmentCapability Attribute; field: 9.2.7.10.2 MaxPower Field; data type power-mW, signed 64 bits, not below MinPower",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -1717,18 +1817,51 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "energy.esa.adjustment_minimum_duration"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "attribute_id": 5,
+        "field": "PowerAdjustmentCapability.PowerAdjustCapability.MinDuration",
+        "value": {
+          "from_unit": "unit.second",
+          "to_unit": "elapsed-s",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 4294967295,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "energy.dimension.subject",
+            "absent": "null",
+            "one_entry_per_qualifier": "energy.dimension.adjustment_range",
+            "maximum_entries": 8
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.6 PowerAdjustmentCapability Attribute; field: 9.2.7.10.3 MinDuration field; data type elapsed-s, unsigned 32 bits",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -1770,18 +1903,51 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "energy.esa.adjustment_minimum_power"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "attribute_id": 5,
+        "field": "PowerAdjustmentCapability.PowerAdjustCapability.MinPower",
+        "value": {
+          "from_unit": "unit.watt",
+          "to_unit": "power-mW",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1000,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "energy.dimension.subject",
+            "absent": "null",
+            "one_entry_per_qualifier": "energy.dimension.adjustment_range",
+            "maximum_entries": 8
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.6 PowerAdjustmentCapability Attribute; field: 9.2.7.10.1 MinPower Field; data type power-mW, signed 64 bits",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -2176,18 +2342,52 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "energy.esa.opt_out"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol is replaced by the numeric code of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "attribute_id": 7,
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "energy.esa.opt_out.no_opt_out": 0,
+              "energy.esa.opt_out.local_opt_out": 1,
+              "energy.esa.opt_out.grid_opt_out": 2,
+              "energy.esa.opt_out.opt_out": 3
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 3,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "energy.dimension.subject",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.8 OptOutState Attribute; values: 9.2.7.4 OptOutStateEnum Type",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -2396,7 +2596,7 @@
           "source_items": [
             "energy.esa.state"
           ],
-          "description": "the symbol is replaced by the numeric code of the target type; power_adjust_active and paused become Online, because their own codes need features PowerAdjustment and Pausable, which are not set",
+          "description": "the symbol is replaced by the numeric code of the target type; paused becomes Online, because its own code needs feature Pausable, which is not set",
           "reversible": false
         }
       ],
@@ -2415,14 +2615,14 @@
               "energy.esa.state.offline": 0,
               "energy.esa.state.online": 1,
               "energy.esa.state.fault": 2,
-              "energy.esa.state.power_adjust_active": 1,
+              "energy.esa.state.power_adjust_active": 3,
               "energy.esa.state.paused": 1
             }
           },
           "representation": {
             "kind": "enum8",
             "minimum": 0,
-            "maximum": 2,
+            "maximum": 3,
             "nullable": false
           },
           "emission": {
@@ -7514,18 +7714,154 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "operation",
           "source_items": [
             "energy.operation.adjust_power"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the target carries no reason or origin of the request; CancelPowerAdjustRequest becomes a request with duration 0",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "attribute_id": 2,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.energy_management",
+              "version": "1.0.0"
+            },
+            "id": "energy.esa.requested_power",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1000,
+            "divisor": 1,
+            "offset": 0,
+            "direction": "target_to_source",
+            "rounding": "exact"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "command",
+              "cluster_id": 152,
+              "command_id": 0,
+              "command": "PowerAdjustRequest",
+              "field": "Power",
+              "parameters": [
+                {
+                  "item": {
+                    "pack": {
+                      "id": "helianthus.pack.energy_management",
+                      "version": "1.0.0"
+                    },
+                    "id": "energy.esa.requested_duration",
+                    "version": "1.0.0"
+                  },
+                  "field": "Duration",
+                  "conversion": {
+                    "algorithm": "affine",
+                    "factor": 1,
+                    "divisor": 1,
+                    "offset": 0,
+                    "direction": "target_to_source",
+                    "rounding": "exact"
+                  },
+                  "representation": {
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                {
+                  "item": {
+                    "pack": {
+                      "id": "helianthus.pack.energy_management",
+                      "version": "1.0.0"
+                    },
+                    "id": "energy.esa.request_cause",
+                    "version": "1.0.0"
+                  },
+                  "field": "Cause",
+                  "conversion": {
+                    "algorithm": "code_to_symbol",
+                    "direction": "target_to_source",
+                    "factor": 1,
+                    "divisor": 1,
+                    "offset": 0,
+                    "rounding": "exact",
+                    "symbols": {
+                      "0": "energy.esa.request_cause.local_optimization",
+                      "1": "energy.esa.request_cause.grid_optimization"
+                    }
+                  },
+                  "representation": {
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              ],
+              "refusals": [
+                {
+                  "when": "PowerAdjustmentCapability is null",
+                  "status": "CONSTRAINT_ERROR"
+                },
+                {
+                  "when": "no entry of PowerAdjustmentCapability admits both Power and Duration",
+                  "status": "CONSTRAINT_ERROR"
+                },
+                {
+                  "when": "OptOutState does not permit Cause",
+                  "status": "CONSTRAINT_ERROR"
+                },
+                {
+                  "when": "ESAState is neither Online nor PowerAdjustActive",
+                  "status": "FAILURE"
+                }
+              ]
+            },
+            {
+              "kind": "command",
+              "cluster_id": 152,
+              "command_id": 1,
+              "command": "CancelPowerAdjustRequest",
+              "argument_value": "the observed argument value",
+              "fixed_parameters": [
+                {
+                  "item": {
+                    "pack": {
+                      "id": "helianthus.pack.energy_management",
+                      "version": "1.0.0"
+                    },
+                    "id": "energy.esa.requested_duration",
+                    "version": "1.0.0"
+                  },
+                  "value": 0
+                }
+              ],
+              "refusals": [
+                {
+                  "when": "ESAState is not PowerAdjustActive",
+                  "status": "INVALID_IN_STATE"
+                }
+              ]
+            }
+          ],
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.3 ESAState Attribute; command: 9.2.9.1 PowerAdjustRequest Command; command: 9.2.9.2 CancelPowerAdjustRequest Command; refusals: 9.2.9.1.4 Effect on receipt, 9.2.9.2.1 Effect on receipt, 9.2.8.6 PowerAdjustmentCapability Attribute, 9.2.8.8 OptOutState Attribute",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -71976,7 +72312,7 @@
           "source_items": [
             "thermal.mode.dhw"
           ],
-          "description": "the symbol is replaced by the mode number declared for it in SupportedModes",
+          "description": "the symbol is replaced by the mode number declared for it in SupportedModes; manual and on have the same mode number",
           "reversible": false
         }
       ],
@@ -71996,7 +72332,7 @@
               "thermal.mode.dhw.auto": 1,
               "thermal.mode.dhw.eco": 2,
               "thermal.mode.dhw.manual": 3,
-              "thermal.mode.dhw.on": 4,
+              "thermal.mode.dhw.on": 3,
               "thermal.mode.dhw.timed": 5,
               "thermal.mode.dhw.vacation": 6
             }
@@ -72067,7 +72403,7 @@
           "source_items": [
             "thermal.mode.dhw_supported"
           ],
-          "description": "each symbol becomes one entry with a declared mode number, label and mode tags",
+          "description": "each symbol becomes one entry with a declared mode number, label and mode tags; manual and on share one entry",
           "reversible": false
         }
       ],
@@ -72078,7 +72414,7 @@
         "field": "SupportedModes.Mode",
         "value": {
           "conversion": {
-            "algorithm": "one_entry_per_symbol",
+            "algorithm": "one_entry_per_code",
             "factor": 1,
             "divisor": 1,
             "offset": 0,
@@ -72088,7 +72424,7 @@
               "thermal.mode.dhw_supported.auto": 1,
               "thermal.mode.dhw_supported.eco": 2,
               "thermal.mode.dhw_supported.manual": 3,
-              "thermal.mode.dhw_supported.on": 4,
+              "thermal.mode.dhw_supported.on": 3,
               "thermal.mode.dhw_supported.timed": 5,
               "thermal.mode.dhw_supported.vacation": 6
             }
@@ -74591,7 +74927,7 @@
           "source_items": [
             "thermal.operation.set_dhw_mode"
           ],
-          "description": "the target carries no reason, origin or parameter of the request",
+          "description": "the target carries no reason, origin or parameter of the request; mode 3 stands for manual and on, and requests on only where the circuit does not offer manual",
           "reversible": false
         }
       ],
@@ -74620,9 +74956,11 @@
               "1": "thermal.mode.dhw.auto",
               "2": "thermal.mode.dhw.eco",
               "3": "thermal.mode.dhw.manual",
-              "4": "thermal.mode.dhw.on",
               "5": "thermal.mode.dhw.timed",
               "6": "thermal.mode.dhw.vacation"
+            },
+            "if_not_supported": {
+              "thermal.mode.dhw.manual": "thermal.mode.dhw.on"
             }
           },
           "representation": {
@@ -85777,7 +86115,8 @@
           "features": "Matter 1.6.1, Application Cluster Specification, 9.2.4 Features",
           "attributes": [
             "Matter 1.6.1, Application Cluster Specification, 9.2.8 Attributes"
-          ]
+          ],
+          "commands": "Matter 1.6.1, Application Cluster Specification, 9.2.9 Commands"
         },
         {
           "cluster_id": 156,
@@ -86291,13 +86630,13 @@
             "attribute_id": 0,
             "field": "SupportedModes.Label",
             "basis": "design",
-            "declared": "The label of a hot water mode is the English name of its symbol.",
+            "declared": "The label of a hot water mode is the English name of its symbol; the entry that manual and on share is Manual.",
             "values": {
               "thermal.mode.dhw_supported.off": "Off",
               "thermal.mode.dhw_supported.auto": "Auto",
               "thermal.mode.dhw_supported.eco": "Eco",
               "thermal.mode.dhw_supported.manual": "Manual",
-              "thermal.mode.dhw_supported.on": "On",
+              "thermal.mode.dhw_supported.on": "Manual",
               "thermal.mode.dhw_supported.timed": "Timed",
               "thermal.mode.dhw_supported.vacation": "Vacation"
             },
@@ -86313,7 +86652,7 @@
             "attribute_id": 0,
             "field": "SupportedModes.ModeTags",
             "basis": "design",
-            "declared": "The mode tags of a hot water mode state its meaning: off is Off, auto is Auto and Timed, eco is LowEnergy, manual and on are Manual, timed is Timed, vacation is Vacation.",
+            "declared": "The mode tags of a hot water mode state its meaning: off is Off, auto is Auto and Timed, eco is LowEnergy, manual and on are Manual, timed is Timed, vacation is Vacation. No two entries have the same tags, so manual and on are one entry.",
             "values": {
               "thermal.mode.dhw_supported.off": [
                 16384
@@ -86340,7 +86679,8 @@
             },
             "source": [
               "Matter 1.6.1, Application Cluster Specification, 1.10.5.2.3 ModeTags Field",
-              "Matter 1.6.1, Application Cluster Specification, 9.6.7.1 Mode Tags"
+              "Matter 1.6.1, Application Cluster Specification, 9.6.7.1 Mode Tags",
+              "Matter 1.6.1, Application Cluster Specification, 1.10.6.1 SupportedModes Attribute"
             ]
           },
           {
@@ -86820,8 +87160,8 @@
             "attribute": "NumberOfMeasurementTypes",
             "attribute_id": 1,
             "basis": "design",
-            "declared": "The sensor of a heat pump measures active power only, so NumberOfMeasurementTypes is 1.",
-            "value": 1,
+            "declared": "The sensor of a heat pump has ActivePower, Voltage and ActiveCurrent, so NumberOfMeasurementTypes is 3.",
+            "value": 3,
             "source": [
               "Matter 1.6.1, Application Cluster Specification, 2.13.6.2 NumberOfMeasurementTypes Attribute"
             ]
@@ -86833,10 +87173,36 @@
             "attribute": "Accuracy",
             "attribute_id": 2,
             "basis": "design",
-            "declared": "No element states the accuracy of the electrical power of a heat generator, so the entry claims none: Measured is false, the range is the whole range of the type and the largest error is 100 percent.",
+            "declared": "No element states the accuracy of the electrical power, voltage or current of a heat generator, so each of the three entries claims none: Measured is false, the range is the whole range of the type and the largest error is 100 percent.",
             "value": [
               {
                 "MeasurementType": 5,
+                "Measured": false,
+                "MinMeasuredValue": -4611686018427387904,
+                "MaxMeasuredValue": 4611686018427387904,
+                "AccuracyRanges": [
+                  {
+                    "RangeMin": -4611686018427387904,
+                    "RangeMax": 4611686018427387904,
+                    "PercentMax": 10000
+                  }
+                ]
+              },
+              {
+                "MeasurementType": 1,
+                "Measured": false,
+                "MinMeasuredValue": -4611686018427387904,
+                "MaxMeasuredValue": 4611686018427387904,
+                "AccuracyRanges": [
+                  {
+                    "RangeMin": -4611686018427387904,
+                    "RangeMax": 4611686018427387904,
+                    "PercentMax": 10000
+                  }
+                ]
+              },
+              {
+                "MeasurementType": 2,
                 "Measured": false,
                 "MinMeasuredValue": -4611686018427387904,
                 "MaxMeasuredValue": 4611686018427387904,
@@ -86852,6 +87218,34 @@
             "source": [
               "Matter 1.6.1, Application Cluster Specification, 2.13.6.3 Accuracy Attribute",
               "Matter 1.6.1, Application Cluster Specification, 2.13.5.2.2 MeasurementAccuracyStruct Type"
+            ]
+          },
+          {
+            "device_type_id": 1296,
+            "cluster": "Electrical Power Measurement",
+            "cluster_id": 144,
+            "attribute": "Voltage",
+            "attribute_id": 4,
+            "basis": "clause",
+            "declared": "No element states the voltage of a heat generator, and a voltage that cannot be measured is null.",
+            "value": null,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 2.13.6.5 Voltage Attribute",
+              "Matter 1.6.1, Device Library Specification, 14.5.6.2 Element Requirements on Component Device Types"
+            ]
+          },
+          {
+            "device_type_id": 1296,
+            "cluster": "Electrical Power Measurement",
+            "cluster_id": 144,
+            "attribute": "ActiveCurrent",
+            "attribute_id": 5,
+            "basis": "clause",
+            "declared": "No element states the current of a heat generator, and a current that cannot be measured is null.",
+            "value": null,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 2.13.6.6 ActiveCurrent Attribute",
+              "Matter 1.6.1, Device Library Specification, 14.5.6.2 Element Requirements on Component Device Types"
             ]
           },
           {
@@ -86964,23 +87358,37 @@
             "attribute": "FeatureMap",
             "attribute_id": 65532,
             "basis": "design",
-            "declared": "No energy adjustment is mapped, so no adjustment feature is set; the forecast feature the cluster then requires is PowerForecastReporting.",
-            "value": 2,
+            "declared": "The Heat Pump device type requires feature PowerAdjustment, so it is set also for a generator that publishes no adjustment. No other feature is set, because no forecast and no other adjustment is mapped.",
+            "value": 1,
             "source": [
-              "Matter 1.6.1, Application Cluster Specification, 9.2.4 Features"
+              "Matter 1.6.1, Application Cluster Specification, 9.2.4 Features",
+              "Matter 1.6.1, Device Library Specification, 14.5.6.2 Element Requirements on Component Device Types"
             ]
           },
           {
             "device_type_id": 1293,
             "cluster": "Device Energy Management",
             "cluster_id": 152,
-            "attribute": "Forecast",
-            "attribute_id": 6,
+            "attribute": "PowerAdjustmentCapability",
+            "attribute_id": 5,
+            "field": "PowerAdjustmentCapability",
             "basis": "design",
-            "declared": "No forecast is mapped, so Forecast is null.",
-            "value": null,
+            "declared": "PowerAdjustmentCapability has one entry for each adjustment range that the subject publishes with all four elements, in the order of the range index, and the published cause. Without such a range or without a cause it is null, which states that no power adjustment is possible.",
+            "cases": [
+              {
+                "when": "the subject publishes energy.esa.adjustment_cause and all four energy.esa.adjustment_* limits of at least one energy.dimension.adjustment_range",
+                "value": "one_entry_per_complete_range"
+              },
+              {
+                "when": "the subject publishes no complete range or no cause",
+                "value": null
+              }
+            ],
             "source": [
-              "Matter 1.6.1, Application Cluster Specification, 9.2.8.7 Forecast Attribute"
+              "Matter 1.6.1, Application Cluster Specification, 9.2.8.6 PowerAdjustmentCapability Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 9.2.7.11 PowerAdjustCapabilityStruct Type",
+              "Matter 1.6.1, Application Cluster Specification, 9.2.7.12 PowerAdjustCapability",
+              "Matter 1.6.1, Application Cluster Specification, 9.2.7.10 PowerAdjustStruct Type"
             ]
           },
           {

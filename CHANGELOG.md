@@ -8,7 +8,7 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 - The [Matter 1.6.1 target](api/v1/targets/matter-1.6.1-v1.md#thermostat-water-heater-pump-and-heat-pump)
   gives the mandatory attributes of Thermostat, Water Heater, Pump and Heat
-  Pump a source. 40 facts and 10 operations are mapped, each with one cited
+  Pump a source. 46 facts and 11 operations are mapped, each with one cited
   conversion. Cooling is not exposed by this target yet: the rows of five
   cooling facts and three cooling operations state a conversion and need feature
   Cooling, which no published endpoint has, so they are not counted. A zone with
@@ -18,7 +18,10 @@ status: "unreleased change record; implementation and consumer adoption remain p
   identifier, conformance statement and pump scale. A pump limit of one control
   mode is exposed only with the feature of that mode or with AUTO. A zone with
   cooling alone has no endpoint, because no element with a Matter
-  correspondence gives its mode. The page lists the requirements of the
+  correspondence gives its mode. A heat pump has feature PowerAdjustment: its
+  opt-out state and adjustment ranges are mapped, and without a published range
+  the capability is null and a request is rejected. The hot water modes `manual`
+  and `on` share one mode entry. The page lists the requirements of the
   specification that are not met.
   Optional attributes that are not mapped keep reason `matter.unmapped.v1`.
   The Electrical Sensor pilot and `evse.ac.current` are unchanged, and no
