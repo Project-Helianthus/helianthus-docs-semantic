@@ -299,8 +299,10 @@ canonical name and with no confirmation question.
 graph enforcement: the setpoint is a fact of the zone, and the operation and
 its effect rule are in the control plane. `thermal.operation.set_zone_mode` takes `thermal.mode.zone` and
 `thermal.operation.set_zone_cooling_mode` takes `thermal.mode.zone_cooling`.
-Both are published on `thermal.service.zone` and their Matter rows stay
-unknown with `matter.unmapped.v1`. The temperature and mode operations require
+Both are published on `thermal.service.zone`. The Matter 1.6.1 row of
+`thermal.operation.set_zone_mode` is transformed, and the row of
+`thermal.operation.set_zone_cooling_mode` stays unknown with
+`matter.unmapped.v1`. The temperature and mode operations require
 current generation, qualified active capability, exact route, and authority
 admission. Dispatch, ACK, readback, and result remain separate; applied needs
 current-generation confirming readback and indeterminate handoff forbids retry.
@@ -813,11 +815,12 @@ text. A null handle is omitted. A handle of at most 16 octets stays at most
 TimeTable identifier stays a native unsigned integer (SPINE 1.3.0) and does
 not use that hexadecimal rule.
 
-New Matter 1.6.1 rows are unknown with `matter.unmapped.v1`.
+The Matter 1.6.1 rows with a cited conversion on the
+[target page](../targets/matter-1.6.1-v1.md#thermostat-water-heater-pump-and-heat-pump)
+are transformed; the other new rows are unknown with `matter.unmapped.v1`.
 `thermal.service.function` and `thermal.service.sensor` are unsupported with
-`matter.service_not_requested_item.v1`. `evse.ac.current` remains the only
-transformed row. The historical Matter 1.7 roster stays at 184 items. Names
-are admitted with the historical name equal to the canonical name. The pack
+`matter.service_not_requested_item.v1`. The historical Matter 1.7 roster stays
+at 184 items. Names are admitted with the historical name equal to the canonical name. The pack
 version stays 1.0.0.
 
 - `resource.sensor`

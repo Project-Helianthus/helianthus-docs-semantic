@@ -6,6 +6,31 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- The [Matter 1.6.1 target](api/v1/targets/matter-1.6.1-v1.md#thermostat-water-heater-pump-and-heat-pump)
+  gives the mandatory attributes of Thermostat, Water Heater, Pump and Heat
+  Pump a source. 48 facts and 11 operations are mapped, each with one cited
+  conversion. Cooling is not exposed by this target yet: the rows of five
+  cooling facts and three cooling operations state a conversion and need feature
+  Cooling, which no published endpoint has, so they are not counted. A zone with
+  heating and cooling setpoints shows heating alone. The new descriptor member
+  `device_type_sources` holds the declared values, each with its specification
+  clause or design sentence, the composition of the endpoints, and the Matter 1.6.1 clause of every
+  identifier, conformance statement and pump scale. A pump limit of one control
+  mode is exposed only with the feature of that mode or with AUTO. A zone with
+  cooling alone has no endpoint, because no element with a Matter
+  correspondence gives its mode. A heat pump has feature PowerAdjustment: its
+  opt-out state and adjustment ranges are mapped, and without a published range
+  the capability is null and a request is rejected. The hot water modes `manual`
+  and `on` share one mode entry. The setpoint is always inside the reported
+  limits: hot water limits come from the record of the setpoint, and a zone or
+  circuit without limits has declared ones from -50 to 150 degree Celsius. A
+  write of the reported `SystemMode` changes nothing, a write of the control
+  sequence is ignored, and a raise or lower stops at the limits. The page lists
+  the requirements of the specification that are not met.
+  Optional attributes that are not mapped keep reason `matter.unmapped.v1`.
+  The Electrical Sensor pilot and `evse.ac.current` are unchanged, and no
+  version is raised.
+
 - The [driver contract](api/v1/driver-contract.md#10-row-evaluator) states that
   a maximum power limit is taken down to the setting route's step, while the
   route's minimum and maximum apply to the caller's value. This covers the
