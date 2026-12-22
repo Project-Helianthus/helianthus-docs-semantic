@@ -24184,7 +24184,13 @@
           "EVCEM-sc2",
           "MPC-012"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "evse.relation.connector_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -24464,7 +24470,13 @@
         "scenarios": [
           "MPC-011"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "evse.relation.connector_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -48100,6 +48112,46 @@
           "id": "helianthus.pack.evse",
           "version": "1.0.0"
         },
+        "id": "evse.relation.connector_supply",
+        "version": "1.0.0"
+      },
+      "kind": "relation",
+      "disposition": "unknown",
+      "reason": "eebus.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "evse.relation.connector_supply"
+          ],
+          "description": "no SPINE feature, function, entity, scenario or datagram is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "relation",
+          "item_id": "evse.relation.connector_supply",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      },
+      "relation": {
+        "core_type": "supplies",
+        "medium": "electrical"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.evse",
+          "version": "1.0.0"
+        },
         "id": "evse.relation.connector_vehicle",
         "version": "1.0.0"
       },
@@ -50200,7 +50252,13 @@
         "scenarios": [
           "EVCEM-sc2"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "evse.relation.connector_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -51012,7 +51070,13 @@
         "scenarios": [
           "MGCP-021"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.grid_connection_feeder",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -51494,7 +51558,13 @@
             ]
           }
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.feeder_circuit",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -51561,7 +51631,13 @@
             ]
           }
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.grid_connection_feeder",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -51681,7 +51757,13 @@
             ]
           }
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.grid_connection_feeder",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -53364,7 +53446,13 @@
         "scenarios": [
           "MPC-011"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.feeder_circuit",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -53568,7 +53656,13 @@
         "scenarios": [
           "MPC-012"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.feeder_circuit",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -54595,7 +54689,13 @@
           "scale_when_absent": 0,
           "algorithm": "number_times_ten_to_scale"
         },
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.feeder_circuit",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -55573,7 +55673,13 @@
         "scenarios": [
           "MGCP-021"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.grid_connection_feeder",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -56490,7 +56596,13 @@
         "scenarios": [
           "MPC-012"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "pv.relation.inverter_array",
+          "positive_energy_direction": "produce",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -56558,7 +56670,13 @@
         "scenarios": [
           "MPC-011"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "pv.relation.inverter_array",
+          "positive_energy_direction": "produce",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -56747,7 +56865,13 @@
         "scenarios": [
           "MOI-033"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "pv.relation.inverter_array",
+          "positive_energy_direction": "produce",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -57189,7 +57313,13 @@
             ]
           }
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "pv.relation.inverter_array",
+          "positive_energy_direction": "produce",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -57257,7 +57387,13 @@
         "scenarios": [
           "MOI-051"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "pv.relation.inverter_array",
+          "positive_energy_direction": "produce",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -57325,7 +57461,13 @@
         "scenarios": [
           "MOI-034"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "pv.relation.inverter_array",
+          "positive_energy_direction": "produce",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -63462,7 +63604,13 @@
           "VAPD-002a",
           "VAPD-002b"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "pv.relation.inverter_array",
+          "positive_energy_direction": "produce",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -63609,7 +63757,13 @@
           "scale_when_absent": 0,
           "algorithm": "number_times_ten_to_scale"
         },
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "pv.relation.inverter_array",
+          "positive_energy_direction": "produce",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -66332,7 +66486,13 @@
         "scenarios": [
           "COB-032"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "storage.relation.interface_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -66400,7 +66560,13 @@
         "scenarios": [
           "COB-033"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "storage.relation.interface_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -66468,7 +66634,13 @@
         "scenarios": [
           "COB-034"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "storage.relation.interface_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -66536,7 +66708,13 @@
         "scenarios": [
           "COB-041"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "storage.relation.interface_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -66604,7 +66782,13 @@
         "scenarios": [
           "COB-042"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "storage.relation.interface_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -66740,7 +66924,13 @@
         "scenarios": [
           "COB-043"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "storage.relation.interface_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -67288,7 +67478,13 @@
           "COB-011",
           "VABD-001a"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "storage.relation.interface_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -70555,7 +70751,13 @@
         "scenarios": [
           "MOB-041"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "storage.relation.interface_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -70623,7 +70825,13 @@
         "scenarios": [
           "MOB-031"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "storage.relation.interface_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -71257,7 +71465,13 @@
         "scenarios": [
           "COB-011"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "storage.relation.interface_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -71395,7 +71609,13 @@
         "scenarios": [
           "COB-012"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "storage.relation.interface_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -71531,7 +71751,13 @@
         "scenarios": [
           "COB-021"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "storage.relation.interface_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {
@@ -72416,7 +72642,13 @@
           "VABD-001a",
           "VABD-001b"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "storage.relation.interface_supply",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted"
+        }
       }
     },
     {

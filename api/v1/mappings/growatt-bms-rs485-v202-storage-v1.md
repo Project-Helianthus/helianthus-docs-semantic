@@ -121,9 +121,11 @@ states no plane membership (section 15 item 6, PLN-1).
 
 Under EN-1 each field rule names its subject kind and its measurement point.
 The validator looks the subject kind up in the element catalog and does not
-repeat it. The measurement points are a Hypothesis of this gate. The catalog
-keeps the native sign convention of pack current, and the rule keeps it as a
-`provenance` loss (EN-4).
+repeat it. The measurement points are a Hypothesis of this gate. Pack current
+is positive while charging in the catalog (EN-4). The native documentation
+states a signed value and no direction, so the driver publishes the value as
+the source gives it with `quality.reason.direction_unstated`, and the rule
+keeps the native sign as a `provenance` loss.
 
 | Storage fact | Subject kind | Measurement point |
 | --- | --- | --- |

@@ -188,7 +188,7 @@
     "native_member_has_no_catalog_publication",
     "unsupported_native_symbol",
     "configuration_only_relations_have_no_native_binding",
-    "aggregate_sign_reference_is_uninstantiated",
+    "aggregate_direction_is_unstated_without_a_native_witness",
     "battery_pack_is_not_a_battery_system",
     "pv_inverter_is_not_a_pv_system"
   ],
@@ -214,7 +214,8 @@
       "fact": "infrastructure.power.pcc",
       "dimension": "infrastructure.dimension.grid_connection",
       "native_unit": "W",
-      "canonical_unit": "unit.watt"
+      "canonical_unit": "unit.watt",
+      "consume_positive": "unchanged"
     },
     {
       "entity": "GridConnectionPointOfPremises",
@@ -285,7 +286,8 @@
       "fact": "infrastructure.ac.active_power",
       "dimension": "infrastructure.dimension.phase",
       "native_unit": "W",
-      "canonical_unit": "unit.watt"
+      "canonical_unit": "unit.watt",
+      "consume_positive": "unchanged"
     },
     {
       "entity": "HeatPumpAppliance",
@@ -312,7 +314,8 @@
       "fact": "infrastructure.ac.active_power",
       "dimension": "infrastructure.dimension.phase",
       "native_unit": "W",
-      "canonical_unit": "unit.watt"
+      "canonical_unit": "unit.watt",
+      "consume_positive": "unchanged"
     },
     {
       "entity": "HeatPumpAppliance",
@@ -407,7 +410,8 @@
       "fact": "pv.ac.active_power",
       "dimension": "pv.dimension.phase",
       "native_unit": "W",
-      "canonical_unit": "unit.watt"
+      "canonical_unit": "unit.watt",
+      "consume_positive": "negated"
     },
     {
       "entity": "Inverter",
@@ -442,7 +446,8 @@
       "fact": "evse.ac.total_active_power",
       "dimension": "evse.dimension.evse",
       "native_unit": "W",
-      "canonical_unit": "unit.watt"
+      "canonical_unit": "unit.watt",
+      "consume_positive": "unchanged"
     },
     {
       "entity": "EVSE",
@@ -465,7 +470,8 @@
       "fact": "evse.ac.active_power",
       "dimension": "evse.dimension.phase",
       "native_unit": "W",
-      "canonical_unit": "unit.watt"
+      "canonical_unit": "unit.watt",
+      "consume_positive": "unchanged"
     },
     {
       "entity": "EVSE",
@@ -512,7 +518,8 @@
       "fact": "evse.ac.active_power",
       "dimension": "evse.dimension.phase",
       "native_unit": "W",
-      "canonical_unit": "unit.watt"
+      "canonical_unit": "unit.watt",
+      "consume_positive": "unchanged"
     },
     {
       "entity": "EV",
@@ -684,7 +691,7 @@
       "dimension": "pv.dimension.system",
       "native_unit": "W",
       "canonical_unit": "unit.watt",
-      "sign_reference": "uninstantiated"
+      "consume_positive": "negated"
     },
     {
       "entity": "PVSystem",
@@ -697,7 +704,7 @@
       "dimension": "pv.dimension.system",
       "native_unit": "Wh",
       "canonical_unit": "unit.joule",
-      "sign_reference": "uninstantiated"
+      "consume_positive": "negated"
     },
     {
       "entity": "BatterySystem",
@@ -709,7 +716,7 @@
       "dimension": "storage.dimension.system",
       "native_unit": "W",
       "canonical_unit": "unit.watt",
-      "sign_reference": "uninstantiated"
+      "consume_positive": "unchanged"
     },
     {
       "entity": "BatterySystem",

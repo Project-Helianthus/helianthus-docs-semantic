@@ -282,8 +282,8 @@ def check_subject(rule, catalog):
 
 
 def check_sign(rule, catalog):
-    """EN-4: a rule whose catalog entry keeps the native sign convention keeps that convention as a provenance loss."""
-    if catalog.fact(rule.get("target")).get("sign_reference") == "native_convention":
+    """EN-4: a rule for a signed fact keeps the native sign of its source as a provenance loss."""
+    if catalog.fact(rule.get("target")).get("direction") == "signed":
         if "provenance" not in [loss.get("kind") for loss in rule["disposition"].get("loss") or []]:
             fail("field rule sign")
 

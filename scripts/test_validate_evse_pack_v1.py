@@ -363,6 +363,7 @@ STRUCTURAL_EVSE_IDS = frozenset({
     'evse.relation.asset_evse',
     'evse.relation.connector_phase',
     'evse.relation.connector_session',
+    'evse.relation.connector_supply',
     'evse.relation.connector_vehicle',
     'evse.relation.evse_connector',
     'evse.relation.evse_meter',

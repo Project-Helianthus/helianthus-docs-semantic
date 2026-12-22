@@ -262,8 +262,9 @@ Rules, each with the grade of the contract row it restates:
 3. **Range.** The pack's bounds are exact decimals. A decoded value outside them
    is withheld with `pv.reason.value_outside_pack_range` and is never clamped.
 4. **Sign.** Active power is published as the signed watt value, including a
-   negative value. The native reference remains positive while producing, and
-   the aggregation basis stays provenance. The input power has no stated sign,
+   negative value. The native reference is positive while producing, which is
+   the positive direction of the element (graph EN-4), so the value is kept,
+   and the aggregation basis stays provenance. The input power has no stated sign,
    and a negative value is outside the pack's bounds.
 5. **Aggregates.** The input power and the active power are single words per
    inverter. They map to the pack's aggregate fields, with the aggregation basis

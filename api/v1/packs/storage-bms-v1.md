@@ -62,7 +62,16 @@ indeterminate outcome.
 
 The catalog defines state of charge/health, pack voltage/current/power, the joule counters `storage.energy.charged` and `storage.energy.discharged`, the joule capacities `storage.energy.remaining`, `storage.energy.usable_capacity` and `storage.energy.nominal_capacity`, charge and discharge capacity, pack/cell temperature, cell voltage extrema, alarms/protection/warnings, operating state, and charge/discharge limits. Canonical units follow the [unit rule](../../README.md#unit-rule) and are SI: a ratio from 0 to 1 (`unit.ratio`), volt, ampere, watt, joule (`unit.joule`), ampere-hour (`unit.ampere_hour`), and kelvin (`unit.kelvin`). The rule's strict reading is a working reading, not yet confirmed by the project owner; that percent becomes a ratio from 0 to 1 and that ampere-hour is kept, so both capacities stay in ampere-hours, are decided by the project owner. A joule capacity is not derived from an ampere-hour capacity. A customary unit appears only at display, in a consumer, and a mapping gate states each conversion as an exact factor and offset with a `unit` loss. Missing data is unavailable evidence, never zero. Raw native bitfields and validity remain native evidence whenever a symbol is lossy.
 
-System, battery, pack, module, cell, string, and inverter/charger interface remain separate FactKey dimensions and relation records. Aggregate fields retain native aggregation/reference/sign evidence; this pack never infers membership, a cell count, sign, or arithmetic aggregate.
+Every signed storage quantity is positive while it charges, the direction of
+`storage.interface.ac_power`, and negative while it discharges. Its sign
+reference is `storage.relation.interface_supply`, for pack current and pack
+power as for the interface, system, setpoint and configuration quantities
+([graph EN-4](../graph.md#12-power-and-energy-the-subject-rule)). The driver
+converts the source's convention with the source document as evidence. Where
+the source states no direction, the value stays published with
+`quality.reason.direction_unstated`.
+
+System, battery, pack, module, cell, string, and inverter/charger interface remain separate FactKey dimensions and relation records. Aggregate fields retain native aggregation/reference/sign evidence; this pack never infers membership, a cell count, a sign from values, or an arithmetic aggregate.
 
 Publication requires exact source epoch, current driver generation, exact semantic revision, and qualified active capability. Partial publication changes supplied valid fields only and preserves permitted last-known-good data. Withdrawal is explicit and generation-fenced; stale/unknown evidence cannot promote or authorize. Counter decrease never proves reset/wrap; native evidence is required.
 
@@ -103,8 +112,8 @@ is separate from that handoff.
 
 The eeBUS mapping is `qualified` with `declared_by_specification` from [the declared native revisions](https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/28199bfebed14935fef4cbcf3c4f425fb15213ea/protocols/eebus-normative-source-ledger.md).
 The [eeBUS inbound mapping gate](../mappings/eebus-inbound-v1.md) declares the
-BatterySystem observations on the storage system. It records the uninstantiated
-AC sign-reference and does not infer a battery-pack terminal direction from
+BatterySystem observations on the storage system. It records the AC
+direction rule of each row and does not infer a battery-pack terminal direction from
 system measurements. Matter remains a design input for rows without a selected
 runtime mapping. Control requires a separate scoped operation.
 

@@ -43,8 +43,12 @@ another factor. An ampere-hour estimate is not a lifetime charge counter and
 is not derived into joule. Those rows are `not_admitted`.
 
 A conversion that is not the identity, and is not an unchanged ampere-hour or
-an unchanged count, declares a reversible `unit` loss. Pack current keeps the
-native sign convention as a reversible `provenance` loss.
+an unchanged count, declares a reversible `unit` loss. Pack current is positive
+while charging in the catalog (graph EN-4). Where the native documentation
+states that positive is charging, the driver keeps the value; where a profile
+states no direction, it publishes the value with
+`quality.reason.direction_unstated`. The native sign is kept as a reversible
+`provenance` loss.
 
 ## Disposition
 

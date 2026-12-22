@@ -877,9 +877,9 @@ These values are separate from `ProjectionOutcome`; `withheld` or
   reference file `scripts/element-catalog-seed-refs.json`. Check: schema
   module plus validator.
 - **CAT-7 Sign reference.** A fact with direction `signed` names a `supplies`
-  relation definition as its sign reference. `native_convention` is allowed
-  only for seed entries whose pack keeps the native sign convention. Check:
-  validator.
+  relation definition as its positive direction (EN-4). The catalog has no
+  other form of sign reference, so a signed fact without a named direction is
+  refused. Check: schema module plus validator.
 - **CAT-8 Canonical order.** Entries are sorted by owner, pack identifier,
   pack version, element identifier and element version. Check:
   `noncanonical_order`.
@@ -1107,18 +1107,40 @@ These rules decide where a quantity goes. They place no specific quantity.
 - **EN-4 Direction.** Each quantity's catalog entry states its direction:
   `not_applicable` (not a flow), `non_negative` (a flow whose definition
   states its direction relative to the subject, or that it is a magnitude), or
-  `signed`. A signed quantity names the
-  `supplies` relation definition whose nominal direction is its positive
-  reference. Seed entries whose pack keeps the native convention carry
-  `native_convention` instead. A gate converts a native sign convention with
-  evidence or withholds the value; a sign is never inferred from values.
-  At a grid boundary, a passive read may normalize a native-convention
-  observation using the [infrastructure pack's scope and orientation
-  contract](packs/infrastructure-v1.md#grid-connection-measurement-scope-and-passive-orientation).
-  The catalog entry and stored fact retain their native convention.
+  `signed`. A signed quantity names the `supplies` relation definition whose
+  nominal direction is its positive reference. The reference belongs to the
+  definition, so it is the same for every source and vendor. A sign reference
+  names a direction and asserts no relation instance.
+
+  | Subject | Positive value | Sign reference |
+  | --- | --- | --- |
+  | Grid connection, its phases, and feeder, circuit and load quantities | flow from the public grid into the premises | `infrastructure.relation.grid_connection_feeder` or `infrastructure.relation.feeder_circuit`, which have the same sense |
+  | Inverter, its phases and the photovoltaic system | generated power that leaves the inverter | `pv.relation.inverter_array` |
+  | Battery pack, battery and every storage quantity | charging, the direction of `storage.interface.ac_power` | `storage.relation.interface_supply` |
+  | Charger, connector, their phases and the vehicle | power that enters the vehicle | `evse.relation.connector_supply` |
+  | Thermal circuit power | flow along the fluid supply | `thermal.relation.fluid_supply` |
+
+  Reactive power and power factor follow the active power of the same
+  subject. What a source states about quadrants stays as it is.
+
+  The driver converts the sign convention of its source to the positive
+  direction of the element, with the source document as evidence, as it
+  converts units (EN-7). The value is kept or negated exactly, and the native
+  value and unit stay in the evidence. A sign is never inferred from values.
+
+  A source can give no direction for a signed quantity: its documentation
+  states none, or the reading lacks the evidence that the source requires. The
+  driver then publishes the value as the source gives it, and the candidate's
+  `quality.reasons` carries `quality.reason.direction_unstated`. The value
+  stays published. It has not been converted: a consumer MUST NOT read its
+  sign as the element's direction, and a target emits no directed value from
+  it. A candidate of a signed fact without that reason is in the element's
+  direction. The reason does not change validity, availability or freshness.
   A `measures` relation can establish placement with matching scope evidence.
   Orientation needs its own evidence at the same point. An equipment supply
   edge covers flow to its downstream endpoint.
+  The [direction vectors](direction-acceptance-vectors.json) give one case for
+  each device kind and direction, and cases with no stated direction.
   Check: CAT-7 and gate validators.
 - **EN-5 Aggregates.** An aggregate's subject is the resource whose scope it
   covers (a system, a site, a group); its coverage is that resource's `groups`
@@ -1731,7 +1753,9 @@ by itself MUST apply the same rules.
   with the matching reason (`member_unavailable`, `member_conflict`,
   `partial_cut`). A partial sum is never presented as a total.
 - **SUM-5** Signed facts are added only when they share one sign reference
-  (EN-4); facts under `native_convention` are never added across sources.
+  (EN-4). A value with `quality.reason.direction_unstated` is never added
+  across sources or to a converted value; the sum is `withheld` with reason
+  `direction_unstated`.
 - **SUM-6** A source-reported aggregate on the scope is returned next to the
   computed sum, labelled as observed; the two are never merged.
 

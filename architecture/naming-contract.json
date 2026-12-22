@@ -18312,6 +18312,14 @@
       "canonical_name": "evse.relation.connector_vehicle",
       "status": "admitted",
       "question": null
+    },
+    {
+      "source": "semreg/v1/packs/evse/definitions.go",
+      "kind": "definition_literal",
+      "historical_name": "evse.relation.connector_supply",
+      "canonical_name": "evse.relation.connector_supply",
+      "status": "admitted",
+      "question": null
     }
   ],
   "consumer_correspondence": {

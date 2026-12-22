@@ -256,13 +256,14 @@ Rules for the intake, each a Hypothesis of this gate unless stated:
 1. **Operating symbol.** The observed states of a battery state word are the only
    symbols that may be mapped, and none was observed with a known meaning, so the
    symbol table is empty and every code is Unknown and withheld.
-2. **Pack power and sign.** The Storage pack does not normalize the sign of pack
-   power, so a mapping keeps the native sign reference as provenance (a reversible
-   `provenance` loss) and converts kilowatt at gain 1000 to watt by the exact
-   factor 1000 with a `unit` loss. The S-Dongle plant power states positive
-   while charging; the monitoring contract grades that a Hypothesis. The EMMA
-   site power states no sign (Unknown), so no value is published from it until a
-   sign is graded. The two sign references are never mixed.
+2. **Pack power and sign.** Pack power is positive while charging (graph
+   EN-4). A mapping converts the source's convention, keeps the native sign as
+   provenance (a reversible `provenance` loss) and converts kilowatt at gain
+   1000 to watt by the exact factor 1000 with a `unit` loss. The S-Dongle plant
+   power states positive while charging, so its value is kept; the monitoring
+   contract grades that a Hypothesis. The EMMA site power states no sign
+   (Unknown), so this gate publishes no value from it until a sign is graded.
+   The two sign references are never mixed.
 3. **Energy charged and discharged.** The total counters map to the pack's
    joule counters by the exact factor 3600000, with a `unit` loss and a `policy`
    loss: reset, rollover and continuity are Unknown and never inferred, and no

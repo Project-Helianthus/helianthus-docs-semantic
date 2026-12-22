@@ -26,7 +26,7 @@ def validate_row(row):
 def validate(data):
     rows = data['rows']
     expected_counts = {
-        'pv': 135, 'storage': 182, 'evse': 380, 'thermal': 926,
+        'pv': 135, 'storage': 182, 'evse': 381, 'thermal': 926,
         'infrastructure': 110, 'energy_management': 472, 'equipment': 84,
     }
     counts = Counter(r['source'].split('/')[3] for r in rows)

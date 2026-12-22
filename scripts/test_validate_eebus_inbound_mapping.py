@@ -24,10 +24,27 @@ class EEBusInboundMappingTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pv.vapd.ac_power_total cannot be placed on resource.inverter"):
             self.validate()
 
-    def test_uninstantiated_storage_sign_reference_cannot_be_claimed(self):
-        row = next(row for row in self.mapping["rows"] if row.get("fact") == "storage.system.ac_power")
-        row["sign_reference"] = "native_orientation_resolved"
-        with self.assertRaisesRegex(ValueError, "missing sign-reference gap"):
+    def test_each_signed_row_states_its_conversion(self):
+        """Production mutations on each signed row: the rule dropped, or the opposite rule."""
+        signed = [index for index, row in enumerate(self.mapping["rows"]) if "consume_positive" in row]
+        self.assertEqual(len(signed), 10)
+        opposite = {"unchanged": "negated", "negated": "unchanged"}
+        for index in signed:
+            for wrong in (None, opposite[self.mapping["rows"][index]["consume_positive"]]):
+                with self.subTest(row=index, wrong=wrong):
+                    self.mapping = read_json(MAPPING)
+                    row = self.mapping["rows"][index]
+                    if wrong is None:
+                        del row["consume_positive"]
+                    else:
+                        row["consume_positive"] = wrong
+                    with self.assertRaisesRegex(ValueError, "not converted to the element direction"):
+                        self.validate()
+
+    def test_unsigned_row_has_no_direction_rule(self):
+        row = next(row for row in self.mapping["rows"] if row.get("fact") == "storage.system.energy_charged")
+        row["consume_positive"] = "unchanged"
+        with self.assertRaisesRegex(ValueError, "direction rule on a fact that is not signed"):
             self.validate()
 
     def test_aggregate_energy_requires_consume(self):

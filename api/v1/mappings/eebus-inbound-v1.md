@@ -49,9 +49,26 @@ tokens and records a projection-loss gap. The source retains reading origin and 
 native evidence rank. The record distinguishes direct facts from native
 members that have no catalog publication in this mapping.
 
-The PV system AC totals and storage system AC power carry their native sign.
-Their catalog sign-reference relations are uninstantiated in this mapping.
-This leaves the polarity of other sources undecided and provides no
+## Direction of signed observations
+
+Each signed fact has one positive direction
+([graph EN-4](../graph.md#12-power-and-energy-the-subject-rule)). The member
+`consume_positive` of a signed row states what a source value whose positive
+direction is consumption becomes: `unchanged` or `negated`. The driver applies
+it when the native source states the direction: the use case fixes it, or the
+matched Electrical Connection description has `positiveEnergyDirection`,
+which reads as `consume` when the description omits it. A `produce`
+description takes the opposite rule. Without that statement, the driver
+publishes the value as the source gives it with
+`quality.reason.direction_unstated`; a sign is never inferred from the value.
+The inverter phase power and the two PV system totals are the rows that are
+negated, because generated power is positive for the photovoltaic side.
+
+The released field table pinned above keeps the native sign and adds no
+direction reason. The conversion and the reason code are pending in
+helianthus-eebusreg, and this gate claims neither for that release.
+
+The PV system AC totals and storage system AC power provide no
 `resource.battery_pack` current, power or orientation. An inverter reading
 cannot stand in for a PV-system aggregate. A pack reading cannot stand in for
 a storage-system aggregate. These are resource constraints enforced against
@@ -86,14 +103,11 @@ observation produces its single canonical fact, with the original input
 retained as native evidence.
 
 The native AC direction is scoped to the observed system connection.
-The existing normalized `pv.vapd.ac_power_total`,
-`pv.vapd.ac_yield_total` and `storage.system.ac_power` rows keep their
-uninstantiated sign-reference status. A future mapping to
-`pv.system.active_power` would need its catalog reference
-`pv.relation.inverter_array`. Qualifying `storage.system.ac_power` needs
-`storage.relation.interface_supply`. The native direction does not
-establish either catalog relation. Peak power and state of charge continue
-to use their existing independent subject and conversion rules.
+The normalized `pv.vapd.ac_power_total`, `pv.vapd.ac_yield_total` and
+`storage.system.ac_power` rows convert under the same witness and otherwise
+carry `quality.reason.direction_unstated`. A sign reference names a direction
+and asserts no catalog relation instance. Peak power and state of charge
+continue to use their existing independent subject and conversion rules.
 
 ## Relations and identity
 

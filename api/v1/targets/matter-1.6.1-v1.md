@@ -920,13 +920,26 @@ element counts as not published.
   are at its direct current terminals, and `storage.interface.ac_power`, a grid
   connection and a charger are on alternating current. The feature DirectCurrent
   or AlternatingCurrent agrees with the mode.
-- Import is positive in `ActivePower`. The catalog keeps the sign convention of
-  the source, so each signed row carries `sign_rule`: a value whose positive
-  direction is import stays, a value whose positive direction is export is
-  negated, and a value whose source does not state its sign is null. The table
-  of each device type says what import means for it. The power of the direct
-  current side of an inverter is never negative, so its row has the factor
-  -1000.
+- Import is positive in `ActivePower`. Each signed element has one positive
+  direction for every source ([graph
+  EN-4](../graph.md#12-power-and-energy-the-subject-rule)), and the driver has
+  converted the source to it, so each signed row has one factor. Its
+  `sign_rule` names the element's `sign_reference`. A value whose candidate
+  carries `quality.reason.direction_unstated` is null here and stays published
+  in the semantic facts. The power of the direct current side of an inverter is
+  never negative, so its row has the factor -1000. The signed rows and their
+  factors are:
+
+  | Element | Positive value of the element | Attribute | Factor |
+  | --- | --- | --- | --- |
+  | `pv.ac.aggregate_active_power` | generated power that leaves the inverter | ActivePower | -1000 |
+  | `storage.interface.ac_power` | charging | ActivePower | 1000 |
+  | `storage.pack.power` | charging | ActivePower | 1000 |
+  | `storage.pack.current` | charging | ActiveCurrent | 1000 |
+  | `evse.ac.total_active_power` | power that enters the vehicle | ActivePower | 1000 |
+  | `evse.ac.active_power` | power that enters the vehicle | ActivePower | 1000 |
+  | `infrastructure.power.pcc` | flow from the grid into the premises | ActivePower | 1000 |
+  | `infrastructure.ac.active_power` | flow from the grid into the premises | ActivePower | 1000 |
 - `Voltage` and `ActiveCurrent` are magnitudes, except `storage.pack.current`,
   which follows the sign rule of its power.
 - `Accuracy` has one entry for each measurement type the sensor has: 5
@@ -1028,7 +1041,7 @@ system with one inverter.
 
 | Element | Attribute, cluster / id | Conversion | Bounds | If not published | Matter 1.6.1 clause |
 | --- | --- | --- | --- | --- | --- |
-| `pv.ac.aggregate_active_power` | ActivePower `0x0090` / `0x0008` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.9 ActivePower Attribute |
+| `pv.ac.aggregate_active_power` | ActivePower `0x0090` / `0x0008` | × -1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.9 ActivePower Attribute |
 | `pv.ac.aggregate_voltage` | Voltage `0x0090` / `0x0004` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.5 Voltage Attribute |
 | `pv.ac.aggregate_current` | ActiveCurrent `0x0090` / `0x0005` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.6 ActiveCurrent Attribute |
 | `pv.ac.frequency` | Frequency `0x0090` / `0x000E` | × 1000 | 0 to 1000000 | null | Application Cluster, Electrical Power Measurement Cluster: Frequency Attribute |

@@ -17,6 +17,7 @@ required_files=(
   api/v1/serialization.md
   api/v1/graph.md
   api/v1/graph-acceptance-vectors.json
+  api/v1/direction-acceptance-vectors.json
   api/v1/pack-metadata-v1.md
   api/v1/pack-metadata-v1.json
   api/v1/pack-metadata-v1.schema.json
@@ -155,6 +156,7 @@ python3 scripts/test_validate_huawei_gateway_meter_infrastructure_mapping.py
 python3 scripts/validate_matter_17_projection_v1.py
 python3 scripts/test_validate_matter_17_projection_v1.py
 python3 tests/test_eebus_target.py
+python3 tests/test_power_direction.py
 python3 tests/test_storage_cell_voltage_contract.py
 python3 tests/test_native_capture_contract.py
 python3 tests/test_lifecycle_catalog_watch_contract.py

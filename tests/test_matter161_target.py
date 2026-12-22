@@ -276,7 +276,8 @@ IMPORTED = (EEM, 0x0001, 5, 18, 0, 2**62, 'null')
 EXPORTED = (EEM, 0x0002, 5, 18, 0, 2**62, 'null')
 EPOCH = (1, 1, 0, 2**32 - 1, 'null')
 ENERGY_QUANTITIES = {
-    'pv.ac.aggregate_active_power': POWER, 'pv.ac.aggregate_voltage': VOLTS,
+    'pv.ac.aggregate_active_power': (EPM, 0x0008, -1000, 1, -(2**62), 2**62, 'null'),
+    'pv.ac.aggregate_voltage': VOLTS,
     'pv.ac.aggregate_current': AMPS, 'pv.ac.frequency': HERTZ, 'pv.energy.generated': EXPORTED,
     'pv.dc.aggregate_power': (EPM, 0x0008, -1000, 1, -(2**62), 2**62, 'null'),
     'pv.dc.aggregate_voltage': VOLTS, 'pv.dc.aggregate_current': AMPS,
@@ -311,12 +312,23 @@ ENERGY_QUANTITIES = {
     'infrastructure.ac.current': AMPS,
 }
 TIMES = {'evse.limit.charging_enabled_until', 'evse.target.next_start', 'evse.target.next_target_time'}
-# Facts whose sign the source states: import is positive in Matter.
-SIGNED = {'pv.ac.aggregate_active_power', 'storage.interface.ac_power', 'storage.pack.power',
-          'storage.pack.current', 'evse.ac.active_power', 'evse.ac.total_active_power',
-          'infrastructure.power.pcc', 'infrastructure.ac.active_power'}
-SIGN_RULE = {'reference': 'import_positive', 'source_import_positive': 'unchanged',
-             'source_export_positive': 'negated', 'source_sign_not_stated': 'null'}
+# Signed facts: the catalog direction and the Matter factor; import is positive in Matter.
+UNSTATED = 'quality.reason.direction_unstated'
+SIGNED = {
+    'pv.ac.aggregate_active_power': ('pv.relation.inverter_array', -1000),
+    'storage.interface.ac_power': ('storage.relation.interface_supply', 1000),
+    'storage.pack.power': ('storage.relation.interface_supply', 1000),
+    'storage.pack.current': ('storage.relation.interface_supply', 1000),
+    'evse.ac.active_power': ('evse.relation.connector_supply', 1000),
+    'evse.ac.total_active_power': ('evse.relation.connector_supply', 1000),
+    'infrastructure.power.pcc': ('infrastructure.relation.grid_connection_feeder', 1000),
+    'infrastructure.ac.active_power': ('infrastructure.relation.grid_connection_feeder', 1000),
+}
+
+
+def sign_rule(ident):
+    return {'reference': 'import_positive', 'sign_reference': SIGNED[ident][0],
+            'unstated_reason': UNSTATED, 'source_sign_not_stated': 'null'}
 ENERGY_CODES = {
     'storage.status.charge_level': (PS, 0x000E, 'endpoint_withheld', '', {
         'ok': 0, 'warning': 1, 'critical': 2}),
@@ -1566,15 +1578,27 @@ def check_accuracy_entries(d):
 
 def check_signs(d):
     rows = rows_by_id(d)
+    catalog = catalog_attributes()
     for ident in ENERGY_FACTS:
-        require(rows[ident]['target']['value']['emission'].get('sign_rule') == (
-            SIGN_RULE if ident in SIGNED else None), 'sign rule of a row')
+        value = rows[ident]['target']['value']
+        require(value['emission'].get('sign_rule') == (
+            sign_rule(ident) if ident in SIGNED else None), 'sign rule of a row')
+        if ident in SIGNED:
+            require(catalog[ident]['sign_reference']['id'] == SIGNED[ident][0], 'catalog direction')
+            require(value['conversion']['factor'] == SIGNED[ident][1], 'factor of the direction')
     for elements, values in sensors(d):
         rule_ = [v for v in values if v.get('field') == 'ActivePower sign']
         require(len(rule_) == 1, 'one sign rule for each sensor')
-        signed = any(i in SIGNED for i in elements)
-        require([c['value'] for c in rule_[0]['cases']] == (
-            ['unchanged', 'negated', None] if signed else ['negated']), 'sign cases')
+        factors = {SIGNED[i][1] for i in elements if i in SIGNED}
+        require(len(factors) <= 1, 'one direction for each sensor')
+        expected = [('negated', None)]
+        if factors:
+            expected = [('the fact has no reason ' + UNSTATED,
+                         'negated' if factors == {-1000} else 'unchanged'),
+                        ('the fact has the reason ' + UNSTATED, None)]
+            require([(c['when'], c['value']) for c in rule_[0]['cases']] == expected, 'sign cases')
+        else:
+            require([c['value'] for c in rule_[0]['cases']] == ['negated'], 'sign cases')
 
 
 def check_energy_facts(d):
@@ -5189,16 +5213,18 @@ class Matter161EnergyDeviceTests(Matter161Refusals, unittest.TestCase):
                                     'No element states the accuracy.')
 
     def test_sign_rule_mutants(self):
-        """Production mutations: a dropped rule on a signed row, a kept sign for an exporting
-        source, a guessed sign, and exchanged cases of a sensor are refused."""
+        """Production mutations: a dropped rule on a signed row, another sign reference or
+        reference sense, a guessed sign, a reversed factor, and changed cases of a sensor."""
         check_signs(self.document)
         for ident in sorted(SIGNED):
             rule_ = ('rows', self.index(ident), 'target', 'value', 'emission', 'sign_rule')
             with self.subTest(ident=ident):
                 self.refuse(check_signs, rule_)
-                self.refuse(check_signs, rule_ + ('source_export_positive',), 'unchanged')
-                self.refuse(check_signs, rule_ + ('source_import_positive',), 'negated')
+                self.refuse(check_signs, rule_ + ('reference',), 'export_positive')
+                self.refuse(check_signs, rule_ + ('sign_reference',), 'relation.electrical_supply')
+                self.refuse(check_signs, rule_ + ('unstated_reason',), 'quality.reason.other')
                 self.refuse(check_signs, rule_ + ('source_sign_not_stated',), 'unchanged')
+                self.refuse(check_signs, rule_[:4] + ('conversion', 'factor'), -SIGNED[ident][1])
         for name in ENERGY_DEVICES:
             path, entry = self.entry_path(name)
             for i, value in enumerate(entry['declared_values']):

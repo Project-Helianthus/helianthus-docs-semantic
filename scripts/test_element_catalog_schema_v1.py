@@ -109,7 +109,7 @@ def fact_elements():
                    "eebus")
     return [
         entry("fact", PACK, SIGNED, fact_attributes(
-            "quantity", resolved, "signed", sign_reference="native_convention",
+            "quantity", resolved, "signed", sign_reference=ref(PACK, SUPPLIES),
             qualifiers=[ref(PACK, QUALIFIER_DIM)],
         )),
         entry("fact", PACK, CLASS_FACT, fact_attributes(
@@ -233,8 +233,10 @@ PROBES = {
                                        "plane/properties/admission/allOf/1"),
     "signed without sign reference": ([(at(SIGNED, "attributes", "sign_reference"), DROP)],
                                       "factAttributes/allOf/0/then/required"),
-    "unsigned with sign reference": ([(at(TWO_VENDORS, "attributes", "sign_reference"), "native_convention")],
+    "unsigned with sign reference": ([(at(TWO_VENDORS, "attributes", "sign_reference"), ref(PACK, SUPPLIES))],
                                      "factAttributes/allOf/0/else/not"),
+    "signed with a source convention": ([(at(SIGNED, "attributes", "sign_reference"), "native_convention")],
+                                        "elementRef/type"),
     "symbol fact with a direction": ([(at(UNKNOWN, "attributes", "direction"), "non_negative")],
                                      "factAttributes/allOf/1/then/properties/direction/const"),
     "research report on a non-two_vendors arm": ([(at(SIGNED, "admission", "research_report"), ISSUE)],
@@ -343,7 +345,7 @@ class PublishedSchemaTest(unittest.TestCase):
         self.assertEqual({item["disposition"] for item in elements}, {"member", "unsupported", "unknown"})
         facts = [item["attributes"] for item in elements if item["element_kind"] == "fact"]
         self.assertEqual({fact["subject"]["status"] for fact in facts}, {"resolved", "unresolved"})
-        self.assertIn("native_convention", [fact.get("sign_reference") for fact in facts])
+        self.assertNotIn("native_convention", [fact.get("sign_reference") for fact in facts])
         self.assertEqual(_item(elements, RELAYS)["attributes"]["core_type"], "relays")
         self.assertTrue(document["identification_schemes"] and document["lenses"])
 
@@ -380,7 +382,7 @@ class OperationReleaseTest(unittest.TestCase):
 
 class NegativeProbeTest(unittest.TestCase):
     def test_probe_count(self):
-        self.assertEqual(len(PROBES), 31)
+        self.assertEqual(len(PROBES), 32)
 
     def test_each_probe_rejected_for_its_rule(self):
         for name, (operations, location) in PROBES.items():

@@ -13,6 +13,7 @@ import copy
 import io
 import sys
 import unittest
+from types import SimpleNamespace
 
 import json_schema_subset_v1 as subset
 import validate_element_catalog_v1 as validator
@@ -130,6 +131,7 @@ SEEDED_LENSES = (
 ELECTRICAL_REQUIRED = (
     "evse.relation.asset_evse",
     "evse.relation.connector_phase",
+    "evse.relation.connector_supply",
     "evse.relation.evse_connector",
     "evse.relation.evse_meter",
     "infrastructure.relation.circuit_phase",
@@ -334,7 +336,7 @@ class CommittedCatalog(unittest.TestCase):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             self.assertEqual(validator.main(), 0)
-        self.assertTrue(output.getvalue().startswith("PASS: element catalog CAT-1..CAT-9: 2086 entries"))
+        self.assertTrue(output.getvalue().startswith("PASS: element catalog CAT-1..CAT-9: 2087 entries"))
 
     def test_same_repository_pages_are_relative_paths(self):
         relative = []
@@ -423,7 +425,7 @@ class CommittedCatalog(unittest.TestCase):
             self.assertEqual(entry_of(CATALOG, ident)["admission"]["evidence"], import_active, ident)
         coupled = entry_of(CATALOG, "infrastructure.power.pcc")["attributes"]
         self.assertEqual(coupled["direction"], "signed")
-        self.assertEqual(coupled["sign_reference"], "native_convention")
+        self.assertEqual(coupled["sign_reference"]["id"], "infrastructure.relation.grid_connection_feeder")
         self.assertEqual(coupled["subject"]["dimension"]["id"], "infrastructure.dimension.grid_connection")
         fallback = entry_of(CATALOG, "infrastructure.limit.fallback_power")["attributes"]
         self.assertEqual(fallback["direction"], "non_negative")
@@ -622,8 +624,8 @@ class CommittedCatalog(unittest.TestCase):
 
     def test_reference_set_counts(self):
         kinds = list(INPUTS.pack_kinds.values())
-        self.assertEqual(len(kinds), 2003)
-        self.assertEqual(kinds.count("relation"), 40)
+        self.assertEqual(len(kinds), 2004)
+        self.assertEqual(kinds.count("relation"), 41)
         self.assertEqual(kinds.count("presentation"), 56)
         self.assertEqual(kinds.count("dimension"), 101)
         self.assertEqual(len(INPUTS.kernel_types), 28)
@@ -993,10 +995,40 @@ class Mutations(unittest.TestCase):
             entry_of(catalog, SIGNED_FIELD)["attributes"]["sign_reference"] = ref_of(catalog, CONTAINS_RELATION)
         self.rejects(mutate, "invalid_value", "CAT-7", SIGNED_FIELD, "not a supplies relation")
 
-    def test_new_signed_entry_with_native_convention(self):
-        new_ident = SIGNED_FIELD + "_synthetic"
-        self.rejects(lambda c: add_copy(c, SIGNED_FIELD, new_ident), "invalid_value", "CAT-7", new_ident,
-                     "native_convention")
+    def test_signed_entry_without_a_named_direction(self):
+        """Production mutations: the reference dropped, or a source convention in place of a name."""
+        for reference in (None, "native_convention"):
+            with self.subTest(reference=reference):
+                catalog = copy.deepcopy(CATALOG)
+                attributes = entry_of(catalog, SIGNED_FIELD)["attributes"]
+                if reference is None:
+                    del attributes["sign_reference"]
+                else:
+                    attributes["sign_reference"] = reference
+                entry = entry_of(catalog, SIGNED_FIELD)
+                index = SimpleNamespace(by_key={})
+                self.assertEqual(validator.sign_problem(entry, index),
+                                 ("invalid_value", "signed fact names no positive direction"))
+                self.assertNotEqual(validator.validate(catalog, INPUTS, SCHEMA), [])
+
+    def test_positive_direction_of_each_subject(self):
+        """Every signed electrical fact of one domain names that domain's direction."""
+        expected = {
+            "evse": {"evse.relation.connector_supply"},
+            "pv": {"pv.relation.inverter_array"},
+            "storage": {"storage.relation.interface_supply"},
+            "infrastructure": {"infrastructure.relation.grid_connection_feeder",
+                               "infrastructure.relation.feeder_circuit"},
+        }
+        found = {}
+        for entry in CATALOG["elements"]:
+            attributes = entry["attributes"]
+            if entry["element_kind"] == "fact" and attributes["direction"] == "signed":
+                reference = attributes["sign_reference"]["id"]
+                found.setdefault(entry["ref"]["id"].split(".")[0], set()).add(reference)
+        found.pop("thermal")
+        self.assertEqual(found, expected)
+        self.assertEqual(entry_of(CATALOG, "evse.ac.total_active_power")["attributes"]["direction"], "signed")
 
     # CAT-8
     def test_two_swapped_entries(self):
