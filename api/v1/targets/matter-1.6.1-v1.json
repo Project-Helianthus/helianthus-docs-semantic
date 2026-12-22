@@ -65843,18 +65843,55 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.dhw.setpoint_temperature_maximum"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1295,
+        "cluster_id": 513,
+        "attribute_id": 4,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.dhw",
+            "absent": "declared_value",
+            "selected_by_qualifier": {
+              "qualifier": "thermal.dimension.dhw_setpoint",
+              "record_value": "thermal.dhw.setpoint_temperature_value",
+              "equals": "thermal.setpoint.dhw_temperature_setpoint",
+              "records": 1
+            },
+            "must_admit": "OccupiedHeatingSetpoint"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.6 AbsMaxHeatSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -65896,18 +65933,55 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.dhw.setpoint_temperature_minimum"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1295,
+        "cluster_id": 513,
+        "attribute_id": 3,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.dhw",
+            "absent": "declared_value",
+            "selected_by_qualifier": {
+              "qualifier": "thermal.dimension.dhw_setpoint",
+              "record_value": "thermal.dhw.setpoint_temperature_value",
+              "equals": "thermal.setpoint.dhw_temperature_setpoint",
+              "records": 1
+            },
+            "must_admit": "OccupiedHeatingSetpoint"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.5 AbsMinHeatSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -68293,8 +68367,9 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
-            "absent": "attribute_omitted",
-            "only_with_feature": "Heating"
+            "absent": "declared_value",
+            "only_with_feature": "Heating",
+            "must_admit": "OccupiedHeatingSetpoint"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.6 AbsMaxHeatSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -68461,8 +68536,9 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
-            "absent": "attribute_omitted",
-            "only_with_feature": "Heating"
+            "absent": "declared_value",
+            "only_with_feature": "Heating",
+            "must_admit": "OccupiedHeatingSetpoint"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.5 AbsMinHeatSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -68842,7 +68918,8 @@
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
             "absent": "attribute_omitted",
-            "only_with_feature": "Heating"
+            "only_with_feature": "Heating",
+            "must_admit": "OccupiedHeatingSetpoint"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.16 MaxHeatSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -69010,7 +69087,8 @@
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
             "absent": "attribute_omitted",
-            "only_with_feature": "Heating"
+            "only_with_feature": "Heating",
+            "must_admit": "OccupiedHeatingSetpoint"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.15 MinHeatSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -74829,6 +74907,17 @@
                   "representation": {
                     "minimum": -27315,
                     "maximum": 32767
+                  },
+                  "limits": {
+                    "minimum": [
+                      "MinHeatSetpointLimit",
+                      "AbsMinHeatSetpointLimit"
+                    ],
+                    "maximum": [
+                      "MaxHeatSetpointLimit",
+                      "AbsMaxHeatSetpointLimit"
+                    ],
+                    "outside": "refuse"
                   }
                 },
                 {
@@ -74985,6 +75074,10 @@
               "symbols": {
                 "0": "thermal.mode.dhw.off",
                 "4": "thermal.mode.dhw.auto"
+              },
+              "reported_value": {
+                "basis": "design",
+                "declared": "A write of the SystemMode value that the endpoint reports is accepted, sends no request and changes nothing; only a different value requests a mode."
               }
             }
           ],
@@ -75058,7 +75151,18 @@
           },
           "routes": [
             {
-              "kind": "attribute_write"
+              "kind": "attribute_write",
+              "limits": {
+                "minimum": [
+                  "MinHeatSetpointLimit",
+                  "AbsMinHeatSetpointLimit"
+                ],
+                "maximum": [
+                  "MaxHeatSetpointLimit",
+                  "AbsMaxHeatSetpointLimit"
+                ],
+                "outside": "CONSTRAINT_ERROR"
+              }
             },
             {
               "kind": "command",
@@ -75078,7 +75182,18 @@
                 "factor": 1,
                 "divisor": 10
               },
-              "argument_value": "observed argument value plus Amount"
+              "argument_value": "observed argument value plus Amount",
+              "limits": {
+                "minimum": [
+                  "MinHeatSetpointLimit",
+                  "AbsMinHeatSetpointLimit"
+                ],
+                "maximum": [
+                  "MaxHeatSetpointLimit",
+                  "AbsMaxHeatSetpointLimit"
+                ],
+                "outside": "clamp"
+              }
             }
           ],
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.12 OccupiedHeatingSetpoint Attribute; command: 4.3.12.1 SetpointRaiseLower Command; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
@@ -76017,7 +76132,18 @@
           "routes": [
             {
               "kind": "attribute_write",
-              "only_with_feature": "Cooling"
+              "only_with_feature": "Cooling",
+              "limits": {
+                "minimum": [
+                  "MinCoolSetpointLimit",
+                  "AbsMinCoolSetpointLimit"
+                ],
+                "maximum": [
+                  "MaxCoolSetpointLimit",
+                  "AbsMaxCoolSetpointLimit"
+                ],
+                "outside": "CONSTRAINT_ERROR"
+              }
             },
             {
               "kind": "command",
@@ -76038,7 +76164,18 @@
                 "divisor": 10
               },
               "argument_value": "observed argument value plus Amount",
-              "only_with_feature": "Cooling"
+              "only_with_feature": "Cooling",
+              "limits": {
+                "minimum": [
+                  "MinCoolSetpointLimit",
+                  "AbsMinCoolSetpointLimit"
+                ],
+                "maximum": [
+                  "MaxCoolSetpointLimit",
+                  "AbsMaxCoolSetpointLimit"
+                ],
+                "outside": "clamp"
+              }
             }
           ],
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.11 OccupiedCoolingSetpoint Attribute; command: 4.3.12.1 SetpointRaiseLower Command; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
@@ -76110,7 +76247,18 @@
           },
           "routes": [
             {
-              "kind": "attribute_write"
+              "kind": "attribute_write",
+              "limits": {
+                "minimum": [
+                  "MinHeatSetpointLimit",
+                  "AbsMinHeatSetpointLimit"
+                ],
+                "maximum": [
+                  "MaxHeatSetpointLimit",
+                  "AbsMaxHeatSetpointLimit"
+                ],
+                "outside": "CONSTRAINT_ERROR"
+              }
             },
             {
               "kind": "command",
@@ -76130,7 +76278,18 @@
                 "factor": 1,
                 "divisor": 10
               },
-              "argument_value": "observed argument value plus Amount"
+              "argument_value": "observed argument value plus Amount",
+              "limits": {
+                "minimum": [
+                  "MinHeatSetpointLimit",
+                  "AbsMinHeatSetpointLimit"
+                ],
+                "maximum": [
+                  "MaxHeatSetpointLimit",
+                  "AbsMaxHeatSetpointLimit"
+                ],
+                "outside": "clamp"
+              }
             }
           ],
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.12 OccupiedHeatingSetpoint Attribute; command: 4.3.12.1 SetpointRaiseLower Command; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
@@ -76991,7 +77150,18 @@
           },
           "routes": [
             {
-              "kind": "attribute_write"
+              "kind": "attribute_write",
+              "limits": {
+                "minimum": [
+                  "MinHeatSetpointLimit",
+                  "AbsMinHeatSetpointLimit"
+                ],
+                "maximum": [
+                  "MaxHeatSetpointLimit",
+                  "AbsMaxHeatSetpointLimit"
+                ],
+                "outside": "CONSTRAINT_ERROR"
+              }
             },
             {
               "kind": "command",
@@ -77011,7 +77181,18 @@
                 "factor": 1,
                 "divisor": 10
               },
-              "argument_value": "observed argument value plus Amount"
+              "argument_value": "observed argument value plus Amount",
+              "limits": {
+                "minimum": [
+                  "MinHeatSetpointLimit",
+                  "AbsMinHeatSetpointLimit"
+                ],
+                "maximum": [
+                  "MaxHeatSetpointLimit",
+                  "AbsMaxHeatSetpointLimit"
+                ],
+                "outside": "clamp"
+              }
             }
           ],
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.12 OccupiedHeatingSetpoint Attribute; command: 4.3.12.1 SetpointRaiseLower Command; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
@@ -77555,7 +77736,7 @@
           "source_items": [
             "thermal.operation.set_zone_mode"
           ],
-          "description": "comfort, eco and on cannot be requested; Heat requests auto, and Cool is refused",
+          "description": "comfort, eco and on cannot be requested; Heat requests auto where Off is reported, and Cool is refused",
           "reversible": false
         }
       ],
@@ -77596,7 +77777,11 @@
           },
           "routes": [
             {
-              "kind": "attribute_write"
+              "kind": "attribute_write",
+              "reported_value": {
+                "basis": "design",
+                "declared": "A write of the SystemMode value that the endpoint reports is accepted, sends no request and changes nothing; only a different value requests a mode."
+              }
             }
           ],
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.22 SystemMode Attribute; values: 4.3.10.20 SystemModeEnum Type",
@@ -86046,6 +86231,17 @@
           ]
         },
         {
+          "cluster_id": 4,
+          "name": "Groups",
+          "identifier": "Matter 1.6.1, Application Cluster Specification, 1.3.3 Cluster ID",
+          "revision": "Matter 1.6.1, Application Cluster Specification, 1.3.1 Revision History",
+          "features": "Matter 1.6.1, Application Cluster Specification, 1.3.4 Features",
+          "attributes": [
+            "Matter 1.6.1, Application Cluster Specification, 1.3.6 Attributes"
+          ],
+          "commands": "Matter 1.6.1, Application Cluster Specification, 1.3.7 Commands"
+        },
+        {
           "cluster_id": 6,
           "name": "On/Off",
           "identifier": "Matter 1.6.1, Application Cluster Specification, 1.5.3 Cluster ID",
@@ -86385,6 +86581,7 @@
             ],
             "server_list": [
               3,
+              4,
               29,
               513
             ],
@@ -86426,7 +86623,7 @@
             "attribute": "ControlSequenceOfOperation",
             "attribute_id": 27,
             "basis": "design",
-            "declared": "The control sequence follows the feature map: HeatingOnly with Heating and CoolingOnly with Cooling. No reheat is claimed. A write of that sequence is accepted and changes nothing; every other value is refused.",
+            "declared": "The control sequence follows the feature map: HeatingOnly with Heating and CoolingOnly with Cooling. No reheat is claimed.",
             "cases": [
               {
                 "when": "the zone publishes thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint and no thermal.setpoint.occupied_cooling",
@@ -86441,9 +86638,40 @@
                 "value": 2
               }
             ],
+            "write": "A write of any valid value of the enumeration is accepted and ignored: it sends no request, and the declared value stays.",
             "source": [
               "Matter 1.6.1, Application Cluster Specification, 4.3.11.21 ControlSequenceOfOperation Attribute",
               "Matter 1.6.1, Application Cluster Specification, 4.3.10.16 ControlSequenceOfOperationEnum Type"
+            ]
+          },
+          {
+            "device_type_id": 769,
+            "cluster": "Thermostat",
+            "cluster_id": 513,
+            "attribute": "AbsMinHeatSetpointLimit",
+            "attribute_id": 3,
+            "basis": "design",
+            "declared": "Where a zone publishes no absolute minimum that admits its setpoint, AbsMinHeatSetpointLimit is -50 degree Celsius, the lower end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take.",
+            "value": -5000,
+            "only_without": "thermal.limit.absolute_minimum_heating_setpoint",
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.3.11.5 AbsMinHeatSetpointLimit Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 4.3.6 Setpoint Limits"
+            ]
+          },
+          {
+            "device_type_id": 769,
+            "cluster": "Thermostat",
+            "cluster_id": 513,
+            "attribute": "AbsMaxHeatSetpointLimit",
+            "attribute_id": 4,
+            "basis": "design",
+            "declared": "Where a zone publishes no absolute maximum that admits its setpoint, AbsMaxHeatSetpointLimit is 150 degree Celsius, the upper end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take.",
+            "value": 15000,
+            "only_without": "thermal.limit.absolute_maximum_heating_setpoint",
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.3.11.6 AbsMaxHeatSetpointLimit Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 4.3.6 Setpoint Limits"
             ]
           },
           {
@@ -86514,6 +86742,48 @@
           },
           {
             "device_type_id": 769,
+            "cluster": "Groups",
+            "cluster_id": 4,
+            "attribute": "NameSupport",
+            "attribute_id": 0,
+            "basis": "design",
+            "declared": "The Matter library keeps the group table of the node and a name for each group, so NameSupport has bit GroupNames. No fact of the catalog holds a group.",
+            "value": 128,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.3.6.1 NameSupport Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 1.3.5.1 NameSupportBitmap Type"
+            ]
+          },
+          {
+            "device_type_id": 769,
+            "cluster": "Groups",
+            "cluster_id": 4,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "design",
+            "declared": "The node of this target is always able to communicate, so its Thermostat has the Groups cluster. Feature GroupNames is set, as bit GroupNames of NameSupport requires.",
+            "value": 1,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.3.4 Features",
+              "Matter 1.6.1, Device Library Specification, 9.1.5 Cluster Requirements",
+              "Matter 1.6.1, Device Library Specification, 1.1.4 Common Capability Conditions"
+            ]
+          },
+          {
+            "device_type_id": 769,
+            "cluster": "Groups",
+            "cluster_id": 4,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 4,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.3.1 Revision History"
+            ]
+          },
+          {
+            "device_type_id": 769,
             "cluster": "Descriptor",
             "cluster_id": 29,
             "attribute": "TagList",
@@ -86580,7 +86850,7 @@
             "basis": "clause",
             "declared": "With feature Heating alone the only control sequence without reheat is HeatingOnly.",
             "value": 2,
-            "write": "HeatingOnly is accepted and changes nothing; every other value is refused.",
+            "write": "A write of any valid value of the enumeration is accepted and ignored: it sends no request, and the declared value stays.",
             "source": [
               "Matter 1.6.1, Application Cluster Specification, 4.3.11.21 ControlSequenceOfOperation Attribute",
               "Matter 1.6.1, Application Cluster Specification, 4.3.10.16 ControlSequenceOfOperationEnum Type"
@@ -86607,6 +86877,36 @@
             "source": [
               "Matter 1.6.1, Application Cluster Specification, 4.3.11.22 SystemMode Attribute",
               "Matter 1.6.1, Application Cluster Specification, 4.3.10.20 SystemModeEnum Type"
+            ]
+          },
+          {
+            "device_type_id": 1295,
+            "cluster": "Thermostat",
+            "cluster_id": 513,
+            "attribute": "AbsMinHeatSetpointLimit",
+            "attribute_id": 3,
+            "basis": "design",
+            "declared": "Where a hot water circuit publishes no absolute minimum that admits its setpoint, AbsMinHeatSetpointLimit is -50 degree Celsius, the lower end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take.",
+            "value": -5000,
+            "only_without": "thermal.dhw.setpoint_temperature_minimum",
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.3.11.5 AbsMinHeatSetpointLimit Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 4.3.6 Setpoint Limits"
+            ]
+          },
+          {
+            "device_type_id": 1295,
+            "cluster": "Thermostat",
+            "cluster_id": 513,
+            "attribute": "AbsMaxHeatSetpointLimit",
+            "attribute_id": 4,
+            "basis": "design",
+            "declared": "Where a hot water circuit publishes no absolute maximum that admits its setpoint, AbsMaxHeatSetpointLimit is 150 degree Celsius, the upper end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take.",
+            "value": 15000,
+            "only_without": "thermal.dhw.setpoint_temperature_maximum",
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 4.3.11.6 AbsMaxHeatSetpointLimit Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 4.3.6 Setpoint Limits"
             ]
           },
           {
@@ -87111,6 +87411,25 @@
             "value": 3,
             "source": [
               "Matter 1.6.1, Core Specification, 11.7.1 Revision History"
+            ]
+          },
+          {
+            "device_type_id": 17,
+            "cluster": "Descriptor",
+            "cluster_id": 29,
+            "attribute": "TagList",
+            "attribute_id": 4,
+            "basis": "clause",
+            "declared": "The Power Source endpoint of a heat pump carries the tag Grid of the Power Source namespace.",
+            "value": {
+              "MfgCode": null,
+              "NamespaceID": 15,
+              "Tag": 1
+            },
+            "source": [
+              "Matter 1.6.1, Core Specification, 9.5.6.5 TagList Attribute",
+              "Matter 1.6.1, Device Library Specification, 14.5.6.3 Semantic Tag Requirements on Component Device Types",
+              "Matter 1.6.1, Standard Namespaces, 14.1 Grid Tag"
             ]
           },
           {

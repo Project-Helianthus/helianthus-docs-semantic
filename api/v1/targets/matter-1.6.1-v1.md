@@ -180,11 +180,15 @@ that has a source. `field` names a member of a list entry by its attribute and
 its field path, as `Accuracy` and `MeasurementType`. `declared` marks a constant
 and carries the sentence that fixes it. A row that uses neither keeps the shape
 `device_type_id`, `cluster_id`, `attribute_id` and `value`, and the rules for
-existing rows are unchanged. `thermal.mode.dhw_supported` and
-`thermal.energy.electrical_consumed` use `field`. No roster row uses
-`declared`: a constant is not a catalog element, so it stands in a
-`declared_values` list. That list is empty for the pilot, and
-`evse.ac.current` stays the only `transformed` row of the pilot.
+existing rows are unchanged. Seven rows use `field`:
+`thermal.mode.dhw_supported`, `thermal.energy.electrical_consumed`,
+`energy.esa.adjustment_cause`, `energy.esa.adjustment_minimum_power`,
+`energy.esa.adjustment_maximum_power`, `energy.esa.adjustment_minimum_duration`
+and `energy.esa.adjustment_maximum_duration`. Each is one member of its
+attribute, not the whole attribute. No roster row uses `declared`: a constant
+is not a catalog element, so it stands in a `declared_values` list. That list
+is empty for the pilot, and `evse.ac.current` stays the only `transformed` row
+of the pilot.
 
 Unsourced, with the reason in the descriptor:
 
@@ -292,7 +296,7 @@ Cooling, so a zone that publishes a cooling setpoint shows none in Matter. The
 rows of five cooling facts and three cooling operations state a cited
 conversion, but they are not counted as mapped: `thermal.setpoint.occupied_cooling`,
 the four cooling limits under [Thermostat](#thermostat), and the operations that
-set the occupied cooling setpoint and its minimum and maximum. Without them, 46
+set the occupied cooling setpoint and its minimum and maximum. Without them, 48
 facts and 11 operations of this section are mapped. Cooling is delivered in the
 same release by helianthus-docs-semantic#492.
 
@@ -323,6 +327,7 @@ defines the attribute and does not state the choice.
 | Cluster | Identifier | Revision | Features | Attributes and commands |
 | --- | --- | --- | --- | --- |
 | Identify `0x0003` | Application Cluster, 1.2.3 Cluster ID | Application Cluster, 1.2.1 Revision History | Core, 7.13.2 FeatureMap Attribute | Application Cluster, 1.2.5 Attributes |
+| Groups `0x0004` | Application Cluster, 1.3.3 Cluster ID | Application Cluster, 1.3.1 Revision History | Application Cluster, 1.3.4 Features | Application Cluster, 1.3.6 Attributes; Application Cluster, 1.3.7 Commands |
 | On/Off `0x0006` | Application Cluster, 1.5.3 Cluster ID | Application Cluster, 1.5.1 Revision History | Application Cluster, 1.5.4 Features | Application Cluster, 1.5.6 Attributes; Application Cluster, 1.5.7 Commands |
 | Descriptor `0x001D` | Core, 9.5.3 Cluster ID | Core, 9.5.1 Revision History | Core, 9.5.4 Features | Core, 9.5.6 Attributes |
 | Power Source `0x002F` | Core, 11.7.3 Cluster ID | Core, 11.7.1 Revision History | Core, 11.7.4 Features | Core, 11.7.7 Attributes |
@@ -364,7 +369,7 @@ The member `composition` gives the source of each mandatory Descriptor
 
 | Device type | Endpoint, revision | Server clusters | Parts |
 | --- | --- | --- | --- |
-| Thermostat | `0x0301`, 7 | `0x0003`, `0x001D`, `0x0201` | none |
+| Thermostat | `0x0301`, 7 | `0x0003`, `0x0004`, `0x001D`, `0x0201` | none |
 | Water Heater | `0x050F`, 1 | `0x001D`, `0x0094`, `0x009E`, `0x0201` | none |
 | Pump | `0x0303`, 4 | `0x0003`, `0x0006`, `0x001D`, `0x0200` | none |
 | Heat Pump | `0x0309`, 1 | `0x001D` | `0x0011`, `0x0510`, `0x050D` |
@@ -398,6 +403,7 @@ allocates no endpoint. If the resource does not publish the element:
 - `null`: the attribute is nullable and is null, where the endpoint has it.
 - `feature_not_set`: the feature that asks for the attribute is not set.
 - `attribute_omitted`: the optional attribute is left out.
+- `declared_value`: the declared value of the same attribute stands in.
 - `endpoint_withheld`: the endpoint has no complete source and is withheld.
 
 ### Thermostat
@@ -426,13 +432,17 @@ that publishes both uses the occupied one.
 | Value | Basis | Sentence | Matter 1.6.1 clause |
 | --- | --- | --- | --- |
 | Thermostat `FeatureMap` | design | The feature map follows the one mode a zone publishes: Heating with a heating setpoint, Cooling with a cooling setpoint and no heating setpoint, and no other feature. A zone with both kinds has Heating alone, because thermal.mode.zone gives the heating mode and no element with a Matter correspondence gives the cooling mode. AutoMode is not set, because the zone symbol auto names a time program and not an automatic changeover. | Application Cluster, 4.3.4 Features |
-| Thermostat `ControlSequenceOfOperation` | design | The control sequence follows the feature map: HeatingOnly with Heating and CoolingOnly with Cooling. No reheat is claimed. A write of that sequence is accepted and changes nothing; every other value is refused. | Application Cluster, 4.3.11.21 ControlSequenceOfOperation Attribute; Application Cluster, 4.3.10.16 ControlSequenceOfOperationEnum Type |
+| Thermostat `ControlSequenceOfOperation` | design | The control sequence follows the feature map: HeatingOnly with Heating and CoolingOnly with Cooling. No reheat is claimed. A write of any valid value of the enumeration is accepted and ignored: it sends no request, and the declared value stays. | Application Cluster, 4.3.11.21 ControlSequenceOfOperation Attribute; Application Cluster, 4.3.10.16 ControlSequenceOfOperationEnum Type |
+| Thermostat `AbsMinHeatSetpointLimit` | design | Where a zone publishes no absolute minimum that admits its setpoint, AbsMinHeatSetpointLimit is -50 degree Celsius, the lower end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take. | Application Cluster, 4.3.11.5 AbsMinHeatSetpointLimit Attribute; Application Cluster, 4.3.6 Setpoint Limits |
+| Thermostat `AbsMaxHeatSetpointLimit` | design | Where a zone publishes no absolute maximum that admits its setpoint, AbsMaxHeatSetpointLimit is 150 degree Celsius, the upper end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take. | Application Cluster, 4.3.11.6 AbsMaxHeatSetpointLimit Attribute; Application Cluster, 4.3.6 Setpoint Limits |
 | Identify `IdentifyTime` | design | No identification runs until a client starts one, so IdentifyTime starts at 0 and the Identify server counts a started time down. | Application Cluster, 1.2.5.1 IdentifyTime Attribute |
 | Identify `IdentifyType` | design | The heating equipment gives no identification signal of its own, so IdentifyType is None. | Application Cluster, 1.2.5.2 IdentifyType Attribute; Application Cluster, 1.2.4.1 IdentifyTypeEnum Type |
 | Identify `FeatureMap` | clause | The Identify cluster defines no feature. | Core, 7.13.2 FeatureMap Attribute |
+| Groups `NameSupport` | design | The Matter library keeps the group table of the node and a name for each group, so NameSupport has bit GroupNames. No fact of the catalog holds a group. | Application Cluster, 1.3.6.1 NameSupport Attribute; Application Cluster, 1.3.5.1 NameSupportBitmap Type |
+| Groups `FeatureMap` | design | The node of this target is always able to communicate, so its Thermostat has the Groups cluster. Feature GroupNames is set, as bit GroupNames of NameSupport requires. | Application Cluster, 1.3.4 Features; Device Library, 9.1.5 Cluster Requirements; Device Library, 1.1.4 Common Capability Conditions |
 | Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
 
-`ClusterRevision` is a clause constant of each cluster: Thermostat 11, Identify 6.
+`ClusterRevision` is a clause constant of each cluster: Thermostat 11, Identify 6, Groups 4.
 
 A zone without `thermal.setpoint.occupied_cooling` gets no Cooling feature and
 no cooling sequence. The heating limits and `SystemMode` are carried only with
@@ -453,6 +463,27 @@ declared sequence follows from the setpoints the zone publishes. So does
 the configured one, and a write of the value just read must not turn off cooling
 or reheat.
 
+#### Setpoint limits
+
+The rules below hold for a zone and for a hot water circuit. The clause of the
+relations between limits and setpoint is Application Cluster, 4.3.6 Setpoint
+Limits.
+
+- The published setpoint is always inside the reported limits. A published limit
+  that would exclude the setpoint counts as not published. Both are compared
+  after conversion.
+- An absolute limit that counts as not published has its declared value, -50 or
+  150 degree Celsius. These are the ends of the setpoint range in the
+  [thermal pack](../packs/thermal-hvac-v1.md), 223.15 to 423.15 K. The default
+  range of the cluster, 7 to 30 degree Celsius, never applies.
+- `MinHeatSetpointLimit` and `MaxHeatSetpointLimit` are left out when the zone
+  publishes none, and always for hot water. The absolute limit then takes their
+  place, as their fallback states (Application Cluster, 4.3.11 Attributes).
+- A write of the setpoint outside the reported limits is refused with
+  `CONSTRAINT_ERROR` (Application Cluster, 4.3.11.12 OccupiedHeatingSetpoint
+  Attribute). Inside them the device decides: a value it cannot take is refused
+  by the device.
+
 ### Water Heater
 
 | Element | Attribute, cluster / id | Conversion | Bounds | Matter 1.6.1 clause |
@@ -464,11 +495,15 @@ or reheat.
 | `thermal.mode.dhw` | CurrentMode `0x009E` / `0x0001` | off 0, auto 1, eco 2, manual and on 3, timed 5, vacation 6 | 0 to 255 | Application Cluster, 1.10.6.2 CurrentMode Attribute |
 | `thermal.measurement.dhw_temperature` | LocalTemperature `0x0201` / `0x0000` | × 100 − 27315 | -27315 to 32767, null | Application Cluster, 4.3.11.2 LocalTemperature Attribute |
 | `thermal.setpoint.dhw_temperature_setpoint` | OccupiedHeatingSetpoint `0x0201` / `0x0012` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.12 OccupiedHeatingSetpoint Attribute |
+| `thermal.dhw.setpoint_temperature_minimum` | AbsMinHeatSetpointLimit `0x0201` / `0x0003` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.5 AbsMinHeatSetpointLimit Attribute |
+| `thermal.dhw.setpoint_temperature_maximum` | AbsMaxHeatSetpointLimit `0x0201` / `0x0004` | × 100 − 27315 | -27315 to 32767 | Application Cluster, 4.3.11.6 AbsMaxHeatSetpointLimit Attribute |
 
 | Value | Basis | Sentence | Matter 1.6.1 clause |
 | --- | --- | --- | --- |
 | Thermostat `FeatureMap` | clause | The Water Heater device type requires the Thermostat cluster with feature Heating; no other feature is set. | Application Cluster, 4.3.4 Features; Device Library, 14.2.6 Element Requirements |
-| Thermostat `ControlSequenceOfOperation` | clause | With feature Heating alone the only control sequence without reheat is HeatingOnly. | Application Cluster, 4.3.11.21 ControlSequenceOfOperation Attribute; Application Cluster, 4.3.10.16 ControlSequenceOfOperationEnum Type |
+| Thermostat `ControlSequenceOfOperation` | clause | With feature Heating alone the only control sequence without reheat is HeatingOnly. A write of any valid value of the enumeration is accepted and ignored: it sends no request, and the declared value stays. | Application Cluster, 4.3.11.21 ControlSequenceOfOperation Attribute; Application Cluster, 4.3.10.16 ControlSequenceOfOperationEnum Type |
+| Thermostat `AbsMinHeatSetpointLimit` | design | Where a hot water circuit publishes no absolute minimum that admits its setpoint, AbsMinHeatSetpointLimit is -50 degree Celsius, the lower end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take. | Application Cluster, 4.3.11.5 AbsMinHeatSetpointLimit Attribute; Application Cluster, 4.3.6 Setpoint Limits |
+| Thermostat `AbsMaxHeatSetpointLimit` | design | Where a hot water circuit publishes no absolute maximum that admits its setpoint, AbsMaxHeatSetpointLimit is 150 degree Celsius, the upper end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take. | Application Cluster, 4.3.11.6 AbsMaxHeatSetpointLimit Attribute; Application Cluster, 4.3.6 Setpoint Limits |
 | Thermostat `SystemMode` | design | The thermostat of a hot water circuit is Off while thermal.mode.dhw is off and Heat in every other mode; the exact mode is in Water Heater Mode. | Application Cluster, 4.3.11.22 SystemMode Attribute; Application Cluster, 4.3.10.20 SystemModeEnum Type |
 | Water Heater Mode `SupportedModes.Label` | design | The label of a hot water mode is the English name of its symbol; the entry that manual and on share is Manual. | Application Cluster, 1.10.5.2.1 Label Field |
 | Water Heater Mode `SupportedModes.ModeTags` | design | The mode tags of a hot water mode state its meaning: off is Off, auto is Auto and Timed, eco is LowEnergy, manual and on are Manual, timed is Timed, vacation is Vacation. No two entries have the same tags, so manual and on are one entry. | Application Cluster, 1.10.5.2.3 ModeTags Field; Application Cluster, 9.6.7.1 Mode Tags; Application Cluster, 1.10.6.1 SupportedModes Attribute |
@@ -477,6 +512,12 @@ or reheat.
 | Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
 
 `ClusterRevision` is a clause constant of each cluster: Thermostat 11, Water Heater Mode 1, Water Heater Management 2.
+
+A limit comes from the same `thermal.dimension.dhw_setpoint` record as the
+setpoint. That is the one record whose `thermal.dhw.setpoint_temperature_value`
+equals `thermal.setpoint.dhw_temperature_setpoint`. With no such record, or with
+more than one, the circuit counts as publishing no limits. The rules under
+[Setpoint limits](#setpoint-limits) then apply.
 
 `SupportedModes` holds one entry for each mode number of the symbols the circuit
 reports in `thermal.mode.dhw_supported`. The numbers are fixed, so reading or
@@ -584,6 +625,7 @@ time on another clock is never read as UTC.
 | Power Source `WiredCurrentType` | design | A heat pump is supplied with alternating current, so WiredCurrentType is AC. | Core, 11.7.7.6 WiredCurrentType Attribute; Core, 11.7.6.5 WiredCurrentTypeEnum Type |
 | Power Source `EndpointList` | design | The power source of a heat pump supplies the Heat Pump endpoint and all its parts, so EndpointList names exactly those endpoints; the implementation that allocates them fills in the numbers. | Core, 11.7.7.32 EndpointList Attribute |
 | Power Source `FeatureMap` | design | A heat pump is supplied by wire and not by a battery, so only feature Wired is set. | Core, 11.7.4 Features; Device Library, 14.5.6.2 Element Requirements on Component Device Types |
+| Power Source `0x0011` Descriptor `TagList` | clause | The Power Source endpoint of a heat pump carries the tag Grid of the Power Source namespace. | Core, 9.5.6.5 TagList Attribute; Device Library, 14.5.6.3 Semantic Tag Requirements on Component Device Types; Standard Namespaces, 14.1 Grid Tag |
 | Power Topology `FeatureMap` | design | The electrical sensor of a heat pump measures the Heat Pump endpoint and its parts, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
 | Electrical Power Measurement `PowerMode` | design | A heat pump is supplied with alternating current, so PowerMode is AC. | Application Cluster, 2.13.6.1 PowerMode Attribute; Application Cluster, 2.13.5.1 PowerModeEnum Type |
 | Electrical Power Measurement `NumberOfMeasurementTypes` | design | The sensor of a heat pump has ActivePower, Voltage and ActiveCurrent, so NumberOfMeasurementTypes is 3. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
@@ -636,9 +678,16 @@ another value.
   the three cooling operations carries `only_with_feature` Cooling in the
   descriptor. A zone with both kinds of setpoint has Heating alone, so Both
   changes only its heating setpoint.
+- `SetpointRaiseLower` stops at the reported limits: a sum outside them becomes
+  the limit, and that is not an error (Application Cluster, 4.3.12.1.3 Effect on
+  Receipt). The descriptor names the limits in `limits`; the first of each list
+  that the endpoint has is the one that counts.
 - `SystemMode` Off requests the symbol `off` and Heat requests `auto`, for a
   zone and for a hot water circuit. Both need feature Heating. No other
   `SystemMode` value has a symbol, so Cool is refused.
+- A write of the SystemMode value that the endpoint reports is accepted, sends no request and changes nothing; only a different value requests a mode.
+  So Heat written to a zone in `comfort` or `eco`, or to a circuit in
+  `vacation`, `eco` or `manual`, leaves that mode as it is.
 - `ChangeToMode` requests the symbol whose number is in `NewMode`. Mode 3
   requests `manual`, or `on` where the circuit does not offer `manual`.
 - A request for a hot water mode that is not in `SupportedModes` is refused.
@@ -648,7 +697,8 @@ another value.
   client leaves out sends no parameter. `TargetPercentage` and `TargetReheat`
   need feature TankPercent. It is not set, so a `Boost` that carries either
   field is refused. Under that feature `TargetReheat` needs `TargetPercentage`
-  and is not above it.
+  and is not above it. A `TemporarySetpoint` outside the reported limits is
+  refused (Application Cluster, 9.5.6.3.4 TemporarySetpoint Field).
 - `OperationMode` Minimum and Maximum are accepted only with feature SPD, and
   Local only with feature LOCAL.
 - `Toggle` requests the other symbol than the observed one.
@@ -664,15 +714,16 @@ another value.
   ends the adjustment. It is rejected with `INVALID_IN_STATE` when `ESAState` is
   not PowerAdjustActive (Application Cluster, 9.2.9.2.1 Effect on receipt).
 - `ControlSequenceOfOperation` is read as declared. For a zone and for a Water
-  Heater, a write of the declared value is accepted, sends no request and
-  changes nothing. Every other value is refused. No write reaches
+  Heater, a write of any valid value is accepted and ignored (Application
+  Cluster, 4.3.11.21 ControlSequenceOfOperation Attribute). No write reaches
   `thermal.operation.set_control_sequence`.
 
-The rules of the first two entries, the default `auto` for Heat and the
-sum for `SetpointRaiseLower`, are design sentences of this project, as are the
-write rule of `ControlSequenceOfOperation`, the rounding rule, the mode numbers,
-the duration 0 of `CancelPowerAdjustRequest` and the choice between the two
-heating setpoints.
+These rules are design sentences of this project: the request of `auto` for
+Heat, the accepted write of the reported `SystemMode`, the observed setpoint as
+the base of `SetpointRaiseLower`, the rounding rule, the mode numbers, the
+duration 0 of `CancelPowerAdjustRequest`, the choice between the two heating
+setpoints, the record that gives the hot water limits, and the rule for a limit
+that would exclude the setpoint.
 
 ### Requirements that are not met
 
@@ -680,14 +731,6 @@ The specification asks for the following, and this target has no source or rule
 for it. An endpoint that lacks one of these does not conform yet, and this
 target does not claim that it does.
 
-- Thermostat: a node that is always able to communicate also has the Groups
-  cluster `0x0004` (Device Library, 9.1.5 Cluster Requirements).
-- Thermostat, Water Heater: a write of `ControlSequenceOfOperation` is ignored
-  without an error (Application Cluster, 4.3.11.21 ControlSequenceOfOperation
-  Attribute). This target refuses a value other than the declared one.
-- Thermostat, Water Heater: `SetpointRaiseLower` stops at the setpoint limits
-  (Application Cluster, 4.3.12.1.3 Effect on Receipt). This target has no rule
-  for that.
 - Water Heater: `SupportedModes` has a mode with tag Off and one with tag Manual
   (Application Cluster, 9.6.6.1 SupportedModes Attribute), and one with tag Timed
   (Device Library, 14.2.6 Element Requirements). A circuit need not report such
@@ -700,10 +743,14 @@ target does not claim that it does.
   `energy.esa.mode` is its mode number. `energy.esa.mode_supported` is a text
   without a published format, so the labels and tags of `SupportedModes` cannot be
   read from it yet.
-- Heat Pump: the Power Source endpoint carries the tag Grid (Device Library,
-  14.5.6.3 Semantic Tag Requirements on Component Device Types), and a Thermostat
-  endpoint or client belongs to the device (Device Library, 14.5.6 Device Type
-  Requirements). The composition has neither.
+- Heat Pump: a Thermostat endpoint or client belongs to the device (Device
+  Library, 14.5.6 Device Type Requirements). The composition has neither.
+- Heat Pump: a sensor on polyphase wiring has feature PolyphasePower (Device
+  Library, 14.5.6.2 Element Requirements on Component Device Types). No element
+  states the wiring of a heat generator, so the feature is not set.
+- Heat Pump: the events `PowerAdjustStart` and `PowerAdjustEnd` (Application
+  Cluster, 9.2.10 Events) and `PeriodicEnergyMeasured` (Application Cluster,
+  2.12.7 Events) have no catalog event.
 
 ### Optional attributes that stay unmapped
 
