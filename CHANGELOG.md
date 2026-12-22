@@ -8,9 +8,11 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 - The [Matter 1.6.1 target](api/v1/targets/matter-1.6.1-v1.md#thermostat-water-heater-pump-and-heat-pump)
   gives every mandatory attribute of Thermostat, Water Heater, Pump and Heat
-  Pump a source. 45 facts and 13 operations become `transformed`, each with one
+  Pump a source. 44 facts and 14 operations become `transformed`, each with one
   cited conversion. The new descriptor member `device_type_sources` holds the
-  declared values, each with its specification clause or design sentence.
+  declared values, each with its specification clause or design sentence, and
+  the composition of the endpoints. The step of the pump `Capacity` is not
+  established, so that attribute is null.
   Optional attributes that are not mapped keep reason `matter.unmapped.v1`.
   The Electrical Sensor pilot and `evse.ac.current` are unchanged, and no
   version is raised.

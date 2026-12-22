@@ -78,7 +78,6 @@ QUANTITIES = {
     'thermal.limit.maximum_cooling_setpoint': (0x0301, 0x0201, 0x0018, ZONE) + CENTI_CELSIUS,
     'thermal.measurement.dhw_temperature': (0x050F, 0x0201, 0x0000, DHW) + CENTI_CELSIUS,
     'thermal.setpoint.dhw_temperature_setpoint': (0x050F, 0x0201, 0x0012, DHW) + CENTI_CELSIUS,
-    'thermal.measurement.pump_capacity': (0x0303, 0x0200, 0x0013, PUMP, 20000, 1, 0, 0, 32767),
     'thermal.nameplate.pump_maximum_pressure': (0x0303, 0x0200, 0x0000, PUMP) + PRESSURE,
     'thermal.nameplate.pump_maximum_speed': (0x0303, 0x0200, 0x0001, PUMP) + SPEED,
     'thermal.nameplate.pump_maximum_flow': (0x0303, 0x0200, 0x0002, PUMP) + FLOW,
@@ -98,7 +97,7 @@ QUANTITIES = {
     'energy.esa.maximum_power': (0x050D, 0x0098, 0x0004, SUBJECT, 1000, 1, 0, -(2**63), 2**63 - 1),
 }
 NULL_WHEN_ABSENT = {'thermal.measurement.air_temperature', 'thermal.measurement.dhw_temperature',
-                    'thermal.measurement.pump_capacity', 'thermal.measurement.electrical_power',
+                    'thermal.measurement.electrical_power',
                     'thermal.energy.electrical_consumed'} | {
                         ident for ident in QUANTITIES if ident.startswith('thermal.nameplate.pump_')}
 HEAT_SOURCES = {'immersion_element_1': 1, 'immersion_element_2': 2, 'heat_pump': 4,
@@ -125,7 +124,7 @@ CODES = {
         'washing_machine': 8, 'dishwasher': 9, 'cooking': 10, 'home_water_pump': 11,
         'irrigation_water_pump': 12, 'pool_pump': 13, 'other': 255}),
     'energy.esa.state': (0x050D, 0x0098, 0x0002, SUBJECT, {
-        'offline': 0, 'online': 1, 'fault': 2, 'power_adjust_active': 3, 'paused': 4}),
+        'offline': 0, 'online': 1, 'fault': 2, 'power_adjust_active': 1, 'paused': 1}),
 }
 BOOLEANS = {'energy.esa.can_generate': (0x050D, 0x0098, 0x0001, SUBJECT)}
 # operation: device type, cluster, attribute it changes, argument, commands.
@@ -145,6 +144,8 @@ OPERATIONS = {
     'thermal.operation.set_maximum_cooling_setpoint': (
         0x0301, 0x0201, 0x0018, 'thermal.limit.maximum_cooling_setpoint', []),
     'thermal.operation.set_zone_mode': (0x0301, 0x0201, 0x001C, 'thermal.mode.zone', []),
+    'thermal.operation.set_control_sequence': (
+        0x0301, 0x0201, 0x001B, 'thermal.configuration.control_sequence', []),
     'thermal.operation.set_dhw_temperature': (
         0x050F, 0x0201, 0x0012, 'thermal.setpoint.dhw_temperature_setpoint', ['SetpointRaiseLower']),
     'thermal.operation.set_dhw_mode': (0x050F, 0x009E, 0x0001, 'thermal.mode.dhw', ['ChangeToMode']),
@@ -155,6 +156,20 @@ OPERATIONS = {
     'thermal.operation.set_pump_operation_mode': (
         0x0303, 0x0200, 0x0020, 'thermal.mode.pump_operation', []),
 }
+# Operations no attribute write reaches, and the write that names another attribute.
+COMMAND_ONLY = {'thermal.operation.set_dhw_boost', 'thermal.operation.set_pump_running'}
+OTHER_WRITE = {'thermal.operation.set_dhw_mode': (0x0201, 0x001C)}
+# Symbols a write of a Thermostat enumeration requests, and the feature each code needs.
+ENUM_WRITES = {
+    'thermal.operation.set_zone_mode': (
+        {'0': 'off', '3': 'auto', '4': 'auto'}, {'3': 'Cooling', '4': 'Heating'}),
+    'thermal.operation.set_control_sequence': (
+        {'0': 'cooling_only', '2': 'heating_only'}, {'0': 'Cooling', '2': 'Heating'}),
+}
+COOLING_FACTS = {'thermal.setpoint.occupied_cooling',
+                 'thermal.limit.absolute_minimum_cooling_setpoint',
+                 'thermal.limit.absolute_maximum_cooling_setpoint',
+                 'thermal.limit.minimum_cooling_setpoint', 'thermal.limit.maximum_cooling_setpoint'}
 TRANSFORMED = {'evse.ac.current'} | set(QUANTITIES) | set(CODES) | set(BOOLEANS) | set(OPERATIONS)
 # The rows whose target names a member of a list entry or of a struct.
 FIELDS = {'thermal.mode.dhw_supported': 'SupportedModes.Mode',
@@ -183,6 +198,22 @@ MANDATORY = {
         (0x0510, 0x0091, a) for a in [0x0000, 0x0003] + GLOBALS] + [
         (0x050D, 0x0098, a) for a in [0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0006] + GLOBALS]),
 }
+# Endpoints of each device type: device type, revision, server clusters and parts.
+# The server clusters are those of the attributes above, with Descriptor.
+ENDPOINTS = {
+    'Thermostat': [(0x0301, 7, [0x0003, 0x001D, 0x0201], [])],
+    'Water Heater': [(0x050F, 1, [0x001D, 0x0094, 0x009E, 0x0201], [])],
+    'Pump': [(0x0303, 4, [0x0003, 0x0006, 0x001D, 0x0200], [])],
+    'Heat Pump': [(0x0309, 1, [0x001D], [0x0011, 0x0510, 0x050D]),
+                  (0x0011, 1, [0x001D, 0x002F], []),
+                  (0x0510, 1, [0x001D, 0x0090, 0x0091, 0x009C], []),
+                  (0x050D, 3, [0x001D, 0x0098], [])],
+}
+# Mandatory Descriptor attributes, and the global lists of every cluster.
+DESCRIPTOR = {0x0000: 'DeviceTypeList', 0x0001: 'ServerList', 0x0002: 'ClientList',
+              0x0003: 'PartsList', 0xFFFC: 'FeatureMap', 0xFFFD: 'ClusterRevision'}
+GLOBAL_LISTS = {0xFFF8: 'GeneratedCommandList', 0xFFF9: 'AcceptedCommandList',
+                0xFFFB: 'AttributeList'}
 # Optional attributes that stay unmapped, with the element whose row says so.
 OPTIONAL_UNMAPPED = {
     'OutdoorTemperature': 'thermal.measurement.outdoor_air_temperature',
@@ -532,6 +563,8 @@ def check_transformed_facts(d):
                      bounds['minimum'], bounds['maximum']) == expected[4:], 'quantity conversion')
             require(conversion['algorithm'] == 'affine' and
                     conversion['rounding'] == 'nearest_ties_to_even', 'quantity rounding')
+            require((emission.get('only_with_feature') == 'Cooling') is (ident in COOLING_FACTS),
+                    'cooling values need the Cooling feature')
         elif ident in CODES:
             require(conversion['codes'] == {ident + '.' + symbol: code for symbol, code in
                                             expected[4].items()}, 'symbol codes')
@@ -542,6 +575,16 @@ def check_transformed_facts(d):
     require(rows['thermal.energy.electrical_consumed']['target']['value']['emission'].get(
         'required_qualifiers') == {'thermal.dimension.period': 'thermal.dimension.period.day',
                                    'thermal.dimension.period_offset': 0}, 'one energy period')
+    energy = rows['thermal.energy.electrical_consumed']['target']['value']['emission']
+    require(energy.get('required_time_inputs') == {
+        'timezone': 'equipment.time.timezone', 'observation_clock': 'clock.utc'} and
+            energy.get('time_inputs_absent') == 'null', 'qualified time inputs or null')
+    zone = rows['thermal.mode.zone']['target']['value']['conversion']
+    require(zone.get('cooling_codes') == {
+        'thermal.mode.zone.' + s: 0 if s == 'off' else 3 for s in CODES['thermal.mode.zone'][4]},
+            'a cooling zone reports Cool')
+    state = rows['energy.esa.state']['target']['value']['representation']
+    require(state['maximum'] == 2, 'no state of a feature that is not set')
 
 
 def check_transformed_operations(d):
@@ -559,14 +602,47 @@ def check_transformed_operations(d):
         require(value['conversion']['direction'] == 'target_to_source', 'operation direction')
         require([r['command'] for r in value['routes'] if r['kind'] == 'command'] == commands,
                 'operation commands')
+        writes = [(r.get('cluster_id', cluster), r.get('attribute_id', attribute))
+                  for r in value['routes'] if r['kind'] == 'attribute_write']
+        require(writes == ([] if ident in COMMAND_ONLY else
+                           [OTHER_WRITE.get(ident, (cluster, attribute))]), 'operation write routes')
+        if ident in ENUM_WRITES:
+            symbols, features = ENUM_WRITES[ident]
+            require(value['conversion']['symbols'] == {
+                code: argument + '.' + symbol for code, symbol in symbols.items()} and
+                    value['conversion']['code_features'] == features, 'symbol and feature of each code')
         parameters = {pack_ref(p)['id'] for p in element['attributes'].get('parameters', [])}
         named = [p['item']['id'] for r in value['routes'] for p in r.get('parameters', [])]
         require(sorted(named) == sorted(parameters), 'operation parameters')
 
 
+def check_composition(d):
+    # Descriptor attributes and global lists follow from the endpoints of a device type.
+    sources = d['device_type_sources']
+    composition = sources['composition']
+    require(set(composition) == {'descriptor', 'every_cluster'}, 'composition members')
+    for member, attributes in [('descriptor', DESCRIPTOR), ('every_cluster', GLOBAL_LISTS)]:
+        require([(r['attribute_id'], r['attribute']) for r in composition[member]] ==
+                list(attributes.items()), 'mandatory composition attribute without a source')
+        for rule_ in composition[member]:
+            require(rule_['basis'] in ('clause', 'design') and rule_['declared'].endswith('.'),
+                    'a composition value carries its sentence')
+            require(len({'member', 'value', 'cases'} & set(rule_)) == 1, 'one composition source')
+    require([r.get('member') for r in composition['descriptor'][:4]] ==
+            ['device_type_list', 'server_list', 'client_list', 'parts_list'], 'list members')
+    for entry in sources['device_types']:
+        require(entry['endpoints'] == [
+            {'device_type_list': [{'DeviceType': device, 'Revision': revision}],
+             'server_list': servers, 'client_list': [], 'parts_list': parts}
+            for device, revision, servers, parts in ENDPOINTS[entry['name']]], 'endpoints')
+        used = {(device, cluster) for device, cluster, _ in MANDATORY[entry['name']][2]}
+        listed = {(e[0], c) for e in ENDPOINTS[entry['name']] for c in e[2] if c != 0x001D}
+        require(used == listed, 'every cluster with a mandatory attribute is a server')
+
+
 def check_device_types(d):
     sources = d['device_type_sources']
-    require(set(sources) == {'evidence', 'device_types'}, 'device type members')
+    require(set(sources) == {'evidence', 'composition', 'device_types'}, 'device type members')
     for path in sources['evidence']['identifiers']:
         require((ROOT / path).is_file(), 'evidence file')
     require([(e['name'], e['device_type_id'], e['revision']) for e in sources['device_types']] ==
@@ -591,7 +667,7 @@ def check_device_types(d):
 CHECKS = [check_model, check_roster, check_dispositions, check_relations,
           check_source, check_target, check_phase, check_conversion,
           check_guards, check_loss, check_pilot, check_transformed_facts,
-          check_transformed_operations, check_device_types]
+          check_transformed_operations, check_device_types, check_composition]
 
 
 class Matter161TargetTests(unittest.TestCase):
@@ -2695,11 +2771,86 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
                      (value + ('citation',), ''),
                      (row + ('reason',), 'matter.unmapped.v1'),
                      (row + ('disposition',), 'unknown')]
-            if spec[4]:
-                cases.append((value + ('routes',), []))
+            cases.append((value + ('routes',), []))
+            routes = self.document['rows'][self.index(ident)]['target']['value']['routes']
+            writes = [r for r in routes if r['kind'] == 'attribute_write']
+            if writes:
+                cases.append((value + ('routes',), [r for r in routes if r not in writes]))
+            if ident in ENUM_WRITES:
+                cases += [(value + ('conversion', 'symbols'), {}),
+                          (value + ('conversion', 'code_features'), {})]
             for path, replacement in cases:
                 with self.subTest(operation=ident, field=path[2:]):
                     self.refuse(check_transformed_operations, path, replacement)
+
+    def test_system_mode_and_control_sequence_agree_with_the_features(self):
+        """Every feature map the target declares reads and accepts its own codes only."""
+        zone = self.document['device_type_sources']['device_types'][0]['declared_values']
+        cases = {v['attribute']: [c['value'] for c in v['cases']] for v in zone if 'cases' in v}
+        names = {1: 'Heating', 2: 'Cooling'}
+        read = self.document['rows'][self.index('thermal.mode.zone')]['target']['value']['conversion']
+        self.refuse(check_transformed_facts, ('rows', self.index('thermal.mode.zone'), 'target',
+                                              'value', 'conversion', 'cooling_codes'))
+        for feature, sequence in zip(cases['FeatureMap'], cases['ControlSequenceOfOperation']):
+            with self.subTest(feature=names[feature]):
+                codes = read['codes'] if feature == 1 else read['cooling_codes']
+                active = {code for code in codes.values() if code}
+                for ident, expected in [('thermal.operation.set_zone_mode', active),
+                                        ('thermal.operation.set_control_sequence', {sequence})]:
+                    write = self.document['rows'][self.index(ident)]['target']['value']['conversion']
+                    self.assertEqual({int(code) for code, name in write['code_features'].items()
+                                      if name == names[feature]}, expected)
+
+    def test_energy_management_states_need_no_unset_feature(self):
+        declared = next(v for v in self.document['device_type_sources']['device_types'][3][
+            'declared_values'] if (v['cluster_id'], v['attribute']) == (0x0098, 'FeatureMap'))
+        self.assertEqual(declared['value'], 2)
+        row = ('rows', self.index('energy.esa.state'), 'target', 'value')
+        for symbol, code in [('power_adjust_active', 3), ('paused', 4)]:
+            with self.subTest(symbol=symbol):
+                self.refuse(check_transformed_facts,
+                            row + ('conversion', 'codes', 'energy.esa.state.' + symbol), code)
+        self.refuse(check_transformed_facts, row + ('representation', 'maximum'), 4)
+
+    def test_composition_values_have_a_source(self):
+        prefix = ('device_type_sources', 'composition')
+        check_composition(self.document)
+        for member, attributes in [('descriptor', DESCRIPTOR), ('every_cluster', GLOBAL_LISTS)]:
+            for i, name in enumerate(attributes.values()):
+                with self.subTest(attribute=name):
+                    self.refuse(check_composition, prefix + (member, i))
+                    self.refuse(check_composition, prefix + (member, i, 'declared'), '')
+        for i, entry in enumerate(self.document['device_type_sources']['device_types']):
+            for j, _ in enumerate(entry['endpoints']):
+                path = ('device_type_sources', 'device_types', i, 'endpoints', j)
+                for member in ['device_type_list', 'server_list', 'parts_list']:
+                    with self.subTest(device=entry['name'], endpoint=j, member=member):
+                        self.refuse(check_composition, path + (member,), [0x0016])
+
+    def test_capacity_without_an_established_step_is_null(self):
+        row = self.document['rows'][self.index('thermal.measurement.pump_capacity')]
+        self.assertEqual((row['disposition'], row['reason']), UNMAPPED[:2])
+        self.assertNotIn('target', row)
+        capacity = [v for v in self.document['device_type_sources']['device_types'][2][
+            'declared_values'] if v['attribute'] == 'Capacity']
+        self.assertEqual([v['value'] for v in capacity], [None])
+        self.assertIn('not established: the step of Capacity',
+                      self.document['device_type_sources']['evidence']['scales'])
+
+    def test_energy_period_needs_qualified_time_inputs(self):
+        period = next(v for v in self.document['device_type_sources']['device_types'][3][
+            'declared_values'] if v['attribute'] == 'PeriodicEnergyImported')
+        self.assertEqual([c['value'] for c in period['cases']],
+                         ['start_of_day_and_observation_time', None])
+        for name in ['equipment.time.timezone', 'clock.utc']:
+            self.assertIn(name, period['cases'][0]['when'])
+        emission = ('rows', self.index('thermal.energy.electrical_consumed'), 'target', 'value',
+                    'emission')
+        self.refuse(check_transformed_facts, emission + ('required_time_inputs',))
+        self.refuse(check_transformed_facts, emission + ('required_time_inputs', 'timezone'))
+        self.refuse(check_transformed_facts,
+                    emission + ('required_time_inputs', 'observation_clock'), 'clock.source')
+        self.refuse(check_transformed_facts, emission + ('time_inputs_absent',), 'attribute_omitted')
 
     def test_boost_fills_every_operation_parameter(self):
         value = ('rows', self.index('thermal.operation.set_dhw_boost'), 'target', 'value')
@@ -2757,8 +2908,9 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
                   self.document['device_type_sources']['device_types'][0]['declared_values']}
         features = values['Thermostat', 'FeatureMap']['cases']
         sequence = values['Thermostat', 'ControlSequenceOfOperation']['cases']
-        self.assertEqual([c['value'] for c in features], [1, 2, 3])
-        self.assertEqual([c['value'] for c in sequence], [2, 0, 4])
+        # One mode cannot tell Heat from Cool, so a zone with both kinds has Heating alone.
+        self.assertEqual([c['value'] for c in features], [1, 2, 1])
+        self.assertEqual([c['value'] for c in sequence], [2, 0, 2])
         self.assertEqual([c['when'] for c in features], [c['when'] for c in sequence])
         self.assertIn('no thermal.setpoint.occupied_cooling', features[0]['when'])
         for case in features[1:]:
@@ -2806,7 +2958,6 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
                 ('thermal.measurement.air_temperature', '293.15', 2000),
                 ('thermal.measurement.air_temperature', '294.2125', 2106),
                 ('thermal.measurement.air_temperature', '0', -27315),
-                ('thermal.measurement.pump_capacity', '1', 20000),
                 ('thermal.nameplate.pump_maximum_pressure', '60000', 600),
                 ('thermal.nameplate.pump_maximum_speed', '50', 3000),
                 ('thermal.nameplate.pump_maximum_flow', '0.001', 36),

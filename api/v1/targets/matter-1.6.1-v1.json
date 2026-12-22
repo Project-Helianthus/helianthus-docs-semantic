@@ -2396,7 +2396,7 @@
           "source_items": [
             "energy.esa.state"
           ],
-          "description": "the symbol is replaced by the numeric code of the target type",
+          "description": "the symbol is replaced by the numeric code of the target type; power_adjust_active and paused become Online, because their own codes need features PowerAdjustment and Pausable, which are not set",
           "reversible": false
         }
       ],
@@ -2415,14 +2415,14 @@
               "energy.esa.state.offline": 0,
               "energy.esa.state.online": 1,
               "energy.esa.state.fault": 2,
-              "energy.esa.state.power_adjust_active": 3,
-              "energy.esa.state.paused": 4
+              "energy.esa.state.power_adjust_active": 1,
+              "energy.esa.state.paused": 1
             }
           },
           "representation": {
             "kind": "enum8",
             "minimum": 0,
-            "maximum": 4,
+            "maximum": 2,
             "nullable": false
           },
           "emission": {
@@ -65874,7 +65874,12 @@
             "required_qualifiers": {
               "thermal.dimension.period": "thermal.dimension.period.day",
               "thermal.dimension.period_offset": 0
-            }
+            },
+            "required_time_inputs": {
+              "timezone": "equipment.time.timezone",
+              "observation_clock": "clock.utc"
+            },
+            "time_inputs_absent": "null"
           },
           "citation": "Matter 1.6.1, Electrical Energy Measurement cluster, PeriodicEnergyImported; data type energy-mWh, 0 to 2^62; 1 mWh is 3.6 J",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -67868,7 +67873,8 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
-            "absent": "attribute_omitted"
+            "absent": "attribute_omitted",
+            "only_with_feature": "Cooling"
           },
           "citation": "Matter 1.6.1, Thermostat cluster, AbsMaxCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -68034,7 +68040,8 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
-            "absent": "attribute_omitted"
+            "absent": "attribute_omitted",
+            "only_with_feature": "Cooling"
           },
           "citation": "Matter 1.6.1, Thermostat cluster, AbsMinCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -68412,7 +68419,8 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
-            "absent": "attribute_omitted"
+            "absent": "attribute_omitted",
+            "only_with_feature": "Cooling"
           },
           "citation": "Matter 1.6.1, Thermostat cluster, MaxCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -68578,7 +68586,8 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
-            "absent": "attribute_omitted"
+            "absent": "attribute_omitted",
+            "only_with_feature": "Cooling"
           },
           "citation": "Matter 1.6.1, Thermostat cluster, MinCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -70335,48 +70344,18 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "transformed",
-      "reason": "matter.cited_conversion.v1",
+      "disposition": "unknown",
+      "reason": "matter.unmapped.v1",
       "loss": [
         {
-          "kind": "precision",
+          "kind": "policy",
           "source_items": [
             "thermal.measurement.pump_capacity"
           ],
-          "description": "the value is rounded to the nearest step of the target type",
+          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
           "reversible": false
         }
       ],
-      "target": {
-        "device_type_id": 771,
-        "cluster_id": 512,
-        "attribute_id": 19,
-        "value": {
-          "from_unit": "unit.ratio",
-          "to_unit": "0.005-percent",
-          "conversion": {
-            "algorithm": "affine",
-            "factor": 20000,
-            "divisor": 1,
-            "offset": 0,
-            "rounding": "nearest_ties_to_even"
-          },
-          "representation": {
-            "kind": "signed_integer",
-            "minimum": 0,
-            "maximum": 32767,
-            "nullable": true
-          },
-          "emission": {
-            "value_must_be_non_null": false,
-            "eligible_source_keys": 1,
-            "required_dimension": "thermal.dimension.pump",
-            "absent": "null"
-          },
-          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, Capacity; steps of 0.005 percent; a value below zero has no physical meaning",
-          "on_nonrepresentable": "whole_document_no_payload"
-        }
-      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -72619,7 +72598,7 @@
           "source_items": [
             "thermal.mode.zone"
           ],
-          "description": "auto, comfort, eco and on all become Heat; the time program and the comfort level are not carried, and the zone cooling mode is not part of the value",
+          "description": "auto, comfort, eco and on all become Heat, or Cool in a zone with feature Cooling; the time program and the comfort level are not carried, and the zone cooling mode is not part of the value",
           "reversible": false
         }
       ],
@@ -72640,6 +72619,13 @@
               "thermal.mode.zone.comfort": 4,
               "thermal.mode.zone.eco": 4,
               "thermal.mode.zone.on": 4
+            },
+            "cooling_codes": {
+              "thermal.mode.zone.off": 0,
+              "thermal.mode.zone.auto": 3,
+              "thermal.mode.zone.comfort": 3,
+              "thermal.mode.zone.eco": 3,
+              "thermal.mode.zone.on": 3
             }
           },
           "representation": {
@@ -74225,18 +74211,62 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "operation",
           "source_items": [
             "thermal.operation.set_control_sequence"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "only the declared sequence can be requested; the reheat sequences and CoolingAndHeating cannot",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 27,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.configuration.control_sequence",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "code_to_symbol",
+            "direction": "target_to_source",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "symbols": {
+              "0": "thermal.configuration.control_sequence.cooling_only",
+              "2": "thermal.configuration.control_sequence.heating_only"
+            },
+            "code_features": {
+              "0": "Cooling",
+              "2": "Heating"
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 2,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "attribute_write"
+            }
+          ],
+          "citation": "Matter 1.6.1, Thermostat cluster, ControlSequenceOfOperation",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -77149,7 +77179,7 @@
           "source_items": [
             "thermal.operation.set_zone_mode"
           ],
-          "description": "comfort, eco and on cannot be requested; Heat requests auto",
+          "description": "comfort, eco and on cannot be requested; Heat, or Cool in a zone with feature Cooling, requests auto",
           "reversible": false
         }
       ],
@@ -77175,7 +77205,12 @@
             "rounding": "exact",
             "symbols": {
               "0": "thermal.mode.zone.off",
+              "3": "thermal.mode.zone.auto",
               "4": "thermal.mode.zone.auto"
+            },
+            "code_features": {
+              "3": "Cooling",
+              "4": "Heating"
             }
           },
           "representation": {
@@ -82951,7 +82986,8 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
-            "absent": "feature_not_set"
+            "absent": "feature_not_set",
+            "only_with_feature": "Cooling"
           },
           "citation": "Matter 1.6.1, Thermostat cluster, OccupiedCoolingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -85562,7 +85598,85 @@
         "acceptance/target-research/storage-pv-power.md",
         "acceptance/target-research/bridge-identity.md"
       ],
-      "scales": "the steps of the Pump Configuration and Control attributes are cited from the attribute text of the specification; the generated definitions those notes read carry no unit token"
+      "scales": "established: the ranges and steps of the pressure, speed, flow and temperature attributes of Pump Configuration and Control, as the pump example of the connectedhomeip SDK states them; not established: the step of Capacity"
+    },
+    "composition": {
+      "descriptor": [
+        {
+          "attribute": "DeviceTypeList",
+          "attribute_id": 0,
+          "basis": "clause",
+          "declared": "DeviceTypeList names the device type of the endpoint and its revision.",
+          "member": "device_type_list"
+        },
+        {
+          "attribute": "ServerList",
+          "attribute_id": 1,
+          "basis": "clause",
+          "declared": "ServerList names the server clusters of the endpoint.",
+          "member": "server_list"
+        },
+        {
+          "attribute": "ClientList",
+          "attribute_id": 2,
+          "basis": "clause",
+          "declared": "ClientList names the client clusters of the endpoint; no endpoint of this target has one.",
+          "member": "client_list"
+        },
+        {
+          "attribute": "PartsList",
+          "attribute_id": 3,
+          "basis": "clause",
+          "declared": "PartsList names the endpoints below the endpoint; the descriptor gives their device types, and the implementation that allocates them fills in the numbers.",
+          "member": "parts_list"
+        },
+        {
+          "attribute": "FeatureMap",
+          "attribute_id": 65532,
+          "basis": "clause",
+          "declared": "Feature TagList is set on an endpoint that carries a semantic tag, and on no other.",
+          "cases": [
+            {
+              "when": "the endpoint carries a semantic tag",
+              "value": 1
+            },
+            {
+              "when": "the endpoint carries no semantic tag",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "attribute": "ClusterRevision",
+          "attribute_id": 65533,
+          "basis": "clause",
+          "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+          "value": 3
+        }
+      ],
+      "every_cluster": [
+        {
+          "attribute": "GeneratedCommandList",
+          "attribute_id": 65528,
+          "basis": "clause",
+          "declared": "GeneratedCommandList names the response commands the mounted cluster sends.",
+          "value": "mounted_response_commands"
+        },
+        {
+          "attribute": "AcceptedCommandList",
+          "attribute_id": 65529,
+          "basis": "clause",
+          "declared": "AcceptedCommandList names the commands the mounted cluster accepts.",
+          "value": "mounted_accepted_commands"
+        },
+        {
+          "attribute": "AttributeList",
+          "attribute_id": 65531,
+          "basis": "clause",
+          "declared": "AttributeList names the attributes the mounted cluster has, the global ones included.",
+          "value": "mounted_attributes"
+        }
+      ]
     },
     "device_types": [
       {
@@ -85570,6 +85684,23 @@
         "device_type_id": 769,
         "revision": 7,
         "resource": "resource.zone",
+        "endpoints": [
+          {
+            "device_type_list": [
+              {
+                "DeviceType": 769,
+                "Revision": 7
+              }
+            ],
+            "server_list": [
+              3,
+              29,
+              513
+            ],
+            "client_list": [],
+            "parts_list": []
+          }
+        ],
         "declared_values": [
           {
             "device_type_id": 769,
@@ -85578,7 +85709,7 @@
             "attribute": "FeatureMap",
             "attribute_id": 65532,
             "basis": "design",
-            "declared": "The feature map is derived from what the zone publishes: Heating with a heating setpoint, Cooling with a cooling setpoint, and no other feature. AutoMode is not set, because the zone symbol auto names a time program and not an automatic changeover.",
+            "declared": "The feature map follows the one mode a zone publishes: Heating with a heating setpoint, Cooling with a cooling setpoint and no heating setpoint, and no other feature. A zone with both kinds has Heating alone, because thermal.mode.zone does not tell Heat from Cool. AutoMode is not set, because the zone symbol auto names a time program and not an automatic changeover.",
             "cases": [
               {
                 "when": "the zone publishes thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint and no thermal.setpoint.occupied_cooling",
@@ -85590,7 +85721,7 @@
               },
               {
                 "when": "the zone publishes a heating setpoint and thermal.setpoint.occupied_cooling",
-                "value": 3
+                "value": 1
               }
             ]
           },
@@ -85601,7 +85732,7 @@
             "attribute": "ControlSequenceOfOperation",
             "attribute_id": 27,
             "basis": "design",
-            "declared": "The control sequence follows the feature map: HeatingOnly with Heating alone, CoolingOnly with Cooling alone, CoolingAndHeating with both. No reheat is claimed.",
+            "declared": "The control sequence follows the feature map: HeatingOnly with Heating and CoolingOnly with Cooling. No reheat is claimed. A write is accepted for that sequence only.",
             "cases": [
               {
                 "when": "the zone publishes thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint and no thermal.setpoint.occupied_cooling",
@@ -85613,7 +85744,7 @@
               },
               {
                 "when": "the zone publishes a heating setpoint and thermal.setpoint.occupied_cooling",
-                "value": 4
+                "value": 2
               }
             ]
           },
@@ -85688,6 +85819,24 @@
         "device_type_id": 1295,
         "revision": 1,
         "resource": "resource.domestic_hot_water",
+        "endpoints": [
+          {
+            "device_type_list": [
+              {
+                "DeviceType": 1295,
+                "Revision": 1
+              }
+            ],
+            "server_list": [
+              29,
+              148,
+              158,
+              513
+            ],
+            "client_list": [],
+            "parts_list": []
+          }
+        ],
         "declared_values": [
           {
             "device_type_id": 1295,
@@ -85707,7 +85856,8 @@
             "attribute_id": 27,
             "basis": "clause",
             "declared": "With feature Heating alone the only control sequence without reheat is HeatingOnly.",
-            "value": 2
+            "value": 2,
+            "write": "HeatingOnly is accepted and changes nothing; every other value is refused."
           },
           {
             "device_type_id": 1295,
@@ -85852,6 +86002,24 @@
         "device_type_id": 771,
         "revision": 4,
         "resource": "resource.pump",
+        "endpoints": [
+          {
+            "device_type_list": [
+              {
+                "DeviceType": 771,
+                "Revision": 4
+              }
+            ],
+            "server_list": [
+              3,
+              6,
+              29,
+              512
+            ],
+            "client_list": [],
+            "parts_list": []
+          }
+        ],
         "declared_values": [
           {
             "device_type_id": 771,
@@ -85908,6 +86076,16 @@
             "basis": "clause",
             "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
             "value": 5
+          },
+          {
+            "device_type_id": 771,
+            "cluster": "Pump Configuration and Control",
+            "cluster_id": 512,
+            "attribute": "Capacity",
+            "attribute_id": 19,
+            "basis": "design",
+            "declared": "The step of Capacity is not established, so thermal.measurement.pump_capacity stays unmapped and Capacity is null.",
+            "value": null
           },
           {
             "device_type_id": 771,
@@ -85994,6 +86172,69 @@
           17,
           1296,
           1293
+        ],
+        "endpoints": [
+          {
+            "device_type_list": [
+              {
+                "DeviceType": 777,
+                "Revision": 1
+              }
+            ],
+            "server_list": [
+              29
+            ],
+            "client_list": [],
+            "parts_list": [
+              17,
+              1296,
+              1293
+            ]
+          },
+          {
+            "device_type_list": [
+              {
+                "DeviceType": 17,
+                "Revision": 1
+              }
+            ],
+            "server_list": [
+              29,
+              47
+            ],
+            "client_list": [],
+            "parts_list": []
+          },
+          {
+            "device_type_list": [
+              {
+                "DeviceType": 1296,
+                "Revision": 1
+              }
+            ],
+            "server_list": [
+              29,
+              144,
+              145,
+              156
+            ],
+            "client_list": [],
+            "parts_list": []
+          },
+          {
+            "device_type_list": [
+              {
+                "DeviceType": 1293,
+                "Revision": 3
+              }
+            ],
+            "server_list": [
+              29,
+              152
+            ],
+            "client_list": [],
+            "parts_list": []
+          }
         ],
         "declared_values": [
           {
@@ -86180,8 +86421,17 @@
             "attribute_id": 3,
             "field": "PeriodicEnergyImported.StartTimestamp and PeriodicEnergyImported.EndTimestamp",
             "basis": "design",
-            "declared": "The energy of the current day starts at midnight in the time zone of the meter and ends at the time of the observation.",
-            "value": "start_of_day_and_observation_time"
+            "declared": "The energy of the current day starts at midnight in the time zone of the meter and ends at the time of the observation. Both need a published time zone of the meter and an observation time on clock.utc; without either one PeriodicEnergyImported is null.",
+            "cases": [
+              {
+                "when": "the unit of the meter publishes equipment.time.timezone, its text fixes the local midnight, and the observation time has clock_id clock.utc",
+                "value": "start_of_day_and_observation_time"
+              },
+              {
+                "when": "the time zone is missing or does not fix the local midnight, or the observation time has another clock_id",
+                "value": null
+              }
+            ]
           },
           {
             "device_type_id": 1296,
