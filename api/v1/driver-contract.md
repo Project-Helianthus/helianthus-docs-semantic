@@ -481,8 +481,13 @@ The catalog revision orders views. It is not a desired-state precondition. The
 revision, and a caller takes it from that instance's entry, never from the
 catalog revision. The catalog revision can advance for an observed transition
 that leaves every desired revision unchanged. A view whose revision is equal to
-an earlier one has the same content. Nothing in the catalog read grants,
-reserves or checks admission for a later request.
+an earlier one has the same content, except for the unpublished view. Before the
+service has published a view, the read returns an empty view with `Revision`
+zero. A first view published after startup failed to read the store can also
+have `Revision` zero and list every configured instance as `FAILED`. A reader
+does not treat that unpublished view and a later view of revision zero as equal
+content. Nothing in the catalog read grants, reserves or checks admission for a
+later request.
 
 The catalog is also not the embedding application's own publication. An
 application that combines it with other state, for example its own identities
@@ -556,14 +561,15 @@ the same content, requires no wake: the waiting reader has missed no change.
 An implementation may leave the signal open or close it for such a retry, and
 both conform; a reader that is woken treats it as a spurious wake. This
 latitude covers only a retry whose revision equals the sampled one. A retry
-that publishes any other revision, or the first view, must close the signal.
+that publishes any other revision, or the first view, even one of revision
+zero, must close the signal.
 
 | Situation | Contract |
 | --- | --- |
 | Empty view | A view with no entries is valid and has an empty `Drivers`. Zero entries is not evidence that no instance is configured. The signal still closes when the view first gains entries. |
 | Initial publication | The first view the service publishes closes the signal paired with an earlier empty read, though it carries no event. A reader that sampled before startup completed sees it. |
 | Deferred publication | A view whose publication failed and is retried later closes the signal when it finally publishes a view other than the one the sample shows, even when the retried publication appends no event. A retry that republishes the sampled revision may leave the signal open or close it as a spurious wake, as in the paragraph above. Before then the read keeps showing the last published view. |
-| Read-only view or unavailable control state | The host serves the view the service published. A read-only or unavailable store yields the service's own withheld view, with entries it already carries, and the read adds no entry, status or failure to it. The reader does not infer a desired state, or a recovery, from the read. |
+| Read-only view or unavailable control state | The host serves the view the service published. When startup fails on a read-only or unavailable store, the service publishes its own withheld view, with entries it already carries. A store that becomes read-only or unavailable after a successful startup yields no withheld view: the publication is deferred and the last published view stays, so its entries can still be `RUNNING`. The absence of a withheld status is therefore no evidence that control is available. The read adds no entry, status or failure to either view. The reader does not infer a desired state, or a recovery, from the read. |
 | Shutdown of the watch | When the host stops, a waiting reader is released so that it does not wait forever. That release is a wake and not a publication. The next call returns a nil signal. |
 | No fabrication | The read adds no event, no failure, no status, no refusal reason and no revision. It reports no error for a stopped host; a nil signal is the only end-of-watch indication. |
 
@@ -1957,14 +1963,18 @@ structure they follow.
   sorted unique subset of equipment, component, function and episode. A service
   names `subject_kind` or `subject_classes` the same way. A class-level fact is
   about any current resource whose kind has one of those anchor classes, and the
-  kernel checks that class. Plane membership on each such entry is diagnostic,
-  energy or control. [PE01 item 2; rule 7]
+  kernel checks that class. Plane membership on each such dimension and service
+  is diagnostic, energy or control. A class-level fact or capability can also be
+  in provenance, as the identification, label and clock facts of the
+  [equipment pack](packs/equipment-v1.md) are. [PE01 item 2; rule 7]
 - `qualifiers` are sorted unique references to dimensions of role qualifier of
   the same pack. A qualifier's value kind is a quantity `unit.one`, text, or
   symbol with its symbol list. A key carries the resource dimension and exactly
   the declared qualifiers. An unresolved fact's subject is one qualifier
-  dimension. An undeclared subject class or qualifier is rejected with a reason,
-  never guessed.
+  dimension. A native extension fact of
+  [graph section 10.6](graph.md#106-source-specific-extension) whose subject is
+  not established can name none. An undeclared subject class or qualifier is
+  rejected with a reason, never guessed.
 - A series, curve, plan, forecast, schedule, tariff table or history is a set of
   facts keyed by subject plus slot or index qualifiers; slot start and duration
   are fields of the same series; a series has no value kind of its own. [PE01

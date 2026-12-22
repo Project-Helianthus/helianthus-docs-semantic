@@ -4,10 +4,16 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
 import unittest
 
 
-API = Path(__file__).resolve().parents[1] / "api" / "v1"
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import validate_element_catalog_v1 as validator  # noqa: E402
+
+API = ROOT / "api" / "v1"
 CATALOG = API / "element-catalog-v1.json"
 EVSE_CURVE_DURATION = "evse.coordination.curve.duration"
 EXAMPLE_FIELDS = {
@@ -241,6 +247,92 @@ class CatalogFieldMetadataContract(unittest.TestCase):
         symbol["symbols"]["values"].reverse()
         with self.assertRaises(AssertionError):
             self.check_fields(rows)
+
+
+class CatalogSubjectRules(unittest.TestCase):
+    """Class-level plane bounds and unresolved subjects of the catalog validator."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = load(CATALOG.name)
+        cls.inputs = validator.load_inputs()
+
+    def entry(self, catalog, ident):
+        entry, = (item for item in catalog["elements"] if item["ref"]["id"] == ident)
+        return entry
+
+    def class_bound_findings(self, ident, planes):
+        catalog = deepcopy(self.catalog)
+        self.entry(catalog, ident)["planes"] = planes
+        return [finding for finding in validator.check_rules(catalog, self.inputs)
+                if ident in finding.entry and "its class-level subject" in finding.detail]
+
+    def test_class_level_entries_stay_inside_their_planes(self):
+        cases = (
+            ("energy.direct_control.power", ("physical", "hydraulic")),
+            ("equipment.identification.brand_name", ("physical", "hydraulic")),
+            ("equipment.service.unit", ("physical", "hydraulic", "provenance")),
+            ("equipment.capability.read.resource", ("physical", "hydraulic")),
+        )
+        for ident, refused in cases:
+            for plane in refused:
+                with self.subTest(entry=ident, plane=plane):
+                    findings = self.class_bound_findings(ident, [plane])
+                    self.assertEqual([(item.error, item.rule) for item in findings],
+                                     [("membership_missing", "CAT-4")])
+
+    def test_published_class_level_planes_are_admitted(self):
+        cases = (
+            ("energy.direct_control.power", ["control", "diagnostic", "energy", "provenance"]),
+            ("equipment.service.unit", ["control", "diagnostic", "energy"]),
+            ("equipment.capability.read.resource", ["control", "diagnostic", "energy", "provenance"]),
+        )
+        for ident, planes in cases:
+            with self.subTest(entry=ident):
+                self.assertEqual(self.class_bound_findings(ident, planes), [])
+
+    def extension_findings(self, owner, subject):
+        catalog = deepcopy(self.catalog)
+        ident = "native.synthetic.extension"
+        catalog["elements"].append({
+            "ref": {"owner": owner, "id": ident, "version": "1.0.0"},
+            "element_kind": "fact", "disposition": "unknown", "planes": [],
+            "reason": "not_admitted",
+            "tracking": "https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/496",
+            "admission": {"arm": "eebus", "evidence": ["https://example.org/specifications/synthetic-1"]},
+            "attributes": {"value_kind": "text", "subject": subject,
+                           "aggregation": "not_applicable", "direction": "not_applicable"},
+        })
+        catalog["elements"].sort(key=validator.order_key)
+        return validator.validate(catalog, self.inputs)
+
+    def test_native_extension_fact_keeps_an_unresolved_subject(self):
+        owner = {"kind": "native", "repository": "https://github.com/Project-Helianthus/helianthus-docs-example"}
+        self.assertEqual(self.extension_findings(owner, {"status": "unresolved"}), [])
+
+    def test_only_a_native_owner_may_leave_out_the_qualifier_dimension(self):
+        owners = (
+            {"kind": "core", "contract": "helianthus.semantic.kernel/v1"},
+            {"kind": "pack", "pack": {"id": "helianthus.pack.pv", "version": "1.0.0"}},
+        )
+        for owner in owners:
+            with self.subTest(owner=owner["kind"]):
+                details = [item.detail for item in self.extension_findings(owner, {"status": "unresolved"})]
+                self.assertIn("unresolved fact names no qualifier dimension", details)
+
+    def test_native_extension_fact_cannot_name_a_resource_dimension(self):
+        owner = {"kind": "native", "repository": "https://github.com/Project-Helianthus/helianthus-docs-example"}
+        dimension = self.entry(self.catalog, "pv.dimension.inverter")["ref"]
+        findings = self.extension_findings(owner, {"status": "unresolved", "qualifier_dimension": dimension})
+        self.assertIn("unresolved fact names no qualifier dimension", [item.detail for item in findings])
+
+
+class MeasurementTypeFactKey(unittest.TestCase):
+    def test_pv_page_keeps_measurement_type_in_the_fact_key(self):
+        page = " ".join((API / "packs/pv-inverter-v1.md").read_text(encoding="utf-8").split())
+        self.assertIn("`pv.dimension.measurement_type` is a qualifier dimension, not a resource dimension. "
+                      "The fact key of each fact it qualifies carries it beside the resource dimension", page)
+        self.assertNotIn("not a fact-key dimension", page)
 
 
 if __name__ == "__main__":

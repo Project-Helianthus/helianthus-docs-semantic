@@ -32,10 +32,12 @@ consumes that kernel availability separately from promoted PV facts. Unknown,
 withheld, unavailable, and operation outcomes remain kernel quality,
 availability, and operation records, never symbols.
 
-Fact-key dimensions are `pv.dimension.system`, `pv.dimension.inverter`,
+Resource dimensions are `pv.dimension.system`, `pv.dimension.inverter`,
 `pv.dimension.array`, `pv.dimension.string`, `pv.dimension.input`, and
 `pv.dimension.phase`. `pv.dimension.measurement_type` is a qualifier
-dimension, not a fact-key dimension. `pv.accuracy.measured` is a boolean and
+dimension, not a resource dimension. The fact key of each fact it qualifies
+carries it beside the resource dimension, so two measurement types on one
+inverter have two keys. `pv.accuracy.measured` is a boolean and
 `pv.accuracy.ratio_maximum` is `unit.ratio` on `pv.dimension.inverter`. Both
 are qualified by `pv.dimension.measurement_type`. The ratio bounds are empty.
 This pack does not publish an Accuracy struct.

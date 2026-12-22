@@ -106,6 +106,9 @@ OWNER_KINDS = {
 # A class-level subject names a non-empty sorted unique subset of these classes.
 ANCHOR_CLASSES = ("component", "equipment", "episode", "function")
 CLASS_PLANES = frozenset({"diagnostic", "energy", "control"})
+# The equipment pack puts class-level identification, labels and clock facts, and their reads, in provenance.
+CLASS_ENTRY_PLANES = {"fact": CLASS_PLANES | {"provenance"}, "service": CLASS_PLANES,
+                      "capability": CLASS_PLANES | {"provenance"}}
 SCHEME_RECORDS = (
     ("scheme.ieee.eui48", "none", "12 upper-case hexadecimal digits, no separators"),
     ("scheme.ieee.eui64", "none", "16 upper-case hexadecimal digits, no separators"),
@@ -629,6 +632,19 @@ def subject_kind(entry, index):
     return None
 
 
+def class_level_subject(entry, index):
+    """A fact, service or capability whose subject is an anchor class and not one resource kind."""
+    attributes = entry["attributes"]
+    if entry["element_kind"] == "fact":
+        return attributes["subject"].get("status") == "resolved" and "kind" not in attributes["subject"]
+    if entry["element_kind"] == "service":
+        return "subject_classes" in attributes
+    if entry["element_kind"] == "capability":
+        service = index.by_key.get(optional_key(attributes.get("service")))
+        return service is not None and "subject_classes" in service["attributes"]
+    return False
+
+
 def dimension_kind(index, ref):
     entry = index.by_key.get(optional_key(ref))
     return None if entry is None else entry["attributes"].get("resource_kind")
@@ -777,6 +793,9 @@ def fact_subject_findings(entry, index):
 
 def unresolved_fact_findings(entry, index):
     qualifier = entry["attributes"]["subject"].get("qualifier_dimension")
+    # Graph section 10.6: an extension entry records a concept that has no admitted dimension.
+    if qualifier is None and entry["ref"]["owner"]["kind"] == "native":
+        return
     named = index.by_key.get(optional_key(qualifier)) if qualifier is not None else None
     if qualifier is None or named is None or named["attributes"].get("role") != "qualifier":
         yield Finding("invalid_value", "CAT-2", entry_name(entry),
@@ -1114,6 +1133,8 @@ def closure_targets(entry, index):
     if element_kind == "event":
         trigger = index.by_key.get(optional_key(attributes.get("trigger")))
         return [] if trigger is None else [("its trigger", set(trigger["planes"]), True)]
+    if class_level_subject(entry, index):
+        return [("its class-level subject", set(CLASS_ENTRY_PLANES[element_kind]), False)]
     kind = subject_kind(entry, index)
     return [] if kind is None else [(f"subject kind {kind}", kind_planes(index, kind), False)]
 
