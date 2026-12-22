@@ -74210,62 +74210,18 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "transformed",
-      "reason": "matter.cited_conversion.v1",
+      "disposition": "unknown",
+      "reason": "matter.unmapped.v1",
       "loss": [
         {
-          "kind": "operation",
+          "kind": "policy",
           "source_items": [
             "thermal.operation.set_control_sequence"
           ],
-          "description": "only the declared sequence can be requested; the reheat sequences and CoolingAndHeating cannot",
+          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
           "reversible": false
         }
       ],
-      "target": {
-        "device_type_id": 769,
-        "cluster_id": 513,
-        "attribute_id": 27,
-        "value": {
-          "argument": {
-            "pack": {
-              "id": "helianthus.pack.thermal",
-              "version": "1.0.0"
-            },
-            "id": "thermal.configuration.control_sequence",
-            "version": "1.0.0"
-          },
-          "conversion": {
-            "algorithm": "code_to_symbol",
-            "direction": "target_to_source",
-            "factor": 1,
-            "divisor": 1,
-            "offset": 0,
-            "rounding": "exact",
-            "symbols": {
-              "0": "thermal.configuration.control_sequence.cooling_only",
-              "2": "thermal.configuration.control_sequence.heating_only"
-            },
-            "code_features": {
-              "0": "Cooling",
-              "2": "Heating"
-            }
-          },
-          "representation": {
-            "kind": "enum8",
-            "minimum": 0,
-            "maximum": 2,
-            "nullable": false
-          },
-          "routes": [
-            {
-              "kind": "attribute_write"
-            }
-          ],
-          "citation": "Matter 1.6.1, Thermostat cluster, ControlSequenceOfOperation",
-          "on_nonrepresentable": "refuse_request"
-        }
-      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -85597,15 +85553,8 @@
   },
   "device_type_sources": {
     "evidence": {
-      "identifiers": [
-        "acceptance/target-research/thermostat.md",
-        "acceptance/target-research/water-hydraulics.md",
-        "acceptance/target-research/electrical.md",
-        "acceptance/target-research/evse-dem.md",
-        "acceptance/target-research/storage-pv-power.md",
-        "acceptance/target-research/bridge-identity.md"
-      ],
-      "scales": "established: the ranges and steps of the pressure, speed, flow and temperature attributes of Pump Configuration and Control, as the pump example of the connectedhomeip SDK states them; not established: the step of Capacity"
+      "identifiers": "established: the identifiers, types and conformance of the clusters of this member; not established: their agreement with the tag in model_source, which was not compared",
+      "scales": "established: the ranges and steps of the pressure, speed, flow and temperature attributes of Pump Configuration and Control; not established: the step of Capacity"
     },
     "composition": {
       "descriptor": [
@@ -85739,7 +85688,7 @@
             "attribute": "ControlSequenceOfOperation",
             "attribute_id": 27,
             "basis": "design",
-            "declared": "The control sequence follows the feature map: HeatingOnly with Heating and CoolingOnly with Cooling. No reheat is claimed. A write is accepted for that sequence only.",
+            "declared": "The control sequence follows the feature map: HeatingOnly with Heating and CoolingOnly with Cooling. No reheat is claimed. A write of that sequence is accepted and changes nothing; every other value is refused.",
             "cases": [
               {
                 "when": "the zone publishes thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint and no thermal.setpoint.occupied_cooling",

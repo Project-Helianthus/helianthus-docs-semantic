@@ -290,20 +290,11 @@ Mandatory means mandatory for the device type, or mandatory under a feature
 this target sets. The Descriptor attributes and the global lists follow from
 the [composition](#composition-of-the-endpoints).
 
-Identifiers, types and conformance come from the source accounting for the
-[thermostat](../../../acceptance/target-research/thermostat.md),
-[water](../../../acceptance/target-research/water-hydraulics.md),
-[electrical](../../../acceptance/target-research/electrical.md),
-[energy management](../../../acceptance/target-research/evse-dem.md),
-[power source](../../../acceptance/target-research/storage-pv-power.md) and
-[identification](../../../acceptance/target-research/bridge-identity.md)
-clusters. Those notes read a later release of the model source than the tag in
-`model_source`, and the two releases were not compared. The generated
-definitions carry no unit for the attributes of Pump Configuration and Control.
-Their steps of 0.1 kPa, 1 rpm, 0.1 cubic metre per hour and 0.01 degree Celsius
-are established: the pump example of the connectedhomeip SDK states the same
-steps and ranges. The step of `Capacity` is not established, so its element
-stays `unknown`.
+The identifiers, types and conformance in this section are established. Their
+agreement with the tag in `model_source` is not, because the two were not
+compared. For Pump Configuration and Control, the steps of 0.1 kPa, 1 rpm,
+0.1 cubic metre per hour and 0.01 degree Celsius and their ranges are
+established. The step of `Capacity` is not, so its element stays `unknown`.
 
 ### Composition of the endpoints
 
@@ -375,7 +366,7 @@ that publishes both uses the occupied one.
 | Value | Basis | Sentence |
 | --- | --- | --- |
 | Thermostat `FeatureMap` | design | The feature map follows the one mode a zone publishes: Heating with a heating setpoint, Cooling with a cooling setpoint and no heating setpoint, and no other feature. A zone with both kinds has Heating alone, because thermal.mode.zone gives the heating mode and no element with a Matter correspondence gives the cooling mode. AutoMode is not set, because the zone symbol auto names a time program and not an automatic changeover. |
-| Thermostat `ControlSequenceOfOperation` | design | The control sequence follows the feature map: HeatingOnly with Heating and CoolingOnly with Cooling. No reheat is claimed. A write is accepted for that sequence only. |
+| Thermostat `ControlSequenceOfOperation` | design | The control sequence follows the feature map: HeatingOnly with Heating and CoolingOnly with Cooling. No reheat is claimed. A write of that sequence is accepted and changes nothing; every other value is refused. |
 | Identify `IdentifyTime` | design | No identification runs until a client starts one, so IdentifyTime starts at 0 and the Identify server counts a started time down. |
 | Identify `IdentifyType` | design | The heating equipment gives no identification signal of its own, so IdentifyType is None. |
 | Identify `FeatureMap` | clause | The Identify cluster defines no feature. |
@@ -395,7 +386,10 @@ zone with a cooling setpoint and no heating setpoint therefore has no source
 for `SystemMode`, and its endpoint is withheld until one is established. The
 same holds for a zone with Heating that publishes no `thermal.mode.zone`.
 `thermal.configuration.control_sequence` stays `unknown` too, because the
-declared sequence follows from the setpoints the zone publishes.
+declared sequence follows from the setpoints the zone publishes. So does
+`thermal.operation.set_control_sequence`: the declared sequence can differ from
+the configured one, and a write of the value just read must not turn off cooling
+or reheat.
 
 ### Water Heater
 
@@ -466,9 +460,8 @@ is not in it is not representable.
 
 ### Heat Pump
 
-The generated device file lists no mandatory cluster for Heat Pump. The device
-type requirements in the same source ask for a Power Source `0x0011`, an
-Electrical Sensor `0x0510` and a Device Energy Management `0x050D` endpoint.
+Whether Heat Pump requires a Power Source `0x0011`, an Electrical Sensor
+`0x0510` and a Device Energy Management `0x050D` endpoint is not established.
 This target gives a source for all three, which covers both readings.
 
 | Element | Attribute, cluster / id | Conversion | Bounds |
@@ -536,7 +529,6 @@ another value.
 | `thermal.operation.set_minimum_cooling_setpoint` | `thermal.limit.minimum_cooling_setpoint` | Thermostat `0x0201` | write of `MinCoolSetpointLimit` |
 | `thermal.operation.set_maximum_cooling_setpoint` | `thermal.limit.maximum_cooling_setpoint` | Thermostat `0x0201` | write of `MaxCoolSetpointLimit` |
 | `thermal.operation.set_zone_mode` | `thermal.mode.zone` | Thermostat `0x0201` | write of `SystemMode` |
-| `thermal.operation.set_control_sequence` | `thermal.configuration.control_sequence` | Thermostat `0x0201` | write of `ControlSequenceOfOperation` |
 | `thermal.operation.set_dhw_boost` | `thermal.dhw.boost_state` | Water Heater Management `0x0094` | command `Boost`, command `CancelBoost` |
 | `thermal.operation.set_dhw_mode` | `thermal.mode.dhw` | Water Heater Mode `0x009E` | command `ChangeToMode`, write of `SystemMode` |
 | `thermal.operation.set_dhw_temperature` | `thermal.setpoint.dhw_temperature_setpoint` | Thermostat `0x0201` | write of `OccupiedHeatingSetpoint`, command `SetpointRaiseLower` |
@@ -562,11 +554,10 @@ another value.
 - `OperationMode` Minimum and Maximum are accepted only with feature SPD, and
   Local only with feature LOCAL.
 - `Toggle` requests the other symbol than the observed one.
-- `ControlSequenceOfOperation` is read as declared. A write of HeatingOnly with
-  Heating, or of CoolingOnly with Cooling, requests that symbol. Every other
-  value is refused, because the declared value would not show it. A zone that
-  does not offer the operation, and a Water Heater, accept their declared value
-  without a request, since it changes nothing.
+- `ControlSequenceOfOperation` is read as declared. For a zone and for a Water
+  Heater, a write of the declared value is accepted, sends no request and
+  changes nothing. Every other value is refused. No write reaches
+  `thermal.operation.set_control_sequence`.
 
 The rules of the first two entries, the default `auto` for Heat and the
 sum for `SetpointRaiseLower`, are design sentences of this project, as are the

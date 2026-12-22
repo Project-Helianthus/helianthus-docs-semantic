@@ -144,8 +144,6 @@ OPERATIONS = {
     'thermal.operation.set_maximum_cooling_setpoint': (
         0x0301, 0x0201, 0x0018, 'thermal.limit.maximum_cooling_setpoint', []),
     'thermal.operation.set_zone_mode': (0x0301, 0x0201, 0x001C, 'thermal.mode.zone', []),
-    'thermal.operation.set_control_sequence': (
-        0x0301, 0x0201, 0x001B, 'thermal.configuration.control_sequence', []),
     'thermal.operation.set_dhw_temperature': (
         0x050F, 0x0201, 0x0012, 'thermal.setpoint.dhw_temperature_setpoint', ['SetpointRaiseLower']),
     'thermal.operation.set_dhw_mode': (0x050F, 0x009E, 0x0001, 'thermal.mode.dhw', ['ChangeToMode']),
@@ -163,8 +161,6 @@ OTHER_WRITE = {'thermal.operation.set_dhw_mode': (0x0201, 0x001C)}
 ENUM_WRITES = {
     'thermal.operation.set_zone_mode': (
         {'0': 'off', '4': 'auto'}, {'0': 'Heating', '4': 'Heating'}),
-    'thermal.operation.set_control_sequence': (
-        {'0': 'cooling_only', '2': 'heating_only'}, {'0': 'Cooling', '2': 'Heating'}),
     'thermal.operation.set_pump_operation_mode': (
         {'0': 'normal', '1': 'minimum', '2': 'maximum', '3': 'local'},
         {'1': 'SPD', '2': 'SPD', '3': 'LOCAL'}),
@@ -226,6 +222,13 @@ DESCRIPTOR = {0x0000: 'DeviceTypeList', 0x0001: 'ServerList', 0x0002: 'ClientLis
               0x0003: 'PartsList', 0xFFFC: 'FeatureMap', 0xFFFD: 'ClusterRevision'}
 GLOBAL_LISTS = {0xFFF8: 'GeneratedCommandList', 0xFFF9: 'AcceptedCommandList',
                 0xFFFB: 'AttributeList'}
+# What the section establishes and what it does not.
+EVIDENCE = {
+    'identifiers': 'established: the identifiers, types and conformance of the clusters of this '
+                   'member; not established: their agreement with the tag in model_source, which '
+                   'was not compared',
+    'scales': 'established: the ranges and steps of the pressure, speed, flow and temperature '
+              'attributes of Pump Configuration and Control; not established: the step of Capacity'}
 # Optional attributes that stay unmapped, with the element whose row says so.
 OPTIONAL_UNMAPPED = {
     'OutdoorTemperature': 'thermal.measurement.outdoor_air_temperature',
@@ -649,6 +652,25 @@ def check_pump_features(d):
                 rules[0]['when'].endswith(facts + symbols), 'a reported mode sets its feature')
 
 
+def check_control_sequence_writes(d):
+    # The declared sequence is not the configured one, so writing it back requests nothing.
+    for entry in d['device_type_sources']['device_types'][:2]:
+        value = next(v for v in entry['declared_values'] if v['attribute_id'] == 0x001B)
+        sentence = value['declared'] + ' ' + value.get('write', '')
+        require('accepted and changes nothing; every other value is refused.' in sentence,
+                'a write of the declared sequence changes nothing')
+    for row in d['rows']:
+        if row['disposition'] != 'transformed' or row['kind'] != 'operation':
+            continue
+        require(row['ref']['id'] != 'thermal.operation.set_control_sequence',
+                'the control sequence operation stays unmapped')
+        target = row['target']
+        for route in target['value']['routes']:
+            reached = (route.get('cluster_id', target['cluster_id']),
+                       route.get('attribute_id', target['attribute_id']))
+            require(reached != (0x0201, 0x001B), 'no route writes a control sequence')
+
+
 def check_composition(d):
     # Descriptor attributes and global lists follow from the endpoints of a device type.
     sources = d['device_type_sources']
@@ -676,8 +698,7 @@ def check_composition(d):
 def check_device_types(d):
     sources = d['device_type_sources']
     require(set(sources) == {'evidence', 'composition', 'device_types'}, 'device type members')
-    for path in sources['evidence']['identifiers']:
-        require((ROOT / path).is_file(), 'evidence file')
+    require(sources['evidence'] == EVIDENCE, 'what is and is not established, without an origin')
     require([(e['name'], e['device_type_id'], e['revision']) for e in sources['device_types']] ==
             [(name, spec[0], spec[1]) for name, spec in MANDATORY.items()], 'four device types')
     mapped = {target_ids(row['target']) for row in d['rows']
@@ -701,7 +722,7 @@ CHECKS = [check_model, check_roster, check_dispositions, check_relations,
           check_source, check_target, check_phase, check_conversion,
           check_guards, check_loss, check_pilot, check_transformed_facts,
           check_transformed_operations, check_device_types, check_composition,
-          check_pump_features]
+          check_pump_features, check_control_sequence_writes]
 
 
 class Matter161TargetTests(unittest.TestCase):
@@ -2827,11 +2848,45 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
             with self.subTest(feature=names[feature]):
                 # The only mapped mode is the heating mode, so Cooling has no code at all.
                 active = set(read['codes'].values()) if feature == 1 else set()
-                for ident, expected in [('thermal.operation.set_zone_mode', active),
-                                        ('thermal.operation.set_control_sequence', {sequence})]:
-                    write = self.document['rows'][self.index(ident)]['target']['value']['conversion']
-                    self.assertEqual({int(code) for code, name in write['code_features'].items()
-                                      if name == names[feature]}, expected)
+                write = self.document['rows'][self.index('thermal.operation.set_zone_mode')][
+                    'target']['value']['conversion']
+                self.assertEqual({int(code) for code, name in write['code_features'].items()
+                                  if name == names[feature]}, active)
+                self.assertEqual(sequence, {1: 2, 2: 0}[feature])
+
+    def test_writing_back_the_declared_control_sequence_requests_nothing(self):
+        check_control_sequence_writes(self.document)
+        ident = 'thermal.operation.set_control_sequence'
+        position = self.index(ident)
+        row = self.document['rows'][position]
+        self.assertEqual((row['disposition'], row['reason']), UNMAPPED[:2])
+        self.assertNotIn('target', row)
+        # A zone configured for cooling and heating reads HeatingOnly and writes it back.
+        mapped = dict(row, disposition='transformed')
+        self.refuse(check_control_sequence_writes, ('rows', position), mapped)
+        # The same write through a route of another operation.
+        routes = ('rows', self.index('thermal.operation.set_zone_mode'), 'target', 'value', 'routes')
+        self.refuse(check_control_sequence_writes, routes,
+                    [{'kind': 'attribute_write', 'attribute_id': 0x001B}])
+        for device, field in [(0, 'declared'), (1, 'write')]:
+            values = self.document['device_type_sources']['device_types'][device]['declared_values']
+            place = next(i for i, v in enumerate(values) if v['attribute_id'] == 0x001B)
+            self.refuse(check_control_sequence_writes, ('device_type_sources', 'device_types',
+                        device, 'declared_values', place, field), 'HeatingOnly is requested.')
+
+    def test_the_section_states_no_origin_of_its_protocol_data(self):
+        page = (ROOT / 'api/v1/targets/matter-1.6.1-v1.md').read_text()
+        section = page.split('## Thermostat, Water Heater, Pump and Heat Pump\n')[1].split('\n## ')[0]
+        published = section + json.dumps(self.document['device_type_sources'])
+        for origin in ['connectedhomeip', 'SDK', 'target-research', 'go-fabric', 'https://',
+                       'source accounting', 'generated de', 'same source']:
+            with self.subTest(origin=origin):
+                self.assertNotIn(origin, published)
+        self.assertIn('The step of `Capacity` is not', section)
+        for member in EVIDENCE:
+            with self.subTest(member=member):
+                self.refuse(check_device_types,
+                            ('device_type_sources', 'evidence', member), 'as an example states')
 
     def test_values_and_requests_stay_within_the_advertised_features(self):
         """Each case is the production mutation that lets one unadvertised value through."""
