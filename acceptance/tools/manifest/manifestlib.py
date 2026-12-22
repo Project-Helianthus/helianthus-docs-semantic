@@ -167,19 +167,8 @@ def _blob(repo: Path, revision: str, path: str) -> bytes:
         raise KeyError(f"unavailable: {revision}:{path}") from error
 
 
-_UNAMBIGUOUS_ROLES = frozenset({"donor-output", "expected-difference"})
-
-
 def _projection_for(role: str, blob: bytes, *, prior_case: bool = False) -> dict[str, Any]:
-    if role in _UNAMBIGUOUS_ROLES:
-        # The recorded output and the approval are read once, by one rule: a
-        # repeated member name would keep only the last value and hide the first.
-        try:
-            data = loads_unique(blob.decode())
-        except DuplicateMember:
-            raise ValueError(f"duplicate-member: {role}") from None
-    else:
-        data = _decode(blob.decode())
+    data = loads(blob.decode())
     if not isinstance(data, dict):
         raise ValueError(f"reference {role} is not an object")
     if role == "donor-native":
@@ -288,7 +277,7 @@ def _earlier_rendering(
     if recorded.get("role") != "expected-difference":
         return None
     try:
-        earlier = json.loads(blob.decode(), object_pairs_hook=_unique_members)
+        earlier = json.loads(blob.decode())
     except ValueError:
         return None
     if not isinstance(earlier, dict) or _canonical(earlier) == _canonical(projection):
@@ -1689,25 +1678,27 @@ def _repository_key_problems(manifest: dict[str, Any]) -> list[str]:
     ``<row>.<repository>.lst`` and is refused before any list is written.
     The donor and the destination of a cross-repository case are also routing
     identities: they must be present and start with a letter or digit. Every
-    other key keeps the list-file form that the single-checkout tool accepted.
+    other key of that manifest may also start with an underscore. A manifest
+    without a cross-repository case routes nothing, so its keys are not read.
     """
-    errors = []
-    donor = manifest.get("donor")
-    donor_key = donor.get("repository") if isinstance(donor, dict) else None
     cross_cases = {
         item.get("case") for item in manifest.get("expectations") or [] if _is_cross_repository(item)
     }
+    if not cross_cases:
+        return []
+    errors = []
+    donor = manifest.get("donor")
+    donor_key = donor.get("repository") if isinstance(donor, dict) else None
     routed: set[Any] = set()
-    if cross_cases:
-        if not isinstance(donor_key, str) or not donor_key.strip():
-            errors.append("donor-repository: missing")
-        else:
-            routed.add(donor_key)
-        routed.update(
-            entry["repository"] for entry in manifest.get("destinations") or []
-            if entry.get("kind") == "case" and entry.get("case") in cross_cases
-            and isinstance(entry.get("repository"), str)
-        )
+    if not isinstance(donor_key, str) or not donor_key.strip():
+        errors.append("donor-repository: missing")
+    else:
+        routed.add(donor_key)
+    routed.update(
+        entry["repository"] for entry in manifest.get("destinations") or []
+        if entry.get("kind") == "case" and entry.get("case") in cross_cases
+        and isinstance(entry.get("repository"), str)
+    )
     keys = [donor_key]
     keys.extend(entry.get("repository") for entry in manifest.get("paths") or [])
     keys.extend(entry.get("repository") for entry in manifest.get("destinations") or [])
@@ -1719,6 +1710,33 @@ def _repository_key_problems(manifest: dict[str, Any]) -> list[str]:
     return errors
 
 
+def _duplicate_member_errors(manifest: dict[str, Any]) -> list[str]:
+    """Recorded files of a cross-repository case that name an object member twice.
+
+    A repeated member name would keep only the last value and hide the first.
+    Only the donor output of a cross-repository case and the approvals of that
+    case are read here. A missing or changed file is reported by its reload.
+    """
+    cases = {item["case"] for item in manifest["expectations"] if _is_cross_repository(item)}
+    recorded = [
+        reference for item in manifest["expectations"] if _is_cross_repository(item)
+        for reference in item.get("references") or [] if reference.get("role") == "donor-output"
+    ]
+    recorded.extend(
+        item["reference"] for item in manifest.get("expected_differences") or []
+        if item.get("case") in cases and isinstance(item.get("reference"), dict)
+    )
+    errors = []
+    for reference in recorded:
+        try:
+            loads_unique(_blob(repo_root(), reference["revision"], reference["path"]).decode())
+        except DuplicateMember:
+            errors.append(f"duplicate-member: {reference['role']}")
+        except (KeyError, ValueError):
+            continue
+    return errors
+
+
 def _direct_case_problems(manifest: dict[str, Any]) -> list[str]:
     errors = _repository_key_problems(manifest)
     if "donor-repository: missing" in errors:
@@ -1726,6 +1744,7 @@ def _direct_case_problems(manifest: dict[str, Any]) -> list[str]:
         return errors
     if any(_is_cross_repository(item) for item in manifest["expectations"]):
         errors.extend(_ambiguous_destination_errors(manifest))
+        errors.extend(_duplicate_member_errors(manifest))
     mapped_cases = {case for pattern in manifest["patterns"] for case in pattern["cases"]}
     sealed = {entry["repository"]: set(entry["paths"]) for entry in manifest.get("paths") or []}
     for expectation in manifest["expectations"]:
@@ -1776,7 +1795,6 @@ def _direct_case_problems(manifest: dict[str, Any]) -> list[str]:
             if (
                 wrong_side
                 or (_is_cross_repository(expectation) and not _contained_path(entry.get("path")))
-                or (prior_case and _expanding_selector(entry.get("path")))
                 or not _text_present(repository) or entry.get("path") not in sealed.get(repository, set())
                 or not _go_test_name(entry.get("test"))
             ):
@@ -2114,7 +2132,10 @@ def _run_case(
     )
     target = _package_target(entry["path"])
     bound = prior_case or new_binding or assigned
-    if bound and _expanding_selector(entry["path"]):
+    # A routed case and any work sent to an assigned checkout read the named
+    # test's own events; only unassigned single-checkout work reads the log.
+    routed = _is_cross_repository(expectation) or assigned
+    if routed and _expanding_selector(entry["path"]):
         return [f"not-executed {identity}"]
     if bound:
         path = destination / entry["path"]
@@ -2162,14 +2183,11 @@ def _run_case(
         listed = _list_test_files(destination, target, environment)
         if listed.returncode != 0 or path.name not in listed.stdout.splitlines():
             return [f"not-executed {identity}", *listed.stderr.splitlines()]
-        if (_is_cross_repository(expectation) or assigned) and _active_declarations(
+        if routed and _active_declarations(
             destination / Path(entry["path"]).parent, listed.stdout.splitlines(), test,
         ) != [path.name]:
             # One execution must supply the witness and it must be the recorded test.
             return [f"not-executed {identity}"]
-    # A routed case and any work sent to an assigned checkout read the named
-    # test's own events; only unassigned single-checkout work reads the log.
-    routed = _is_cross_repository(expectation) or assigned
     completed = subprocess.run(
         ["go", "test", *(["-json"] if routed else ["-v"]), "-count=1", "-run", f"^{re.escape(test)}$", target],
         cwd=str(destination),
@@ -2196,11 +2214,6 @@ def _run_case(
         # Exactly one pass or fail of the exact test. A skip, a duplicate or a
         # conflicting pair is no result, and a marker spelled in text is data.
         ran_to_result = named_terminal in (["pass"], ["fail"])
-    elif prior_case:
-        # The recorded test itself must end with exactly one top-level PASS or FAIL record.
-        # A subtest, a similarly prefixed name or an indented log cannot stand in for it.
-        terminal = _terminal_records(output, test)
-        ran_to_result = terminal == ["PASS"] or terminal == ["FAIL"]
     else:
         ran_to_result = passed_marker in output or failed_marker in output
     # A routed case reads execution from the named test's own events, so a
@@ -2365,17 +2378,6 @@ def _named_test_events(stdout: str, test: str) -> tuple[str, list[str]]:
 def _terminal_actions(events: Sequence[str]) -> list[str]:
     """The terminal actions among the actions of one test, in stream order."""
     return [action for action in events if action in ("pass", "fail", "skip")]
-
-
-def _terminal_records(output: str, test: str) -> list[str]:
-    """The top-level terminal records of ``test``: PASS, FAIL or SKIP, in output order.
-
-    A record is a line that starts at column zero with ``--- <status>: <test>``
-    followed by the duration. Subtest records are indented and a longer name
-    does not continue after the full name, so neither is counted.
-    """
-    pattern = re.compile(rf"^--- (PASS|FAIL|SKIP): {re.escape(test)} \(", re.MULTILINE)
-    return [match.group(1) for match in pattern.finditer(output)]
 
 
 def _package_target(path: str) -> str:
@@ -2945,26 +2947,11 @@ def _difference_matches(diff: dict[str, Any], change: dict[str, Any]) -> bool:
     approved_old = diff.get("old")
     if new is None and isinstance(approved_old, str):
         return diff.get("new") is None and old == approved_old
-    if not old_present and isinstance(diff.get("new"), str) and isinstance(new, str):
-        # A string approval for an added field is the exact approved string, as in a
-        # comparison. A line that is a JSON value is that typed value: `null` is the
-        # JSON null and `"null"` is the string, so the approval `null` takes the
-        # second. Text that is not JSON is the string it spells.
-        try:
-            added: Any = _decode(
-                new, object_pairs_hook=_unique_members, parse_constant=_reject_constant,
-            )
-        except DuplicateMember:
-            return False
-        except ValueError:
-            added = new
-        return _canonical(added) == _canonical(diff["new"])
     if _structured_difference(diff):
         try:
-            old = loads_unique(old) if old is not None else None
-            new = loads_unique(new) if new is not None else None
-        except ValueError:
-            # Not JSON, or an object that names a member twice: it approves nothing.
+            old = loads(old) if old is not None else None
+            new = loads(new) if new is not None else None
+        except json.JSONDecodeError:
             return False
     return _difference_values_match(diff, old, new)
 

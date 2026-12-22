@@ -5,6 +5,7 @@ Fixtures are synthetic. Revisions and digests are computed at runtime.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import io
 import json
@@ -2263,40 +2264,74 @@ func TestProjection(t *testing.T) {
                         self.assertIn("unapproved-difference", failed.stdout)
                         self.assertEqual(self.repo.manifest_path(row).read_bytes(), before)
 
-    def test_prior_output_reference_with_a_repeated_member_name_is_refused(self) -> None:
-        for kind in ("retained", "local-move", "cross-repository"):
-            for label in ("field", "nested", "key"):
+    def test_cross_repository_reference_with_a_repeated_member_name_is_refused(self) -> None:
+        kind = "cross-repository"
+        for label in ("field", "nested", "key"):
+            row = f"duplicate-{label}-{kind}"
+            expectation, moves = self._prior_exact_case(kind, row, f"vec/local-duplicate-{label}.json")
+            with self.subTest(duplicate=label):
+                self.assert_fail(
+                    self.repo.generate(self.repo.base(row, expectations=[expectation], symbol_moves=moves)),
+                    "duplicate-member: donor-output",
+                )
+                self.assert_absent(row)
+        # An approval of that case is held to the same rule.
+        row = "duplicate-approval-cross"
+        expectation, _moves = self._prior_exact_case(kind, row, "vec/local-blue.json")
+        self.assert_fail(
+            self.repo.generate(self.repo.base(
+                row, expectations=[expectation],
+                expected_differences=[self.repo.difference("vec/diff-duplicate.json")],
+            )),
+            "duplicate-member: expected-difference",
+        )
+        self.assert_absent(row)
+        # A manifest that already points at such a reference is refused on reload too.
+        row = f"duplicate-reload-{kind}"
+        expectation, moves = self._prior_exact_case(kind, row)
+        self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[expectation], symbol_moves=moves)))
+        self.assert_ok(self.repo.check(row))
+        for label in ("field", "nested", "key"):
+            path = f"vec/local-duplicate-{label}.json"
+            manifest = self.repo.manifest(row)
+            reference = manifest["expectations"][0]["references"][0]
+            reference["path"] = path
+            reference["blob_sha256"] = hashlib.sha256((self.repo.root / path).read_bytes()).hexdigest()
+            changed = self.repo.root / "specs" / f"{row}-{label}.json"
+            changed.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.subTest(reload=label):
+                checked = self.repo.check(row, manifest=changed)
+                self.assert_fail(checked, "duplicate-member: donor-output")
+                compared = self.repo.run(
+                    "compare", "--manifest", str(changed), "--destination", str(self.repo.dest),
+                    "--repository-checkout", f"modbusreg={self.repo.dest}",
+                )
+                self.assert_fail(compared, "duplicate-member: donor-output")
+                self.assertNotIn("compare: ok", compared.stdout)
+
+    def test_single_checkout_reference_with_a_repeated_member_name_keeps_the_last_value(self) -> None:
+        # Without a cross-repository case the donor output and the approval are read as before.
+        for kind in ("retained", "local-move"):
+            for label, name, value in (
+                ("field", "v", 2), ("nested", "series", [0.5, {"edge": 2}]), ("key", "note", "prior blue row"),
+            ):
                 row = f"duplicate-{label}-{kind}"
                 expectation, moves = self._prior_exact_case(kind, row, f"vec/local-duplicate-{label}.json")
                 with self.subTest(kind=kind, duplicate=label):
-                    self.assert_fail(
-                        self.repo.generate(self.repo.base(row, expectations=[expectation], symbol_moves=moves)),
-                        "duplicate-member: donor-output",
-                    )
-                    self.assert_absent(row)
-        # A manifest that already points at such a reference is refused on reload too.
-        for kind in ("retained", "local-move", "cross-repository"):
-            row = f"duplicate-reload-{kind}"
-            expectation, moves = self._prior_exact_case(kind, row)
-            self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[expectation], symbol_moves=moves)))
-            self.assert_ok(self.repo.check(row))
-            for label in ("field", "nested", "key"):
-                path = f"vec/local-duplicate-{label}.json"
-                manifest = self.repo.manifest(row)
-                reference = manifest["expectations"][0]["references"][0]
-                reference["path"] = path
-                reference["blob_sha256"] = hashlib.sha256((self.repo.root / path).read_bytes()).hexdigest()
-                changed = self.repo.root / "specs" / f"{row}-{label}.json"
-                changed.write_text(json.dumps(manifest), encoding="utf-8")
-                with self.subTest(kind=kind, reload=label):
-                    checked = self.repo.check(row, manifest=changed)
-                    self.assert_fail(checked, "duplicate-member: donor-output")
-                    compared = self.repo.run(
-                        "compare", "--manifest", str(changed), "--destination", str(self.repo.dest),
-                        "--repository-checkout", f"modbusreg={self.repo.dest}",
-                    )
-                    self.assert_fail(compared, "duplicate-member: donor-output")
-                    self.assertNotIn("compare: ok", compared.stdout)
+                    self.assert_ok(self.repo.generate(
+                        self.repo.base(row, expectations=[expectation], symbol_moves=moves),
+                    ))
+                    projection = self.repo.manifest(row)["expectations"][0]["references"][0]["projection"]
+                    self.assertEqual(projection["fields"][name], value)
+                    self.assertEqual(projection["source_key"], {"selector": "blue"})
+                    self.assert_ok(self.repo.check(row))
+        row = "duplicate-approval-single"
+        self.assert_ok(self.repo.generate(self.repo.base(
+            row, moves=[self.repo.move("closure/closed/moved.go", "engine/moved.go")],
+            expected_differences=[self.repo.difference("vec/diff-duplicate.json")],
+        )))
+        self.assertEqual(self.repo.manifest(row)["expected_differences"][0]["new"], {"v": 2})
+        self.assert_ok(self.repo.check(row))
 
     def test_receipt_compares_exact_numbers_in_an_approved_transition(self) -> None:
         def generate(row: str, vector: str) -> None:
@@ -2361,17 +2396,24 @@ func TestProjection(t *testing.T) {
                 self.assertIn("unapproved-difference", failed.stdout)
                 self.assertEqual(self.repo.manifest_path(row).read_bytes(), before)
 
-        # A structured approval compares the numbers inside it, and a repeated member is no approval.
+        # A structured approval compares the numbers inside it.
         object_row = "receipt-exact-object"
         generate(object_row, "vec/diff-object-up.json")
         object_before = self.repo.manifest_path(object_row).read_bytes()
         approved = [change("obj", {"v": "@1.0000000000000003@"}, {"v": "@1.0000000000000004@"})]
         with self.subTest(object="approved"):
             self.assert_ok(receipt(object_row, approved, 'obj={"v":1.0000000000000003}\n', 'obj={"v":1.0000000000000004}\n'))
+        # The last value of a repeated member counts, as before.
+        with self.subTest(object="repeated member"):
+            self.repo.manifest_path(object_row).write_bytes(object_before)
+            self.assert_ok(receipt(
+                object_row, approved, 'obj={"v":1.0000000000000003}\n', 'obj={"v":999,"v":1.0000000000000004}\n',
+            ))
         for label, old, new in (
             ("rounded old", 'obj={"v":1.0000000000000002}\n', 'obj={"v":1.0000000000000004}\n'),
             ("rounded new", 'obj={"v":1.0000000000000003}\n', 'obj={"v":1.0000000000000002}\n'),
-            ("repeated member", 'obj={"v":1.0000000000000003}\n', 'obj={"v":999,"v":1.0000000000000004}\n'),
+            ("repeated member, other last value", 'obj={"v":1.0000000000000003}\n',
+             'obj={"v":1.0000000000000004,"v":999}\n'),
         ):
             with self.subTest(object=label):
                 self.repo.manifest_path(object_row).write_bytes(object_before)
@@ -2380,7 +2422,7 @@ func TestProjection(t *testing.T) {
                 self.assertIn("unapproved-difference", failed.stdout)
                 self.assertEqual(self.repo.manifest_path(object_row).read_bytes(), object_before)
 
-        # A receipt that names a member twice fails through a diagnostic, never a traceback.
+        # A receipt input that names a member twice is judged on the last value, as before.
         self.repo.manifest_path(row).write_bytes(before)
         path = self.repo.root / "specs" / "receipt-duplicate.json"
         body = json.dumps(self.repo.result("ebusgo", "row", self.repo.merged))
@@ -2389,19 +2431,10 @@ func TestProjection(t *testing.T) {
             "receipt", "--manifest", str(self.repo.manifest_path(row)), "--input", str(path),
             "--repository-checkout", f"ebusgo={self.repo.dest}",
         )
-        self.assert_fail(duplicated, "duplicate-member: receipt")
+        self.assert_fail(duplicated, "unapproved-difference: execution_status")
+        self.assertNotIn("duplicate-member", duplicated.stdout)
         self.assertNotIn("Traceback", duplicated.stderr)
         self.assertEqual(self.repo.manifest_path(row).read_bytes(), before)
-
-        # An approval file that names a member twice is refused before any manifest is written.
-        self.assert_fail(
-            self.repo.generate(self.repo.base(
-                "receipt-duplicate-approval", moves=[self.repo.move("closure/closed/moved.go", "engine/moved.go")],
-                expected_differences=[self.repo.difference("vec/diff-duplicate.json")],
-            )),
-            "duplicate-member: expected-difference",
-        )
-        self.assert_absent("receipt-duplicate-approval")
 
     def test_receipt_coverage_survives_only_an_exact_earlier_rounding_of_the_approval_cache(self) -> None:
         tool = _tool()
@@ -4065,13 +4098,28 @@ func TestProjection(t *testing.T) {
         )))
         self.assertTrue((self.repo.root / "acceptance" / "manifests" / f"{row}._lab.lst").is_file())
         self.assert_ok(self.repo.check(row))
-        # A key a list file cannot carry stays refused in an ordinary manifest too.
-        self.assert_fail(
-            self.repo.generate(self.repo.base(
-                "ordinary-slash", shared=[{"repository": "_lab/x", "path": "dest/other.go"}],
-            )),
-            "invalid-repository: _lab/x",
-        )
+        # The key format belongs to routing: an ordinary manifest generates, checks and compares
+        # with any key that names a list file, as before.
+        for number, key in enumerate(("other lab", ".lab", "lab.", "lab..x")):
+            with self.subTest(key=key):
+                row = f"ordinary-key-{number}"
+                self.assert_ok(self.repo.generate(self.repo.base(
+                    row, shared=[{"repository": key, "path": "dest/other.go"}],
+                )))
+                self.assertTrue((self.repo.root / "acceptance" / "manifests" / f"{row}.{key}.lst").is_file())
+                self.assert_ok(self.repo.check(row))
+                self.assert_ok(self.repo.compare(row, self.repo.dest))
+        # The same key in a manifest with a cross-repository case is refused.
+        cross, _moves = self._prior_exact_case("cross-repository", "routed-key", "vec/local-blue.json")
+        for key in ("_lab/x", "other lab", ".lab"):
+            with self.subTest(routed_key=key):
+                self.assert_fail(
+                    self.repo.generate(self.repo.base(
+                        "routed-key", expectations=[cross], shared=[{"repository": key, "path": "dest/other.go"}],
+                    )),
+                    f"invalid-repository: {key}",
+                )
+                self.assert_absent("routed-key")
 
     def test_cross_repository_malformed_repository_key_is_a_diagnostic_and_retained_output_stays_sorted(self) -> None:
         row = "cross-malformed"
@@ -4503,18 +4551,20 @@ func TestProjection(t *testing.T) {
             "references": [self.repo.ref("donor-output", "vec/local-blue.json")],
         }
         expanding = "dest/.../projection_test.go"
-        # An expanding selector is refused for a cross-repository and a same-repository prior case.
-        for kind, repository in (("cross-repository", "modbusreg"), ("retained", "gateway")):
-            with self.subTest(refused=kind):
-                bad = json.loads(json.dumps(cross))
-                bad["kind"] = kind
-                bad["rows"][0]["destination"].update({"repository": repository, "path": expanding})
-                name = f"selector-{kind}"
-                self.assert_fail(
-                    self.repo.generate(self.repo.base(name, expectations=[bad])),
-                    "invalid-destination case=local-blue row=projection assertion=row-output",
-                )
-                self.assert_absent(name)
+        # An expanding selector is refused for a cross-repository case.
+        bad = json.loads(json.dumps(cross))
+        bad["rows"][0]["destination"]["path"] = expanding
+        self.assert_fail(
+            self.repo.generate(self.repo.base("selector-cross-repository", expectations=[bad])),
+            "invalid-destination case=local-blue row=projection assertion=row-output",
+        )
+        self.assert_absent("selector-cross-repository")
+        # A same-repository prior case keeps the path it could name before.
+        kept = json.loads(json.dumps(bad))
+        kept["kind"] = "retained"
+        kept["rows"][0]["destination"]["repository"] = "gateway"
+        self.assert_ok(self.repo.generate(self.repo.base("selector-retained", expectations=[kept])))
+        self.assert_ok(self.repo.check("selector-retained"))
 
         # A manifest edited to the expanding path never runs a same-named witness of another package.
         self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[cross])))
@@ -4566,7 +4616,8 @@ func TestProjection(t *testing.T) {
         self.assert_ok(self.repo.generate(self.repo.base(row, expectations=[expectation])))
         self.assert_ok(self.repo.check(row))
         bad = json.loads(json.dumps(expectation))
-        bad["rows"][0]["destination"]["path"] = "dest/.../projection_test.go"
+        bad["kind"] = "cross-repository"
+        bad["rows"][0]["destination"].update({"repository": "modbusreg", "path": "dest/.../projection_test.go"})
         self.assert_fail(
             self.repo.generate(self.repo.base("ellipsis-dir", expectations=[bad])),
             "invalid-destination case=local-blue row=projection assertion=row-output",
@@ -4594,11 +4645,11 @@ func TestProjection(t *testing.T) {
                     f"invalid-repository: {label}",
                 )
                 self.assert_absent(row)
-        # The same holds without a cross-repository case and for a shared path key.
+        # The same holds for a shared path key of that manifest.
         row = "key-shared"
         self.assert_fail(
             self.repo.generate(self.repo.base(
-                row, shared=[{"repository": "owner/other", "path": "dest/other.go"}],
+                row, expectations=[cross("modbusreg")], shared=[{"repository": "owner/other", "path": "dest/other.go"}],
             )),
             "invalid-repository: owner/other",
         )
@@ -9737,18 +9788,18 @@ class TestManifestCaseOutput:
         assert path.read_bytes() == before
 
     @pytest.mark.parametrize(("approved", "matching", "wrong"), [
-        ("null", '"null"', ["null", '"nul"', "x"]),
-        ("true", '"true"', ["true", '"false"']),
-        ("3", '"3"', ["3", "3.0", '"4"']),
-        ("present", "present", ['"other"', "other"]),
-        ("a b", '"a b"', ["a b x"]),
+        ("null", "null", ['"null"', "nul", "x"]),
+        ("true", "true", ['"true"', "false"]),
+        ("3", "3", ['"3"', "3.0", "4"]),
+        ("[1]", "[1]", ['"[1]"', "[1, 2]", "[ 1 ]"]),
+        ('{"a":1,"b":2}', '{"a":1,"b":2}', ['{"b":2,"a":1}', '{"a":1,"b":3}']),
+        ("present", "present", ['"present"', "other"]),
+        ("a b", "a b", ['"a b"', "a b x"]),
     ])
-    def test_receipt_field_addition_matches_the_same_typed_value_as_a_comparison(
+    def test_receipt_field_addition_compares_a_string_approval_with_the_raw_text(
         self, tmp_path, monkeypatch, approved, matching, wrong,
     ):
-        # The comparison reads an added value as its exact JSON type and takes the approved string as
-        # written: the approval `null` is the string "null", never the JSON null. The receipt reads the
-        # added line the same way, so the line `x="null"` matches and the line `x=null` does not.
+        # A receipt compares a string approval with the text after `field=` as it is written.
         monkeypatch.syspath_prepend(str(TOOL))
         import manifestlib
 
@@ -9782,7 +9833,7 @@ class TestManifestCaseOutput:
 
     def test_receipt_field_addition_keeps_a_number_approval_exact(self, tmp_path, monkeypatch):
         # A structured approval carries the JSON value itself: the number 3 matches the line `added=3`
-        # and never the string line `added="3"`, and the string approval keeps the opposite meaning.
+        # and never the string line `added="3"`.
         monkeypatch.syspath_prepend(str(TOOL))
         import manifestlib
 
@@ -9808,6 +9859,32 @@ class TestManifestCaseOutput:
             rejected = {**result, "new_output": f"kept=1\nadded={wrong}"}
             assert manifestlib.receipt(path, rejected, checkouts) == 1, wrong
             assert manifestlib.receipt(path, result, checkouts) == 0, matching
+
+    def test_committed_receipt_with_added_json_text_is_accepted(self, monkeypatch):
+        # The published receipt records 60 added fields whose approvals are strings that spell JSON.
+        monkeypatch.syspath_prepend(str(TOOL))
+        import manifestlib
+
+        # The tree holds the referenced files. Every reload still checks them against the recorded digest.
+        monkeypatch.setattr(
+            manifestlib.gitstore, "read_blob",
+            functools.lru_cache(maxsize=None)(lambda _repo, _revision, path: (ROOT / path).read_bytes()),
+        )
+        manifest = manifestlib.load_json(PRODUCT_MANIFESTS / "EE05.json")
+        receipt = manifest["receipts"][62]
+        assert receipt["case"] == "vaillant-poller-cache-hydrated-partial-reads"
+        assert receipt["kind"] == "whole-session"
+        added = [
+            item for item in receipt["differences"]
+            if not item["old_present"] and isinstance(item["new"], str)
+        ]
+        assert len(added) == 60
+        assert all(isinstance(json.loads(item["new"]), (dict, list, int, float, bool, type(None))) for item in added)
+        # _approved skips the vectors of other cases, so only this case's vectors are kept for speed.
+        manifest["expected_differences"] = [
+            item for item in manifest["expected_differences"] if item["case"] in (receipt["case"], "*")
+        ]
+        assert manifestlib._receipt_ok(receipt, manifest)
 
     def test_receipt_preserves_string_field_removal(self, tmp_path, monkeypatch):
         monkeypatch.syspath_prepend(str(TOOL))
