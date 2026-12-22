@@ -1733,6 +1733,16 @@ instance and lets a host subscribe to it by key. It is additive:
 change. This section does not establish which drivers declare a stream or which
 surfaces serve one.
 
+The source of this section is the `helianthus-semreg` owner files it names, as
+they stand at the result of the merged
+[SemReg pull request #335](https://github.com/Project-Helianthus/helianthus-semreg/pull/335)
+(merged 2026-12-22). The tests in
+`helianthus-semreg:semreg/runtime/tree/streams_test.go` exercise the lifecycle
+rules, including `TestSubscriptionEndsWhenTheReplacementChangesTheSchema` for a
+replacement with another schema and
+`TestReplacementDoesNotWaitForTheOldCallbackToReturn` for a replacement that
+starts before the old callback returned.
+
 ```go
 type NativeStream func(ctx context.Context, input []byte, emit func(event []byte)) error
 
