@@ -203,9 +203,14 @@
       "outcome": "a registered reader returns the driver's retained value with its time, starts, schedules or sends no bus request, and the number of reader calls at each capture and each read through a cut is independent of the driver's own acquisition",
       "retained": "driver's retained value with its time",
       "bus_request": "starts, schedules or sends none",
-      "reader_calls": "each capture and each read through a cut, independent of the driver's own acquisition"
+      "reader_calls": "each capture and each read through a cut, independent of the driver's own acquisition",
+      "page_sentences": [
+        "A `NativeReader` returns the driver's retained value of the member and performs no transport input or output; it returns that value with its time and starts, schedules or sends no bus request.",
+        "The host may call a registered reader at each capture and at each read through a cut, so a consumer such as a metrics scrape may call it at its own rate.",
+        "A driver whose value needs a device exchange obtains it in its own schedule and registers a reader of the value it holds."
+      ]
     },
-    "explanation": "ReadMember."
+    "explanation": "ReadMember. The driver contract publishes this rule with the listed sentences."
   },
   {
     "id": "C-NATIVE-OBSERVATION-PINNED",
