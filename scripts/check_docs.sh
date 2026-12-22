@@ -74,6 +74,53 @@ if git grep -nE '[[:blank:]]+$' -- '*.json' '*.md' '*.py' '*.sh' '*.yml'; then
 fi
 
 git diff --check
+
+# The five longest tests run beside the others, each with its own output file.
+# They only read the tree; a test that writes inside it stays in the sequence.
+beside_logs=$(mktemp -d "${TMPDIR:-/tmp}/check_docs.XXXXXX")
+beside_commands=()
+beside_pids=()
+completed=0
+
+run_beside() {
+  "$@" >"$beside_logs/${#beside_pids[@]}.log" 2>&1 &
+  beside_commands+=("$*")
+  beside_pids+=("$!")
+}
+
+# Runs on every exit, so each started test is waited for, printed and counted,
+# also when a test in the sequence fails first.
+finish_beside() {
+  local status=$? failed=0 code i
+  trap - EXIT
+  for i in "${!beside_pids[@]}"; do
+    code=0
+    wait "${beside_pids[$i]}" || code=$?
+    echo "--- ${beside_commands[$i]} (exit $code)"
+    cat "$beside_logs/$i.log"
+    if ((code != 0)); then
+      failed=$((failed + 1))
+    fi
+  done
+  echo "tests run beside the others: ${#beside_pids[@]}, failed: $failed"
+  rm -r -- "$beside_logs"
+  # macOS bash 3.2 reports status 0 here after an unbound variable.
+  if ((status == 0 && (failed > 0 || completed == 0))); then
+    status=1
+  fi
+  exit "$status"
+}
+
+run_beside python3 scripts/test_validate_thermal_hvac_pack_v1.py
+run_beside python3 tests/test_matter161_target.py
+run_beside python3 scripts/test_validate_pack_metadata_v1.py
+run_beside python3 scripts/test_validate_element_catalog_v1.py
+run_beside python3 scripts/test_validate_graph_v1.py
+trap finish_beside EXIT
+# Background jobs of a script ignore Ctrl-C, so stop them explicitly.
+trap 'kill "${beside_pids[@]}" 2>/dev/null || true; exit 130' INT
+trap 'kill "${beside_pids[@]}" 2>/dev/null || true; exit 143' TERM
+
 python3 acceptance/oracle/check.py --index
 python3 scripts/check_local_links.py
 python3 scripts/validate_kernel_v1.py
@@ -85,7 +132,6 @@ python3 scripts/test_validate_retained_observation_v1.py
 python3 scripts/check_snapshot_vector_ids.py
 python3 scripts/test_check_snapshot_vector_ids.py
 python3 scripts/validate_thermal_hvac_pack_v1.py
-python3 scripts/test_validate_thermal_hvac_pack_v1.py
 python3 scripts/validate_thermal_vrf_field_dispositions.py
 python3 scripts/test_validate_thermal_vrf_field_dispositions.py
 python3 scripts/validate_gree_vrf_can_thermal_mapping.py
@@ -108,7 +154,6 @@ python3 scripts/validate_huawei_gateway_meter_infrastructure_mapping.py
 python3 scripts/test_validate_huawei_gateway_meter_infrastructure_mapping.py
 python3 scripts/validate_matter_17_projection_v1.py
 python3 scripts/test_validate_matter_17_projection_v1.py
-python3 tests/test_matter161_target.py
 python3 tests/test_eebus_target.py
 python3 tests/test_storage_cell_voltage_contract.py
 python3 tests/test_native_capture_contract.py
@@ -127,7 +172,6 @@ python3 scripts/validate_equipment_pack_v1.py
 python3 scripts/test_validate_equipment_pack_v1.py
 python3 scripts/validate_pack_metadata_schema_v1.py
 python3 scripts/validate_pack_metadata_v1.py
-python3 scripts/test_validate_pack_metadata_v1.py
 python3 scripts/validate_family_catalog_v1.py
 python3 scripts/test_validate_family_catalog_v1.py
 python3 scripts/validate_certification_references_v1.py api/v1/certification-references-vectors-v1.json
@@ -135,11 +179,10 @@ python3 scripts/test_validate_certification_references_v1.py
 python3 scripts/json_schema_subset_v1.py api/v1/element-catalog-v1.schema.json
 python3 scripts/json_schema_subset_v1.py api/v1/element-catalog-v1.schema.json api/v1/element-catalog-v1.json
 python3 scripts/validate_element_catalog_v1.py
-python3 scripts/test_validate_element_catalog_v1.py
 python3 scripts/test_json_schema_subset_v1.py
 python3 scripts/test_element_catalog_schema_v1.py
 python3 scripts/validate_graph_v1.py
-python3 scripts/test_validate_graph_v1.py
 python3 tests/test_catalog_field_metadata_contract.py
 python3 scripts/mapping_gate_graph_rules.py --self-test
 python3 scripts/test_mapping_gate_graph_rules.py
+completed=1
