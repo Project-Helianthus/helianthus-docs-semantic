@@ -102,6 +102,19 @@ RULES = [
      and "both conform" in b),
     ("other-revision retry must wake",
      lambda b: "must close the signal" in b),
+    ("unpublished view exempt from revision equality",
+     lambda b: "has the same content, except for the unpublished view" in b
+     and "Before the service has published a view, the read returns an empty "
+     "view with `Revision` zero" in b
+     and "does not treat that unpublished view and a later view of revision "
+     "zero as equal content" in b
+     and "the first view, even one of revision zero, must close the signal" in b),
+    ("withheld view only at startup",
+     lambda b: "When startup fails on a read-only or unavailable store, the "
+     "service publishes its own withheld view" in b
+     and "after a successful startup yields no withheld view" in b
+     and "the last published view stays, so its entries can still be `RUNNING`" in b
+     and "no evidence that control is available" in b),
 ]
 
 ROWS = ("Empty view", "Initial publication", "Deferred publication",
@@ -199,6 +212,17 @@ class LifecycleCatalogWatchContract(unittest.TestCase):
                 "than the one the sample shows"),
             "other-revision retry must wake": ("must close the signal",
                                                "need not close the signal"),
+            "unpublished view exempt from revision equality": (
+                "has the same content, except for the unpublished view",
+                "has the same content"),
+            "unpublished view exempt from revision equality (first view)": (
+                "even one of revision zero", "of another revision"),
+            "withheld view only at startup": (
+                "after a successful startup yields no withheld view",
+                "after a successful startup yields a withheld view"),
+            "withheld view only at startup (no evidence)": (
+                "no evidence that control is available",
+                "evidence that control is available"),
         }
         for name, (old, new) in mutations.items():
             with self.subTest(rule=name):
