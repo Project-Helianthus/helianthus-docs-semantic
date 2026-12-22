@@ -5,10 +5,15 @@ cannot remove or reverse them, and include negative cases that must be rejected.
 """
 
 import re
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from check_document_status import status  # noqa: E402
+
 DOCUMENT = ROOT / "api/v1/driver-contract.md"
 HEADING = "### 8.4 Native event streams"
 
@@ -102,6 +107,11 @@ class NativeStreamContract(unittest.TestCase):
 
     def test_negative_missing_section_is_rejected(self):
         self.assertEqual(failures(""), list(RULES))
+
+    def test_change_record_declares_a_status(self):
+        for path in ROOT.glob("changelog.d/*-native-streams.md"):
+            with self.subTest(path=path.name):
+                self.assertIsNotNone(status(path.read_text(encoding="utf-8")))
 
 
 if __name__ == "__main__":
