@@ -3,8 +3,8 @@
 import copy
 import json
 from fractions import Fraction
+from functools import lru_cache
 from pathlib import Path
-import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,6 +51,182 @@ SCOPE = {'projection_items': KINDS,
          'derived_from': 'api/v1/element-catalog-v1.json',
          'not_requested': 'core-owned elements, dimensions, effect rules and presentations'}
 
+# Independent expectation of every other transformed fact, literal and never read
+# back from the descriptor: device type, cluster, attribute, factor, divisor,
+# offset, minimum and maximum. Codes are the codes of the target enumeration.
+ZONE = 'thermal.dimension.zone'
+DHW = 'thermal.dimension.dhw'
+PUMP = 'thermal.dimension.pump'
+GENERATOR = 'thermal.dimension.heat_generator'
+SUBJECT = 'energy.dimension.subject'
+CENTI_CELSIUS = (100, 1, -27315, -27315, 32767)
+PRESSURE = (1, 100, 0, -32767, 32767)
+SPEED = (60, 1, 0, 0, 65534)
+FLOW = (36000, 1, 0, 0, 65534)
+QUANTITIES = {
+    'thermal.measurement.air_temperature': (0x0301, 0x0201, 0x0000, ZONE) + CENTI_CELSIUS,
+    'thermal.setpoint.occupied_heating': (0x0301, 0x0201, 0x0012, ZONE) + CENTI_CELSIUS,
+    'thermal.setpoint.temperature_setpoint': (0x0301, 0x0201, 0x0012, ZONE) + CENTI_CELSIUS,
+    'thermal.setpoint.occupied_cooling': (0x0301, 0x0201, 0x0011, ZONE) + CENTI_CELSIUS,
+    'thermal.limit.absolute_minimum_heating_setpoint': (0x0301, 0x0201, 0x0003, ZONE) + CENTI_CELSIUS,
+    'thermal.limit.absolute_maximum_heating_setpoint': (0x0301, 0x0201, 0x0004, ZONE) + CENTI_CELSIUS,
+    'thermal.limit.absolute_minimum_cooling_setpoint': (0x0301, 0x0201, 0x0005, ZONE) + CENTI_CELSIUS,
+    'thermal.limit.absolute_maximum_cooling_setpoint': (0x0301, 0x0201, 0x0006, ZONE) + CENTI_CELSIUS,
+    'thermal.limit.minimum_heating_setpoint': (0x0301, 0x0201, 0x0015, ZONE) + CENTI_CELSIUS,
+    'thermal.limit.maximum_heating_setpoint': (0x0301, 0x0201, 0x0016, ZONE) + CENTI_CELSIUS,
+    'thermal.limit.minimum_cooling_setpoint': (0x0301, 0x0201, 0x0017, ZONE) + CENTI_CELSIUS,
+    'thermal.limit.maximum_cooling_setpoint': (0x0301, 0x0201, 0x0018, ZONE) + CENTI_CELSIUS,
+    'thermal.measurement.dhw_temperature': (0x050F, 0x0201, 0x0000, DHW) + CENTI_CELSIUS,
+    'thermal.setpoint.dhw_temperature_setpoint': (0x050F, 0x0201, 0x0012, DHW) + CENTI_CELSIUS,
+    'thermal.measurement.pump_capacity': (0x0303, 0x0200, 0x0013, PUMP, 20000, 1, 0, 0, 32767),
+    'thermal.nameplate.pump_maximum_pressure': (0x0303, 0x0200, 0x0000, PUMP) + PRESSURE,
+    'thermal.nameplate.pump_maximum_speed': (0x0303, 0x0200, 0x0001, PUMP) + SPEED,
+    'thermal.nameplate.pump_maximum_flow': (0x0303, 0x0200, 0x0002, PUMP) + FLOW,
+    'thermal.nameplate.pump_minimum_constant_pressure': (0x0303, 0x0200, 0x0003, PUMP) + PRESSURE,
+    'thermal.nameplate.pump_maximum_constant_pressure': (0x0303, 0x0200, 0x0004, PUMP) + PRESSURE,
+    'thermal.nameplate.pump_minimum_compensated_pressure': (0x0303, 0x0200, 0x0005, PUMP) + PRESSURE,
+    'thermal.nameplate.pump_maximum_compensated_pressure': (0x0303, 0x0200, 0x0006, PUMP) + PRESSURE,
+    'thermal.nameplate.pump_minimum_constant_speed': (0x0303, 0x0200, 0x0007, PUMP) + SPEED,
+    'thermal.nameplate.pump_maximum_constant_speed': (0x0303, 0x0200, 0x0008, PUMP) + SPEED,
+    'thermal.nameplate.pump_minimum_constant_flow': (0x0303, 0x0200, 0x0009, PUMP) + FLOW,
+    'thermal.nameplate.pump_maximum_constant_flow': (0x0303, 0x0200, 0x000A, PUMP) + FLOW,
+    'thermal.nameplate.pump_minimum_constant_temperature': (0x0303, 0x0200, 0x000B, PUMP) + CENTI_CELSIUS,
+    'thermal.nameplate.pump_maximum_constant_temperature': (0x0303, 0x0200, 0x000C, PUMP) + CENTI_CELSIUS,
+    'thermal.measurement.electrical_power': (0x0510, 0x0090, 0x0008, GENERATOR, 1000, 1, 0, -(2**62), 2**62),
+    'thermal.energy.electrical_consumed': (0x0510, 0x0091, 0x0003, GENERATOR, 5, 18, 0, 0, 2**62),
+    'energy.esa.minimum_power': (0x050D, 0x0098, 0x0003, SUBJECT, 1000, 1, 0, -(2**63), 2**63 - 1),
+    'energy.esa.maximum_power': (0x050D, 0x0098, 0x0004, SUBJECT, 1000, 1, 0, -(2**63), 2**63 - 1),
+}
+NULL_WHEN_ABSENT = {'thermal.measurement.air_temperature', 'thermal.measurement.dhw_temperature',
+                    'thermal.measurement.pump_capacity', 'thermal.measurement.electrical_power',
+                    'thermal.energy.electrical_consumed'} | {
+                        ident for ident in QUANTITIES if ident.startswith('thermal.nameplate.pump_')}
+HEAT_SOURCES = {'immersion_element_1': 1, 'immersion_element_2': 2, 'heat_pump': 4,
+                'boiler': 8, 'other': 16}
+OPERATION_MODES = {'normal': 0, 'minimum': 1, 'maximum': 2, 'local': 3}
+DHW_MODES = {'off': 0, 'auto': 1, 'eco': 2, 'manual': 3, 'on': 4, 'timed': 5, 'vacation': 6}
+CODES = {
+    'thermal.mode.zone': (0x0301, 0x0201, 0x001C, ZONE,
+                          {'off': 0, 'auto': 4, 'comfort': 4, 'eco': 4, 'on': 4}),
+    'thermal.mode.dhw': (0x050F, 0x009E, 0x0001, DHW, DHW_MODES),
+    'thermal.mode.dhw_supported': (0x050F, 0x009E, 0x0000, DHW, DHW_MODES),
+    'thermal.dhw.heater_types': (0x050F, 0x0094, 0x0000, DHW, HEAT_SOURCES),
+    'thermal.dhw.heat_demand': (0x050F, 0x0094, 0x0001, DHW, HEAT_SOURCES),
+    'thermal.dhw.boost_state': (0x050F, 0x0094, 0x0005, DHW, {'inactive': 0, 'active': 1}),
+    'thermal.status.pump_running': (0x0303, 0x0006, 0x0000, PUMP, {'off': 0, 'on': 1}),
+    'thermal.mode.pump_effective_operation': (0x0303, 0x0200, 0x0011, PUMP, OPERATION_MODES),
+    'thermal.mode.pump_effective_control': (0x0303, 0x0200, 0x0012, PUMP, {
+        'constant_speed': 0, 'constant_pressure': 1, 'proportional_pressure': 2,
+        'constant_flow': 3, 'constant_temperature': 5, 'automatic': 7}),
+    'thermal.mode.pump_operation': (0x0303, 0x0200, 0x0020, PUMP, OPERATION_MODES),
+    'energy.esa.type': (0x050D, 0x0098, 0x0000, SUBJECT, {
+        'evse': 0, 'space_heating': 1, 'water_heating': 2, 'space_cooling': 3,
+        'space_heating_cooling': 4, 'battery_storage': 5, 'solar_pv': 6, 'fridge_freezer': 7,
+        'washing_machine': 8, 'dishwasher': 9, 'cooking': 10, 'home_water_pump': 11,
+        'irrigation_water_pump': 12, 'pool_pump': 13, 'other': 255}),
+    'energy.esa.state': (0x050D, 0x0098, 0x0002, SUBJECT, {
+        'offline': 0, 'online': 1, 'fault': 2, 'power_adjust_active': 3, 'paused': 4}),
+}
+BOOLEANS = {'energy.esa.can_generate': (0x050D, 0x0098, 0x0001, SUBJECT)}
+# operation: device type, cluster, attribute it changes, argument, commands.
+OPERATIONS = {
+    'thermal.operation.set_occupied_heating': (
+        0x0301, 0x0201, 0x0012, 'thermal.setpoint.occupied_heating', ['SetpointRaiseLower']),
+    'thermal.operation.set_temperature': (
+        0x0301, 0x0201, 0x0012, 'thermal.setpoint.temperature_setpoint', ['SetpointRaiseLower']),
+    'thermal.operation.set_occupied_cooling': (
+        0x0301, 0x0201, 0x0011, 'thermal.setpoint.occupied_cooling', ['SetpointRaiseLower']),
+    'thermal.operation.set_minimum_heating_setpoint': (
+        0x0301, 0x0201, 0x0015, 'thermal.limit.minimum_heating_setpoint', []),
+    'thermal.operation.set_maximum_heating_setpoint': (
+        0x0301, 0x0201, 0x0016, 'thermal.limit.maximum_heating_setpoint', []),
+    'thermal.operation.set_minimum_cooling_setpoint': (
+        0x0301, 0x0201, 0x0017, 'thermal.limit.minimum_cooling_setpoint', []),
+    'thermal.operation.set_maximum_cooling_setpoint': (
+        0x0301, 0x0201, 0x0018, 'thermal.limit.maximum_cooling_setpoint', []),
+    'thermal.operation.set_zone_mode': (0x0301, 0x0201, 0x001C, 'thermal.mode.zone', []),
+    'thermal.operation.set_dhw_temperature': (
+        0x050F, 0x0201, 0x0012, 'thermal.setpoint.dhw_temperature_setpoint', ['SetpointRaiseLower']),
+    'thermal.operation.set_dhw_mode': (0x050F, 0x009E, 0x0001, 'thermal.mode.dhw', ['ChangeToMode']),
+    'thermal.operation.set_dhw_boost': (
+        0x050F, 0x0094, 0x0005, 'thermal.dhw.boost_state', ['Boost', 'CancelBoost']),
+    'thermal.operation.set_pump_running': (
+        0x0303, 0x0006, 0x0000, 'thermal.status.pump_running', ['Off', 'On', 'Toggle']),
+    'thermal.operation.set_pump_operation_mode': (
+        0x0303, 0x0200, 0x0020, 'thermal.mode.pump_operation', []),
+}
+TRANSFORMED = {'evse.ac.current'} | set(QUANTITIES) | set(CODES) | set(BOOLEANS) | set(OPERATIONS)
+# The rows whose target names a member of a list entry or of a struct.
+FIELDS = {'thermal.mode.dhw_supported': 'SupportedModes.Mode',
+          'thermal.energy.electrical_consumed': 'PeriodicEnergyImported.Energy'}
+CITED_REASON = 'matter.cited_conversion.v1'
+
+# Mandatory attributes of the four device types, literal from the conformance of
+# the device types and of the features this target sets. Each entry is the
+# serving device type, the cluster and the attribute.
+IDENTIFY = [(0x0003, 0x0000), (0x0003, 0x0001), (0x0003, 0xFFFC), (0x0003, 0xFFFD)]
+GLOBALS = [0xFFFC, 0xFFFD]
+MANDATORY = {
+    'Thermostat': (0x0301, 7, [(0x0301, c, a) for c, a in IDENTIFY + [
+        (0x0201, a) for a in [0x0000, 0x0011, 0x0012, 0x001B, 0x001C] + GLOBALS]]),
+    'Water Heater': (0x050F, 1, [(0x050F, c, a) for c, a in [
+        (0x0201, a) for a in [0x0000, 0x0012, 0x001B, 0x001C] + GLOBALS] + [
+        (0x0094, a) for a in [0x0000, 0x0001, 0x0005] + GLOBALS] + [
+        (0x009E, a) for a in [0x0000, 0x0001] + GLOBALS]]),
+    'Pump': (0x0303, 4, [(0x0303, c, a) for c, a in IDENTIFY + [
+        (0x0006, a) for a in [0x0000] + GLOBALS] + [
+        (0x0200, a) for a in list(range(0x0000, 0x000D)) + [0x0011, 0x0012, 0x0013, 0x0020] + GLOBALS]]),
+    'Heat Pump': (0x0309, 1, [
+        (0x0011, 0x002F, a) for a in [0x0000, 0x0001, 0x0002, 0x0005, 0x001F] + GLOBALS] + [
+        (0x0510, 0x009C, a) for a in GLOBALS] + [
+        (0x0510, 0x0090, a) for a in [0x0000, 0x0001, 0x0002, 0x0008] + GLOBALS] + [
+        (0x0510, 0x0091, a) for a in [0x0000, 0x0003] + GLOBALS] + [
+        (0x050D, 0x0098, a) for a in [0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0006] + GLOBALS]),
+}
+# Optional attributes that stay unmapped, with the element whose row says so.
+OPTIONAL_UNMAPPED = {
+    'OutdoorTemperature': 'thermal.measurement.outdoor_air_temperature',
+    'Occupancy': 'thermal.status.occupancy',
+    'LocalTemperatureCalibration': 'thermal.calibration.temperature_offset',
+    'UnoccupiedCoolingSetpoint': 'thermal.setpoint.unoccupied_cooling',
+    'UnoccupiedHeatingSetpoint': 'thermal.setpoint.unoccupied_heating',
+    'MinSetpointDeadBand': 'thermal.limit.minimum_setpoint_deadband',
+    'RemoteSensing': 'thermal.configuration.remote_sensing',
+    'ThermostatRunningMode': 'thermal.action.zone_state',
+    'TemperatureSetpointHold': 'thermal.hold.state',
+    'TemperatureSetpointHoldDuration': 'thermal.hold.duration',
+    'ThermostatRunningState': 'thermal.status.zone_running_state',
+    'SetpointChangeSource': 'thermal.setpoint.change_source',
+    'SetpointChangeAmount': 'thermal.setpoint.change_amount',
+    'SetpointChangeSourceTimestamp': 'thermal.setpoint.change_time',
+    'EmergencyHeatDelta': 'thermal.configuration.emergency_heat_delta',
+    'ACType': 'thermal.configuration.ac_type',
+    'ACRefrigerantType': 'thermal.configuration.refrigerant_type',
+    'ACCompressorType': 'thermal.configuration.compressor_type',
+    'ACLouverPosition': 'thermal.measurement.louver_position',
+    'ACCoilTemperature': 'thermal.measurement.coil_temperature',
+    'ACCapacity': 'thermal.nameplate.cooling_capacity',
+    'ACErrorCode': 'thermal.status.terminal_unit_errors',
+    'PresetTypes': 'thermal.preset.supported_scenarios',
+    'NumberOfPresets': 'thermal.preset.maximum_count',
+    'ActivePresetHandle': 'thermal.preset.active_handle',
+    'ScheduleTypes': 'thermal.program.supported_types',
+    'NumberOfSchedules': 'thermal.program.maximum_count',
+    'ActiveScheduleHandle': 'thermal.program.active_handle',
+    'SetpointHoldExpiryTimestamp': 'thermal.hold.expiry',
+    'MaxThermostatSuggestions': 'thermal.suggestion.maximum_count',
+    'TankVolume': 'thermal.nameplate.store_volume',
+    'EstimatedHeatRequired': 'thermal.dhw.estimated_heat_required',
+    'TankPercentage': 'thermal.dhw.charge_ratio',
+    'PumpStatus': 'thermal.status.pump',
+    'Speed': 'thermal.measurement.pump_speed',
+    'LifetimeRunningHours': 'thermal.measurement.pump_running_time',
+    'Power': 'thermal.measurement.pump_power',
+    'LifetimeEnergyConsumed': 'thermal.energy.pump_consumed',
+    'ControlMode': 'thermal.mode.pump_control',
+    'OptOutState': 'energy.esa.opt_out',
+}
+
 
 def load(path):
     def unique(pairs):
@@ -77,12 +253,14 @@ def identity(ref):
     return ref['pack']['id'], ref['pack']['version'], ref['id'], ref['version']
 
 
+@lru_cache(maxsize=None)
 def items():
+    # The catalog does not change during a run, so it is parsed once.
     result = [(element, element['element_kind'])
               for element in load(CATALOG)['elements']
               if element['ref']['owner']['kind'] == 'pack'
               and element['element_kind'] in KINDS]
-    return sorted(result, key=lambda pair: identity(pack_ref(pair[0]['ref'])))
+    return tuple(sorted(result, key=lambda pair: identity(pack_ref(pair[0]['ref']))))
 
 
 def packs():
@@ -171,6 +349,9 @@ def check_dispositions(d):
     positives = [r['ref'] for r in d['rows']
                  if r['disposition'] in ('exact', 'transformed')]
     require(POSITIVE_REF in positives, 'evse.ac.current remains transformed')
+    for row in d['rows']:
+        if row['ref']['id'] in TRANSFORMED:
+            require(row['disposition'] == 'transformed', 'a mapped row stays transformed, never exact')
     for row, (element, kind) in zip(d['rows'], items()):
         if row['disposition'] in ('exact', 'transformed'):
             require(kind in ('fact', 'capability', 'operation', 'event'),
@@ -260,6 +441,14 @@ def check_guards(d):
 def check_loss(d):
     for row, (element, kind) in zip(d['rows'], items()):
         item = row['ref']['id']
+        if row['disposition'] == 'transformed' and row['ref'] != POSITIVE_REF:
+            require(bool(row['loss']), 'a transformed row declares its loss')
+            for loss in row['loss']:
+                require(set(loss) == {'kind', 'source_items', 'description', 'reversible'}
+                        and loss['kind'] in ('precision', 'symbol', 'time', 'operation', 'provenance')
+                        and loss['source_items'] == [item] and loss['description'] != ''
+                        and loss['reversible'] is False, 'explicit irreversible loss')
+            continue
         if row['ref'] == POSITIVE_REF:
             expected = [
                 {'kind': 'unit', 'source_items': ['evse.ac.current'],
@@ -301,13 +490,108 @@ def check_pilot(d):
         require(entry['status'] == 'unsourced', 'unsourced status')
         require(isinstance(entry['reason'], str) and entry['reason'] != '', 'reason')
     for row in d['rows']:
-        require('declared' not in row.get('target', {}) and 'field' not in row.get('target', {}),
-                'no row uses the field or declared member yet')
+        target = row.get('target', {})
+        require('declared' not in target, 'a roster row is never a declared constant')
+        require(target.get('field') == FIELDS.get(row['ref']['id']), 'field member of a row')
+
+
+def rows_by_id(d):
+    return {row['ref']['id']: row for row in d['rows'] if row['disposition'] == 'transformed'}
+
+
+def transformed_target(rows, ident):
+    row = rows[ident]
+    require(row['reason'] == CITED_REASON, 'cited conversion reason')
+    require('citation' in row['target']['value'] and
+            row['target']['value']['citation'].startswith('Matter 1.6.1, '), 'citation')
+    return row['target'], row['target']['value']
+
+
+def target_ids(target):
+    return target['device_type_id'], target['cluster_id'], target['attribute_id']
+
+
+def check_transformed_facts(d):
+    rows = rows_by_id(d)
+    require(set(rows) == TRANSFORMED, 'exact set of transformed rows')
+    for ident in list(QUANTITIES) + list(CODES) + list(BOOLEANS):
+        target, value = transformed_target(rows, ident)
+        expected = {**QUANTITIES, **CODES, **BOOLEANS}[ident]
+        require(rows[ident]['kind'] == 'fact' and target_ids(target) == expected[:3], 'fact target')
+        emission = value['emission']
+        require(emission['required_dimension'] == expected[3] and
+                emission['eligible_source_keys'] == 1, 'one source key of the subject')
+        nullable = ident in NULL_WHEN_ABSENT
+        require(value['representation']['nullable'] is nullable and
+                (emission['absent'] == 'null') is nullable and
+                emission['value_must_be_non_null'] is not nullable, 'null rule')
+        require(value['on_nonrepresentable'] == 'whole_document_no_payload', 'refusal')
+        conversion, bounds = value['conversion'], value['representation']
+        if ident in QUANTITIES:
+            require((conversion['factor'], conversion['divisor'], conversion['offset'],
+                     bounds['minimum'], bounds['maximum']) == expected[4:], 'quantity conversion')
+            require(conversion['algorithm'] == 'affine' and
+                    conversion['rounding'] == 'nearest_ties_to_even', 'quantity rounding')
+        elif ident in CODES:
+            require(conversion['codes'] == {ident + '.' + symbol: code for symbol, code in
+                                            expected[4].items()}, 'symbol codes')
+            total = sum(expected[4].values()) if bounds['kind'] == 'bitmap8' else max(expected[4].values())
+            require(bounds['minimum'] == 0 and total <= bounds['maximum'], 'code bounds')
+    require(rows['thermal.setpoint.temperature_setpoint']['target']['value']['emission'].get(
+        'only_without') == 'thermal.setpoint.occupied_heating', 'one heating setpoint per zone')
+    require(rows['thermal.energy.electrical_consumed']['target']['value']['emission'].get(
+        'required_qualifiers') == {'thermal.dimension.period': 'thermal.dimension.period.day',
+                                   'thermal.dimension.period_offset': 0}, 'one energy period')
+
+
+def check_transformed_operations(d):
+    rows = rows_by_id(d)
+    catalog = {pack_ref(element['ref'])['id']: element for element, _ in items()}
+    found = {ident for ident, row in rows.items() if row['kind'] == 'operation'}
+    require(found == set(OPERATIONS), 'exact set of transformed operations')
+    for ident, (device, cluster, attribute, argument, commands) in OPERATIONS.items():
+        element = catalog.get(ident)
+        require(element is not None and element['element_kind'] == 'operation', 'existing catalog operation')
+        require(pack_ref(element['attributes']['argument'])['id'] == argument, 'catalog argument')
+        target, value = transformed_target(rows, ident)
+        require(target_ids(target) == (device, cluster, attribute), 'operation target')
+        require(value['argument'] == pack_ref(element['attributes']['argument']), 'operation argument')
+        require(value['conversion']['direction'] == 'target_to_source', 'operation direction')
+        require([r['command'] for r in value['routes'] if r['kind'] == 'command'] == commands,
+                'operation commands')
+        parameters = {pack_ref(p)['id'] for p in element['attributes'].get('parameters', [])}
+        named = [p['item']['id'] for r in value['routes'] for p in r.get('parameters', [])]
+        require(sorted(named) == sorted(parameters), 'operation parameters')
+
+
+def check_device_types(d):
+    sources = d['device_type_sources']
+    require(set(sources) == {'evidence', 'device_types'}, 'device type members')
+    for path in sources['evidence']['identifiers']:
+        require((ROOT / path).is_file(), 'evidence file')
+    require([(e['name'], e['device_type_id'], e['revision']) for e in sources['device_types']] ==
+            [(name, spec[0], spec[1]) for name, spec in MANDATORY.items()], 'four device types')
+    mapped = {target_ids(row['target']) for row in d['rows']
+              if row['disposition'] == 'transformed' and row['kind'] == 'fact'}
+    for entry in sources['device_types']:
+        declared = {}
+        for value in entry['declared_values']:
+            require(value['basis'] in ('clause', 'design') and value['declared'].endswith('.'),
+                    'a declared value carries its sentence')
+            require(len({'value', 'values', 'cases', 'bits'} & set(value)) == 1, 'one declared value')
+            key = target_ids(value)
+            require((key, value.get('field')) not in declared, 'one declaration per value')
+            declared[key, value.get('field')] = value
+        whole = {key for key, field in declared if field is None}
+        require(not whole & mapped, 'an attribute has one source')
+        for key in MANDATORY[entry['name']][2]:
+            require(key in mapped or key in whole, 'mandatory attribute without a source')
 
 
 CHECKS = [check_model, check_roster, check_dispositions, check_relations,
           check_source, check_target, check_phase, check_conversion,
-          check_guards, check_loss, check_pilot]
+          check_guards, check_loss, check_pilot, check_transformed_facts,
+          check_transformed_operations, check_device_types]
 
 
 class Matter161TargetTests(unittest.TestCase):
@@ -317,17 +601,14 @@ class Matter161TargetTests(unittest.TestCase):
     def reject(self, checker, path, replacement):
         # The valid positive control passes the same independent checker first.
         checker(self.document)
-        candidate = copy.deepcopy(self.document)
-        node = candidate
+        # Only the containers on the path are copied, so the document stays intact.
+        candidate = node = copy.copy(self.document)
         for key in path[:-1]:
+            node[key] = copy.copy(node[key])
             node = node[key]
         node[path[-1]] = replacement
-        # Mutate only a disposable copy of the owned production descriptor.
-        with tempfile.TemporaryDirectory(prefix='matter161-') as directory:
-            mutant = Path(directory) / LEDGER.name
-            mutant.write_text(json.dumps(candidate))
-            with self.assertRaises(ValueError):
-                checker(load(mutant))
+        with self.assertRaises(ValueError):
+            checker(candidate)
 
     def index(self, ref=POSITIVE_REF, kind=None):
         return next(i for i, r in enumerate(self.document['rows'])
@@ -369,6 +650,12 @@ class Matter161TargetTests(unittest.TestCase):
                 self.assertEqual(conversion['rounding'], 'exact')
                 del conversion['offset']
                 del conversion['rounding']
+            elif expected['ref']['id'] in TRANSFORMED:
+                # Mapped after the historical ledger, which keeps the unmapped row.
+                del expected['target']
+                expected['disposition'], expected['reason'] = UNMAPPED[:2]
+                expected['loss'] = [{'kind': UNMAPPED[2], 'source_items': [expected['ref']['id']],
+                                     'description': UNMAPPED[3], 'reversible': False}]
             self.assertEqual(old, expected)
         pilot = {'pv.accuracy.measured', 'pv.accuracy.ratio_maximum',
                  'infrastructure.accuracy.measured', 'infrastructure.accuracy.ratio_maximum',
@@ -1812,6 +2099,8 @@ class Matter161TargetTests(unittest.TestCase):
         )
         self.assertEqual({row['ref']['id'] for row in extra}, expected_extra)
         for row in extra:
+            if row['ref']['id'] in TRANSFORMED:
+                continue
             self.assertEqual(row['disposition'], 'unknown')
             self.assertEqual(row['reason'], 'matter.unmapped.v1')
             self.assertNotIn('target', row)
@@ -1944,7 +2233,7 @@ class Matter161TargetTests(unittest.TestCase):
                 self.assertNotIn('target', row)
         transformed = [r['ref']['id'] for r in self.document['rows']
                        if r['disposition'] in ('exact', 'transformed')]
-        self.assertEqual(transformed, ['evse.ac.current'])
+        self.assertEqual(set(transformed), TRANSFORMED)
 
     def test_pilot_unsourced_values_are_named(self):
         pilot = self.document['electrical_sensor_pilot']
@@ -2004,7 +2293,7 @@ class Matter161TargetTests(unittest.TestCase):
                 self.assertEqual(row['source']['fact_keys'][0]['fact_id'], ident)
         transformed = [r['ref']['id'] for r in self.document['rows']
                        if r['disposition'] in ('exact', 'transformed')]
-        self.assertEqual(transformed, ['evse.ac.current'])
+        self.assertEqual(set(transformed), TRANSFORMED)
 
     CR02_PACKS = {
         'infrastructure': ('helianthus.pack.infrastructure', '1.0.0', 'infrastructure.dimension.meter'),
@@ -2077,7 +2366,7 @@ class Matter161TargetTests(unittest.TestCase):
                 self.assertNotIn(prefix + '.dimension.measurement_type', rows)
         transformed = [r['ref']['id'] for r in self.document['rows']
                        if r['disposition'] in ('exact', 'transformed')]
-        self.assertEqual(transformed, ['evse.ac.current'])
+        self.assertEqual(set(transformed), TRANSFORMED)
 
     def test_each_identity_field_of_an_accuracy_row_is_checked(self):
         """Each mutation below must be reported by cr02_row_fault.
@@ -2309,6 +2598,228 @@ class Matter161TargetTests(unittest.TestCase):
                 result = (int(exact) if exact.denominator == 1 and
                           -(2**62) <= exact <= 2**62 else None)
                 self.assertEqual(result, expected)
+
+
+class Matter161DeviceTypeSourceTests(unittest.TestCase):
+    """Sources of Thermostat, Water Heater, Pump and Heat Pump."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.document = load(LEDGER)
+
+    def refuse(self, checker, path, *replacement):
+        """Replace (or, without a replacement, delete) one node and expect a refusal."""
+        def changed(node, keys):
+            copied = copy.copy(node)
+            if len(keys) > 1:
+                copied[keys[0]] = changed(node[keys[0]], keys[1:])
+            elif replacement:
+                self.assertNotEqual(node.get(keys[0]) if isinstance(node, dict) else node[keys[0]],
+                                    replacement[0])
+                copied[keys[0]] = replacement[0]
+            else:
+                del copied[keys[0]]
+            return copied
+        with self.assertRaises(ValueError):
+            checker(changed(self.document, list(path)))
+
+    def index(self, ident):
+        return next(i for i, r in enumerate(self.document['rows']) if r['ref']['id'] == ident)
+
+    def test_mandatory_attributes_have_a_transformed_or_declared_source(self):
+        check_device_types(self.document)
+        facts = {target_ids(row['target']): i for i, row in enumerate(self.document['rows'])
+                 if row['disposition'] == 'transformed' and row['kind'] == 'fact'}
+        for position, entry in enumerate(self.document['device_type_sources']['device_types']):
+            declared = {target_ids(v): i for i, v in enumerate(entry['declared_values'])
+                        if 'field' not in v}
+            for key in MANDATORY[entry['name']][2]:
+                with self.subTest(device=entry['name'], attribute=key):
+                    self.assertTrue(key in facts or key in declared)
+                    if key in declared:
+                        self.refuse(check_device_types, ('device_type_sources', 'device_types',
+                                    position, 'declared_values', declared[key]))
+
+    def test_each_mandatory_mapped_attribute_needs_its_row(self):
+        # Production mutation: the row goes back to unknown and nothing replaces it.
+        needed = {key for spec in MANDATORY.values() for key in spec[2]}
+        for key in needed:
+            rows = [i for i, r in enumerate(self.document['rows']) if r['kind'] == 'fact'
+                    and r['disposition'] == 'transformed' and target_ids(r['target']) == key]
+            if not rows:
+                continue
+            candidate = dict(self.document, rows=[
+                dict(r, disposition='unknown') if i in rows else r
+                for i, r in enumerate(self.document['rows'])])
+            with self.subTest(attribute=key), self.assertRaises(ValueError):
+                check_device_types(candidate)
+
+    def test_declared_value_field_mutants(self):
+        """Fields and the production mutation each one catches:
+
+        device_type_id, cluster_id, attribute_id: a constant moved to another attribute.
+        basis: a constant with neither clause nor design sentence.
+        declared: an erased sentence.
+        value: a constant without its value.
+        """
+        prefix = ('device_type_sources', 'device_types', 0, 'declared_values', 2)
+        for field, value in [('device_type_id', 0x0303), ('cluster_id', 0x0006),
+                             ('attribute_id', 0x0000), ('basis', 'assumed'), ('declared', '')]:
+            with self.subTest(field=field):
+                self.refuse(check_device_types, prefix + (field,), value)
+        self.refuse(check_device_types, prefix + ('value',))
+        for field, value in [('name', 'Fan'), ('device_type_id', 0x002B), ('revision', 9)]:
+            with self.subTest(entry=field):
+                self.refuse(check_device_types,
+                            ('device_type_sources', 'device_types', 0, field), value)
+
+    def test_transformed_operations_name_a_catalog_operation_and_its_argument(self):
+        """Every identity field of an operation row is varied for every operation.
+
+        argument pack id, pack version, id and version: another argument.
+        device type, cluster, attribute: another target. direction: a read used as a write.
+        routes: a dropped command. reason and citation: an uncited conversion.
+        """
+        check_transformed_operations(self.document)
+        for ident, spec in OPERATIONS.items():
+            row = ('rows', self.index(ident))
+            value = row + ('target', 'value')
+            cases = [(value + ('argument', 'pack', 'id'), 'helianthus.pack.evse'),
+                     (value + ('argument', 'pack', 'version'), '9.0.0'),
+                     (value + ('argument', 'id'), 'thermal.mode.system'),
+                     (value + ('argument', 'version'), '9.0.0'),
+                     (row + ('target', 'device_type_id'), 0x002B),
+                     (row + ('target', 'cluster_id'), 0x0202),
+                     (row + ('target', 'attribute_id'), 0x0055),
+                     (value + ('conversion', 'direction'), 'source_to_target'),
+                     (value + ('citation',), ''),
+                     (row + ('reason',), 'matter.unmapped.v1'),
+                     (row + ('disposition',), 'unknown')]
+            if spec[4]:
+                cases.append((value + ('routes',), []))
+            for path, replacement in cases:
+                with self.subTest(operation=ident, field=path[2:]):
+                    self.refuse(check_transformed_operations, path, replacement)
+
+    def test_boost_fills_every_operation_parameter(self):
+        value = ('rows', self.index('thermal.operation.set_dhw_boost'), 'target', 'value')
+        node = self.document
+        for key in value:
+            node = node[key]
+        self.assertEqual({p['field']: p['item']['id'] for p in node['routes'][0]['parameters']}, {
+            'BoostInfo.Duration': 'thermal.dhw.boost_duration',
+            'BoostInfo.OneShot': 'thermal.dhw.boost_one_shot',
+            'BoostInfo.EmergencyBoost': 'thermal.dhw.boost_emergency',
+            'BoostInfo.TemporarySetpoint': 'thermal.dhw.boost_temporary_setpoint',
+            'BoostInfo.TargetPercentage': 'thermal.dhw.boost_target_ratio',
+            'BoostInfo.TargetReheat': 'thermal.dhw.boost_target_reheat_ratio'})
+        self.refuse(check_transformed_operations, value + ('routes', 0, 'parameters', 5))
+
+    def test_fact_target_and_conversion_mutants(self):
+        for ident in list(QUANTITIES) + list(CODES) + list(BOOLEANS):
+            row = ('rows', self.index(ident))
+            value = row + ('target', 'value')
+            cases = [(row + ('target', 'device_type_id'), 0x002B),
+                     (row + ('target', 'cluster_id'), 0x0202),
+                     (row + ('target', 'attribute_id'), 0x0055),
+                     (value + ('emission', 'required_dimension'), 'thermal.dimension.fan'),
+                     (value + ('emission', 'eligible_source_keys'), 2),
+                     (value + ('emission', 'value_must_be_non_null'), ident in NULL_WHEN_ABSENT),
+                     (value + ('representation', 'nullable'), ident not in NULL_WHEN_ABSENT),
+                     (value + ('on_nonrepresentable',), 'partial_payload'),
+                     (value + ('citation',), ''),
+                     (row + ('reason',), 'matter.unmapped.v1'),
+                     (row + ('disposition',), 'unknown')]
+            if ident in QUANTITIES:
+                cases += [(value + ('conversion', 'factor'), 7), (value + ('conversion', 'divisor'), 7),
+                          (value + ('conversion', 'offset'), 7), (value + ('conversion', 'rounding'), 'down'),
+                          (value + ('representation', 'minimum'), 7),
+                          (value + ('representation', 'maximum'), 7)]
+            if ident in CODES:
+                symbol = ident + '.' + next(iter(CODES[ident][4]))
+                cases += [(value + ('conversion', 'codes', symbol), 77),
+                          (value + ('representation', 'minimum'), 1),
+                          (value + ('representation', 'maximum'), 0)]
+            for path, replacement in cases:
+                with self.subTest(fact=ident, field=path[2:]):
+                    self.refuse(check_transformed_facts, path, replacement)
+
+    def test_transformed_row_loss_mutants(self):
+        for ident in sorted(TRANSFORMED - {'evse.ac.current'}):
+            row = ('rows', self.index(ident), 'loss')
+            with self.subTest(ident=ident):
+                self.refuse(check_loss, row, [])
+                self.refuse(check_loss, row + (0, 'reversible'), True)
+                self.refuse(check_loss, row + (0, 'source_items'), ['evse.ac.voltage'])
+
+    def test_cooling_is_declared_only_with_a_cooling_element(self):
+        values = {(v['cluster'], v['attribute']): v for v in
+                  self.document['device_type_sources']['device_types'][0]['declared_values']}
+        features = values['Thermostat', 'FeatureMap']['cases']
+        sequence = values['Thermostat', 'ControlSequenceOfOperation']['cases']
+        self.assertEqual([c['value'] for c in features], [1, 2, 3])
+        self.assertEqual([c['value'] for c in sequence], [2, 0, 4])
+        self.assertEqual([c['when'] for c in features], [c['when'] for c in sequence])
+        self.assertIn('no thermal.setpoint.occupied_cooling', features[0]['when'])
+        for case in features[1:]:
+            self.assertIn('publishes', case['when'])
+            self.assertNotIn('no thermal.setpoint.occupied_cooling', case['when'])
+
+    def test_hot_water_modes_have_one_label_and_tag_list_each(self):
+        values = {v.get('field'): v for v in
+                  self.document['device_type_sources']['device_types'][1]['declared_values']}
+        symbols = {'thermal.mode.dhw_supported.' + s for s in DHW_MODES}
+        self.assertEqual(set(values['SupportedModes.Label']['values']), symbols)
+        self.assertEqual(values['SupportedModes.ModeTags']['values'], {
+            'thermal.mode.dhw_supported.off': [0x4000],
+            'thermal.mode.dhw_supported.auto': [0, 0x4002],
+            'thermal.mode.dhw_supported.eco': [4],
+            'thermal.mode.dhw_supported.manual': [0x4001],
+            'thermal.mode.dhw_supported.on': [0x4001],
+            'thermal.mode.dhw_supported.timed': [0x4002],
+            'thermal.mode.dhw_supported.vacation': [5]})
+        self.assertEqual(len(set(DHW_MODES.values())), len(DHW_MODES))
+
+    def test_optional_unmapped_attributes_keep_their_reason(self):
+        rows = {r['ref']['id']: r for r in self.document['rows']}
+        page = (ROOT / 'api/v1/targets/matter-1.6.1-v1.md').read_text()
+        for attribute, ident in OPTIONAL_UNMAPPED.items():
+            with self.subTest(attribute=attribute):
+                self.assertEqual((rows[ident]['disposition'], rows[ident]['reason']), UNMAPPED[:2])
+                self.assertNotIn('target', rows[ident])
+                self.assertIn('| `%s` | `%s` | `matter.unmapped.v1` |' % (attribute, ident), page)
+
+    def test_every_source_and_design_sentence_is_on_the_page(self):
+        page = (ROOT / 'api/v1/targets/matter-1.6.1-v1.md').read_text()
+        for ident in TRANSFORMED:
+            with self.subTest(row=ident):
+                self.assertIn('`%s`' % ident, page)
+        for entry in self.document['device_type_sources']['device_types']:
+            for value in entry['declared_values']:
+                if value['attribute'] != 'ClusterRevision':
+                    with self.subTest(device=entry['name'], value=value['attribute']):
+                        self.assertIn(value['declared'], page)
+
+    def test_conversion_examples(self):
+        # Independent rational arithmetic; round() on a Fraction takes ties to even.
+        for ident, source, expected in [
+                ('thermal.measurement.air_temperature', '293.15', 2000),
+                ('thermal.measurement.air_temperature', '294.2125', 2106),
+                ('thermal.measurement.air_temperature', '0', -27315),
+                ('thermal.measurement.pump_capacity', '1', 20000),
+                ('thermal.nameplate.pump_maximum_pressure', '60000', 600),
+                ('thermal.nameplate.pump_maximum_speed', '50', 3000),
+                ('thermal.nameplate.pump_maximum_flow', '0.001', 36),
+                ('thermal.measurement.electrical_power', '1234.5', 1234500),
+                ('thermal.energy.electrical_consumed', '3600000', 1000000)]:
+            with self.subTest(ident=ident, source=source):
+                value = self.document['rows'][self.index(ident)]['target']['value']
+                conversion = value['conversion']
+                result = round(Fraction(source) * conversion['factor'] / conversion['divisor']
+                               + conversion['offset'])
+                self.assertEqual(result, expected)
+                self.assertLessEqual(value['representation']['minimum'], result)
+                self.assertLessEqual(result, value['representation']['maximum'])
 
 
 class Matter161ProjectionPageTests(unittest.TestCase):

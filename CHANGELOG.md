@@ -6,6 +6,15 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- The [Matter 1.6.1 target](api/v1/targets/matter-1.6.1-v1.md#thermostat-water-heater-pump-and-heat-pump)
+  gives every mandatory attribute of Thermostat, Water Heater, Pump and Heat
+  Pump a source. 45 facts and 13 operations become `transformed`, each with one
+  cited conversion. The new descriptor member `device_type_sources` holds the
+  declared values, each with its specification clause or design sentence.
+  Optional attributes that are not mapped keep reason `matter.unmapped.v1`.
+  The Electrical Sensor pilot and `evse.ac.current` are unchanged, and no
+  version is raised.
+
 - The [driver contract](api/v1/driver-contract.md#83-sharing-one-retained-source-during-a-native-tree-capture)
   specifies an optional `driver.OncePerCapture` wrapper. One native tree
   capture evaluates a retained source once for all members that project it.

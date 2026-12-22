@@ -1823,18 +1823,46 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "provenance",
           "source_items": [
             "energy.esa.can_generate"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the origin and time of the observation are not carried",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "attribute_id": 1,
+        "value": {
+          "conversion": {
+            "algorithm": "boolean",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact"
+          },
+          "representation": {
+            "kind": "boolean",
+            "minimum": 0,
+            "maximum": 1,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "energy.dimension.subject",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Device Energy Management cluster, ESACanGenerate",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -1876,18 +1904,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "energy.esa.maximum_power"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "attribute_id": 4,
+        "value": {
+          "from_unit": "unit.watt",
+          "to_unit": "power-mW",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1000,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "energy.dimension.subject",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Device Energy Management cluster, AbsMaxPower; data type power-mW, signed 64 bits, no narrower constraint",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -1929,18 +1987,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "energy.esa.minimum_power"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "attribute_id": 3,
+        "value": {
+          "from_unit": "unit.watt",
+          "to_unit": "power-mW",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1000,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "energy.dimension.subject",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Device Energy Management cluster, AbsMinPower; data type power-mW, signed 64 bits, no narrower constraint",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -2300,18 +2388,53 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "energy.esa.state"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol is replaced by the numeric code of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "attribute_id": 2,
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "energy.esa.state.offline": 0,
+              "energy.esa.state.online": 1,
+              "energy.esa.state.fault": 2,
+              "energy.esa.state.power_adjust_active": 3,
+              "energy.esa.state.paused": 4
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 4,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "energy.dimension.subject",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Device Energy Management cluster, ESAState",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -2353,18 +2476,63 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "energy.esa.type"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol is replaced by the numeric code of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "attribute_id": 0,
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "energy.esa.type.evse": 0,
+              "energy.esa.type.space_heating": 1,
+              "energy.esa.type.water_heating": 2,
+              "energy.esa.type.space_cooling": 3,
+              "energy.esa.type.space_heating_cooling": 4,
+              "energy.esa.type.battery_storage": 5,
+              "energy.esa.type.solar_pv": 6,
+              "energy.esa.type.fridge_freezer": 7,
+              "energy.esa.type.washing_machine": 8,
+              "energy.esa.type.dishwasher": 9,
+              "energy.esa.type.cooking": 10,
+              "energy.esa.type.home_water_pump": 11,
+              "energy.esa.type.irrigation_water_pump": 12,
+              "energy.esa.type.pool_pump": 13,
+              "energy.esa.type.other": 255
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "energy.dimension.subject",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Device Energy Management cluster, ESAType",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -64491,18 +64659,50 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "thermal.dhw.boost_state"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol is replaced by the numeric code of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1295,
+        "cluster_id": 148,
+        "attribute_id": 5,
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "thermal.dhw.boost_state.inactive": 0,
+              "thermal.dhw.boost_state.active": 1
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 1,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.dhw",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Water Heater Management cluster, BoostState",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -64917,18 +65117,53 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "thermal.dhw.heat_demand"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol set is replaced by the bits of the target bitmap",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1295,
+        "cluster_id": 148,
+        "attribute_id": 1,
+        "value": {
+          "conversion": {
+            "algorithm": "symbols_to_bits",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "thermal.dhw.heat_demand.immersion_element_1": 1,
+              "thermal.dhw.heat_demand.immersion_element_2": 2,
+              "thermal.dhw.heat_demand.heat_pump": 4,
+              "thermal.dhw.heat_demand.boiler": 8,
+              "thermal.dhw.heat_demand.other": 16
+            }
+          },
+          "representation": {
+            "kind": "bitmap8",
+            "minimum": 0,
+            "maximum": 31,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.dhw",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Water Heater Management cluster, HeatDemand",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -64970,18 +65205,53 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "thermal.dhw.heater_types"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol set is replaced by the bits of the target bitmap",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1295,
+        "cluster_id": 148,
+        "attribute_id": 0,
+        "value": {
+          "conversion": {
+            "algorithm": "symbols_to_bits",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "thermal.dhw.heater_types.immersion_element_1": 1,
+              "thermal.dhw.heater_types.immersion_element_2": 2,
+              "thermal.dhw.heater_types.heat_pump": 4,
+              "thermal.dhw.heater_types.boiler": 8,
+              "thermal.dhw.heater_types.other": 16
+            }
+          },
+          "representation": {
+            "kind": "bitmap8",
+            "minimum": 0,
+            "maximum": 31,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.dhw",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Water Heater Management cluster, HeaterTypes",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -65555,18 +65825,61 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.energy.electrical_consumed"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
+          "reversible": false
+        },
+        {
+          "kind": "time",
+          "source_items": [
+            "thermal.energy.electrical_consumed"
+          ],
+          "description": "only the current day is carried; the month, the year and earlier days are not",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1296,
+        "cluster_id": 145,
+        "attribute_id": 3,
+        "field": "PeriodicEnergyImported.Energy",
+        "value": {
+          "from_unit": "unit.joule",
+          "to_unit": "energy-mWh",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 5,
+            "divisor": 18,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": 0,
+            "maximum": 4611686018427387904,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.heat_generator",
+            "absent": "null",
+            "required_qualifiers": {
+              "thermal.dimension.period": "thermal.dimension.period.day",
+              "thermal.dimension.period_offset": 0
+            }
+          },
+          "citation": "Matter 1.6.1, Electrical Energy Measurement cluster, PeriodicEnergyImported; data type energy-mWh, 0 to 2^62; 1 mWh is 3.6 J",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -67519,18 +67832,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.limit.absolute_maximum_cooling_setpoint"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 6,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "absent": "attribute_omitted"
+          },
+          "citation": "Matter 1.6.1, Thermostat cluster, AbsMaxCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -67572,18 +67915,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.limit.absolute_maximum_heating_setpoint"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 4,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "absent": "attribute_omitted"
+          },
+          "citation": "Matter 1.6.1, Thermostat cluster, AbsMaxHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -67625,18 +67998,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.limit.absolute_minimum_cooling_setpoint"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 5,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "absent": "attribute_omitted"
+          },
+          "citation": "Matter 1.6.1, Thermostat cluster, AbsMinCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -67678,18 +68081,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.limit.absolute_minimum_heating_setpoint"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 3,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "absent": "attribute_omitted"
+          },
+          "citation": "Matter 1.6.1, Thermostat cluster, AbsMinHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -67943,18 +68376,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.limit.maximum_cooling_setpoint"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 24,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "absent": "attribute_omitted"
+          },
+          "citation": "Matter 1.6.1, Thermostat cluster, MaxCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -67996,18 +68459,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.limit.maximum_heating_setpoint"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 22,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "absent": "attribute_omitted"
+          },
+          "citation": "Matter 1.6.1, Thermostat cluster, MaxHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -68049,18 +68542,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.limit.minimum_cooling_setpoint"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 23,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "absent": "attribute_omitted"
+          },
+          "citation": "Matter 1.6.1, Thermostat cluster, MinCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -68102,18 +68625,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.limit.minimum_heating_setpoint"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 21,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "absent": "attribute_omitted"
+          },
+          "citation": "Matter 1.6.1, Thermostat cluster, MinHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -68314,18 +68867,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.measurement.air_temperature"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 0,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Thermostat cluster, LocalTemperature; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -68950,18 +69533,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.measurement.dhw_temperature"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1295,
+        "cluster_id": 513,
+        "attribute_id": 0,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.dhw",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Thermostat cluster, LocalTemperature; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -69003,18 +69616,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.measurement.electrical_power"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1296,
+        "cluster_id": 144,
+        "attribute_id": 8,
+        "value": {
+          "from_unit": "unit.watt",
+          "to_unit": "power-mW",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1000,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -4611686018427387904,
+            "maximum": 4611686018427387904,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.heat_generator",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Electrical Power Measurement cluster, ActivePower; data type power-mW, -2^62 to 2^62",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -69692,18 +70335,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.measurement.pump_capacity"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 19,
+        "value": {
+          "from_unit": "unit.ratio",
+          "to_unit": "0.005-percent",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 20000,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": 0,
+            "maximum": 32767,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, Capacity; steps of 0.005 percent; a value below zero has no physical meaning",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -71282,18 +71955,55 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "thermal.mode.dhw"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol is replaced by the mode number declared for it in SupportedModes",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1295,
+        "cluster_id": 158,
+        "attribute_id": 1,
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "thermal.mode.dhw.off": 0,
+              "thermal.mode.dhw.auto": 1,
+              "thermal.mode.dhw.eco": 2,
+              "thermal.mode.dhw.manual": 3,
+              "thermal.mode.dhw.on": 4,
+              "thermal.mode.dhw.timed": 5,
+              "thermal.mode.dhw.vacation": 6
+            }
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.dhw",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Water Heater Mode cluster, CurrentMode",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -71335,18 +72045,56 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "thermal.mode.dhw_supported"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "each symbol becomes one entry with a declared mode number, label and mode tags",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1295,
+        "cluster_id": 158,
+        "attribute_id": 0,
+        "field": "SupportedModes.Mode",
+        "value": {
+          "conversion": {
+            "algorithm": "one_entry_per_symbol",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "thermal.mode.dhw_supported.off": 0,
+              "thermal.mode.dhw_supported.auto": 1,
+              "thermal.mode.dhw_supported.eco": 2,
+              "thermal.mode.dhw_supported.manual": 3,
+              "thermal.mode.dhw_supported.on": 4,
+              "thermal.mode.dhw_supported.timed": 5,
+              "thermal.mode.dhw_supported.vacation": 6
+            }
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.dhw",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Water Heater Mode cluster, SupportedModes, 2 to 255 entries",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -71441,18 +72189,54 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "thermal.mode.pump_effective_control"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol is replaced by the numeric code of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 18,
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "thermal.mode.pump_effective_control.constant_speed": 0,
+              "thermal.mode.pump_effective_control.constant_pressure": 1,
+              "thermal.mode.pump_effective_control.proportional_pressure": 2,
+              "thermal.mode.pump_effective_control.constant_flow": 3,
+              "thermal.mode.pump_effective_control.constant_temperature": 5,
+              "thermal.mode.pump_effective_control.automatic": 7
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 7,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, EffectiveControlMode",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -71494,18 +72278,52 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "thermal.mode.pump_effective_operation"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol is replaced by the numeric code of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 17,
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "thermal.mode.pump_effective_operation.normal": 0,
+              "thermal.mode.pump_effective_operation.minimum": 1,
+              "thermal.mode.pump_effective_operation.maximum": 2,
+              "thermal.mode.pump_effective_operation.local": 3
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 3,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, EffectiveOperationMode",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -71547,18 +72365,52 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "thermal.mode.pump_operation"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol is replaced by the numeric code of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 32,
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "thermal.mode.pump_operation.normal": 0,
+              "thermal.mode.pump_operation.minimum": 1,
+              "thermal.mode.pump_operation.maximum": 2,
+              "thermal.mode.pump_operation.local": 3
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 3,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, OperationMode",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -71759,18 +72611,53 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "thermal.mode.zone"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "auto, comfort, eco and on all become Heat; the time program and the comfort level are not carried, and the zone cooling mode is not part of the value",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 28,
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "thermal.mode.zone.off": 0,
+              "thermal.mode.zone.auto": 4,
+              "thermal.mode.zone.comfort": 4,
+              "thermal.mode.zone.eco": 4,
+              "thermal.mode.zone.on": 4
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 9,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Thermostat cluster, SystemMode",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -71918,18 +72805,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.nameplate.pump_maximum_compensated_pressure"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 6,
+        "value": {
+          "from_unit": "unit.pascal",
+          "to_unit": "0.1-kPa",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1,
+            "divisor": 100,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -32767,
+            "maximum": 32767,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxCompPressure; steps of 0.1 kPa",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -71971,18 +72888,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.nameplate.pump_maximum_constant_flow"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 10,
+        "value": {
+          "from_unit": "unit.cubic_metre_per_second",
+          "to_unit": "0.1-m3/h",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 36000,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 65534,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxConstFlow; steps of 0.1 cubic metre per hour",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -72024,18 +72971,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.nameplate.pump_maximum_constant_pressure"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 4,
+        "value": {
+          "from_unit": "unit.pascal",
+          "to_unit": "0.1-kPa",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1,
+            "divisor": 100,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -32767,
+            "maximum": 32767,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxConstPressure; steps of 0.1 kPa",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -72077,18 +73054,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.nameplate.pump_maximum_constant_speed"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 8,
+        "value": {
+          "from_unit": "unit.reciprocal_second",
+          "to_unit": "1-rpm",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 60,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 65534,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxConstSpeed; steps of 1 rpm",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -72130,18 +73137,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.nameplate.pump_maximum_constant_temperature"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 12,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxConstTemp; steps of 0.01 degree Celsius, minimum -27315",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -72183,18 +73220,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.nameplate.pump_maximum_flow"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 2,
+        "value": {
+          "from_unit": "unit.cubic_metre_per_second",
+          "to_unit": "0.1-m3/h",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 36000,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 65534,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxFlow; steps of 0.1 cubic metre per hour",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -72236,18 +73303,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.nameplate.pump_maximum_pressure"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 0,
+        "value": {
+          "from_unit": "unit.pascal",
+          "to_unit": "0.1-kPa",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1,
+            "divisor": 100,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -32767,
+            "maximum": 32767,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxPressure; steps of 0.1 kPa",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -72289,18 +73386,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.nameplate.pump_maximum_speed"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 1,
+        "value": {
+          "from_unit": "unit.reciprocal_second",
+          "to_unit": "1-rpm",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 60,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 65534,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MaxSpeed; steps of 1 rpm",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -72342,18 +73469,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.nameplate.pump_minimum_compensated_pressure"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 5,
+        "value": {
+          "from_unit": "unit.pascal",
+          "to_unit": "0.1-kPa",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1,
+            "divisor": 100,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -32767,
+            "maximum": 32767,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MinCompPressure; steps of 0.1 kPa",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -72395,18 +73552,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.nameplate.pump_minimum_constant_flow"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 9,
+        "value": {
+          "from_unit": "unit.cubic_metre_per_second",
+          "to_unit": "0.1-m3/h",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 36000,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 65534,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MinConstFlow; steps of 0.1 cubic metre per hour",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -72448,18 +73635,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.nameplate.pump_minimum_constant_pressure"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 3,
+        "value": {
+          "from_unit": "unit.pascal",
+          "to_unit": "0.1-kPa",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1,
+            "divisor": 100,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -32767,
+            "maximum": 32767,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MinConstPressure; steps of 0.1 kPa",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -72501,18 +73718,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.nameplate.pump_minimum_constant_speed"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 7,
+        "value": {
+          "from_unit": "unit.reciprocal_second",
+          "to_unit": "1-rpm",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 60,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 65534,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MinConstSpeed; steps of 1 rpm",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -72554,18 +73801,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.nameplate.pump_minimum_constant_temperature"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 11,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, MinConstTemp; steps of 0.01 degree Celsius, minimum -27315",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -73020,18 +74297,210 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "operation",
           "source_items": [
             "thermal.operation.set_dhw_boost"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the target carries no reason, origin or parameter of the request",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1295,
+        "cluster_id": 148,
+        "attribute_id": 5,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.dhw.boost_state",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "code_to_symbol",
+            "direction": "target_to_source",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "symbols": {
+              "0": "thermal.dhw.boost_state.inactive",
+              "1": "thermal.dhw.boost_state.active"
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 1,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "command",
+              "cluster_id": 148,
+              "command_id": 0,
+              "command": "Boost",
+              "argument_symbol": "thermal.dhw.boost_state.active",
+              "parameters": [
+                {
+                  "item": {
+                    "pack": {
+                      "id": "helianthus.pack.thermal",
+                      "version": "1.0.0"
+                    },
+                    "id": "thermal.dhw.boost_duration",
+                    "version": "1.0.0"
+                  },
+                  "field": "BoostInfo.Duration",
+                  "conversion": {
+                    "algorithm": "affine",
+                    "factor": 1,
+                    "divisor": 1,
+                    "offset": 0,
+                    "direction": "target_to_source",
+                    "rounding": "exact"
+                  },
+                  "representation": {
+                    "minimum": 1,
+                    "maximum": 4294967295
+                  }
+                },
+                {
+                  "item": {
+                    "pack": {
+                      "id": "helianthus.pack.thermal",
+                      "version": "1.0.0"
+                    },
+                    "id": "thermal.dhw.boost_one_shot",
+                    "version": "1.0.0"
+                  },
+                  "field": "BoostInfo.OneShot",
+                  "conversion": {
+                    "algorithm": "boolean",
+                    "direction": "target_to_source",
+                    "factor": 1,
+                    "divisor": 1,
+                    "offset": 0,
+                    "rounding": "exact"
+                  },
+                  "representation": {
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                {
+                  "item": {
+                    "pack": {
+                      "id": "helianthus.pack.thermal",
+                      "version": "1.0.0"
+                    },
+                    "id": "thermal.dhw.boost_emergency",
+                    "version": "1.0.0"
+                  },
+                  "field": "BoostInfo.EmergencyBoost",
+                  "conversion": {
+                    "algorithm": "boolean",
+                    "direction": "target_to_source",
+                    "factor": 1,
+                    "divisor": 1,
+                    "offset": 0,
+                    "rounding": "exact"
+                  },
+                  "representation": {
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                {
+                  "item": {
+                    "pack": {
+                      "id": "helianthus.pack.thermal",
+                      "version": "1.0.0"
+                    },
+                    "id": "thermal.dhw.boost_temporary_setpoint",
+                    "version": "1.0.0"
+                  },
+                  "field": "BoostInfo.TemporarySetpoint",
+                  "conversion": {
+                    "algorithm": "affine",
+                    "factor": 100,
+                    "divisor": 1,
+                    "offset": -27315,
+                    "direction": "target_to_source",
+                    "rounding": "exact"
+                  },
+                  "representation": {
+                    "minimum": -27315,
+                    "maximum": 32767
+                  }
+                },
+                {
+                  "item": {
+                    "pack": {
+                      "id": "helianthus.pack.thermal",
+                      "version": "1.0.0"
+                    },
+                    "id": "thermal.dhw.boost_target_ratio",
+                    "version": "1.0.0"
+                  },
+                  "field": "BoostInfo.TargetPercentage",
+                  "conversion": {
+                    "algorithm": "affine",
+                    "factor": 100,
+                    "divisor": 1,
+                    "offset": 0,
+                    "direction": "target_to_source",
+                    "rounding": "exact"
+                  },
+                  "representation": {
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                {
+                  "item": {
+                    "pack": {
+                      "id": "helianthus.pack.thermal",
+                      "version": "1.0.0"
+                    },
+                    "id": "thermal.dhw.boost_target_reheat_ratio",
+                    "version": "1.0.0"
+                  },
+                  "field": "BoostInfo.TargetReheat",
+                  "conversion": {
+                    "algorithm": "affine",
+                    "factor": 100,
+                    "divisor": 1,
+                    "offset": 0,
+                    "direction": "target_to_source",
+                    "rounding": "exact"
+                  },
+                  "representation": {
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "command",
+              "cluster_id": 148,
+              "command_id": 1,
+              "command": "CancelBoost",
+              "argument_symbol": "thermal.dhw.boost_state.inactive",
+              "parameters": []
+            }
+          ],
+          "citation": "Matter 1.6.1, Water Heater Management cluster, BoostState; commands Boost and CancelBoost",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -73056,18 +74525,77 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "operation",
           "source_items": [
             "thermal.operation.set_dhw_mode"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the target carries no reason, origin or parameter of the request",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1295,
+        "cluster_id": 158,
+        "attribute_id": 1,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.mode.dhw",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "code_to_symbol",
+            "direction": "target_to_source",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "symbols": {
+              "0": "thermal.mode.dhw.off",
+              "1": "thermal.mode.dhw.auto",
+              "2": "thermal.mode.dhw.eco",
+              "3": "thermal.mode.dhw.manual",
+              "4": "thermal.mode.dhw.on",
+              "5": "thermal.mode.dhw.timed",
+              "6": "thermal.mode.dhw.vacation"
+            }
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 6,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "command",
+              "cluster_id": 158,
+              "command_id": 0,
+              "command": "ChangeToMode",
+              "field": "NewMode"
+            },
+            {
+              "kind": "attribute_write",
+              "cluster_id": 513,
+              "attribute_id": 28,
+              "attribute": "SystemMode",
+              "symbols": {
+                "0": "thermal.mode.dhw.off",
+                "4": "thermal.mode.dhw.auto"
+              }
+            }
+          ],
+          "citation": "Matter 1.6.1, Water Heater Mode cluster, CurrentMode; command ChangeToMode",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -73092,18 +74620,74 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "operation",
           "source_items": [
             "thermal.operation.set_dhw_temperature"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the target carries no reason, origin or parameter of the request",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1295,
+        "cluster_id": 513,
+        "attribute_id": 18,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.setpoint.dhw_temperature_setpoint",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "direction": "target_to_source",
+            "rounding": "exact"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "attribute_write"
+            },
+            {
+              "kind": "command",
+              "cluster_id": 513,
+              "command_id": 0,
+              "command": "SetpointRaiseLower",
+              "mode_values": [
+                0,
+                2
+              ],
+              "amount": {
+                "field": "Amount",
+                "type": "int8",
+                "minimum": -128,
+                "maximum": 127,
+                "unit": "0.1-kelvin",
+                "factor": 1,
+                "divisor": 10
+              },
+              "argument_value": "observed argument value plus Amount"
+            }
+          ],
+          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedHeatingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -73668,18 +75252,54 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "operation",
           "source_items": [
             "thermal.operation.set_maximum_cooling_setpoint"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the target carries no reason, origin or parameter of the request",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 24,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.limit.maximum_cooling_setpoint",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "direction": "target_to_source",
+            "rounding": "exact"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "attribute_write"
+            }
+          ],
+          "citation": "Matter 1.6.1, Thermostat cluster, MaxCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -73704,18 +75324,54 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "operation",
           "source_items": [
             "thermal.operation.set_maximum_heating_setpoint"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the target carries no reason, origin or parameter of the request",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 22,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.limit.maximum_heating_setpoint",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "direction": "target_to_source",
+            "rounding": "exact"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "attribute_write"
+            }
+          ],
+          "citation": "Matter 1.6.1, Thermostat cluster, MaxHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -73740,18 +75396,54 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "operation",
           "source_items": [
             "thermal.operation.set_minimum_cooling_setpoint"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the target carries no reason, origin or parameter of the request",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 23,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.limit.minimum_cooling_setpoint",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "direction": "target_to_source",
+            "rounding": "exact"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "attribute_write"
+            }
+          ],
+          "citation": "Matter 1.6.1, Thermostat cluster, MinCoolSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -73776,18 +75468,54 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "operation",
           "source_items": [
             "thermal.operation.set_minimum_heating_setpoint"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the target carries no reason, origin or parameter of the request",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 21,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.limit.minimum_heating_setpoint",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "direction": "target_to_source",
+            "rounding": "exact"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "attribute_write"
+            }
+          ],
+          "citation": "Matter 1.6.1, Thermostat cluster, MinHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -73848,18 +75576,74 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "operation",
           "source_items": [
             "thermal.operation.set_occupied_cooling"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the target carries no reason, origin or parameter of the request",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 17,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.setpoint.occupied_cooling",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "direction": "target_to_source",
+            "rounding": "exact"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "attribute_write"
+            },
+            {
+              "kind": "command",
+              "cluster_id": 513,
+              "command_id": 0,
+              "command": "SetpointRaiseLower",
+              "mode_values": [
+                1,
+                2
+              ],
+              "amount": {
+                "field": "Amount",
+                "type": "int8",
+                "minimum": -128,
+                "maximum": 127,
+                "unit": "0.1-kelvin",
+                "factor": 1,
+                "divisor": 10
+              },
+              "argument_value": "observed argument value plus Amount"
+            }
+          ],
+          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedCoolingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -73884,18 +75668,74 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "operation",
           "source_items": [
             "thermal.operation.set_occupied_heating"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the target carries no reason, origin or parameter of the request",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 18,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.setpoint.occupied_heating",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "direction": "target_to_source",
+            "rounding": "exact"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "attribute_write"
+            },
+            {
+              "kind": "command",
+              "cluster_id": 513,
+              "command_id": 0,
+              "command": "SetpointRaiseLower",
+              "mode_values": [
+                0,
+                2
+              ],
+              "amount": {
+                "field": "Amount",
+                "type": "int8",
+                "minimum": -128,
+                "maximum": 127,
+                "unit": "0.1-kelvin",
+                "factor": 1,
+                "divisor": 10
+              },
+              "argument_value": "observed argument value plus Amount"
+            }
+          ],
+          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedHeatingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -74424,18 +76264,60 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "operation",
           "source_items": [
             "thermal.operation.set_pump_operation_mode"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the target carries no reason, origin or parameter of the request",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 512,
+        "attribute_id": 32,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.mode.pump_operation",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "code_to_symbol",
+            "direction": "target_to_source",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "symbols": {
+              "0": "thermal.mode.pump_operation.normal",
+              "1": "thermal.mode.pump_operation.minimum",
+              "2": "thermal.mode.pump_operation.maximum",
+              "3": "thermal.mode.pump_operation.local"
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 3,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "attribute_write"
+            }
+          ],
+          "citation": "Matter 1.6.1, Pump Configuration and Control cluster, OperationMode",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -74460,18 +76342,76 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "operation",
           "source_items": [
             "thermal.operation.set_pump_running"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the target carries no reason, origin or parameter of the request",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 6,
+        "attribute_id": 0,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.status.pump_running",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "code_to_symbol",
+            "direction": "target_to_source",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "symbols": {
+              "0": "thermal.status.pump_running.off",
+              "1": "thermal.status.pump_running.on"
+            }
+          },
+          "representation": {
+            "kind": "boolean",
+            "minimum": 0,
+            "maximum": 1,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "command",
+              "cluster_id": 6,
+              "command_id": 0,
+              "command": "Off",
+              "argument_symbol": "thermal.status.pump_running.off"
+            },
+            {
+              "kind": "command",
+              "cluster_id": 6,
+              "command_id": 1,
+              "command": "On",
+              "argument_symbol": "thermal.status.pump_running.on"
+            },
+            {
+              "kind": "command",
+              "cluster_id": 6,
+              "command_id": 2,
+              "command": "Toggle",
+              "argument_value": "the other symbol than the observed one"
+            }
+          ],
+          "citation": "Matter 1.6.1, On/Off cluster, OnOff; commands Off, On and Toggle",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -74604,18 +76544,75 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "operation",
           "source_items": [
             "thermal.operation.set_temperature"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the target carries no reason, origin or parameter of the request",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 18,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.setpoint.temperature_setpoint",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "direction": "target_to_source",
+            "rounding": "exact"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "attribute_write"
+            },
+            {
+              "kind": "command",
+              "cluster_id": 513,
+              "command_id": 0,
+              "command": "SetpointRaiseLower",
+              "mode_values": [
+                0,
+                2
+              ],
+              "amount": {
+                "field": "Amount",
+                "type": "int8",
+                "minimum": -128,
+                "maximum": 127,
+                "unit": "0.1-kelvin",
+                "factor": 1,
+                "divisor": 10
+              },
+              "argument_value": "observed argument value plus Amount"
+            }
+          ],
+          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedHeatingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "refuse_request",
+          "only_without": "thermal.setpoint.occupied_heating"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -75144,18 +77141,58 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "thermal.operation.set_zone_mode"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "comfort, eco and on cannot be requested; Heat requests auto",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 28,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.mode.zone",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "code_to_symbol",
+            "direction": "target_to_source",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "symbols": {
+              "0": "thermal.mode.zone.off",
+              "4": "thermal.mode.zone.auto"
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 4,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "attribute_write"
+            }
+          ],
+          "citation": "Matter 1.6.1, Thermostat cluster, SystemMode",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -80742,18 +82779,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.setpoint.dhw_temperature_setpoint"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1295,
+        "cluster_id": 513,
+        "attribute_id": 18,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.dhw",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedHeatingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -80848,18 +82915,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.setpoint.occupied_cooling"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 17,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "absent": "feature_not_set"
+          },
+          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedCoolingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -80901,18 +82998,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.setpoint.occupied_heating"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 18,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "absent": "feature_not_set"
+          },
+          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedHeatingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -81007,18 +83134,49 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.setpoint.temperature_setpoint"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 769,
+        "cluster_id": 513,
+        "attribute_id": 18,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "absent": "feature_not_set",
+            "only_without": "thermal.setpoint.occupied_heating"
+          },
+          "citation": "Matter 1.6.1, Thermostat cluster, OccupiedHeatingSetpoint; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -81908,18 +84066,50 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "thermal.status.pump_running"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol is replaced by a boolean",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 771,
+        "cluster_id": 6,
+        "attribute_id": 0,
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "thermal.status.pump_running.off": 0,
+              "thermal.status.pump_running.on": 1
+            }
+          },
+          "representation": {
+            "kind": "boolean",
+            "minimum": 0,
+            "maximum": 1,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.pump",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, On/Off cluster, OnOff",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -83359,6 +85549,705 @@
         "attribute_id": 8,
         "status": "unsourced",
         "reason": "the catalog sign of evse.ac.active_power is the native convention and no cited fact ties it to the sign rule of the attribute; the attribute is nullable, so ActivePower is null for the pilot"
+      }
+    ]
+  },
+  "device_type_sources": {
+    "evidence": {
+      "identifiers": [
+        "acceptance/target-research/thermostat.md",
+        "acceptance/target-research/water-hydraulics.md",
+        "acceptance/target-research/electrical.md",
+        "acceptance/target-research/evse-dem.md",
+        "acceptance/target-research/storage-pv-power.md",
+        "acceptance/target-research/bridge-identity.md"
+      ],
+      "scales": "the steps of the Pump Configuration and Control attributes are cited from the attribute text of the specification; the generated definitions those notes read carry no unit token"
+    },
+    "device_types": [
+      {
+        "name": "Thermostat",
+        "device_type_id": 769,
+        "revision": 7,
+        "resource": "resource.zone",
+        "declared_values": [
+          {
+            "device_type_id": 769,
+            "cluster": "Thermostat",
+            "cluster_id": 513,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "design",
+            "declared": "The feature map is derived from what the zone publishes: Heating with a heating setpoint, Cooling with a cooling setpoint, and no other feature. AutoMode is not set, because the zone symbol auto names a time program and not an automatic changeover.",
+            "cases": [
+              {
+                "when": "the zone publishes thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint and no thermal.setpoint.occupied_cooling",
+                "value": 1
+              },
+              {
+                "when": "the zone publishes thermal.setpoint.occupied_cooling and neither heating setpoint",
+                "value": 2
+              },
+              {
+                "when": "the zone publishes a heating setpoint and thermal.setpoint.occupied_cooling",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "device_type_id": 769,
+            "cluster": "Thermostat",
+            "cluster_id": 513,
+            "attribute": "ControlSequenceOfOperation",
+            "attribute_id": 27,
+            "basis": "design",
+            "declared": "The control sequence follows the feature map: HeatingOnly with Heating alone, CoolingOnly with Cooling alone, CoolingAndHeating with both. No reheat is claimed.",
+            "cases": [
+              {
+                "when": "the zone publishes thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint and no thermal.setpoint.occupied_cooling",
+                "value": 2
+              },
+              {
+                "when": "the zone publishes thermal.setpoint.occupied_cooling and neither heating setpoint",
+                "value": 0
+              },
+              {
+                "when": "the zone publishes a heating setpoint and thermal.setpoint.occupied_cooling",
+                "value": 4
+              }
+            ]
+          },
+          {
+            "device_type_id": 769,
+            "cluster": "Thermostat",
+            "cluster_id": 513,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 11
+          },
+          {
+            "device_type_id": 769,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "IdentifyTime",
+            "attribute_id": 0,
+            "basis": "design",
+            "declared": "No identification runs until a client starts one, so IdentifyTime starts at 0 and the Identify server counts a started time down.",
+            "value": 0
+          },
+          {
+            "device_type_id": 769,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "IdentifyType",
+            "attribute_id": 1,
+            "basis": "design",
+            "declared": "The heating equipment gives no identification signal of its own, so IdentifyType is None.",
+            "value": 0
+          },
+          {
+            "device_type_id": 769,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "clause",
+            "declared": "The Identify cluster defines no feature.",
+            "value": 0
+          },
+          {
+            "device_type_id": 769,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 6
+          },
+          {
+            "device_type_id": 769,
+            "cluster": "Descriptor",
+            "cluster_id": 29,
+            "attribute": "TagList",
+            "attribute_id": 4,
+            "basis": "design",
+            "declared": "Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none.",
+            "value": {
+              "MfgCode": null,
+              "NamespaceID": 7,
+              "Tag": "ordinal"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Water Heater",
+        "device_type_id": 1295,
+        "revision": 1,
+        "resource": "resource.domestic_hot_water",
+        "declared_values": [
+          {
+            "device_type_id": 1295,
+            "cluster": "Thermostat",
+            "cluster_id": 513,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "clause",
+            "declared": "The Water Heater device type requires the Thermostat cluster with feature Heating; no other feature is set.",
+            "value": 1
+          },
+          {
+            "device_type_id": 1295,
+            "cluster": "Thermostat",
+            "cluster_id": 513,
+            "attribute": "ControlSequenceOfOperation",
+            "attribute_id": 27,
+            "basis": "clause",
+            "declared": "With feature Heating alone the only control sequence without reheat is HeatingOnly.",
+            "value": 2
+          },
+          {
+            "device_type_id": 1295,
+            "cluster": "Thermostat",
+            "cluster_id": 513,
+            "attribute": "SystemMode",
+            "attribute_id": 28,
+            "basis": "design",
+            "declared": "The thermostat of a hot water circuit is Off while thermal.mode.dhw is off and Heat in every other mode; the exact mode is in Water Heater Mode.",
+            "cases": [
+              {
+                "when": "thermal.mode.dhw is off",
+                "value": 0
+              },
+              {
+                "when": "thermal.mode.dhw is any other symbol",
+                "value": 4
+              }
+            ]
+          },
+          {
+            "device_type_id": 1295,
+            "cluster": "Thermostat",
+            "cluster_id": 513,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 11
+          },
+          {
+            "device_type_id": 1295,
+            "cluster": "Water Heater Mode",
+            "cluster_id": 158,
+            "attribute": "SupportedModes",
+            "attribute_id": 0,
+            "field": "SupportedModes.Label",
+            "basis": "design",
+            "declared": "The label of a hot water mode is the English name of its symbol.",
+            "values": {
+              "thermal.mode.dhw_supported.off": "Off",
+              "thermal.mode.dhw_supported.auto": "Auto",
+              "thermal.mode.dhw_supported.eco": "Eco",
+              "thermal.mode.dhw_supported.manual": "Manual",
+              "thermal.mode.dhw_supported.on": "On",
+              "thermal.mode.dhw_supported.timed": "Timed",
+              "thermal.mode.dhw_supported.vacation": "Vacation"
+            }
+          },
+          {
+            "device_type_id": 1295,
+            "cluster": "Water Heater Mode",
+            "cluster_id": 158,
+            "attribute": "SupportedModes",
+            "attribute_id": 0,
+            "field": "SupportedModes.ModeTags",
+            "basis": "design",
+            "declared": "The mode tags of a hot water mode state its meaning: off is Off, auto is Auto and Timed, eco is LowEnergy, manual and on are Manual, timed is Timed, vacation is Vacation.",
+            "values": {
+              "thermal.mode.dhw_supported.off": [
+                16384
+              ],
+              "thermal.mode.dhw_supported.auto": [
+                0,
+                16386
+              ],
+              "thermal.mode.dhw_supported.eco": [
+                4
+              ],
+              "thermal.mode.dhw_supported.manual": [
+                16385
+              ],
+              "thermal.mode.dhw_supported.on": [
+                16385
+              ],
+              "thermal.mode.dhw_supported.timed": [
+                16386
+              ],
+              "thermal.mode.dhw_supported.vacation": [
+                5
+              ]
+            }
+          },
+          {
+            "device_type_id": 1295,
+            "cluster": "Water Heater Mode",
+            "cluster_id": 158,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "clause",
+            "declared": "The only feature bit of Water Heater Mode, OnOff, is disallowed.",
+            "value": 0
+          },
+          {
+            "device_type_id": 1295,
+            "cluster": "Water Heater Mode",
+            "cluster_id": 158,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 1
+          },
+          {
+            "device_type_id": 1295,
+            "cluster": "Water Heater Management",
+            "cluster_id": 148,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "design",
+            "declared": "Neither EnergyManagement nor TankPercent is set, because the elements behind them stay unmapped.",
+            "value": 0
+          },
+          {
+            "device_type_id": 1295,
+            "cluster": "Water Heater Management",
+            "cluster_id": 148,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 2
+          },
+          {
+            "device_type_id": 1295,
+            "cluster": "Descriptor",
+            "cluster_id": 29,
+            "attribute": "TagList",
+            "attribute_id": 4,
+            "basis": "design",
+            "declared": "Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none.",
+            "value": {
+              "MfgCode": null,
+              "NamespaceID": 7,
+              "Tag": "ordinal"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Pump",
+        "device_type_id": 771,
+        "revision": 4,
+        "resource": "resource.pump",
+        "declared_values": [
+          {
+            "device_type_id": 771,
+            "cluster": "Pump Configuration and Control",
+            "cluster_id": 512,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "design",
+            "declared": "The feature map is derived from what the pump publishes: a control mode is a feature when the pump publishes a limit of that mode or runs in it. The cluster requires at least one of the five constant or compensated modes, so a pump that shows none has no endpoint.",
+            "bits": [
+              {
+                "bit": 1,
+                "feature": "PRSCONST",
+                "when": "the pump publishes thermal.nameplate.pump_minimum_constant_pressure or thermal.nameplate.pump_maximum_constant_pressure, or its thermal.mode.pump_effective_control is constant_pressure"
+              },
+              {
+                "bit": 2,
+                "feature": "PRSCOMP",
+                "when": "the pump publishes thermal.nameplate.pump_minimum_compensated_pressure or thermal.nameplate.pump_maximum_compensated_pressure, or its thermal.mode.pump_effective_control is proportional_pressure"
+              },
+              {
+                "bit": 4,
+                "feature": "FLW",
+                "when": "the pump publishes thermal.nameplate.pump_minimum_constant_flow or thermal.nameplate.pump_maximum_constant_flow, or its thermal.mode.pump_effective_control is constant_flow"
+              },
+              {
+                "bit": 8,
+                "feature": "SPD",
+                "when": "the pump publishes thermal.nameplate.pump_minimum_constant_speed or thermal.nameplate.pump_maximum_constant_speed, or its thermal.mode.pump_effective_control is constant_speed"
+              },
+              {
+                "bit": 16,
+                "feature": "TEMP",
+                "when": "the pump publishes thermal.nameplate.pump_minimum_constant_temperature or thermal.nameplate.pump_maximum_constant_temperature, or its thermal.mode.pump_effective_control is constant_temperature"
+              },
+              {
+                "bit": 32,
+                "feature": "AUTO",
+                "when": "its thermal.mode.pump_effective_control is automatic"
+              },
+              {
+                "bit": 64,
+                "feature": "LOCAL",
+                "when": "its thermal.mode.pump_operation or thermal.mode.pump_effective_operation is local"
+              }
+            ]
+          },
+          {
+            "device_type_id": 771,
+            "cluster": "Pump Configuration and Control",
+            "cluster_id": 512,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 5
+          },
+          {
+            "device_type_id": 771,
+            "cluster": "On/Off",
+            "cluster_id": 6,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "design",
+            "declared": "A pump is no light and accepts On as well as Off, so no feature of the On/Off cluster is set.",
+            "value": 0
+          },
+          {
+            "device_type_id": 771,
+            "cluster": "On/Off",
+            "cluster_id": 6,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 6
+          },
+          {
+            "device_type_id": 771,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "IdentifyTime",
+            "attribute_id": 0,
+            "basis": "design",
+            "declared": "No identification runs until a client starts one, so IdentifyTime starts at 0 and the Identify server counts a started time down.",
+            "value": 0
+          },
+          {
+            "device_type_id": 771,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "IdentifyType",
+            "attribute_id": 1,
+            "basis": "design",
+            "declared": "The heating equipment gives no identification signal of its own, so IdentifyType is None.",
+            "value": 0
+          },
+          {
+            "device_type_id": 771,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "clause",
+            "declared": "The Identify cluster defines no feature.",
+            "value": 0
+          },
+          {
+            "device_type_id": 771,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 6
+          },
+          {
+            "device_type_id": 771,
+            "cluster": "Descriptor",
+            "cluster_id": 29,
+            "attribute": "TagList",
+            "attribute_id": 4,
+            "basis": "design",
+            "declared": "Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none.",
+            "value": {
+              "MfgCode": null,
+              "NamespaceID": 7,
+              "Tag": "ordinal"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Heat Pump",
+        "device_type_id": 777,
+        "revision": 1,
+        "resource": "resource.heat_generator",
+        "composed_device_type_ids": [
+          17,
+          1296,
+          1293
+        ],
+        "declared_values": [
+          {
+            "device_type_id": 17,
+            "cluster": "Power Source",
+            "cluster_id": 47,
+            "attribute": "Status",
+            "attribute_id": 0,
+            "basis": "design",
+            "declared": "No element states the supply state of a heat generator, so Status is Unspecified.",
+            "value": 0
+          },
+          {
+            "device_type_id": 17,
+            "cluster": "Power Source",
+            "cluster_id": 47,
+            "attribute": "Order",
+            "attribute_id": 1,
+            "basis": "design",
+            "declared": "A heat pump has one power source, so its Order is 0.",
+            "value": 0
+          },
+          {
+            "device_type_id": 17,
+            "cluster": "Power Source",
+            "cluster_id": 47,
+            "attribute": "Description",
+            "attribute_id": 2,
+            "basis": "design",
+            "declared": "The power source of a heat pump is described as \"Mains\".",
+            "value": "Mains"
+          },
+          {
+            "device_type_id": 17,
+            "cluster": "Power Source",
+            "cluster_id": 47,
+            "attribute": "WiredCurrentType",
+            "attribute_id": 5,
+            "basis": "design",
+            "declared": "A heat pump is supplied with alternating current, so WiredCurrentType is AC.",
+            "value": 0
+          },
+          {
+            "device_type_id": 17,
+            "cluster": "Power Source",
+            "cluster_id": 47,
+            "attribute": "EndpointList",
+            "attribute_id": 31,
+            "basis": "design",
+            "declared": "The power source of a heat pump supplies the Heat Pump endpoint and all its parts, so EndpointList names exactly those endpoints; the implementation that allocates them fills in the numbers.",
+            "value": "heat_pump_endpoint_and_parts"
+          },
+          {
+            "device_type_id": 17,
+            "cluster": "Power Source",
+            "cluster_id": 47,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "design",
+            "declared": "A heat pump is supplied by wire and not by a battery, so only feature Wired is set.",
+            "value": 1
+          },
+          {
+            "device_type_id": 17,
+            "cluster": "Power Source",
+            "cluster_id": 47,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 3
+          },
+          {
+            "device_type_id": 1296,
+            "cluster": "Power Topology",
+            "cluster_id": 156,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "design",
+            "declared": "The electrical sensor of a heat pump measures the Heat Pump endpoint and its parts, so Power Topology has feature TreeTopology.",
+            "value": 2
+          },
+          {
+            "device_type_id": 1296,
+            "cluster": "Power Topology",
+            "cluster_id": 156,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 1
+          },
+          {
+            "device_type_id": 1296,
+            "cluster": "Electrical Power Measurement",
+            "cluster_id": 144,
+            "attribute": "PowerMode",
+            "attribute_id": 0,
+            "basis": "design",
+            "declared": "A heat pump is supplied with alternating current, so PowerMode is AC.",
+            "value": 2
+          },
+          {
+            "device_type_id": 1296,
+            "cluster": "Electrical Power Measurement",
+            "cluster_id": 144,
+            "attribute": "NumberOfMeasurementTypes",
+            "attribute_id": 1,
+            "basis": "design",
+            "declared": "The sensor of a heat pump measures active power only, so NumberOfMeasurementTypes is 1.",
+            "value": 1
+          },
+          {
+            "device_type_id": 1296,
+            "cluster": "Electrical Power Measurement",
+            "cluster_id": 144,
+            "attribute": "Accuracy",
+            "attribute_id": 2,
+            "basis": "design",
+            "declared": "No element states the accuracy of the electrical power of a heat generator, so the entry claims none: Measured is false, the range is the whole range of the type and the largest error is 100 percent.",
+            "value": [
+              {
+                "MeasurementType": 5,
+                "Measured": false,
+                "MinMeasuredValue": -4611686018427387904,
+                "MaxMeasuredValue": 4611686018427387904,
+                "AccuracyRanges": [
+                  {
+                    "RangeMin": -4611686018427387904,
+                    "RangeMax": 4611686018427387904,
+                    "PercentMax": 10000
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "device_type_id": 1296,
+            "cluster": "Electrical Power Measurement",
+            "cluster_id": 144,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "design",
+            "declared": "The power of a heat pump is measured on alternating current, so only feature AlternatingCurrent is set.",
+            "value": 2
+          },
+          {
+            "device_type_id": 1296,
+            "cluster": "Electrical Power Measurement",
+            "cluster_id": 144,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 3
+          },
+          {
+            "device_type_id": 1296,
+            "cluster": "Electrical Energy Measurement",
+            "cluster_id": 145,
+            "attribute": "Accuracy",
+            "attribute_id": 0,
+            "basis": "design",
+            "declared": "No element states the accuracy of the electrical energy of a heat generator, so the entry claims none: Measured is false, the range is the whole range of the type and the largest error is 100 percent.",
+            "value": {
+              "MeasurementType": 14,
+              "Measured": false,
+              "MinMeasuredValue": 0,
+              "MaxMeasuredValue": 4611686018427387904,
+              "AccuracyRanges": [
+                {
+                  "RangeMin": 0,
+                  "RangeMax": 4611686018427387904,
+                  "PercentMax": 10000
+                }
+              ]
+            }
+          },
+          {
+            "device_type_id": 1296,
+            "cluster": "Electrical Energy Measurement",
+            "cluster_id": 145,
+            "attribute": "PeriodicEnergyImported",
+            "attribute_id": 3,
+            "field": "PeriodicEnergyImported.StartTimestamp and PeriodicEnergyImported.EndTimestamp",
+            "basis": "design",
+            "declared": "The energy of the current day starts at midnight in the time zone of the meter and ends at the time of the observation.",
+            "value": "start_of_day_and_observation_time"
+          },
+          {
+            "device_type_id": 1296,
+            "cluster": "Electrical Energy Measurement",
+            "cluster_id": 145,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "design",
+            "declared": "A heat pump imports energy and publishes it by period, so features ImportedEnergy and PeriodicEnergy are set.",
+            "value": 9
+          },
+          {
+            "device_type_id": 1296,
+            "cluster": "Electrical Energy Measurement",
+            "cluster_id": 145,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 2
+          },
+          {
+            "device_type_id": 1293,
+            "cluster": "Device Energy Management",
+            "cluster_id": 152,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "design",
+            "declared": "No energy adjustment is mapped, so no adjustment feature is set; the forecast feature the cluster then requires is PowerForecastReporting.",
+            "value": 2
+          },
+          {
+            "device_type_id": 1293,
+            "cluster": "Device Energy Management",
+            "cluster_id": 152,
+            "attribute": "Forecast",
+            "attribute_id": 6,
+            "basis": "design",
+            "declared": "No forecast is mapped, so Forecast is null.",
+            "value": null
+          },
+          {
+            "device_type_id": 1293,
+            "cluster": "Device Energy Management",
+            "cluster_id": 152,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 4
+          },
+          {
+            "device_type_id": 777,
+            "cluster": "Descriptor",
+            "cluster_id": 29,
+            "attribute": "TagList",
+            "attribute_id": 4,
+            "basis": "design",
+            "declared": "Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none.",
+            "value": {
+              "MfgCode": null,
+              "NamespaceID": 7,
+              "Tag": "ordinal"
+            }
+          }
+        ]
       }
     ]
   }
