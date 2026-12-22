@@ -1725,6 +1725,141 @@ instance or generation, a live read that returns a memoized result, or a
 change to the observation, pin or withdrawal behavior of an unwrapped source
 violates this contract.
 
+### 8.4 Native event streams
+
+This v1 addition lets a driver declare a named event stream on a node of its
+instance and lets a host subscribe to it by key. It is additive:
+`NativeRegistry` is unchanged, and drivers and hosts that use no stream need no
+change. This section does not establish which drivers declare a stream or which
+surfaces serve one.
+
+The source of this section is the `helianthus-semreg` owner files it names, as
+they stand at the result of the merged
+[SemReg pull request #335](https://github.com/Project-Helianthus/helianthus-semreg/pull/335)
+(merged 2026-12-22). The tests in
+`helianthus-semreg:semreg/runtime/tree/streams_test.go` exercise the lifecycle
+rules, including `TestSubscriptionEndsWhenTheReplacementChangesTheSchema` for a
+replacement with another schema and
+`TestReplacementDoesNotWaitForTheOldCallbackToReturn` for a replacement that
+starts before the old callback returned.
+
+```go
+type NativeStream func(ctx context.Context, input []byte, emit func(event []byte)) error
+
+type StreamingNativeRegistry interface {
+    NativeRegistry
+    Stream(NodeRef, MethodSpec, NativeStream) error
+}
+```
+
+These types belong in `semreg/v1/driver`. A driver obtains
+`StreamingNativeRegistry` from `Session.Native()` by interface assertion. A
+registry without this optional port still serves the other facets.
+[helianthus-semreg:semreg/v1/driver/namespace.go]
+
+#### Declaration and stream entry
+
+`Stream` takes a `MethodSpec`: the local id, schema, visibility and scope. The
+local id, schema and scope are required. The schema states the encoding of the
+subscriber's input and of each event. Registration refuses an invalid
+declaration, a missing callback, a fenced generation, a node it cannot resolve
+and a key that is already registered. A later generation may register a key
+again once the earlier registration is withdrawn.
+
+A stream key has the facet `streams` and exists only in the native domain:
+
+```text
+<node path>/streams/native/<key>
+```
+
+Its last segment holds the namespace and the stream's stable local id. `List`
+and `Describe` return an entry of kind `stream`, with the namespace, instance,
+local id, schema, visibility, scope and instance state, and mark a withdrawn
+registration. `Resume` reports a stream registration as a change of kind
+`stream`. [helianthus-semreg:semreg/runtime/tree/streams.go;
+helianthus-semreg:semreg/runtime/tree/keys.go]
+
+#### The `subscribe` verb and its names
+
+In a driver namespace, the verbs an entry takes depend on its kind:
+
+| Entry | Verbs |
+| --- | --- |
+| Attribute | `describe`, `read` |
+| Method | `describe`, `prepare`, `call` |
+| View | `describe` |
+| Stream | `describe`, `subscribe` |
+
+The names follow the existing rule: `<namespace>_<verb>` in GraphQL and
+`<namespace>_v1_<verb>` in MCP, with the entry's tree key, unchanged, as the
+argument of both. A stream therefore has `<namespace>_describe` and
+`<namespace>_subscribe` in GraphQL, and `<namespace>_v1_describe` and
+`<namespace>_v1_subscribe` in MCP. `DriverNames` gives the `subscribe` names
+(`VerbSubscribe`) for a native stream key of that namespace only.
+
+`subscribe` is not a tree verb. The tree verbs remain `capture`, `release`,
+`list`, `describe`, `read`, `prepare`, `call`, `outcome` and `changes`, named
+`tree_<verb>` in GraphQL and `tree_v1_<verb>` in MCP. There is no
+`tree_subscribe` or `tree_v1_subscribe` name. How a GraphQL or MCP surface
+carries the encoded input and delivers events is unknown here: the SemReg
+namespace plan fixes the names and the key.
+[helianthus-semreg:semreg/runtime/tree/plan.go;
+helianthus-semreg:semreg/runtime/tree/namespace-plan.md]
+
+#### Subscription and callback
+
+A host subscribes with the runtime tree method:
+
+```go
+func (t *Tree) Subscribe(ctx context.Context, stream StreamRef, input Input, deliver func(event []byte)) error
+```
+
+It takes the stream key and the encoded input, and neither needs nor holds a
+cut. It calls `deliver` on the calling goroutine, one event at a time, with each
+event's bytes unchanged and in the order the driver emitted them. It returns
+after the driver callbacks it started have returned.
+
+The host makes one `NativeStream` call for each subscription and generation, so
+two subscribers get separate calls. A call receives the subscriber's input and
+runs only for an open subscription. The callback emits until its `ctx` ends and
+then returns. The host ends that context when the subscriber leaves or the
+generation is fenced. `emit` copies the event, so the driver may reuse its
+buffer, and may be called from any goroutine. Events emitted after the context
+ended or the callback returned are discarded. `Instance.Stop` can precede the
+fence, so a driver whose `Stop` waits for its callbacks ends them itself.
+
+`emit` never waits for the subscriber. Events the subscriber has not taken stay
+in memory, with no size limit. A subscriber that falls behind therefore gets the
+held events later, in order, while its subscription lasts: none is dropped or
+coalesced for being slow, and no gap marker is produced. It holds up neither the
+driver nor another subscriber. The contract bounds neither the memory used nor
+the lag. When the caller's context ends, events not yet delivered are not
+delivered.
+
+#### End conditions
+
+| Condition | Effect on the subscription | `Subscribe` result |
+| --- | --- | --- |
+| The key is not a valid stream key, or `deliver` is missing | It does not open. | An error. |
+| The key names no stream | It does not open. | `dangling_reference`. |
+| The stream is withdrawn when `Subscribe` is called | It does not open. | Unavailable (`ErrUnavailable`). |
+| The caller's context ends | Delivery stops and the callbacks' contexts end. | The context's error. |
+| The generation is fenced | The callback's context ends. The subscription stays open, also while no replacement exists. | No return yet. |
+| A replacement registers the key with the same schema | Its callback continues the subscription, without waiting for the old callback to return. The old callback adds no more events. | No return yet. |
+| A replacement registers the key with another schema | Its callback is not called for this subscription. The events already held are delivered, then it ends. A caller that wants the new schema subscribes again. | Unavailable (`ErrUnavailable`). |
+| A callback returns before its context ends, with or without an error | It emits nothing more for its generation. The subscription stays open for the next generation. | No return yet. |
+
+When the subscription ends, the error of the newest callback it started is
+joined to the context's error or the schema-change error. A callback error that
+is only the end of the callback's own context, plain or wrapped, is not added.
+[helianthus-semreg:semreg/runtime/tree/streams.go;
+helianthus-semreg:semreg/runtime/tree/registry.go]
+
+A callback that waits for a subscriber, an event changed or reordered between
+`emit` and `deliver`, an event dropped because a subscriber is slow, an open
+subscription that calls a replacement of another schema, or a `tree_subscribe`
+name violates this contract.
+
 ## 9. Host hooks
 
 - The host exposes the hooks a driver needs for mandatory protocol procedures
@@ -1778,6 +1913,25 @@ violates this contract.
   population, in which case they apply over the specification's, else the
   specification's clause. There is no other limit. Codec checks of the wire
   representation stay. [item 54; D15]
+  For a maximum power limit, the step of the setting route's value limits is the
+  spacing of the values the device can hold, so a driver publishes it there.
+  This applies to three operations: `pv.operation.set_active_power_limit`,
+  `storage.operation.set_charge_limit` and
+  `storage.operation.set_discharge_limit`.
+  - A requested limit between two steps is taken down to the greatest value on
+    the step that does not exceed the caller's value. The step counts from the
+    route's minimum, or from zero without one. A value on the step is unchanged.
+  - The route's minimum and maximum apply to the caller's value, not to the
+    value taken down. A value that the pack or these bounds refuse stays
+    refused.
+  - The operation, the dispatch, the expected effect and the readback name the
+    applied value. The caller's request is not modified.
+  - For example, with no minimum, 3333 W on a step of 8 W gives 3328 W. A
+    readback of 3333 W does not confirm that limit.
+  - A route without a step, a release and every other operation keep the
+    caller's value. A value that would be taken down is not sent when the step
+    is not a positive quantity in the value's unit, when the minimum is not a
+    valid quantity in that unit, or when no `Decimal` holds the result exactly.
 - Nothing is sent unless an operation is called. The runtime correctness checks
   stay: the participant actually present, configured against observed topology,
   codec and range checks against queried or specified limits, freshness,

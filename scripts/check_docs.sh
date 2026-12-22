@@ -114,6 +114,7 @@ python3 tests/test_storage_cell_voltage_contract.py
 python3 tests/test_native_capture_contract.py
 python3 tests/test_lifecycle_catalog_watch_contract.py
 python3 tests/test_host_startup_recovery_contract.py
+python3 tests/test_native_stream_contract.py
 python3 scripts/validate_pv_inverter_pack_v1.py
 python3 scripts/test_validate_pv_inverter_pack_v1.py
 python3 scripts/validate_evse_pack_v1.py
