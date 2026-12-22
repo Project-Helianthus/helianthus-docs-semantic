@@ -65872,7 +65872,7 @@
             "required_dimension": "thermal.dimension.heat_generator",
             "absent": "null",
             "required_qualifiers": {
-              "thermal.dimension.period": "thermal.dimension.period.day",
+              "thermal.dimension.period": "day",
               "thermal.dimension.period_offset": 0
             },
             "required_time_inputs": {
@@ -75352,7 +75352,8 @@
           },
           "routes": [
             {
-              "kind": "attribute_write"
+              "kind": "attribute_write",
+              "only_with_feature": "Cooling"
             }
           ],
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.18 MaxCoolSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
@@ -75496,7 +75497,8 @@
           },
           "routes": [
             {
-              "kind": "attribute_write"
+              "kind": "attribute_write",
+              "only_with_feature": "Cooling"
             }
           ],
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.17 MinCoolSetpointLimit Attribute; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
@@ -75676,7 +75678,8 @@
           },
           "routes": [
             {
-              "kind": "attribute_write"
+              "kind": "attribute_write",
+              "only_with_feature": "Cooling"
             },
             {
               "kind": "command",
@@ -75696,7 +75699,8 @@
                 "factor": 1,
                 "divisor": 10
               },
-              "argument_value": "observed argument value plus Amount"
+              "argument_value": "observed argument value plus Amount",
+              "only_with_feature": "Cooling"
             }
           ],
           "citation": "Matter 1.6.1, Application Cluster Specification, 4.3.11.11 OccupiedCoolingSetpoint Attribute; command: 4.3.12.1 SetpointRaiseLower Command; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",

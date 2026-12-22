@@ -288,6 +288,15 @@ rows are in the roster. The declared values are in the member
 is `clause`, when the specification fixes it, or `design`, when a sentence of
 this project does.
 
+Cooling is not exposed by this target yet. No published endpoint has feature
+Cooling, so a zone that publishes a cooling setpoint shows none in Matter. The
+rows of five cooling facts and three cooling operations state a cited
+conversion, but they are not counted as mapped: `thermal.setpoint.occupied_cooling`,
+the four cooling limits under [Thermostat](#thermostat), and the operations that
+set the occupied cooling setpoint and its minimum and maximum. Without them, 40
+facts and 10 operations of this section are mapped. A separate change delivers
+cooling.
+
 Mandatory means mandatory for the device type, or mandatory under a feature
 this target sets. The Descriptor attributes and the global lists follow from
 the [composition](#composition-of-the-endpoints).
@@ -429,7 +438,9 @@ that publishes both uses the occupied one.
 A zone without `thermal.setpoint.occupied_cooling` gets no Cooling feature and
 no cooling sequence. The heating limits and `SystemMode` are carried only with
 Heating, and the cooling setpoint and its limits only with Cooling. A zone with
-neither kind of setpoint has no endpoint.
+neither kind of setpoint has no endpoint. No zone therefore exposes a cooling
+value yet: with both kinds of setpoint it has Heating alone, and with cooling
+alone its endpoint is withheld, as stated below.
 
 `thermal.mode.zone` is the heating mode of the zone, so it never becomes Cool.
 `thermal.mode.zone_cooling` stays `unknown`: its reviewed row has no Matter
@@ -603,7 +614,10 @@ another value.
 - `SetpointRaiseLower` carries a signed `Amount` in steps of 0.1 kelvin. The
   argument is the last observed setpoint plus that amount. Mode Heat uses the
   heating operation, Cool the cooling operation, and Both each one whose feature
-  is set. No write reaches an operation whose feature is not set.
+  is set. No write reaches an operation whose feature is not set: each route of
+  the three cooling operations carries `only_with_feature` Cooling in the
+  descriptor. A zone with both kinds of setpoint has Heating alone, so Both
+  changes only its heating setpoint.
 - `SystemMode` Off requests the symbol `off` and Heat requests `auto`, for a
   zone and for a hot water circuit. Both need feature Heating. No other
   `SystemMode` value has a symbol, so Cool is refused.

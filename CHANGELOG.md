@@ -8,10 +8,13 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 - The [Matter 1.6.1 target](api/v1/targets/matter-1.6.1-v1.md#thermostat-water-heater-pump-and-heat-pump)
   gives the mandatory attributes of Thermostat, Water Heater, Pump and Heat
-  Pump a source. 45 facts and 13 operations become `transformed`, each with one
-  cited conversion. The new descriptor member `device_type_sources` holds the
-  declared values, each with its specification clause or design sentence, the
-  composition of the endpoints, and the Matter 1.6.1 clause of every
+  Pump a source. 40 facts and 10 operations are mapped, each with one cited
+  conversion. Cooling is not exposed by this target yet: the rows of five
+  cooling facts and three cooling operations state a conversion and need feature
+  Cooling, which no published endpoint has, so they are not counted. A zone with
+  heating and cooling setpoints shows heating alone. The new descriptor member
+  `device_type_sources` holds the declared values, each with its specification
+  clause or design sentence, the composition of the endpoints, and the Matter 1.6.1 clause of every
   identifier, conformance statement and pump scale. A pump limit of one control
   mode is exposed only with the feature of that mode or with AUTO. A zone with
   cooling alone has no endpoint, because no element with a Matter

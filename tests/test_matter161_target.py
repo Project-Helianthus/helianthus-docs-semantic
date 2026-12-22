@@ -440,6 +440,11 @@ def items():
     return tuple(sorted(result, key=lambda pair: identity(pack_ref(pair[0]['ref']))))
 
 
+@lru_cache(maxsize=None)
+def catalog_attributes():
+    return {element['ref']['id']: element['attributes'] for element in load(CATALOG)['elements']}
+
+
 def packs():
     return {ref['pack']['id'].removeprefix('helianthus.pack.'): ref['pack']['version']
             for ref in (pack_ref(element['ref']) for element, _ in items())}
@@ -728,7 +733,7 @@ def check_transformed_facts(d):
     require(rows['thermal.setpoint.temperature_setpoint']['target']['value']['emission'].get(
         'only_without') == 'thermal.setpoint.occupied_heating', 'one heating setpoint per zone')
     require(rows['thermal.energy.electrical_consumed']['target']['value']['emission'].get(
-        'required_qualifiers') == {'thermal.dimension.period': 'thermal.dimension.period.day',
+        'required_qualifiers') == {'thermal.dimension.period': 'day',
                                    'thermal.dimension.period_offset': 0}, 'one energy period')
     energy = rows['thermal.energy.electrical_consumed']['target']['value']['emission']
     require(energy.get('required_time_inputs') == {
@@ -757,6 +762,9 @@ def check_transformed_operations(d):
         require(value['conversion']['direction'] == 'target_to_source', 'operation direction')
         require([r['command'] for r in value['routes'] if r['kind'] == 'command'] == commands,
                 'operation commands')
+        gate = 'Cooling' if argument in COOLING_FACTS else None
+        require(all(r.get('only_with_feature') == gate for r in value['routes']),
+                'each cooling route needs the Cooling feature')
         writes = [(r.get('cluster_id', cluster), r.get('attribute_id', attribute))
                   for r in value['routes'] if r['kind'] == 'attribute_write']
         require(writes == ([] if ident in COMMAND_ONLY else
@@ -776,6 +784,24 @@ def check_transformed_operations(d):
                 require((parameter.get('only_with_feature'),
                          parameter['representation'].get('maximum_field')) ==
                         BOOST_GATES.get(parameter['field'], (None, None)), 'conformance of a Boost field')
+
+
+def check_required_qualifiers(d):
+    # A source key is selected by the values the catalog declares, spelled as it declares them.
+    catalog = catalog_attributes()
+    for ident, row in rows_by_id(d).items():
+        if row['kind'] != 'fact':
+            continue
+        required = row['target']['value']['emission'].get('required_qualifiers', {})
+        declared = catalog[ident].get('qualifiers', [])
+        require(set(required) == {ref['id'] for ref in declared}, 'each qualifier of the fact')
+        for name, wanted in required.items():
+            dimension = catalog[name]
+            require(dimension['role'] == 'qualifier', 'a qualifier dimension')
+            if dimension['value_kind'] == 'symbol':
+                require(wanted in dimension['symbols'], 'a declared symbol of the qualifier')
+            else:
+                require(type(wanted) is int, 'a number for a quantity qualifier')
 
 
 def check_pump_features(d):
@@ -879,7 +905,7 @@ CHECKS = [check_model, check_roster, check_dispositions, check_relations,
           check_source, check_target, check_phase, check_conversion,
           check_guards, check_loss, check_pilot, check_transformed_facts,
           check_transformed_operations, check_device_types, check_composition,
-          check_pump_features, check_control_sequence_writes]
+          check_required_qualifiers, check_pump_features, check_control_sequence_writes]
 
 
 class Matter161TargetTests(unittest.TestCase):
@@ -3099,9 +3125,13 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
         """Limit attributes of one pump as the descriptor emits them, with null for no value.
 
         published: the limit elements the pump publishes. control: its effective control mode.
+        A pump with none of the five constant or compensated modes has no endpoint: None.
         """
-        bits = next(v for v in self.document['device_type_sources']['device_types'][2][
-            'declared_values'] if (v['cluster_id'], v['attribute']) == (0x0200, 'FeatureMap'))['bits']
+        declared = next(v for v in self.document['device_type_sources']['device_types'][2][
+            'declared_values'] if (v['cluster_id'], v['attribute']) == (0x0200, 'FeatureMap'))
+        self.assertIn('at least one of the five constant or compensated modes, so a pump that '
+                      'shows none has no endpoint.', declared['declared'])
+        bits = declared['bits']
         when = {bit['feature']: bit['when'] for bit in bits}
         features = set()
         for feature, symbol in PUMP_MODES.items():
@@ -3111,6 +3141,8 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
             self.assertIn('thermal.mode.pump_effective_control is ' + symbol, when[feature])
             if control == symbol or set(limits) & set(published):
                 features.add(feature)
+        if not features & set(PUMP_LIMITS):
+            return None
         exposed = {}
         for ident in QUANTITIES:
             if not ident.startswith('thermal.nameplate.pump_'):
@@ -3133,9 +3165,11 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
             self.pump_attributes({'thermal.nameplate.pump_maximum_compensated_pressure': 60000},
                                  'proportional_pressure'),
             always | {0x0005: None, 0x0006: 60000})
-        # AUTO alone exposes every limit.
-        self.assertEqual(self.pump_attributes({}, 'automatic'),
-                         dict.fromkeys(range(0x0000, 0x000D)))
+        # AUTO beside one mode exposes every limit; AUTO alone gives no endpoint.
+        self.assertEqual(
+            self.pump_attributes({'thermal.nameplate.pump_maximum_constant_speed': 50}, 'automatic'),
+            dict.fromkeys(range(0x0000, 0x000D)) | {0x0008: 50})
+        self.assertIsNone(self.pump_attributes({}, 'automatic'))
         self.assertEqual(len(PUMP_GATES), 10)
         for ident, gate in PUMP_GATES.items():
             path = ('rows', self.index(ident), 'target', 'value', 'emission', 'only_with_any_feature')
@@ -3184,6 +3218,54 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
         self.refuse(check_transformed_operations, boost + (4, 'only_with_feature'))
         self.refuse(check_transformed_operations, boost + (5, 'only_with_feature'))
         self.refuse(check_transformed_operations, boost + (5, 'representation', 'maximum_field'))
+
+    def test_no_request_reaches_a_cooling_operation_without_the_cooling_feature(self):
+        def reached(features, matches):
+            return {ident for ident in OPERATIONS if OPERATIONS[ident][0] == 0x0301
+                    for route in self.document['rows'][self.index(ident)]['target']['value']['routes']
+                    if matches(ident, route) and
+                    route.get('only_with_feature', 'Heating') in features}
+
+        def both(_, route):
+            return 2 in route.get('mode_values', [])
+
+        def cooling_write(ident, route):
+            return route['kind'] == 'attribute_write' and OPERATIONS[ident][2] in (0x11, 0x17, 0x18)
+        # SetpointRaiseLower with mode Both on a heating-only endpoint with both setpoints.
+        heating = {'thermal.operation.set_occupied_heating', 'thermal.operation.set_temperature'}
+        self.assertEqual(reached({'Heating'}, both), heating)
+        self.assertEqual(reached({'Heating'}, cooling_write), set())
+        cooling = {ident for ident, spec in OPERATIONS.items() if spec[3] in COOLING_FACTS}
+        self.assertEqual(reached({'Heating', 'Cooling'}, both),
+                         heating | {'thermal.operation.set_occupied_cooling'})
+        self.assertEqual(reached({'Heating', 'Cooling'}, cooling_write), cooling)
+        for ident in cooling:
+            routes = ('rows', self.index(ident), 'target', 'value', 'routes')
+            for i, _ in enumerate(self.document['rows'][routes[1]]['target']['value']['routes']):
+                with self.subTest(operation=ident, route=i):
+                    self.refuse(check_transformed_operations, routes + (i, 'only_with_feature'))
+                    self.refuse(check_transformed_operations,
+                                routes + (i, 'only_with_feature'), 'Heating')
+
+    def test_cooling_is_not_counted_as_mapped(self):
+        facts = (set(QUANTITIES) | set(CODES) | set(BOOLEANS)) - COOLING_FACTS
+        operations = [spec for spec in OPERATIONS.values() if spec[3] not in COOLING_FACTS]
+        for name in ['api/v1/targets/matter-1.6.1-v1.md', 'CHANGELOG.md']:
+            text = ' '.join((ROOT / name).read_text().split())
+            with self.subTest(page=name):
+                self.assertIn('Cooling is not exposed by this target yet', text)
+                self.assertRegex(text, r'\b%d facts and %d operations (of this section )?are mapped'
+                                 % (len(facts), len(operations)))
+
+    def test_source_keys_use_the_declared_qualifier_values(self):
+        check_required_qualifiers(self.document)
+        wanted = ('rows', self.index('thermal.energy.electrical_consumed'), 'target', 'value',
+                  'emission', 'required_qualifiers')
+        for value in ['thermal.dimension.period.day', 'lifetime']:
+            self.refuse(check_required_qualifiers, wanted + ('thermal.dimension.period',), value)
+        self.refuse(check_required_qualifiers, wanted + ('thermal.dimension.period_offset',), '0')
+        for name in ['thermal.dimension.period', 'thermal.dimension.period_offset']:
+            self.refuse(check_required_qualifiers, wanted + (name,))
 
     def test_energy_management_states_need_no_unset_feature(self):
         declared = next(v for v in self.document['device_type_sources']['device_types'][3][

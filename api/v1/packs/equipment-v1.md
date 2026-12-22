@@ -104,9 +104,8 @@ Each payload is its trigger fact. A changed event stores no symbols.
 
 Where the admitted table names a cluster element, the Matter 1.6.1 row stays `unknown`
 with reason `matter.unmapped.v1`. The table does not state the factor, offset, rounding
-and representation bounds, and this roster admits one transformed row,
-`evse.ac.current`. `equipment.service.unit` and `equipment.service.resource` are
-`unsupported` with reason `matter.service_not_requested_item.v1`. Dimensions, the effect
+and representation bounds, so no row of this pack is transformed.
+`equipment.service.unit` and `equipment.service.resource` are `unsupported` with reason `matter.service_not_requested_item.v1`. Dimensions, the effect
 rule, events and the read portals have no roster row.
 
 Capability activation in the vectors is `qualified_current_binding`. A verification
