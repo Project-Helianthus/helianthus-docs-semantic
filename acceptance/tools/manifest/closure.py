@@ -1,9 +1,10 @@
 """Typed closure over a donor package at one commit.
 
 Declarations come from the package directory. Uses are unqualified
-identifiers in the moved files. A test left in the donor is mixed when it
-uses both a moved symbol and a symbol that stays, and each of its assertions
-is classified the same way.
+identifiers in the moved files that are not bound inside a function. A test
+left in the donor is mixed when it uses both a moved symbol and a symbol that
+stays, and each of its assertions is classified the same way. Package
+initialization outside the moved files must not write a moved variable.
 """
 
 from __future__ import annotations
@@ -40,6 +41,9 @@ _VAR_NAME = re.compile(r"\b(?:var|const)\s+([A-Za-z_][A-Za-z0-9_]*)\b")
 _IMPORT_QUOTED = re.compile(r'import\s+(?:([A-Za-z_][A-Za-z0-9_]*)\s+)?"([^"]+)"')
 _IMPORT_GROUP = re.compile(r"import\s*\((.*?)\)", re.S)
 _IMPORT_SPEC = re.compile(r'(?:([A-Za-z_][A-Za-z0-9_]*)|\.|_)\s+"([^"]+)"|"([^"]+)"')
+_NAME_LIST = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\s*,\s*[A-Za-z_][A-Za-z0-9_]*)*")
+_VALUE_KEYWORD = re.compile(r"[{}]|\b(?:var|const)\b")
+_CONTINUES = ",=+-*/%&|^<>!.:("
 _ASSERTION_NAME = re.compile(r"assertion=([A-Za-z0-9_.-]+)")
 _FAILURE = {"Error", "Errorf", "Fatal", "Fatalf", "Fail", "FailNow"}
 
@@ -71,10 +75,17 @@ class PackageFacts:
     symbol_uses: dict[str, list[str]]
     outside_uses: list[str]
     tests: list[TestFunction]
+    # One line per variable of the move that initialization outside it writes.
+    outside_inits: list[str] = field(default_factory=list)
 
 
-def blank_source(source: str) -> str:
-    """Replace comments, strings and runes with spaces. Newlines stay."""
+def blank_source(source: str, keep_quotes: bool = False) -> str:
+    """Replace comments, strings and runes with spaces. Newlines stay.
+
+    ``keep_quotes`` keeps the closing quote of a literal, so that the end of a
+    line that ends in a literal can be told from the end of one that ends in an
+    operator.
+    """
     chars = list(source)
     index = 0
     length = len(chars)
@@ -108,7 +119,8 @@ def blank_source(source: str) -> str:
                     chars[index] = " "
                 index += 1
             if index < length:
-                chars[index] = " "
+                if not keep_quotes:
+                    chars[index] = " "
                 index += 1
             continue
         if character == '"' or character == "'":
@@ -127,7 +139,8 @@ def blank_source(source: str) -> str:
                     chars[index] = " "
                 index += 1
             if index < length:
-                chars[index] = " "
+                if not keep_quotes:
+                    chars[index] = " "
                 index += 1
             continue
         index += 1
@@ -185,6 +198,64 @@ def _group_names(blanked: str, keyword: str) -> set[str]:
     return names
 
 
+def _group_lists(marked: str, index: int) -> set[str]:
+    """Names of every specification of the group that opens before ``index``."""
+    names: set[str] = set()
+    depth = 0
+    last = "("
+    at_start = True
+    while index < len(marked):
+        character = marked[index]
+        if at_start and not character.isspace():
+            at_start = False
+            listed = _NAME_LIST.match(marked, index)
+            if listed:
+                names.update(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", listed.group(0)))
+                index = listed.end()
+                last = marked[index - 1]
+                continue
+        if character in "([{":
+            depth += 1
+        elif character in ")]}":
+            if depth == 0:
+                break
+            depth -= 1
+        elif depth == 0 and character == ";":
+            at_start = True
+        elif depth == 0 and character == "\n":
+            # A float written ``1.`` ends its line although it ends in a dot.
+            if last not in _CONTINUES or re.search(r"[0-9]\.[ \t\r]*$", marked[:index]):
+                at_start = True
+        if not character.isspace():
+            last = character
+        index += 1
+    return names
+
+
+def _value_names(source: str) -> set[str]:
+    """Every name of every package-level ``var`` and ``const`` declaration."""
+    marked = blank_source(source, keep_quotes=True)
+    names: set[str] = set()
+    depth = 0
+    for match in _VALUE_KEYWORD.finditer(marked):
+        token = match.group(0)
+        if token == "{":
+            depth += 1
+        elif token == "}":
+            depth -= 1
+        elif depth == 0:
+            index = match.end()
+            while index < len(marked) and marked[index].isspace():
+                index += 1
+            if marked.startswith("(", index):
+                names.update(_group_lists(marked, index + 1))
+            elif listed := _NAME_LIST.match(marked, index):
+                names.update(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", listed.group(0)))
+    # The blank identifier declares nothing that code can depend on.
+    names.discard("_")
+    return names
+
+
 def declarations(source: str) -> set[str]:
     blanked = blank_source(source)
     names: set[str] = set()
@@ -193,6 +264,7 @@ def declarations(source: str) -> set[str]:
     names.update(_group_names(blanked, "const"))
     names.update(_group_names(blanked, "var"))
     names.update(_group_names(blanked, "type"))
+    names.update(_value_names(source))
     return {name for name in names if name not in _KEYWORDS and name not in _BUILTINS}
 
 
@@ -203,21 +275,26 @@ def package_name(source: str) -> str:
     return match.group(1)
 
 
-def _tokenize(blanked: str) -> list[tuple[str, str]]:
-    tokens: list[tuple[str, str]] = []
-    for match in re.finditer(r"[A-Za-z_][A-Za-z0-9_]*|:=|[{}()]|\.", blanked):
-        tokens.append((match.group(0), match.group(0)))
-    return tokens
+def _uses_in_text(
+    blanked: str, interesting: set[str], imports: set[str],
+    local: frozenset[int] = frozenset(), base: int = 0,
+) -> set[str]:
+    """Names of ``interesting`` used in ``blanked``, which starts at ``base``.
 
-
-def _uses_in_text(blanked: str, interesting: set[str], imports: set[str]) -> set[str]:
+    ``local`` holds the offsets in the file of identifiers bound inside a
+    function; such an identifier is not a use of a package declaration.
+    """
     used: set[str] = set()
     previous = ""
-    for token, _value in _tokenize(blanked):
+    for match in re.finditer(r"[A-Za-z_][A-Za-z0-9_]*|:=|[{}()]|\.", blanked):
+        token = match.group(0)
         if token == ".":
             previous = "."
             continue
-        if previous != "." and token in interesting and token not in imports and token not in _BUILTINS:
+        if (
+            previous != "." and token in interesting and token not in imports and token not in _BUILTINS
+            and base + match.start() not in local
+        ):
             used.add(token)
         previous = token
     return used
@@ -378,14 +455,16 @@ def _assertion_name(raw_segment: str, function: str, ordinal: int) -> str:
     return f"{function}#{ordinal}"
 
 
-def _helpers(blanked_segment: str, moved: set[str]) -> list[str]:
+def _helpers(
+    blanked_segment: str, moved: set[str], local: frozenset[int] = frozenset(), base: int = 0,
+) -> list[str]:
     found: list[str] = []
     previous = ""
     for match in re.finditer(r"[A-Za-z_][A-Za-z0-9_]*|\(", blanked_segment):
         token = match.group(0)
         if token == "(" and previous in moved and previous not in found:
             found.append(previous)
-        previous = token
+        previous = "" if base + match.start() in local else token
     return sorted(found)
 
 
@@ -440,27 +519,43 @@ def analyze(repo: Path, revision: str, moved_paths: list[str]) -> PackageFacts:
     package_names = moved_names | outside_names
     symbol_uses: dict[str, list[str]] = {name: [] for name in moved_names}
     outside_uses: set[str] = set()
+    try:
+        syntax = _run_helper({"mode": "files", "files": decoded, "moved": moved_paths})
+    except ResolverError as error:
+        # With no other declaration in the package neither fact can change
+        # what the move needs from outside it.
+        if outside_names:
+            raise ValueError(f"go-resolver: {error}") from error
+        syntax = {}
+    local = {path: frozenset(offsets or []) for path, offsets in syntax.get("locals", {}).items()}
+    outside_inits = sorted({
+        f"outside-init: {item['file']} {name}"
+        for item in syntax.get("inits", [])
+        for name in item["writes"] if name in moved_names
+    })
     for path in moved_paths:
         blanked = blank_source(decoded[path])
         imports = _import_names(blanked)
+        bound = local.get(path, frozenset())
         for name, body_start, body_end in _function_spans(blanked):
             if name not in moved_names:
                 continue
             segment = blanked[body_start:body_end]
-            used = _uses_in_text(segment, package_names, imports)
+            used = _uses_in_text(segment, package_names, imports, bound, body_start)
             used.discard(name)
             symbol_uses[name] = sorted(item for item in used if item in moved_names)
             outside_uses.update(item for item in used if item in outside_names)
         # Signature and composite-literal uses sit outside the brace body.
-        file_uses = _uses_in_text(blanked, outside_names, imports)
+        file_uses = _uses_in_text(blanked, outside_names, imports, bound)
         outside_uses.update(file_uses)
-    tests = [] if outside_uses else _tests(decoded, moved_set, moved_names, outside_names)
+    tests = [] if outside_uses else _tests(decoded, moved_set, moved_names, outside_names, local)
     return PackageFacts(
         moved_decls=moved_decls,
         outside_decls=outside_decls,
         symbol_uses=symbol_uses,
         outside_uses=sorted(outside_uses),
         tests=tests,
+        outside_inits=outside_inits,
     )
 
 
@@ -469,6 +564,7 @@ def _tests(
     moved_set: set[str],
     moved_names: set[str],
     outside_names: set[str],
+    local: dict[str, frozenset[int]],
 ) -> list[TestFunction]:
     package_names = moved_names | outside_names
     tests: list[TestFunction] = []
@@ -483,7 +579,8 @@ def _tests(
                 continue
             body = blanked[body_start:body_end]
             raw_body = raw_blank_pairs[body_start:body_end]
-            uses = _uses_in_text(body, package_names, imports)
+            bound = local.get(path, frozenset())
+            uses = _uses_in_text(body, package_names, imports, bound, body_start)
             assertions: list[Assertion] = []
             ordinal = 0
             for start, end in _if_spans(body, 0):
@@ -492,13 +589,13 @@ def _tests(
                 if not _failure_call(segment):
                     continue
                 ordinal += 1
-                assertion_uses = _uses_in_text(segment, package_names, imports)
+                assertion_uses = _uses_in_text(segment, package_names, imports, bound, body_start + start)
                 assertions.append(Assertion(
                     name=_assertion_name(raw_segment, name, ordinal),
                     function=name,
                     file=path,
                     uses=assertion_uses,
-                    helpers=_helpers(segment, moved_names),
+                    helpers=_helpers(segment, moved_names, bound, body_start + start),
                 ))
             tests.append(TestFunction(name=name, file=path, uses=uses, assertions=assertions))
     return tests
@@ -526,7 +623,7 @@ def classify_test(test: TestFunction, moved_names: set[str], outside_names: set[
 # the helper reports; it does not read Go syntax to decide what a name means.
 
 HELPER_DIR = Path(__file__).resolve().parent / "gotypes"
-HELPER_FILES = ("resolve.go", "flow.go")
+HELPER_FILES = ("resolve.go", "flow.go", "files.go", "inits.go")
 
 
 class ResolverError(Exception):
@@ -627,24 +724,34 @@ def resolve_donor(repo: Path, revision: str, packages: list[str]) -> dict[str, o
     directories the move names. There is no other reading of Go source: a
     missing Go toolchain or a helper that fails is an error, not a fallback.
     """
-    go = shutil.which("go")
-    if go is None:
-        raise ResolverError("the go toolchain is required to resolve donor symbols and was not found")
-    sources = [str(HELPER_DIR / name) for name in HELPER_FILES]
-    missing = [path for path in sources if not Path(path).is_file()]
-    if missing:
-        raise ResolverError("helper source is missing: " + ", ".join(missing))
+    go = _go_toolchain()
     names = [path for path in list_files_recursive(repo, revision) if path.endswith(".go")]
     files = {
         path: blob.decode(errors="replace")
         for path, blob in read_blobs(repo, revision, names).items()
     }
-    payload = json.dumps({
+    return _run_helper({
         "module": _module_path(repo, revision),
         "files": files,
         "packages": packages,
         "deps": _dependency_directories(repo, revision, go),
     })
+
+
+def _go_toolchain() -> str:
+    go = shutil.which("go")
+    if go is None:
+        raise ResolverError("the go toolchain is required to resolve donor symbols and was not found")
+    return go
+
+
+def _run_helper(request: dict[str, object]) -> dict[str, object]:
+    go = _go_toolchain()
+    sources = [str(HELPER_DIR / name) for name in HELPER_FILES]
+    missing = [path for path in sources if not Path(path).is_file()]
+    if missing:
+        raise ResolverError("helper source is missing: " + ", ".join(missing))
+    payload = json.dumps(request)
     with tempfile.TemporaryDirectory(prefix="manifest-resolve-") as scratch:
         try:
             completed = subprocess.run(
@@ -671,6 +778,7 @@ class SymbolFacts:
     moved: list[dict[str, object]] = field(default_factory=list)
     stays: list[dict[str, str]] = field(default_factory=list)
     outside_uses: list[str] = field(default_factory=list)
+    outside_inits: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     tests: dict[str, list[TestFunction]] = field(default_factory=dict)
     moved_names: dict[str, set[str]] = field(default_factory=dict)
@@ -689,6 +797,32 @@ def _canonical(reference: tuple[str, str]) -> str:
 
 def _refs(items: list[list[str]]) -> set[tuple[str, str]]:
     return {(item[0], item[1]) for item in items}
+
+
+def _symbol_inits(packages: list[dict], moved: set[tuple[str, str]]) -> list[str]:
+    """Writes of moved variables by initialization that stays in the donor.
+
+    An initialization moves with the move when every variable it declares
+    moves, or when its file declares something and every declaration moves.
+    """
+    lines: set[str] = set()
+    for item in packages:
+        here = item["dir"] + ("#xtest" if item["xtest"] else "")
+        declared: dict[str, list[str]] = {}
+        for declaration in item["decls"]:
+            declared.setdefault(declaration["file"], []).append(declaration["key"])
+        for root in item.get("inits") or []:
+            keys = declared.get(root["file"], [])
+            if keys and all((here, key) in moved for key in keys):
+                continue
+            names = [name for name in root["names"] if name != "_"]
+            if names and all((here, name) in moved for name in names):
+                continue
+            lines.update(
+                f"outside-init: {root['file']} {key}"
+                for directory, key in root["writes"] if (directory, key) in moved
+            )
+    return sorted(lines)
 
 
 def analyze_symbols(
@@ -819,9 +953,10 @@ def analyze_symbols(
         for key in sorted(stay_keys[directory]):
             facts.stays.append({"package": directory, "file": stay_keys[directory][key], "name": key})
     facts.outside_uses = sorted(outside)
+    facts.outside_inits = _symbol_inits(resolved["packages"], moved_refs)
     facts.moved.sort(key=lambda item: (item["package"], item["file"], item["name"]))
     facts.stays.sort(key=lambda item: (item["package"], item["file"], item["name"]))
-    if facts.outside_uses:
+    if facts.outside_uses or facts.outside_inits:
         return facts
     # A test reaches a moved symbol through a helper that its package declares
     # in a test file just as it reaches it directly.
