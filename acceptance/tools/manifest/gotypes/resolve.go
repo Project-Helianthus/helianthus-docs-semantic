@@ -771,7 +771,34 @@ func (l *loader) run() output {
 			out.Packages = append(out.Packages, fragment)
 		}
 	}
+	for index := range out.Packages {
+		if have := &out.Packages[index]; !have.XTest {
+			have.Inits = append(have.Inits, l.buildInits(have.Dir)...)
+		}
+	}
 	sort.Strings(out.Errors)
+	return out
+}
+
+// buildInits reads the initializations of a directory's package over every
+// build that holds them: the type check sees one build for each excluded file,
+// which need not be the one where a call reaches a write.
+func (l *loader) buildInits(dir string) []outInit {
+	group := l.dirs[dir]
+	texts := map[string]string{}
+	for _, file := range append(append([]*sourceFile{}, group.base...), group.excluded...) {
+		if !file.test && file.clause == group.name {
+			texts[file.rel] = file.text
+		}
+	}
+	var out []outInit
+	for _, item := range runFiles(input{Files: texts}).Inits {
+		record := outInit{File: item.File, Names: item.Names, Writes: []outRef{}}
+		for _, written := range item.Writes {
+			record.Writes = append(record.Writes, outRef{dir, written})
+		}
+		out = append(out, record)
+	}
 	return out
 }
 
@@ -986,7 +1013,6 @@ func (l *loader) accounted(files []*sourceFile) ([]outPackage, []string) {
 				report := analyzer.report(file.dir, res, xtest)
 				report.Decls = keepDecls(report.Decls, want)
 				report.Tests = keepTests(report.Tests, want)
-				report.Inits = keepInits(report.Inits, want)
 				fragment = &report
 			}
 			checked[key] = fragment
@@ -1028,16 +1054,6 @@ func keepTests(tests []outTest, want map[string]bool) []outTest {
 	for _, test := range tests {
 		if want[test.File] {
 			kept = append(kept, test)
-		}
-	}
-	return kept
-}
-
-func keepInits(inits []outInit, want map[string]bool) []outInit {
-	kept := []outInit{}
-	for _, item := range inits {
-		if want[item.File] {
-			kept = append(kept, item)
 		}
 	}
 	return kept

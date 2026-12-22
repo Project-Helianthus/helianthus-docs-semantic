@@ -8,8 +8,11 @@ package main
 
 import (
 	"go/ast"
+	"go/build"
 	"go/parser"
 	"go/token"
+	"io"
+	"os"
 	"sort"
 	"strings"
 	"unicode/utf8"
@@ -17,6 +20,7 @@ import (
 
 type outFileInit struct {
 	File   string   `json:"file"`
+	Names  []string `json:"names"`
 	Writes []string `json:"writes"`
 }
 
@@ -144,29 +148,139 @@ func runFiles(in input) filesOutput {
 			return id.Name, !bound[id] && callables[id.Name]
 		},
 	}
-	functions := map[string]effects{}
+	// The path the file was read from, whatever a line directive calls it.
+	path := func(file *ast.File) string { return fset.PositionFor(file.Pos(), false).Filename }
+	test := func(rel string) bool { return strings.HasSuffix(rel, "_test.go") }
+	declared := map[string]map[string]effects{}
 	for _, file := range files {
+		rel := path(file)
+		if test(rel) {
+			continue
+		}
+		declared[rel] = map[string]effects{}
 		for _, decl := range file.Decls {
 			if item, ok := decl.(*ast.FuncDecl); ok && item.Recv == nil && item.Body != nil && item.Name.Name != "init" {
-				functions[item.Name.Name] = effectsOf(item.Body, resolve)
+				declared[rel][item.Name.Name] = effectsOf(item.Body, resolve)
 			}
 		}
 	}
+	builds := buildsOf(in.Files, declared)
 	moved := map[string]bool{}
 	for _, rel := range in.Moved {
 		moved[rel] = true
 	}
-	roots := packageRoots(
-		files,
-		func(file *ast.File) string { return fset.Position(file.Pos()).Filename },
-		func(rel string) bool { return strings.HasSuffix(rel, "_test.go") },
-	)
-	for _, root := range roots {
+	for _, root := range packageRoots(files, path, test) {
 		if moved[root.file] {
 			continue
 		}
-		if writes := reachedWrites(root.node, functions, resolve); len(writes) > 0 {
-			out.Inits = append(out.Inits, outFileInit{File: root.file, Writes: writes})
+		var including []map[string]bool
+		for _, build := range builds {
+			if build[root.file] {
+				including = append(including, build)
+			}
+		}
+		if len(including) == 0 {
+			// No build is known to hold the file: every declaration counts.
+			every := map[string]bool{}
+			for rel := range declared {
+				every[rel] = true
+			}
+			including = []map[string]bool{every}
+		}
+		found := map[string]bool{}
+		for _, build := range including {
+			functions := map[string]effects{}
+			for rel := range build {
+				for name, own := range declared[rel] {
+					merged, ok := functions[name]
+					if !ok {
+						merged = effects{writes: map[string]bool{}, calls: map[string]bool{}}
+						functions[name] = merged
+					}
+					for written := range own.writes {
+						merged.writes[written] = true
+					}
+					for called := range own.calls {
+						merged.calls[called] = true
+					}
+				}
+			}
+			for _, written := range reachedWrites(root.node, functions, resolve) {
+				found[written] = true
+			}
+		}
+		if len(found) == 0 {
+			continue
+		}
+		record := outFileInit{File: root.file, Names: append([]string{}, root.names...)}
+		for written := range found {
+			record.Writes = append(record.Writes, written)
+		}
+		sort.Strings(record.Writes)
+		out.Inits = append(out.Inits, record)
+	}
+	return out
+}
+
+// buildsOf lists the distinct sets of files of one directory that a build
+// holds together, over the platforms, cgo and the custom tags the files name.
+// With more custom tags than targetFor tries, it lists none.
+func buildsOf(texts map[string]string, files map[string]map[string]effects) []map[string]bool {
+	names := make([]string, 0, len(files))
+	named := map[string]bool{}
+	for rel := range files {
+		names = append(names, rel)
+		for _, tag := range constraintTags(texts[rel]) {
+			named[tag] = true
+		}
+	}
+	sort.Strings(names)
+	var tags []string
+	for tag := range named {
+		tags = append(tags, tag)
+	}
+	sort.Strings(tags)
+	if len(tags) > 8 {
+		return nil
+	}
+	ctxt := build.Default
+	current := ""
+	ctxt.OpenFile = func(string) (io.ReadCloser, error) {
+		text, ok := texts[current]
+		if !ok {
+			return nil, os.ErrNotExist
+		}
+		return io.NopCloser(strings.NewReader(text)), nil
+	}
+	var out []map[string]bool
+	seen := map[string]bool{}
+	for mask := 0; mask < 1<<len(tags); mask++ {
+		ctxt.BuildTags = nil
+		for index, tag := range tags {
+			if mask&(1<<index) != 0 {
+				ctxt.BuildTags = append(ctxt.BuildTags, tag)
+			}
+		}
+		for _, goos := range accountOS {
+			for _, goarch := range accountArch {
+				for _, cgo := range []bool{false, true} {
+					ctxt.GOOS, ctxt.GOARCH, ctxt.CgoEnabled = goos, goarch, cgo
+					set := map[string]bool{}
+					var key []string
+					for _, rel := range names {
+						current = rel
+						base := rel[strings.LastIndex(rel, "/")+1:]
+						if match, err := ctxt.MatchFile(".", base); err == nil && match {
+							set[rel] = true
+							key = append(key, rel)
+						}
+					}
+					if joined := strings.Join(key, "\n"); !seen[joined] {
+						seen[joined] = true
+						out = append(out, set)
+					}
+				}
+			}
 		}
 	}
 	return out

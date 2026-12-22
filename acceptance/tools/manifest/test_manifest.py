@@ -10281,6 +10281,57 @@ class TestPackageInitialization:
         ) == []
 
 
+PLATFORM_INIT = "package p\n\nfunc init() { setup() }\n"
+PLATFORM_WRITES = "package p\n\nfunc setup() { Value = 42 }\n"
+PLATFORM_IDLE = "package p\n\nfunc setup() {}\n"
+
+
+class TestInitializationAcrossBuilds:
+    @pytest.mark.parametrize("files", [
+        {"p/init.go": PLATFORM_INIT, "p/s_linux.go": PLATFORM_WRITES, "p/s_windows.go": PLATFORM_IDLE},
+        {"p/init.go": PLATFORM_INIT, "p/s_linux.go": PLATFORM_IDLE, "p/s_windows.go": PLATFORM_WRITES},
+        {
+            "p/init.go": "//go:build windows || linux\n\n" + PLATFORM_INIT,
+            "p/idle.go": "//go:build linux\n\n" + PLATFORM_IDLE,
+            "p/writes.go": "//go:build !linux\n\n" + PLATFORM_WRITES,
+        },
+    ], ids=["linux-writes", "windows-writes", "not-the-first-build"])
+    def test_a_write_in_any_build_of_the_initialization_is_reported(self, tmp_path, files):
+        donor = {"p/moved.go": "package p\n\nvar Value int\n", **files}
+        written = ["outside-init: p/init.go Value"]
+        assert _whole_file(tmp_path / "whole", donor).outside_inits == written
+        symbol = TestPackageInitialization().symbol_inits(
+            tmp_path / "symbol", donor, [("p/moved.go", "Value")],
+        )
+        assert symbol == written
+
+    def test_a_write_in_a_build_without_the_initialization_is_accepted(self, tmp_path):
+        donor = {
+            "p/moved.go": "package p\n\nvar Value int\n",
+            "p/init_linux.go": PLATFORM_INIT,
+            "p/s_linux.go": PLATFORM_IDLE,
+            "p/s_windows.go": PLATFORM_WRITES,
+        }
+        assert _whole_file(tmp_path / "whole", donor).outside_inits == []
+        assert TestPackageInitialization().symbol_inits(
+            tmp_path / "symbol", donor, [("p/moved.go", "Value")],
+        ) == []
+
+    def test_a_symbol_move_follows_a_method_of_another_build(self, tmp_path):
+        assert TestPackageInitialization().symbol_inits(tmp_path / "donor", {
+            "p/moved.go": "package p\n\nvar Value int\n",
+            "p/init.go": "package p\n\ntype setter struct{}\n\nfunc init() { setter{}.set() }\n",
+            "p/s_linux.go": "package p\n\nfunc (setter) set() {}\n",
+            "p/s_windows.go": "package p\n\nfunc (setter) set() { Value = 42 }\n",
+        }, [("p/moved.go", "Value")]) == ["outside-init: p/init.go Value"]
+
+    def test_a_line_directive_does_not_rename_a_moved_file(self, tmp_path):
+        donor = {
+            "p/moved.go": "//line gram.y:2\npackage p\n\nvar Value int\n\nfunc init() { Value = 1 }\n",
+        }
+        assert _whole_file(tmp_path / "whole", donor).outside_inits == []
+
+
 class TestLocalBindings:
     @pytest.mark.parametrize("moved", [
         "func Read() int { Default := 2; return Default }",
