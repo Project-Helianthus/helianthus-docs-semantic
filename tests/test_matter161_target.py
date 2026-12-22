@@ -162,14 +162,26 @@ OTHER_WRITE = {'thermal.operation.set_dhw_mode': (0x0201, 0x001C)}
 # Symbols a write of a Thermostat enumeration requests, and the feature each code needs.
 ENUM_WRITES = {
     'thermal.operation.set_zone_mode': (
-        {'0': 'off', '3': 'auto', '4': 'auto'}, {'3': 'Cooling', '4': 'Heating'}),
+        {'0': 'off', '4': 'auto'}, {'0': 'Heating', '4': 'Heating'}),
     'thermal.operation.set_control_sequence': (
         {'0': 'cooling_only', '2': 'heating_only'}, {'0': 'Cooling', '2': 'Heating'}),
+    'thermal.operation.set_pump_operation_mode': (
+        {'0': 'normal', '1': 'minimum', '2': 'maximum', '3': 'local'},
+        {'1': 'SPD', '2': 'SPD', '3': 'LOCAL'}),
 }
 COOLING_FACTS = {'thermal.setpoint.occupied_cooling',
                  'thermal.limit.absolute_minimum_cooling_setpoint',
                  'thermal.limit.absolute_maximum_cooling_setpoint',
                  'thermal.limit.minimum_cooling_setpoint', 'thermal.limit.maximum_cooling_setpoint'}
+# Facts carried only with the feature the conformance of their attribute or code names.
+FEATURE_GATES = dict.fromkeys(COOLING_FACTS, 'Cooling') | dict.fromkeys([
+    'thermal.limit.absolute_minimum_heating_setpoint',
+    'thermal.limit.absolute_maximum_heating_setpoint',
+    'thermal.limit.minimum_heating_setpoint', 'thermal.limit.maximum_heating_setpoint',
+    'thermal.mode.zone'], 'Heating')
+# Fields of Boost that need a feature, and the field that bounds each one.
+BOOST_GATES = {'BoostInfo.TargetPercentage': ('TankPercent', None),
+               'BoostInfo.TargetReheat': ('TankPercent', 'BoostInfo.TargetPercentage')}
 TRANSFORMED = {'evse.ac.current'} | set(QUANTITIES) | set(CODES) | set(BOOLEANS) | set(OPERATIONS)
 # The rows whose target names a member of a list entry or of a struct.
 FIELDS = {'thermal.mode.dhw_supported': 'SupportedModes.Mode',
@@ -557,6 +569,8 @@ def check_transformed_facts(d):
                 (emission['absent'] == 'null') is nullable and
                 emission['value_must_be_non_null'] is not nullable, 'null rule')
         require(value['on_nonrepresentable'] == 'whole_document_no_payload', 'refusal')
+        require(emission.get('only_with_feature') == FEATURE_GATES.get(ident),
+                'a value is carried only with the feature it needs')
         conversion, bounds = value['conversion'], value['representation']
         if ident in QUANTITIES:
             require((conversion['factor'], conversion['divisor'], conversion['offset'],
@@ -580,9 +594,9 @@ def check_transformed_facts(d):
         'timezone': 'equipment.time.timezone', 'observation_clock': 'clock.utc'} and
             energy.get('time_inputs_absent') == 'null', 'qualified time inputs or null')
     zone = rows['thermal.mode.zone']['target']['value']['conversion']
-    require(zone.get('cooling_codes') == {
-        'thermal.mode.zone.' + s: 0 if s == 'off' else 3 for s in CODES['thermal.mode.zone'][4]},
-            'a cooling zone reports Cool')
+    require('cooling_codes' not in zone, 'the heating mode never becomes Cool')
+    require(rows['thermal.mode.dhw']['target']['value']['emission'].get('member_of') ==
+            'thermal.mode.dhw_supported', 'the current mode is a supported mode')
     state = rows['energy.esa.state']['target']['value']['representation']
     require(state['maximum'] == 2, 'no state of a feature that is not set')
 
@@ -614,6 +628,25 @@ def check_transformed_operations(d):
         parameters = {pack_ref(p)['id'] for p in element['attributes'].get('parameters', [])}
         named = [p['item']['id'] for r in value['routes'] for p in r.get('parameters', [])]
         require(sorted(named) == sorted(parameters), 'operation parameters')
+        require(value.get('member_of') == ('thermal.mode.dhw_supported' if
+                ident == 'thermal.operation.set_dhw_mode' else None), 'only a supported mode is requested')
+        for route in value['routes']:
+            for parameter in route.get('parameters', []):
+                require((parameter.get('only_with_feature'),
+                         parameter['representation'].get('maximum_field')) ==
+                        BOOST_GATES.get(parameter['field'], (None, None)), 'conformance of a Boost field')
+
+
+def check_pump_features(d):
+    # Each operation mode a pump can report sets the feature its code requires.
+    pump = d['device_type_sources']['device_types'][2]
+    bits = next(v for v in pump['declared_values']
+                if (v['cluster_id'], v['attribute']) == (0x0200, 'FeatureMap'))['bits']
+    facts = 'its thermal.mode.pump_operation or thermal.mode.pump_effective_operation is '
+    for feature, bit, symbols in [('SPD', 8, 'minimum or maximum'), ('LOCAL', 64, 'local')]:
+        rules = [b for b in bits if b['feature'] == feature]
+        require(len(rules) == 1 and rules[0]['bit'] == bit and
+                rules[0]['when'].endswith(facts + symbols), 'a reported mode sets its feature')
 
 
 def check_composition(d):
@@ -667,7 +700,8 @@ def check_device_types(d):
 CHECKS = [check_model, check_roster, check_dispositions, check_relations,
           check_source, check_target, check_phase, check_conversion,
           check_guards, check_loss, check_pilot, check_transformed_facts,
-          check_transformed_operations, check_device_types, check_composition]
+          check_transformed_operations, check_device_types, check_composition,
+          check_pump_features]
 
 
 class Matter161TargetTests(unittest.TestCase):
@@ -2789,17 +2823,56 @@ class Matter161DeviceTypeSourceTests(unittest.TestCase):
         cases = {v['attribute']: [c['value'] for c in v['cases']] for v in zone if 'cases' in v}
         names = {1: 'Heating', 2: 'Cooling'}
         read = self.document['rows'][self.index('thermal.mode.zone')]['target']['value']['conversion']
-        self.refuse(check_transformed_facts, ('rows', self.index('thermal.mode.zone'), 'target',
-                                              'value', 'conversion', 'cooling_codes'))
         for feature, sequence in zip(cases['FeatureMap'], cases['ControlSequenceOfOperation']):
             with self.subTest(feature=names[feature]):
-                codes = read['codes'] if feature == 1 else read['cooling_codes']
-                active = {code for code in codes.values() if code}
+                # The only mapped mode is the heating mode, so Cooling has no code at all.
+                active = set(read['codes'].values()) if feature == 1 else set()
                 for ident, expected in [('thermal.operation.set_zone_mode', active),
                                         ('thermal.operation.set_control_sequence', {sequence})]:
                     write = self.document['rows'][self.index(ident)]['target']['value']['conversion']
                     self.assertEqual({int(code) for code, name in write['code_features'].items()
                                       if name == names[feature]}, expected)
+
+    def test_values_and_requests_stay_within_the_advertised_features(self):
+        """Each case is the production mutation that lets one unadvertised value through."""
+        def value(ident):
+            return ('rows', self.index(ident), 'target', 'value')
+        # A cooling-only zone with a heating limit or with a heating mode.
+        for ident, feature in FEATURE_GATES.items():
+            with self.subTest(fact=ident):
+                gate = value(ident) + ('emission', 'only_with_feature')
+                self.refuse(check_transformed_facts, gate)
+                self.refuse(check_transformed_facts, gate,
+                            'Cooling' if feature == 'Heating' else 'Heating')
+        zone = value('thermal.operation.set_zone_mode') + ('conversion',)
+        self.refuse(check_transformed_facts,
+                    value('thermal.mode.zone') + ('conversion', 'cooling_codes'), {})
+        self.refuse(check_transformed_operations, zone + ('symbols', '3'), 'thermal.mode.zone.auto')
+        # A constant-pressure pump that reports Minimum, and a write of each gated mode.
+        features = self.document['device_type_sources']['device_types'][2]['declared_values'][0]
+        for position, rule_ in enumerate(features['bits']):
+            if rule_['feature'] in ('SPD', 'LOCAL'):
+                path = ('device_type_sources', 'device_types', 2, 'declared_values', 0, 'bits', position)
+                with self.subTest(feature=rule_['feature']):
+                    self.refuse(check_pump_features, path)
+                    self.refuse(check_pump_features, path + ('when',),
+                                'the pump publishes thermal.nameplate.pump_maximum_constant_speed')
+        pump = value('thermal.operation.set_pump_operation_mode') + ('conversion', 'code_features')
+        for code in ('1', '2', '3'):
+            with self.subTest(pump_mode=code):
+                self.refuse(check_transformed_operations, pump + (code,))
+        # A hot water circuit that advertises only some of the modes.
+        self.refuse(check_transformed_facts, value('thermal.mode.dhw') + ('emission', 'member_of'))
+        self.refuse(check_transformed_operations,
+                    value('thermal.operation.set_dhw_mode') + ('member_of',))
+        # A Boost with tank percentages, and one with TargetReheat above TargetPercentage.
+        management = [v['value'] for v in self.document['device_type_sources']['device_types'][1][
+            'declared_values'] if (v['cluster_id'], v['attribute']) == (0x0094, 'FeatureMap')]
+        self.assertEqual(management, [0])
+        boost = value('thermal.operation.set_dhw_boost') + ('routes', 0, 'parameters')
+        self.refuse(check_transformed_operations, boost + (4, 'only_with_feature'))
+        self.refuse(check_transformed_operations, boost + (5, 'only_with_feature'))
+        self.refuse(check_transformed_operations, boost + (5, 'representation', 'maximum_field'))
 
     def test_energy_management_states_need_no_unset_feature(self):
         declared = next(v for v in self.document['device_type_sources']['device_types'][3][

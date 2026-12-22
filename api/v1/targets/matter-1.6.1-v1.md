@@ -365,7 +365,7 @@ allocates no endpoint. If the resource does not publish the element:
 | `thermal.limit.maximum_heating_setpoint` | MaxHeatSetpointLimit `0x0201` / `0x0016` | × 100 − 27315 | -27315 to 32767 |
 | `thermal.limit.minimum_cooling_setpoint` | MinCoolSetpointLimit `0x0201` / `0x0017` | × 100 − 27315 | -27315 to 32767 |
 | `thermal.limit.maximum_cooling_setpoint` | MaxCoolSetpointLimit `0x0201` / `0x0018` | × 100 − 27315 | -27315 to 32767 |
-| `thermal.mode.zone` | SystemMode `0x0201` / `0x001C` | off 0; auto, comfort, eco and on 4 with Heating, 3 with Cooling | 0 to 9 |
+| `thermal.mode.zone` | SystemMode `0x0201` / `0x001C` | off 0; auto, comfort, eco and on 4 | 0 to 9 |
 
 `thermal.setpoint.temperature_setpoint` is the source of
 `OccupiedHeatingSetpoint` only in a zone that does not publish
@@ -374,7 +374,7 @@ that publishes both uses the occupied one.
 
 | Value | Basis | Sentence |
 | --- | --- | --- |
-| Thermostat `FeatureMap` | design | The feature map follows the one mode a zone publishes: Heating with a heating setpoint, Cooling with a cooling setpoint and no heating setpoint, and no other feature. A zone with both kinds has Heating alone, because thermal.mode.zone does not tell Heat from Cool. AutoMode is not set, because the zone symbol auto names a time program and not an automatic changeover. |
+| Thermostat `FeatureMap` | design | The feature map follows the one mode a zone publishes: Heating with a heating setpoint, Cooling with a cooling setpoint and no heating setpoint, and no other feature. A zone with both kinds has Heating alone, because thermal.mode.zone gives the heating mode and no element with a Matter correspondence gives the cooling mode. AutoMode is not set, because the zone symbol auto names a time program and not an automatic changeover. |
 | Thermostat `ControlSequenceOfOperation` | design | The control sequence follows the feature map: HeatingOnly with Heating and CoolingOnly with Cooling. No reheat is claimed. A write is accepted for that sequence only. |
 | Identify `IdentifyTime` | design | No identification runs until a client starts one, so IdentifyTime starts at 0 and the Identify server counts a started time down. |
 | Identify `IdentifyType` | design | The heating equipment gives no identification signal of its own, so IdentifyType is None. |
@@ -384,12 +384,16 @@ that publishes both uses the occupied one.
 `ClusterRevision` is a clause constant of each cluster: Thermostat 11, Identify 6.
 
 A zone without `thermal.setpoint.occupied_cooling` gets no Cooling feature and
-no cooling sequence. In a zone with Heating the cooling setpoint and its limits
-are not carried, and a zone with neither kind of setpoint has no endpoint.
-`thermal.mode.zone_cooling` stays `unknown`: `SystemMode` is one value for the
-whole thermostat and has no place for a second mode. A zone that publishes no
-`thermal.mode.zone` therefore has no source for `SystemMode` and its endpoint
-is withheld.
+no cooling sequence. The heating limits and `SystemMode` are carried only with
+Heating, and the cooling setpoint and its limits only with Cooling. A zone with
+neither kind of setpoint has no endpoint.
+
+`thermal.mode.zone` is the heating mode of the zone, so it never becomes Cool.
+`thermal.mode.zone_cooling` stays `unknown`: its reviewed row has no Matter
+correspondence, because `SystemMode` is one value for the whole thermostat. A
+zone with a cooling setpoint and no heating setpoint therefore has no source
+for `SystemMode`, and its endpoint is withheld until one is established. The
+same holds for a zone with Heating that publishes no `thermal.mode.zone`.
 `thermal.configuration.control_sequence` stays `unknown` too, because the
 declared sequence follows from the setpoints the zone publishes.
 
@@ -422,7 +426,9 @@ declared sequence follows from the setpoints the zone publishes.
 `thermal.mode.dhw_supported`. Every symbol has its own fixed mode number, so
 reading or writing a number needs no search through the mode tags. The
 attribute takes 2 to 255 entries; a circuit that reports fewer than two modes
-is withheld.
+is withheld. `CurrentMode` is always one of these entries: the last part of the
+symbol of `thermal.mode.dhw` must be in the reported list. A current mode that
+is not in it is not representable.
 
 ### Pump
 
@@ -448,7 +454,7 @@ is withheld.
 
 | Value | Basis | Sentence |
 | --- | --- | --- |
-| Pump Configuration and Control `FeatureMap` | design | The feature map is derived from what the pump publishes: a control mode is a feature when the pump publishes a limit of that mode or runs in it. The cluster requires at least one of the five constant or compensated modes, so a pump that shows none has no endpoint. |
+| Pump Configuration and Control `FeatureMap` | design | The feature map is derived from what the pump publishes: a control mode is a feature when the pump publishes a limit of that mode or runs in it. SPD is also set while an operation mode is minimum or maximum, and LOCAL while one is local, because those modes require the feature. The cluster requires at least one of the five constant or compensated modes, so a pump that shows none has no endpoint. |
 | Pump Configuration and Control `Capacity` | design | The step of Capacity is not established, so thermal.measurement.pump_capacity stays unmapped and Capacity is null. |
 | On/Off `FeatureMap` | design | A pump is no light and accepts On as well as Off, so no feature of the On/Off cluster is set. |
 | Identify `IdentifyTime` | design | No identification runs until a client starts one, so IdentifyTime starts at 0 and the Identify server counts a started time down. |
@@ -542,13 +548,19 @@ another value.
   heating operation, Cool the cooling operation, and Both each one whose feature
   is set. No write reaches an operation whose feature is not set.
 - `SystemMode` Off requests the symbol `off` and Heat requests `auto`, for a
-  zone and for a hot water circuit. In a zone with feature Cooling, Cool
-  requests `auto` and Heat is refused; with Heating, Cool is refused. No other
-  `SystemMode` value has a symbol.
+  zone and for a hot water circuit. Both need feature Heating. No other
+  `SystemMode` value has a symbol, so Cool is refused.
 - `ChangeToMode` requests the symbol whose number is in `NewMode`.
+- A request for a hot water mode that is not in `SupportedModes` is refused.
+  This holds for `ChangeToMode` and for the `SystemMode` write.
 - `Boost` requests `active` and `CancelBoost` requests `inactive`. The fields of
   `BoostInfo` fill the six declared parameters of the operation, and a field the
-  client leaves out sends no parameter.
+  client leaves out sends no parameter. `TargetPercentage` and `TargetReheat`
+  need feature TankPercent. It is not set, so a `Boost` that carries either
+  field is refused. Under that feature `TargetReheat` needs `TargetPercentage`
+  and is not above it.
+- `OperationMode` Minimum and Maximum are accepted only with feature SPD, and
+  Local only with feature LOCAL.
 - `Toggle` requests the other symbol than the observed one.
 - `ControlSequenceOfOperation` is read as declared. A write of HeatingOnly with
   Heating, or of CoolingOnly with Cooling, requests that symbol. Every other
@@ -556,7 +568,7 @@ another value.
   does not offer the operation, and a Water Heater, accept their declared value
   without a request, since it changes nothing.
 
-The rules of the first two entries, the default `auto` for Heat and Cool and the
+The rules of the first two entries, the default `auto` for Heat and the
 sum for `SetpointRaiseLower`, are design sentences of this project, as are the
 write rule of `ControlSequenceOfOperation`, the rounding rule, the mode numbers
 and the choice between the two heating setpoints.

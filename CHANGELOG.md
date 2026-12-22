@@ -12,7 +12,8 @@ status: "unreleased change record; implementation and consumer adoption remain p
   cited conversion. The new descriptor member `device_type_sources` holds the
   declared values, each with its specification clause or design sentence, and
   the composition of the endpoints. The step of the pump `Capacity` is not
-  established, so that attribute is null.
+  established, so that attribute is null. A zone with cooling alone has no
+  endpoint, because no element with a Matter correspondence gives its mode.
   Optional attributes that are not mapped keep reason `matter.unmapped.v1`.
   The Electrical Sensor pilot and `evse.ac.current` are unchanged, and no
   version is raised.

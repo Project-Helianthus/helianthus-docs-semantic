@@ -67957,7 +67957,8 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
-            "absent": "attribute_omitted"
+            "absent": "attribute_omitted",
+            "only_with_feature": "Heating"
           },
           "citation": "Matter 1.6.1, Thermostat cluster, AbsMaxHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -68124,7 +68125,8 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
-            "absent": "attribute_omitted"
+            "absent": "attribute_omitted",
+            "only_with_feature": "Heating"
           },
           "citation": "Matter 1.6.1, Thermostat cluster, AbsMinHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -68503,7 +68505,8 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
-            "absent": "attribute_omitted"
+            "absent": "attribute_omitted",
+            "only_with_feature": "Heating"
           },
           "citation": "Matter 1.6.1, Thermostat cluster, MaxHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -68670,7 +68673,8 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
-            "absent": "attribute_omitted"
+            "absent": "attribute_omitted",
+            "only_with_feature": "Heating"
           },
           "citation": "Matter 1.6.1, Thermostat cluster, MinHeatSetpointLimit; data type temperature: 0.01 degree Celsius, not below -273.15 degree Celsius",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -71977,7 +71981,8 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.dhw",
-            "absent": "endpoint_withheld"
+            "absent": "endpoint_withheld",
+            "member_of": "thermal.mode.dhw_supported"
           },
           "citation": "Matter 1.6.1, Water Heater Mode cluster, CurrentMode",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -72598,7 +72603,7 @@
           "source_items": [
             "thermal.mode.zone"
           ],
-          "description": "auto, comfort, eco and on all become Heat, or Cool in a zone with feature Cooling; the time program and the comfort level are not carried, and the zone cooling mode is not part of the value",
+          "description": "auto, comfort, eco and on all become Heat; the time program and the comfort level are not carried, and the zone cooling mode is not part of the value",
           "reversible": false
         }
       ],
@@ -72619,13 +72624,6 @@
               "thermal.mode.zone.comfort": 4,
               "thermal.mode.zone.eco": 4,
               "thermal.mode.zone.on": 4
-            },
-            "cooling_codes": {
-              "thermal.mode.zone.off": 0,
-              "thermal.mode.zone.auto": 3,
-              "thermal.mode.zone.comfort": 3,
-              "thermal.mode.zone.eco": 3,
-              "thermal.mode.zone.on": 3
             }
           },
           "representation": {
@@ -72638,7 +72636,8 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.zone",
-            "absent": "endpoint_withheld"
+            "absent": "endpoint_withheld",
+            "only_with_feature": "Heating"
           },
           "citation": "Matter 1.6.1, Thermostat cluster, SystemMode",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -74491,7 +74490,8 @@
                   "representation": {
                     "minimum": 0,
                     "maximum": 100
-                  }
+                  },
+                  "only_with_feature": "TankPercent"
                 },
                 {
                   "item": {
@@ -74513,8 +74513,10 @@
                   },
                   "representation": {
                     "minimum": 0,
-                    "maximum": 100
-                  }
+                    "maximum": 100,
+                    "maximum_field": "BoostInfo.TargetPercentage"
+                  },
+                  "only_with_feature": "TankPercent"
                 }
               ]
             },
@@ -74623,7 +74625,8 @@
             }
           ],
           "citation": "Matter 1.6.1, Water Heater Mode cluster, CurrentMode; command ChangeToMode",
-          "on_nonrepresentable": "refuse_request"
+          "on_nonrepresentable": "refuse_request",
+          "member_of": "thermal.mode.dhw_supported"
         }
       },
       "source": {
@@ -76331,6 +76334,11 @@
               "1": "thermal.mode.pump_operation.minimum",
               "2": "thermal.mode.pump_operation.maximum",
               "3": "thermal.mode.pump_operation.local"
+            },
+            "code_features": {
+              "1": "SPD",
+              "2": "SPD",
+              "3": "LOCAL"
             }
           },
           "representation": {
@@ -77179,7 +77187,7 @@
           "source_items": [
             "thermal.operation.set_zone_mode"
           ],
-          "description": "comfort, eco and on cannot be requested; Heat, or Cool in a zone with feature Cooling, requests auto",
+          "description": "comfort, eco and on cannot be requested; Heat requests auto, and Cool is refused",
           "reversible": false
         }
       ],
@@ -77205,11 +77213,10 @@
             "rounding": "exact",
             "symbols": {
               "0": "thermal.mode.zone.off",
-              "3": "thermal.mode.zone.auto",
               "4": "thermal.mode.zone.auto"
             },
             "code_features": {
-              "3": "Cooling",
+              "0": "Heating",
               "4": "Heating"
             }
           },
@@ -85709,7 +85716,7 @@
             "attribute": "FeatureMap",
             "attribute_id": 65532,
             "basis": "design",
-            "declared": "The feature map follows the one mode a zone publishes: Heating with a heating setpoint, Cooling with a cooling setpoint and no heating setpoint, and no other feature. A zone with both kinds has Heating alone, because thermal.mode.zone does not tell Heat from Cool. AutoMode is not set, because the zone symbol auto names a time program and not an automatic changeover.",
+            "declared": "The feature map follows the one mode a zone publishes: Heating with a heating setpoint, Cooling with a cooling setpoint and no heating setpoint, and no other feature. A zone with both kinds has Heating alone, because thermal.mode.zone gives the heating mode and no element with a Matter correspondence gives the cooling mode. AutoMode is not set, because the zone symbol auto names a time program and not an automatic changeover.",
             "cases": [
               {
                 "when": "the zone publishes thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint and no thermal.setpoint.occupied_cooling",
@@ -86028,7 +86035,7 @@
             "attribute": "FeatureMap",
             "attribute_id": 65532,
             "basis": "design",
-            "declared": "The feature map is derived from what the pump publishes: a control mode is a feature when the pump publishes a limit of that mode or runs in it. The cluster requires at least one of the five constant or compensated modes, so a pump that shows none has no endpoint.",
+            "declared": "The feature map is derived from what the pump publishes: a control mode is a feature when the pump publishes a limit of that mode or runs in it. SPD is also set while an operation mode is minimum or maximum, and LOCAL while one is local, because those modes require the feature. The cluster requires at least one of the five constant or compensated modes, so a pump that shows none has no endpoint.",
             "bits": [
               {
                 "bit": 1,
@@ -86048,7 +86055,7 @@
               {
                 "bit": 8,
                 "feature": "SPD",
-                "when": "the pump publishes thermal.nameplate.pump_minimum_constant_speed or thermal.nameplate.pump_maximum_constant_speed, or its thermal.mode.pump_effective_control is constant_speed"
+                "when": "the pump publishes thermal.nameplate.pump_minimum_constant_speed or thermal.nameplate.pump_maximum_constant_speed, or its thermal.mode.pump_effective_control is constant_speed, or its thermal.mode.pump_operation or thermal.mode.pump_effective_operation is minimum or maximum"
               },
               {
                 "bit": 16,
