@@ -48,7 +48,7 @@ python3 acceptance/tools/manifest/main.py generate \
 
 ```
 python3 acceptance/tools/manifest/main.py check --manifest acceptance/manifests/<row>.json --donor <donor-checkout>
-python3 acceptance/tools/manifest/main.py compare --manifest acceptance/manifests/<row>.json --destination <destination-checkout>
+python3 acceptance/tools/manifest/main.py compare --manifest acceptance/manifests/<row>.json --destination <destination-checkout> [--repository-checkout <repository>=<checkout> ...]
 python3 acceptance/tools/manifest/main.py receipt --manifest acceptance/manifests/<row>.json --input <result.json> --repository-checkout <repository>=<checkout>
 python3 acceptance/tools/manifest/main.py deletion --input <deletion.json> --gateway <gateway-checkout>
 ```
@@ -57,9 +57,10 @@ python3 acceptance/tools/manifest/main.py deletion --input <deletion.json> --gat
 It does not read a destination checkout and it cannot see a destination regression.
 `compare` is the command that executes the destination.
 `--repository-checkout` may be repeated, once per destination repository in the result.
+`compare` takes the same option for the repositories that [cross-repository cases](#cross-repository-prior-output-cases) name; without such a case `compare --destination <checkout>` is unchanged.
 
 A failing `generate`, `receipt` or `deletion` writes nothing.
-Failure lines are unique and sorted.
+Failure lines are unique. They are sorted, except that a failed routed `compare` keeps execution order so each `route` line precedes its outcome.
 `check` prints `check: ok` on success.
 `compare` prints a result for each bound case, transferred assertion and whole-test comparison, then `compare: ok` on success.
 A move whose `patterns` list is empty still runs each transferred assertion at its recorded destination test.
@@ -224,11 +225,78 @@ Use `kind: "retained"` to compare behavior that stays in the donor repository. U
 Both kinds reference a single existing `donor-output` record with its exact `case`, `source_key` object, `fields` object and integer `status`. Generation supplies the compact JSON source key as `inputs.raw` when it is omitted. The destination witness reports the key it actually used as `MANIFEST_INPUT raw=<key>` and the matching case, row and assertion as `MANIFEST_RESULT`. Use a JSON payload for each `MANIFEST_FIELD` line so strings with spaces, numbers and nulls retain their types.
 `compare` canonicalizes the reported JSON source key before comparing it and requires the recorded test file to participate in the Go test build.
 
+In every prior-output kind a number keeps its exact decimal value on both sides of the comparison: in the `donor-output` record, in the reported source key and fields, and in an approved difference and the receipt that applies it. A number that a binary float cannot carry is never rounded to the nearest float, so `1.0000000000000003` and `1.0000000000000002` are different values.
+
 ```
 MANIFEST_FIELD {"field":"value","expected":null,"observed":null}
 ```
 
 `compare` checks each observed field against its recorded prior value and compares the test invocation's exit status with the recorded status. For a field addition approved with `old_present: false`, the witness emits `"expected":"absent"` and reports the observed JSON value, which must match the approval's `new` value. A missing case execution, a missing field or an unapproved change fails.
+
+## Cross-repository prior-output cases
+
+Use an expectation with `kind: "cross-repository"` when the witness test of a prior output lives in a repository other than the donor, for example when the recorded operand belongs to one repository and the managed test that exercises it belongs to another.
+`retained` and `local-move` keep their meaning and still require the destination to be in the donor repository; a destination in another repository stays `invalid-destination` for them.
+The new kind is a prior-output comparison in every other respect: it takes one `donor-output` reference with `case`, `source_key`, `fields` and `status`, binds each case to its `row` and `assertion` through `rows`, and uses the same `MANIFEST_RESULT`, `MANIFEST_INPUT` and `MANIFEST_FIELD` witness, the same approved-difference rules and the same exit status check. It needs no symbol move. In a routed witness each record names every key once: a repeated key on one `MANIFEST_INPUT` line (the JSON `raw=` value and a later token, the reverse order, or plain tokens) and a structured `raw=` value that does not parse as the whole of its token are `malformed-record ... marker=MANIFEST_INPUT`, and never fall back to another reading of the same bytes.
+
+The smallest representation is the existing destination, naming a repository that is not the donor:
+
+```
+{
+  "case": "<case>", "kind": "cross-repository",
+  "rows": [{
+    "row": "<row>", "assertion": "<assertion>",
+    "destination": { "repository": "<destination-repository>", "path": "<test file>", "test": "<TestName>" }
+  }],
+  "references": [ { "role": "donor-output", "repository": "...", "revision": "...", "path": "..." } ]
+}
+```
+
+`generate` seals the test path in the list of the destination repository, and `check` and `compare` require that path to be in that list (`invalid-destination` otherwise, also when the repository is the donor).
+The repository counts as the donor under any of its public names, so the donor id and its slug (for example `gateway` and `helianthus-ebusgateway`) are one repository. The path is a relative path without `.`, `..` or empty components and stays inside the assigned checkout; otherwise it is `invalid-destination`. `compare` also checks the sealed list of such a manifest (`sealed-hash`, `sealed-list`), so the inline paths cannot be changed without their seal.
+The `donor-output` file of a cross-repository case and an approval file for that case name each object member once, at any depth. `generate`, `check` and `compare` refuse a repeated member as `duplicate-member: donor-output` or `duplicate-member: expected-difference`. The files of every other case are read as before.
+
+`compare` runs each such case in the checkout assigned to the repository its destination names, with `--repository-checkout <repository>=<checkout>`, the same option and form as `receipt`. A case of any other kind runs in `--destination`, as before, with one exception in a comparison that has a cross-repository case: an ordinary case, transferred assertion or whole-test comparison of a repository that has an explicit assignment runs in that assignment too (see the paragraph below), so an owner has exactly one checkout for all its work, specifications included. Two cases that share a test path and a test name run in their own checkouts, and a test is never looked up in another repository's checkout. `compare` prints `route case=<case> row=<row> assertion=<assertion> repository=<repository>` before the outcome of each such case.
+
+Compare two destination repositories, with an ordinary donor-side case in the same manifest if it has one:
+
+```
+python3 acceptance/tools/manifest/main.py compare --manifest acceptance/manifests/<row>.json \
+  --destination <donor-side-checkout> \
+  --repository-checkout <first-repository>=<first-checkout> \
+  --repository-checkout <second-repository>=<second-checkout>
+```
+
+`--destination` is needed only for work that no assignment covers: the donor side, destinations without a repository, and the ordinary work (cases, specification cases, transferred assertions, whole-test comparisons, donor-side symbol destinations) of a repository that has no `--repository-checkout` assignment. `compare` stops with `checkout: <repository>` when such work exists and `--destination` is missing, naming the repository each such destination names (the donor repository for a donor-side symbol destination). It may be left out when every owner in the manifest has an assignment or the manifest holds only cross-repository cases. A transferred assertion, whole-test comparison or ordinary case belongs to the repository it names. In an assigned checkout only the events of the named test count. A `MANIFEST_RESULT`, `MANIFEST_INPUT`, `MANIFEST_META` or `MANIFEST_FIELD` record that is malformed there, including one that repeats a member or key (for example `assertion=other assertion=a` or a JSON input that names `raw` twice), is reported as `malformed-record` or `not-executed` whichever valid record precedes or follows it, and no assertion is credited from it. In an assigned checkout a transferred assertion counts only when the recorded file takes part in the build and is the only active file of its package that declares the named test; otherwise it is `not-executed` and no sibling file stands in for it. In a comparison that has a cross-repository case, an explicit `--repository-checkout` assignment of a named owner is that owner's one checkout for all of its work, including a specification case: the file check and the test run use the same directory, and an unrelated directory such as `--destination` can neither supply a failing nor a passing version of that owner's test. The donor, destinations without a repository and ordinary work of repositories without an assignment use `--destination`. The donor-side directory and the directory of a routed repository may therefore differ even when both repositories have ordinary work; a missing file or test in the assigned checkout is a failure and never falls back to `--destination`. When no other owner uses `--destination` and exactly one ordinary owner is assigned, naming a different directory there than that owner's assignment is `ambiguous-checkout`. When two or more ordinary owners are assigned and no work uses `--destination`, a spare `--destination` belongs to none of them and is ignored, so the comparison runs the same with and without it; owners that share one directory are still `ambiguous-checkout`. `--destination` is not needed when every ordinary owner has an assignment. Without a cross-repository case an assignment is unused, as before. Each checkout directory is checked as it is written: a path such as `missing-directory/..` is not a directory, so it is `checkout: <repository>` even though it would resolve to an existing parent, while a real path with `..` or a link to an existing directory is accepted.
+For `retained` and `local-move` the destination repository must equal the donor key literally; only the routing and donor exclusion of a `cross-repository` case use the repository identity.
+
+### Repository key format
+
+This format applies only to a manifest that has a cross-repository case. The keys of every other manifest are not checked.
+A repository key (the donor, a sealed path list, a destination, an assignment) is one plain id or slug from the public names table at the end of this file: letters, digits, `-` and `_`, starting with a letter or digit, with a single `.` allowed between name parts, for example `gateway`, `modbusreg`, `eebus-go` or `synthetic.repo`. The key names the sealed list file `<row>.<repository>.lst`, so an owner-qualified label such as `owner/repo`, or a key with a leading, trailing or doubled dot, a space or a path separator, is refused as `invalid-repository: <key>`. A repository is identified without regard to letter case, so `Helianthus-Gateway` and `gateway` are one repository (the donor, for a donor-side check), and two spellings that differ only in case are `ambiguous-destination`; the literal key stays the key of the sealed list and the receipt.
+The donor must be identified: an empty, blank, absent or non-text donor repository is `donor-repository: missing`, and the donor and the destination of each cross-repository case must start with a letter or digit. Any other key of that manifest has the same form and may also start with `_`, such as `_lab`. In a comparison that has a cross-repository case, an ordinary owner with such a key (for example `_lab`) can be assigned with `--repository-checkout _lab=<checkout>` and then has that one checkout for all its work, specification cases included; the donor, the destination of a cross-repository case and any key that no ordinary owner of the manifest uses must still start with a letter or digit, and without a cross-repository case such an assignment is still `invalid-repository`.
+The key is only the name of the sealed list and of the checkout assignment. It is not a fetch table: no key is looked up, cloned or fetched, a name that is absent from the public names is still valid when it is a plain id, and `--repository-checkout` is the only place that says where a repository lives on disk.
+For such a manifest `generate`, `check` and `compare` run the same validation (`invalid-repository`, and `ambiguous-destination` below) before any list or manifest is written or any test runs, so a rejected `generate` leaves no output, not even a partial set of lists.
+
+These fail the command before any test runs:
+
+| Line | Cause |
+| --- | --- |
+| `checkout: <repository>` | A cross-repository case names a repository with no assignment, or the assigned directory does not exist; or `--destination` is missing while donor-side work, or ordinary work of a repository without an assignment, needs it (named by the repository that work names) |
+| `ambiguous-checkout: <repository>` | One repository is assigned two different directories, the donor repository is assigned a directory other than `--destination`, or two different repositories that need their checkout resolve to one directory (symlinks and `..` spellings included), including the donor-side directory and an assigned repository |
+| `unused-checkout: <repository>` | An assignment names a repository that no cross-repository case uses, or, in a comparison with a cross-repository case, that has no ordinary work either; without any cross-repository case every assignment is unused |
+| `ambiguous-destination: <repository>` | `generate`, `check` and `compare` refuse a manifest that has a cross-repository case and uses two spellings of one repository (for example `modbusreg` and `helianthus-modbusreg`) as destination or sealed path keys. The keys stay distinct for receipts, so compare does not merge them into one checkout. A manifest that uses one spelling takes either name in `--repository-checkout` |
+| `invalid-repository: <key>` | In a manifest with a cross-repository case, a donor, sealed path or destination key is not a plain repository id (see Repository key format); raised by `generate`, `check` and `compare` alike |
+| `donor-repository: missing` | A manifest with a cross-repository case has an empty, blank, absent or non-text donor repository; raised by `generate`, `check` and `compare` before any binding is made |
+| `absent: <repository>:<path>` | The test file is not in the checkout assigned to its repository |
+
+The test file selects its package by its own directory only. The destination path of a cross-repository case whose directory contains the Go pattern `...` is refused as `invalid-destination`, so no other package of the checkout can run in its place.
+
+A cross-repository case runs its test as `go test -json -count=1 -run ^<TestName>$ <package>` and takes the result, input, meta and field records only from the events of that exact test. Output of the package outside any test (`init`, `TestMain` setup or teardown), of a subtest or of a sibling is not read, so a matching record emitted there gives an empty or failing named test no credit. A record that the test writes in several chunks is joined before it is read.
+
+A routed record is framed at the start of the actual message. A line is a record only when its marker comes first: at column zero as `fmt` prints it, after the four-space indent of `TB.Output`, or after the four-space indent and the `source.go:line: ` prefix that `t.Log` adds. Marker text later in a line (a diagnostic such as `no result produced, expected: MANIFEST_RESULT ...`), on an eight-space continuation line of a `t.Log` message or inside the payload of another record is data, and no replacement marker is searched for in it, so it never stands in for a missing record. Once a `MANIFEST_FIELD` record is framed it counts: invalid JSON, a payload that is not an object, a missing `field` name or a missing `expected` or `observed` value is reported as `malformed-record` and fails the comparison even when every pinned field was emitted. A malformed extra is never dropped silently. A marker counts as a whole token: the marker alone, or followed by a space or a tab, is a record, so a bare `MANIFEST_FIELD` (or `MANIFEST_RESULT`, `MANIFEST_INPUT`, `MANIFEST_META`) with no payload is a `malformed-record` for that marker, while a different token such as `MANIFEST_FIELDS` is not a marker. A routed record object that repeats a member name at any depth (for example `"observed"` twice, or twice inside a nested object) is malformed as well, so the decoder never keeps one value and hides the other. Same-repository parsing is unchanged.
+
+A test that is missing, renamed, skipped or failing in its own checkout is `not-executed` or `result=fail` as for any case, and an observed value that differs from the pin without a matching approved difference fails with its `field` line. A receipt for such a manifest is filed per destination repository as before; this section changes no receipt.
 
 ## Destination test identity
 
@@ -333,6 +401,15 @@ The case `*` covers every case.
 A vector for one case does not cover another.
 Output fields are whole lines of the form `field=value`.
 For an approval with JSON values other than strings, encode the present values on those lines as JSON, including quotes around any string side of the change.
+A prior-output comparison (`retained`, `local-move` and `cross-repository`) compares each value as its canonical JSON text, so the same rule holds for all three kinds.
+A number keeps every digit it has in the donor output, the generation input, the manifest and the witness record: it is never rounded to a binary float or to a decimal context precision, and `1.0000000000000002` and `1.0000000000000003` are different values. A value a binary float carries without loss keeps its usual form in the manifest, and any other value is stored as its own exact decimal. A bare `NaN` or `Infinity` in the donor output of a `cross-repository` case is `donor-output: case=<case>`, as it is in a witness record.
+For a field already present, a string approval is the text of that JSON value, quotes included.
+Example: a witness that changes the string `prior` to `updated` is approved with `old: "\"prior\""` and `new: "\"updated\""`. The bare words `prior` and `updated` do not approve it.
+A witness value that itself contains quote characters, such as the string `"updated"`, serializes to `"\"updated\""` and fails the approval above.
+A numeric witness change from 2 to 3 is approved with `old: "2"` and `new: "3"`; that approval never covers the string values `"2"` and `"3"`.
+In a prior-output comparison a field addition compares the exact JSON-typed value and takes the approved string as written: the approval `null` matches the added string `"null"` and never the JSON null, and the approval `3` matches the added string `"3"` and never the number 3.
+Structured approvals, which carry a JSON value rather than a string, are unchanged.
+A receipt does not read an added output line as JSON for a string approval. It compares the approved string with the raw text after `field=`: the approval `3` matches the line `field=3` and not `field="3"`, and an approval that spells a JSON object matches the line that holds exactly that text.
 When a receipt removes a string field with `new: null`, the old line uses the original string and the new output omits that field occurrence.
 Each occurrence of a repeated field is compared on its own, so a later copy does not replace an earlier one.
 Every added, removed or changed field must be named by an approved vector that covers the result case, with that field's old presence, old value and new value, and every other output line must be identical.
