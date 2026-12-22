@@ -797,12 +797,13 @@ suggestion elements. Those rows keep reason `matter.unmapped.v1` as well.
 Each mandatory attribute of Solar Power `0x0017`, Battery Storage `0x0018`,
 Energy EVSE `0x050C` and Electrical Sensor `0x0510`, and of the parts each one
 requires, has one source: a catalog element with one cited conversion, or a
-declared value. The one exception is under [Gaps and requirements that are not
-met](#gaps-and-requirements-that-are-not-met). The four entries are in the
-member `device_type_sources`. Each endpoint of an entry lists its `elements`,
-and each declared value names its `endpoint` by the position in that list, from
-0. So two sensors of one device keep separate sources. The same rows serve every
-device that publishes the elements, whatever its make or protocol.
+declared value. The four entries are in the member `device_type_sources`. What
+is not established is under [Gaps and requirements that are not
+met](#gaps-and-requirements-that-are-not-met). Each endpoint of an entry lists
+its `elements`, and each declared value names its `endpoint` by the position in
+that list, from 0. So two sensors of one device keep separate sources. The same
+rows serve every device that publishes the elements, whatever its make or
+protocol.
 
 A clause is named by its number and title. Where the number is not recorded, the
 clause is named by its cluster or device type and its title. A basis of `design`
@@ -919,6 +920,26 @@ EVSE and 0 of Electrical Sensor:
 | `storage.accuracy.range_minimum_active_power` | Accuracy.AccuracyRanges.RangeMin `0x0090` / `0x0002` | × 1000 | -4611686018427387904 to 4611686018427387904 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
 | `storage.accuracy.ratio_maximum` | Accuracy.AccuracyRanges.PercentMax `0x0090` / `0x0002` | × 10000 | 0 to 10000 | declared value | Application Cluster, 2.13.6.3 Accuracy Attribute |
 
+### Power source
+
+`equipment.dimension.unit` admits any equipment or component, so the inverter,
+the pack or the charger itself is the subject of an `equipment.power` element.
+Four of these elements feed the Power Source endpoint of more than one device
+type. A published value replaces the declared one:
+
+| Element | Attribute, cluster / id | Conversion | Bounds | If not published | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- | --- |
+| `equipment.power.source_status` | Status `0x002F` / `0x0000` | unspecified 0, active 1, standby 2, unavailable 3 | 0 to 3 | declared value | Core, 11.7.7.1 Status Attribute |
+| `equipment.power.source_order` | Order `0x002F` / `0x0001` | × 1 | 0 to 255 | declared value | Core, 11.7.7.2 Order Attribute |
+| `equipment.power.source_description` | Description `0x002F` / `0x0002` | same text | 0 to 60 bytes | declared value | Core, 11.7.7.3 Description Attribute |
+| `equipment.power.wired_current_type` | WiredCurrentType `0x002F` / `0x0005` | ac 0, dc 1 | 0 to 1 | declared value | Core, 11.7.7.6 WiredCurrentType Attribute |
+
+The first three feed endpoint 1 of Solar Power and of Energy EVSE, and endpoint 2
+of Battery Storage. A pack has two power sources and publishes these three once,
+for its battery, so the wired source of Battery Storage, endpoint 1, keeps
+declared values. `equipment.power.wired_current_type` feeds endpoint 1 of all
+three device types. The bounds of a text count its bytes.
+
 ### Solar Power
 
 A solar power device is one inverter. Its first sensor carries the alternating
@@ -941,10 +962,10 @@ system with one inverter.
 | Endpoint | Value | Basis | Sentence | Matter 1.6.1 clause |
 | --- | --- | --- | --- | --- |
 | 0 | Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
-| 1 | Power Source `Status` | design | No element states the supply state of the wired source of a solar power device, so Status is Unspecified. | Core, 11.7.7.1 Status Attribute; Core, 11.7.6.4 PowerSourceStatusEnum Type |
-| 1 | Power Source `Order` | design | A solar power device has one power source, so its Order is 0. | Core, 11.7.7.2 Order Attribute |
-| 1 | Power Source `Description` | design | The power source of a solar power device is described as "Solar". | Core, 11.7.7.3 Description Attribute |
-| 1 | Power Source `WiredCurrentType` | design | The wired source of a solar power device is on alternating current, so WiredCurrentType is AC. | Core, 11.7.7.6 WiredCurrentType Attribute; Core, 11.7.6.5 WiredCurrentTypeEnum Type |
+| 1 | Power Source `Status` | design | Where the source states no supply state of the power source of a solar power device, Status is Unspecified. | Core, 11.7.7.1 Status Attribute; Core, 11.7.6.4 PowerSourceStatusEnum Type |
+| 1 | Power Source `Order` | design | A solar power device has one power source, so where the source states no order, its Order is 0. | Core, 11.7.7.2 Order Attribute |
+| 1 | Power Source `Description` | design | Where the source states no description, the power source of a solar power device is described as "Solar". | Core, 11.7.7.3 Description Attribute |
+| 1 | Power Source `WiredCurrentType` | design | Where the source states no current type, the wired source of a solar power device is on alternating current, so WiredCurrentType is AC. | Core, 11.7.7.6 WiredCurrentType Attribute; Core, 11.7.6.5 WiredCurrentTypeEnum Type |
 | 1 | Power Source `EndpointList` | design | The wired source of a solar power device belongs to its endpoint and all its parts, so EndpointList names exactly those endpoints; the implementation that allocates them fills in the numbers. | Core, 11.7.7.32 EndpointList Attribute |
 | 1 | Power Source `FeatureMap` | design | The wired source of a solar power device is no battery, so only feature Wired is set. | Core, 11.7.4 Features; Device Library, Solar Power Device Type: Element Requirements on Component Device Types |
 | 2 | Descriptor `TagList` | design | The alternating current sensor of a solar power device is the first of its sensors and carries number 1 of the Common Number namespace. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
@@ -977,13 +998,29 @@ A battery storage device is one battery pack. It has a wired source and a
 battery, a sensor on each side, and a Device Energy Management endpoint. The
 rows of that endpoint are the `energy.esa` rows under [Heat Pump](#heat-pump).
 
+An attribute has one source. The charge ratio, charge level, replacement flag and
+fault lists of the battery come from the `storage` elements, so
+`equipment.power.battery_charge_ratio`, `equipment.power.battery_charge_level`,
+`equipment.power.battery_replacement_needed`, `equipment.power.battery_faults` and
+`equipment.power.battery_charge_faults` stay unmapped. The other battery
+attributes come from the `equipment.power` elements; `storage.pack.voltage` and
+`storage.pack.current` feed the direct current sensor.
+
 | Element | Attribute, cluster / id | Conversion | Bounds | If not published | Matter 1.6.1 clause |
 | --- | --- | --- | --- | --- | --- |
-| `storage.state.soc` | BatPercentRemaining `0x002F` / `0x000C` | × 200 | 0 to 200 | null | Core, Power Source Cluster: BatPercentRemaining Attribute |
-| `storage.status.charge_level` | BatChargeLevel `0x002F` / `0x000E` | ok 0, warning 1, critical 2 | 0 to 2 | endpoint withheld | Core, Power Source Cluster: BatChargeLevel Attribute |
-| `storage.status.replacement_needed` | BatReplacementNeeded `0x002F` / `0x000F` | false 0, true 1 | 0 to 1 | endpoint withheld | Core, Power Source Cluster: BatReplacementNeeded Attribute |
-| `storage.status.faults` | ActiveBatFaults `0x002F` / `0x0012` | unspecified 0, over_temperature 1, under_temperature 2 | 0 to 2 | endpoint withheld | Core, Power Source Cluster: ActiveBatFaults Attribute |
-| `storage.status.charge_faults` | ActiveBatChargeFaults `0x002F` / `0x001E` | unspecified 0, ambient_too_hot 1, ambient_too_cold 2, battery_too_hot 3, battery_too_cold 4, battery_absent 5, battery_over_voltage 6, battery_under_voltage 7, charger_over_voltage 8, charger_under_voltage 9, safety_timeout 10 | 0 to 10 | endpoint withheld | Core, Power Source Cluster: ActiveBatChargeFaults Attribute |
+| `storage.state.soc` | BatPercentRemaining `0x002F` / `0x000C` | × 200 | 0 to 200 | null | Core, 11.7.7.13 BatPercentRemaining Attribute |
+| `storage.status.charge_level` | BatChargeLevel `0x002F` / `0x000E` | ok 0, warning 1, critical 2 | 0 to 2 | endpoint withheld | Core, 11.7.7.15 BatChargeLevel Attribute |
+| `storage.status.replacement_needed` | BatReplacementNeeded `0x002F` / `0x000F` | false 0, true 1 | 0 to 1 | endpoint withheld | Core, 11.7.7.16 BatReplacementNeeded Attribute |
+| `storage.status.faults` | ActiveBatFaults `0x002F` / `0x0012` | unspecified 0, over_temperature 1, under_temperature 2 | 0 to 2 | endpoint withheld | Core, 11.7.7.19 ActiveBatFaults Attribute |
+| `storage.status.charge_faults` | ActiveBatChargeFaults `0x002F` / `0x001E` | unspecified 0, ambient_too_hot 1, ambient_too_cold 2, battery_too_hot 3, battery_too_cold 4, battery_absent 5, battery_over_voltage 6, battery_under_voltage 7, charger_over_voltage 8, charger_under_voltage 9, safety_timeout 10 | 0 to 10 | endpoint withheld | Core, 11.7.7.31 ActiveBatChargeFaults Attribute |
+| `equipment.power.battery_voltage` | BatVoltage `0x002F` / `0x000B` | × 1000 | 0 to 4294967294 | null | Core, 11.7.7.12 BatVoltage Attribute |
+| `equipment.power.battery_time_remaining` | BatTimeRemaining `0x002F` / `0x000D` | × 1 | 0 to 4294967294 | null | Core, 11.7.7.14 BatTimeRemaining Attribute |
+| `equipment.power.battery_replaceability` | BatReplaceability `0x002F` / `0x0010` | unspecified 0, not_replaceable 1, user_replaceable 2, factory_replaceable 3 | 0 to 3 | declared value | Core, 11.7.7.17 BatReplaceability Attribute |
+| `equipment.power.battery_capacity` | BatCapacity `0x002F` / `0x0018` | × 1000 | 0 to 4294967295 | endpoint withheld | Core, 11.7.7.25 BatCapacity Attribute |
+| `equipment.power.battery_charge_state` | BatChargeState `0x002F` / `0x001A` | unknown 0, charging 1, full 2, not_charging 3 | 0 to 3 | declared value | Core, 11.7.7.27 BatChargeState Attribute |
+| `equipment.power.battery_time_to_full` | BatTimeToFullCharge `0x002F` / `0x001B` | × 1 | 0 to 4294967294 | null | Core, 11.7.7.28 BatTimeToFullCharge Attribute |
+| `equipment.power.battery_functional_while_charging` | BatFunctionalWhileCharging `0x002F` / `0x001C` | false 0, true 1 | 0 to 1 | declared value | Core, 11.7.7.29 BatFunctionalWhileCharging Attribute |
+| `equipment.power.battery_charging_current` | BatChargingCurrent `0x002F` / `0x001D` | × 1000 | 0 to 4294967294 | null | Core, 11.7.7.30 BatChargingCurrent Attribute |
 | `storage.interface.ac_power` | ActivePower `0x0090` / `0x0008` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.9 ActivePower Attribute |
 | `storage.pack.power` | ActivePower `0x0090` / `0x0008` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.9 ActivePower Attribute |
 | `storage.pack.voltage` | Voltage `0x0090` / `0x0004` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.5 Voltage Attribute |
@@ -995,24 +1032,20 @@ rows of that endpoint are the `energy.esa` rows under [Heat Pump](#heat-pump).
 | --- | --- | --- | --- | --- |
 | 0 | Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
 | 1 | Descriptor `TagList` | design | The wired source of a battery storage device carries number 1 of the Common Number namespace. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
-| 1 | Power Source `Status` | design | No element states the supply state of the wired source of a battery storage device, so Status is Unspecified. | Core, 11.7.7.1 Status Attribute; Core, 11.7.6.4 PowerSourceStatusEnum Type |
+| 1 | Power Source `Status` | design | The supply state that a pack publishes is that of its battery and says nothing of the wired source, so Status of the wired source of a battery storage device is Unspecified. | Core, 11.7.7.1 Status Attribute; Core, 11.7.6.4 PowerSourceStatusEnum Type |
 | 1 | Power Source `Order` | design | The wired source of a battery storage device comes first, so its Order is 0. | Core, 11.7.7.2 Order Attribute |
 | 1 | Power Source `Description` | design | The wired source of a battery storage device is described as "Mains". | Core, 11.7.7.3 Description Attribute |
-| 1 | Power Source `WiredCurrentType` | design | The wired source of a battery storage device is on alternating current, so WiredCurrentType is AC. | Core, 11.7.7.6 WiredCurrentType Attribute; Core, 11.7.6.5 WiredCurrentTypeEnum Type |
+| 1 | Power Source `WiredCurrentType` | design | Where the source states no current type, the wired source of a battery storage device is on alternating current, so WiredCurrentType is AC. | Core, 11.7.7.6 WiredCurrentType Attribute; Core, 11.7.6.5 WiredCurrentTypeEnum Type |
 | 1 | Power Source `EndpointList` | design | The wired source of a battery storage device belongs to its endpoint and all its parts, so EndpointList names exactly those endpoints; the implementation that allocates them fills in the numbers. | Core, 11.7.7.32 EndpointList Attribute |
 | 1 | Power Source `FeatureMap` | design | The wired source of a battery storage device is no battery, so only feature Wired is set. | Core, 11.7.4 Features; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
 | 2 | Descriptor `TagList` | design | The battery of a battery storage device carries number 2 of the Common Number namespace. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
-| 2 | Power Source `Status` | design | No element states the supply state of a battery pack, so Status is Unspecified. | Core, 11.7.7.1 Status Attribute; Core, 11.7.6.4 PowerSourceStatusEnum Type |
-| 2 | Power Source `Order` | design | The battery of a battery storage device comes after its wired source, so its Order is 1. | Core, 11.7.7.2 Order Attribute |
-| 2 | Power Source `Description` | design | The battery of a battery storage device is described as "Battery". | Core, 11.7.7.3 Description Attribute |
+| 2 | Power Source `Status` | design | Where the source states no supply state of a battery pack, Status is Unspecified. | Core, 11.7.7.1 Status Attribute; Core, 11.7.6.4 PowerSourceStatusEnum Type |
+| 2 | Power Source `Order` | design | Where the source states no order, the battery of a battery storage device comes after its wired source, so its Order is 1. | Core, 11.7.7.2 Order Attribute |
+| 2 | Power Source `Description` | design | Where the source states no description, the battery of a battery storage device is described as "Battery". | Core, 11.7.7.3 Description Attribute |
 | 2 | Power Source `EndpointList` | design | The battery of a battery storage device belongs to its endpoint and all its parts, so EndpointList names exactly those endpoints; the implementation that allocates them fills in the numbers. | Core, 11.7.7.32 EndpointList Attribute |
-| 2 | Power Source `BatVoltage` | design | BatVoltage is null: the attribute names no unit that this target can cite, so no conversion of storage.pack.voltage is declared. | Core, Power Source Cluster: BatVoltage Attribute; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
-| 2 | Power Source `BatTimeRemaining` | design | BatTimeRemaining is null: the attribute names no unit that this target can cite, so no conversion of storage.state.time_remaining is declared. | Core, Power Source Cluster: BatTimeRemaining Attribute; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
-| 2 | Power Source `BatReplaceability` | design | No element states whether a battery pack can be replaced, so BatReplaceability is Unspecified. | Core, Power Source Cluster: BatReplaceability Attribute |
-| 2 | Power Source `BatChargeState` | design | No element with a Matter correspondence states the charge state of a battery pack, so BatChargeState is Unknown. | Core, Power Source Cluster: BatChargeState Attribute |
-| 2 | Power Source `BatTimeToFullCharge` | design | BatTimeToFullCharge is null: the attribute names no unit that this target can cite, so no conversion of storage.state.time_to_full is declared. | Core, Power Source Cluster: BatTimeToFullCharge Attribute; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
-| 2 | Power Source `BatFunctionalWhileCharging` | design | A battery storage device stays in service while its battery charges, so BatFunctionalWhileCharging is true. | Core, Power Source Cluster: BatFunctionalWhileCharging Attribute |
-| 2 | Power Source `BatChargingCurrent` | design | BatChargingCurrent is null: the attribute names no unit that this target can cite, so no conversion of storage.pack.current is declared. | Core, Power Source Cluster: BatChargingCurrent Attribute; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
+| 2 | Power Source `BatReplaceability` | design | Where the source does not state whether a battery pack can be replaced, BatReplaceability is Unspecified. | Core, 11.7.7.17 BatReplaceability Attribute |
+| 2 | Power Source `BatChargeState` | design | Where the source states no charge state of a battery pack, BatChargeState is Unknown. | Core, 11.7.7.27 BatChargeState Attribute |
+| 2 | Power Source `BatFunctionalWhileCharging` | design | Where the source does not state it, a battery storage device stays in service while its battery charges, so BatFunctionalWhileCharging is true. | Core, 11.7.7.29 BatFunctionalWhileCharging Attribute |
 | 2 | Power Source `FeatureMap` | design | The battery of a battery storage device is charged and discharged, so features Battery and Rechargeable are set. | Core, 11.7.4 Features; Device Library, Battery Storage Device Type: Element Requirements on Component Device Types |
 | 3 | Descriptor `TagList` | design | The alternating current sensor of a battery storage device carries number 1 of the Common Number namespace. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
 | 3 | Power Topology `FeatureMap` | design | The alternating current sensor measures the battery storage device and its parts, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
@@ -1087,10 +1120,10 @@ null `ChargingEnabledUntil` says that no end is published.
 | 0 | Energy EVSE Mode `SupportedModes` | design | No published format gives the labels and tags of evse.mode_supported, so SupportedModes has the two modes of every charger with charging commands and charging targets: Manual and Time of use. | Application Cluster, 1.10.6.1 SupportedModes Attribute; Application Cluster, 1.10.5.2.1 Label Field; Application Cluster, 1.10.5.2.3 ModeTags Field; Application Cluster, Energy EVSE Mode Cluster: SupportedModes Attribute |
 | 0 | Energy EVSE Mode `CurrentMode` | design | No element says that a charger follows charging targets, so CurrentMode is Manual. A request for Manual changes nothing, and a request for the other mode is answered with InvalidInMode. | Application Cluster, 1.10.6.2 CurrentMode Attribute; Application Cluster, 1.10.7.1 ChangeToMode Command |
 | 0 | Energy EVSE Mode `FeatureMap` | clause | The one feature of the cluster is not allowed, so FeatureMap is 0. | Application Cluster, Energy EVSE Mode Cluster: Features |
-| 1 | Power Source `Status` | design | No element states the supply state of the wired source of a charger, so Status is Unspecified. | Core, 11.7.7.1 Status Attribute; Core, 11.7.6.4 PowerSourceStatusEnum Type |
-| 1 | Power Source `Order` | design | A charger has one power source, so its Order is 0. | Core, 11.7.7.2 Order Attribute |
-| 1 | Power Source `Description` | design | The power source of a charger is described as "Mains". | Core, 11.7.7.3 Description Attribute |
-| 1 | Power Source `WiredCurrentType` | design | The wired source of a charger is on alternating current, so WiredCurrentType is AC. | Core, 11.7.7.6 WiredCurrentType Attribute; Core, 11.7.6.5 WiredCurrentTypeEnum Type |
+| 1 | Power Source `Status` | design | Where the source states no supply state of the power source of a charger, Status is Unspecified. | Core, 11.7.7.1 Status Attribute; Core, 11.7.6.4 PowerSourceStatusEnum Type |
+| 1 | Power Source `Order` | design | A charger has one power source, so where the source states no order, its Order is 0. | Core, 11.7.7.2 Order Attribute |
+| 1 | Power Source `Description` | design | Where the source states no description, the power source of a charger is described as "Mains". | Core, 11.7.7.3 Description Attribute |
+| 1 | Power Source `WiredCurrentType` | design | Where the source states no current type, the wired source of a charger is on alternating current, so WiredCurrentType is AC. | Core, 11.7.7.6 WiredCurrentType Attribute; Core, 11.7.6.5 WiredCurrentTypeEnum Type |
 | 1 | Power Source `EndpointList` | design | The wired source of a charger belongs to its endpoint and all its parts, so EndpointList names exactly those endpoints; the implementation that allocates them fills in the numbers. | Core, 11.7.7.32 EndpointList Attribute |
 | 1 | Power Source `FeatureMap` | design | The wired source of a charger is no battery, so only feature Wired is set. | Core, 11.7.4 Features |
 | 2 | Power Topology `FeatureMap` | design | The sensor of a charger measures the charger and its parts, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
@@ -1169,15 +1202,12 @@ Electrical Power Measurement 3, Electrical Energy Measurement 2.
 
 ### Gaps and requirements that are not met
 
-- Battery Storage: `BatCapacity` has no source: the attribute is not nullable,
-  and neither its meaning nor its unit is established for
-  storage.capacity.full_charge, so no conversion and no constant is declared.
-  The battery endpoint does not conform without it.
-- Battery Storage: `BatVoltage`, `BatTimeRemaining`, `BatTimeToFullCharge` and
-  `BatChargingCurrent` are null until their units can be cited.
-- The scale of `BatPercentRemaining`, 200 for a full battery, and of
-  `Frequency`, millihertz, is read from their ranges, 0 to 200 and 0 to 1000000.
-  No clause that names the scale is recorded.
+- Battery Storage: `BatCapacity` is a rating in mAh and not nullable. Its source is
+  `equipment.power.battery_capacity`. `storage.capacity.full_charge` does not say
+  that it is a rating and does not stand in, so a pack that publishes no rated
+  capacity has its battery endpoint withheld.
+- The scale of `Frequency`, millihertz, is read from its range, 0 to 1000000. No
+  clause that names the scale is recorded.
 - Clause numbers of the Energy EVSE and Energy EVSE Mode clusters, of the Solar
   Power, Battery Storage and Energy EVSE device types, and of the attributes
   named without a number are not recorded.
@@ -1195,8 +1225,9 @@ Electrical Power Measurement 3, Electrical Energy Measurement 2.
   `EnergyTransferStarted`, `EnergyTransferStopped` and `Fault` have no mapped
   catalog event.
 - A charger without a published supply state, fault cause or current limit, a
-  pack without a published charge level, replacement flag or fault list, and a
-  subject without the required `energy.esa` values have that endpoint withheld.
+  pack without a published rated capacity, charge level, replacement flag or
+  fault list, and a subject without the required `energy.esa` values have that
+  endpoint withheld.
 
 ## Explicit losses and compatibility
 

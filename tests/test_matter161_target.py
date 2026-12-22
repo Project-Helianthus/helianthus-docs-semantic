@@ -1,6 +1,7 @@
 """Offline publication checks; no SDK or production converter is exercised."""
 
 import copy
+import csv
 import json
 import re
 from fractions import Fraction
@@ -270,6 +271,12 @@ ENERGY_QUANTITIES = {
     'storage.pack.voltage': VOLTS, 'storage.pack.current': AMPS,
     'storage.energy.charged': IMPORTED, 'storage.energy.discharged': EXPORTED,
     'storage.state.soc': (PS, 0x000C, 200, 1, 0, 200, 'null'),
+    'equipment.power.source_order': (PS, 0x0001, 1, 1, 0, 255, 'declared_value'),
+    'equipment.power.battery_voltage': (PS, 0x000B, 1000, 1, 0, 2**32 - 2, 'null'),
+    'equipment.power.battery_time_remaining': (PS, 0x000D, 1, 1, 0, 2**32 - 2, 'null'),
+    'equipment.power.battery_capacity': (PS, 0x0018, 1000, 1, 0, 2**32 - 1, 'endpoint_withheld'),
+    'equipment.power.battery_time_to_full': (PS, 0x001B, 1, 1, 0, 2**32 - 2, 'null'),
+    'equipment.power.battery_charging_current': (PS, 0x001D, 1000, 1, 0, 2**32 - 2, 'null'),
     'evse.ac.active_power': POWER, 'evse.ac.voltage': VOLTS,
     'evse.ac.total_active_power': POWER, 'evse.ac.frequency': HERTZ,
     'evse.energy.lifetime': IMPORTED,
@@ -306,6 +313,13 @@ ENERGY_CODES = {
         'battery_too_cold': 4, 'battery_absent': 5, 'battery_over_voltage': 6,
         'battery_under_voltage': 7, 'charger_over_voltage': 8, 'charger_under_voltage': 9,
         'safety_timeout': 10}),
+    'equipment.power.source_status': (PS, 0x0000, 'declared_value', '', {
+        'unspecified': 0, 'active': 1, 'standby': 2, 'unavailable': 3}),
+    'equipment.power.wired_current_type': (PS, 0x0005, 'declared_value', '', {'ac': 0, 'dc': 1}),
+    'equipment.power.battery_replaceability': (PS, 0x0010, 'declared_value', '', {
+        'unspecified': 0, 'not_replaceable': 1, 'user_replaceable': 2, 'factory_replaceable': 3}),
+    'equipment.power.battery_charge_state': (PS, 0x001A, 'declared_value', '', {
+        'unknown': 0, 'charging': 1, 'full': 2, 'not_charging': 3}),
     'evse.status.state': (EVSE, 0x0000, 'null', 'evse.status.state.', {
         'not_plugged_in': 0, 'plugged_in_no_demand': 1, 'plugged_in_demand': 2,
         'plugged_in_charging': 3, 'session_ending': 5, 'fault': 6}),
@@ -319,7 +333,11 @@ ENERGY_CODES = {
         'wrong_power_supply': 13, 'live_neutral_swap': 14, 'over_temperature': 15, 'other': 255}),
 }
 LIST_CODES = {'storage.status.faults': 8, 'storage.status.charge_faults': 16}
-ENERGY_BOOLEANS = {'storage.status.replacement_needed': (PS, 0x000F)}
+ENERGY_BOOLEANS = {
+    'storage.status.replacement_needed': (PS, 0x000F, 'endpoint_withheld'),
+    'equipment.power.battery_functional_while_charging': (PS, 0x001C, 'declared_value')}
+# Texts: cluster, attribute, greatest size in bytes, value when absent.
+ENERGY_TEXTS = {'equipment.power.source_description': (PS, 0x0002, 60, 'declared_value')}
 # Published accuracy elements: the field of one Accuracy entry each one fills.
 ACCURACY_SUBJECTS = {'pv': 'pv.dimension.inverter', 'storage': 'storage.dimension.pack',
                      'evse': 'evse.dimension.meter', 'infrastructure': 'infrastructure.dimension.meter'}
@@ -349,7 +367,8 @@ RELATED = {'pv.energy.generated': ['pv.relation.system_inverter'],
 RELATED.update((ident, ['evse.relation.evse_meter' if ident.startswith('evse.') else
                         'infrastructure.relation.grid_connection_meter'])
                for ident in ACCURACY if ident.startswith(('evse.', 'infrastructure.')))
-ENERGY_FACTS = set(ENERGY_QUANTITIES) | set(ENERGY_CODES) | set(ENERGY_BOOLEANS) | set(ACCURACY)
+ENERGY_FACTS = (set(ENERGY_QUANTITIES) | set(ENERGY_CODES) | set(ENERGY_BOOLEANS)
+                | set(ENERGY_TEXTS) | set(ACCURACY))
 # operation: attribute, argument, routes as command or None for a write, feature and parameters.
 ENERGY_OPERATIONS = {
     'evse.operation.set_supply': (0x0001, 'evse.status.supply', [
@@ -424,6 +443,13 @@ BATTERY = [0x0000, 0x0001, 0x0002, 0x000B, 0x000C, 0x000D, 0x000E, 0x000F, 0x001
 MANAGED = [0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0007] + GLOBALS
 CHARGER = [0x0000, 0x0001, 0x0002, 0x0003, 0x0005, 0x0006, 0x0007, 0x0023, 0x0024, 0x0025, 0x0026,
            0x0040, 0x0041, 0x0042] + GLOBALS
+# What the inverter, the pack or the charger publishes about its own power source.
+PUBLISHED_SOURCE = ['equipment.power.' + i for i in (
+    'source_status', 'source_order', 'source_description')]
+WIRED_TYPE = ['equipment.power.wired_current_type']
+PUBLISHED_BATTERY = ['equipment.power.battery_' + i for i in (
+    'voltage', 'time_remaining', 'replaceability', 'capacity', 'charge_state', 'time_to_full',
+    'functional_while_charging', 'charging_current')]
 ESA = [i for i in list(QUANTITIES) + list(CODES) + list(BOOLEANS) if i.startswith('energy.esa.')]
 
 
@@ -434,7 +460,7 @@ def accuracy_of(pack):
 ENERGY_DEVICES = {
     'Solar Power': (0x0017, 1, [
         (0x0017, 1, [0x0011, 0x0510, 0x0510], {}, []),
-        (0x0011, 1, [], {PS: POWER_SOURCE}, []),
+        (0x0011, 1, [], {PS: POWER_SOURCE}, PUBLISHED_SOURCE + WIRED_TYPE),
         (0x0510, 1, [], {EPM: MEASURED, EEM: [0x0000, 0x0002] + GLOBALS, 0x009C: GLOBALS},
          ['pv.ac.aggregate_active_power', 'pv.ac.aggregate_voltage', 'pv.ac.aggregate_current',
           'pv.ac.frequency', 'pv.energy.generated'] + accuracy_of('pv')),
@@ -443,10 +469,11 @@ ENERGY_DEVICES = {
           'pv.dc.aggregate_energy'])]),
     'Battery Storage': (0x0018, 2, [
         (0x0018, 2, [0x0011, 0x0011, 0x0510, 0x0510, 0x050D], {}, []),
-        (0x0011, 1, [], {PS: POWER_SOURCE}, []),
+        (0x0011, 1, [], {PS: POWER_SOURCE}, WIRED_TYPE),
         (0x0011, 1, [], {PS: BATTERY}, [
             'storage.state.soc', 'storage.status.charge_level', 'storage.status.replacement_needed',
-            'storage.status.faults', 'storage.status.charge_faults']),
+            'storage.status.faults', 'storage.status.charge_faults']
+         + PUBLISHED_SOURCE + PUBLISHED_BATTERY),
         (0x0510, 1, [], {EPM: MEASURED, EEM: [0x0000, 0x0002] + GLOBALS, 0x009C: GLOBALS},
          ['storage.interface.ac_power']),
         (0x0510, 1, [], {EPM: MEASURED, EEM: [0x0000, 0x0001, 0x0002] + GLOBALS, 0x009C: GLOBALS},
@@ -456,7 +483,7 @@ ENERGY_DEVICES = {
     'Energy EVSE': (0x050C, 2, [
         (0x050C, 2, [0x0011, 0x0510, 0x050D], {EVSE: CHARGER, 0x009D: [0x0000, 0x0001] + GLOBALS},
          [i for i, spec in {**ENERGY_QUANTITIES, **ENERGY_CODES}.items() if spec[0] == EVSE]),
-        (0x0011, 1, [], {PS: POWER_SOURCE}, []),
+        (0x0011, 1, [], {PS: POWER_SOURCE}, PUBLISHED_SOURCE + WIRED_TYPE),
         (0x0510, 1, [], {EPM: [0x0000, 0x0001, 0x0002, 0x0008] + GLOBALS,
                          EEM: [0x0000, 0x0001] + GLOBALS, 0x009C: GLOBALS},
          ['evse.ac.total_active_power', 'evse.ac.frequency', 'evse.energy.lifetime']
@@ -471,8 +498,6 @@ ENERGY_DEVICES = {
          ['infrastructure.ac.active_power', 'infrastructure.ac.voltage',
           'infrastructure.ac.current'])]),
 }
-# The one mandatory attribute without a source: device type, endpoint, cluster, attribute.
-UNSOURCED = [('Battery Storage', 2, PS, 0x0018)]
 # Feature bits each device type requires of an endpoint: endpoint, cluster, bits.
 ENERGY_FEATURES = {
     'Solar Power': [(1, PS, 1), (2, EPM, 2), (2, EEM, 2), (3, EPM, 1), (3, EEM, 2)],
@@ -551,7 +576,12 @@ ATTRIBUTE_CLAUSES = {
     0x0006: ('1.5.6', {0: '2 OnOff'}),
     0x001D: ('9.5.6', {4: '5 TagList'}),
     0x002F: ('11.7.7', {0: '1 Status', 1: '2 Order', 2: '3 Description', 5: '6 WiredCurrentType',
-                        31: '32 EndpointList'}),
+                        11: '12 BatVoltage', 12: '13 BatPercentRemaining', 13: '14 BatTimeRemaining',
+                        14: '15 BatChargeLevel', 15: '16 BatReplacementNeeded',
+                        16: '17 BatReplaceability', 18: '19 ActiveBatFaults', 24: '25 BatCapacity',
+                        26: '27 BatChargeState', 27: '28 BatTimeToFullCharge',
+                        28: '29 BatFunctionalWhileCharging', 29: '30 BatChargingCurrent',
+                        30: '31 ActiveBatChargeFaults', 31: '32 EndpointList'}),
     0x0090: ('2.13.6', {0: '1 PowerMode', 1: '2 NumberOfMeasurementTypes', 2: '3 Accuracy',
                         4: '5 Voltage', 5: '6 ActiveCurrent', 8: '9 ActivePower'}),
     0x0091: ('2.12.6', {0: '1 Accuracy', 3: '4 PeriodicEnergyImported'}),
@@ -575,11 +605,6 @@ ATTRIBUTE_CLAUSES = {
                         28: '22 SystemMode'}),
 }
 ATTRIBUTE_TITLES = {
-    0x002F: {0x0B: 'BatVoltage', 0x0C: 'BatPercentRemaining', 0x0D: 'BatTimeRemaining',
-             0x0E: 'BatChargeLevel', 0x0F: 'BatReplacementNeeded', 0x10: 'BatReplaceability',
-             0x12: 'ActiveBatFaults', 0x1A: 'BatChargeState', 0x1B: 'BatTimeToFullCharge',
-             0x1C: 'BatFunctionalWhileCharging', 0x1D: 'BatChargingCurrent',
-             0x1E: 'ActiveBatChargeFaults'},
     0x0090: {0x0E: 'Frequency'},
     0x0091: {0x01: 'CumulativeEnergyImported', 0x02: 'CumulativeEnergyExported'},
     0x0098: {0x06: 'Forecast'},
@@ -962,7 +987,7 @@ def check_pilot(d):
     require(pilot['device_type_id'] == 1296, 'pilot device type')
     require(pilot['elements'] == PILOT_ELEMENTS, 'pilot elements')
     require(pilot['unsourced'] == [], 'every mandatory value of the pilot has a source')
-    check_endpoint_sources(d, 0x0510, PILOT_MANDATORY, pilot['elements'], pilot['declared_values'], set())
+    check_endpoint_sources(d, 0x0510, PILOT_MANDATORY, pilot['elements'], pilot['declared_values'])
     for row in d['rows']:
         target = row.get('target', {})
         require('declared' not in target, 'a roster row is never a declared constant')
@@ -1290,7 +1315,7 @@ def check_device_types(d):
             require(key in mapped or key in whole, 'mandatory attribute without a source')
 
 
-def check_endpoint_sources(d, device, mandatory, elements, values, unsourced):
+def check_endpoint_sources(d, device, mandatory, elements, values):
     """Each mandatory attribute of one endpoint has one source; returns the declared values."""
     rows = rows_by_id(d)
     require(all(i in rows for i in elements), 'an element of an endpoint is transformed')
@@ -1318,8 +1343,7 @@ def check_endpoint_sources(d, device, mandatory, elements, values, unsourced):
     require(not set(whole) & mapped, 'an attribute has one source')
     require(refined <= set(whole), 'a fallback for each refined attribute')
     needed = {(c, a) for c, attributes in mandatory.items() for a in attributes}
-    require(needed - mapped - set(whole) == unsourced and not unsourced & (mapped | set(whole)),
-            'mandatory attribute without a source')
+    require(needed <= mapped | set(whole), 'mandatory attribute without a source')
     require({key for key in whole if key[0] != 0x001D} <= needed, 'no other declared attribute')
     return whole
 
@@ -1339,10 +1363,7 @@ def check_energy_devices(d):
         require(len(entry['endpoints']) == len(endpoints) and
                 {v['endpoint'] for v in entry['declared_values']} <= set(range(len(endpoints))),
                 'endpoints')
-        gaps = [(entry['name'], u['endpoint'], u['cluster_id'], u['attribute_id'])
-                for u in entry.get('unsourced', []) if u['reason'] and u['status'] == 'unsourced']
-        require(gaps == [u for u in UNSOURCED if u[0] == entry['name']] and
-                len(gaps) == len(entry.get('unsourced', [])), 'named gaps')
+        require('unsourced' not in entry, 'every mandatory attribute has a source')
         for number, (device, rev, parts, clusters, elements) in enumerate(endpoints):
             endpoint = entry['endpoints'][number]
             require({k: v for k, v in endpoint.items() if k not in ('when', 'elements')} == {
@@ -1351,8 +1372,7 @@ def check_energy_devices(d):
                 'parts_list': parts}, 'endpoint with its parts')
             require(sorted(endpoint['elements']) == sorted(elements), 'elements of the endpoint')
             check_endpoint_sources(
-                d, device, clusters, endpoint['elements'], endpoint_values(entry, number),
-                {(c, a) for name, e, c, a in UNSOURCED if (name, e) == (entry['name'], number)})
+                d, device, clusters, endpoint['elements'], endpoint_values(entry, number))
         for number, cluster, bits in ENERGY_FEATURES[entry['name']]:
             value = next(v['value'] for v in endpoint_values(entry, number)
                          if (v['cluster_id'], v['attribute_id']) == (cluster, 0xFFFC))
@@ -1434,7 +1454,7 @@ def check_signs(d):
 def check_energy_facts(d):
     rows = rows_by_id(d)
     catalog = catalog_attributes()
-    expected = {**ENERGY_QUANTITIES, **ENERGY_CODES, **ENERGY_BOOLEANS}
+    expected = {**ENERGY_QUANTITIES, **ENERGY_CODES, **ENERGY_BOOLEANS, **ENERGY_TEXTS}
     for ident in ENERGY_FACTS:
         target, value = transformed_target(rows, ident)
         require(rows[ident]['kind'] == 'fact', 'a fact')
@@ -1447,7 +1467,8 @@ def check_energy_facts(d):
         require(emission.get('related_by') == RELATED.get(ident), 'relation to the subject')
         absent = {**{i: s[6] for i, s in ENERGY_QUANTITIES.items()},
                   **{i: s[2] for i, s in ENERGY_CODES.items()},
-                  **dict.fromkeys(ENERGY_BOOLEANS, 'endpoint_withheld'),
+                  **{i: s[2] for i, s in ENERGY_BOOLEANS.items()},
+                  **{i: s[3] for i, s in ENERGY_TEXTS.items()},
                   **dict.fromkeys(ACCURACY, 'declared_value')}[ident]
         nullable = absent == 'null'
         require(emission['absent'] == absent and bounds['nullable'] is nullable and
@@ -1464,6 +1485,10 @@ def check_energy_facts(d):
             require((conversion['algorithm'], conversion['rounding']) == (
                 ('boolean', 'exact') if boolean else
                 ('epoch_seconds' if ident in TIMES else 'affine', 'nearest_ties_to_even')), 'rounding')
+        if ident in ENERGY_TEXTS:
+            require((conversion['algorithm'], conversion['rounding'], bounds['kind'],
+                     bounds['minimum'], bounds['maximum']) ==
+                    ('text', 'exact', 'string', 0, ENERGY_TEXTS[ident][2]), 'text of the source')
         if ident in ENERGY_CODES:
             _, _, _, prefix, symbols = ENERGY_CODES[ident]
             require(conversion['codes'] == {prefix + s: c for s, c in symbols.items()}, 'symbol codes')
@@ -4416,7 +4441,7 @@ class Matter161EnergyDeviceTests(Matter161Refusals, unittest.TestCase):
         return ('device_type_sources', 'device_types', position), devices[position]
 
     def test_mandatory_attributes_and_parts_have_a_transformed_or_declared_source(self):
-        """Each mandatory attribute of each endpoint is transformed, declared or a named gap.
+        """Each mandatory attribute of each endpoint is transformed or declared.
 
         Production mutations: a deleted declared value, a transformed row back to unknown, an
         element dropped from its endpoint, a missing part and a missing endpoint are refused.
@@ -4434,13 +4459,15 @@ class Matter161EnergyDeviceTests(Matter161Refusals, unittest.TestCase):
                 for cluster, attributes in clusters.items():
                     for attribute in attributes:
                         with self.subTest(device=name, endpoint=number, attribute=(cluster, attribute)):
-                            feeds = [i for i in elements if i not in ACCURACY and target_ids(
-                                rows[i]['target'])[1:] == (cluster, attribute)]
                             key = (cluster, attribute)
-                            if (name, number) + key in UNSOURCED:
-                                self.assertTrue(key not in declared and not feeds)
-                                continue
+                            fed = [i for i in elements if target_ids(rows[i]['target'])[1:] == key]
+                            # A row whose fallback is the declared value refines that value.
+                            feeds = [i for i in fed if rows[i]['target']['value']['emission'][
+                                'absent'] != 'declared_value']
                             self.assertTrue((key in declared) != bool(feeds))
+                            for ident in set(fed) - set(feeds):
+                                self.refuse(check_energy_devices,
+                                            ('rows', self.index(ident), 'disposition'), 'unknown')
                             if feeds:
                                 for ident in feeds:
                                     self.refuse(check_energy_devices,
@@ -4517,14 +4544,57 @@ class Matter161EnergyDeviceTests(Matter161Refusals, unittest.TestCase):
                     self.refuse(check_energy_devices, path + ('declared_values', place, 'value'),
                                 entry['declared_values'][place]['value'] & ~bits)
 
-    def test_named_gap_mutants(self):
-        path, entry = self.entry_path('Battery Storage')
-        self.assertEqual(len(entry['unsourced']), 1)
-        self.refuse(check_energy_devices, path + ('unsourced',), [])
-        for field, wrong in [('endpoint', 1), ('cluster_id', EPM), ('attribute_id', 0x0C),
-                             ('status', 'declared'), ('reason', '')]:
-            with self.subTest(field=field):
-                self.refuse(check_energy_devices, path + ('unsourced', 0, field), wrong)
+    def test_no_mandatory_attribute_is_a_named_gap(self):
+        for name in ENERGY_DEVICES:
+            path, entry = self.entry_path(name)
+            with self.subTest(device=name):
+                self.assertNotIn('unsourced', entry)
+                self.refuse(check_energy_devices, path + ('unsourced',), [
+                    {'endpoint': 2, 'cluster_id': PS, 'attribute_id': 0x0018, 'status': 'unsourced',
+                     'reason': 'no source'}])
+
+    def test_published_power_source_values_reach_their_attributes(self):
+        """An admitted equipment.power element of a mandatory attribute is never left unused.
+
+        The reviewed equipment table names the attribute of each element, so a source that the
+        descriptor overlooks, or replaces with a constant, is found from the table.
+        """
+        with (ROOT / 'acceptance/catalog-inputs/equipment/pe02-fields.tsv').open() as table:
+            named = {row['matter_1_6_1'].removeprefix('PowerSource.'): row['id']
+                     for row in csv.DictReader(table, delimiter='\t')
+                     if row['matter_1_6_1'].startswith('PowerSource.')}
+        titles = {number: title.split()[1] for number, title in ATTRIBUTE_CLAUSES[PS][1].items()}
+        rows = rows_by_id(self.document)
+        catalog = catalog_attributes()
+        # The storage element of the same attribute is the one source.
+        storage = {'BatPercentRemaining': 'storage.state.soc',
+                   'BatChargeLevel': 'storage.status.charge_level',
+                   'BatReplacementNeeded': 'storage.status.replacement_needed',
+                   'ActiveBatFaults': 'storage.status.faults',
+                   'ActiveBatChargeFaults': 'storage.status.charge_faults'}
+        _, entry = self.entry_path('Battery Storage')
+        battery = entry['endpoints'][2]['elements']
+        for attribute in BATTERY:
+            if attribute in GLOBALS + [0x001F]:
+                continue
+            with self.subTest(attribute=titles[attribute]):
+                ident = storage.get(titles[attribute], named[titles[attribute]])
+                self.assertIn(ident, catalog)
+                self.assertEqual(target_ids(rows[ident]['target']), (0x0011, PS, attribute))
+                self.assertIn(ident, battery)
+        for name in ('Solar Power', 'Energy EVSE'):
+            _, entry = self.entry_path(name)
+            with self.subTest(device=name):
+                self.assertEqual({titles[a] for a in POWER_SOURCE if a not in GLOBALS + [0x001F]},
+                                 {t for t in named if named[t] in entry['endpoints'][1]['elements']})
+        for ident, symbol, code in [
+                ('equipment.power.battery_charge_state', 'charging', 1),
+                ('equipment.power.battery_replaceability', 'user_replaceable', 2),
+                ('equipment.power.source_status', 'active', 1)]:
+            with self.subTest(ident=ident):
+                codes = rows[ident]['target']['value']['conversion']['codes']
+                self.assertEqual(set(codes), set(catalog[ident]['symbols']))
+                self.assertEqual(codes[symbol], code)
 
     def test_accuracy_mutants(self):
         """Production mutations: a dropped entry, another count, a claimed precision, a claimed
@@ -4589,6 +4659,10 @@ class Matter161EnergyDeviceTests(Matter161Refusals, unittest.TestCase):
             if ident in ENERGY_CODES:
                 prefix, symbols = ENERGY_CODES[ident][3:]
                 cases += [(value + ('conversion', 'codes', prefix + s), 77) for s in symbols]
+            elif ident in ENERGY_TEXTS:
+                cases += [(value + ('conversion', 'algorithm'), 'guess'),
+                          (value + ('conversion', 'rounding'), 'down'),
+                          (value + ('representation', 'kind'), 'enum8')]
             elif ident not in ENERGY_BOOLEANS:
                 cases += [(value + ('conversion', field), 7) for field in ('factor', 'divisor', 'offset')]
                 cases += [(value + ('conversion', 'rounding'), 'down'),
@@ -4651,6 +4725,10 @@ class Matter161EnergyDeviceTests(Matter161Refusals, unittest.TestCase):
                 ('pv.ac.aggregate_voltage', '230.4', 230400), ('pv.ac.frequency', '50.01', 50010),
                 ('pv.dc.aggregate_power', '1500', -1500000), ('pv.energy.generated', '3600000', 1000000),
                 ('storage.state.soc', '0.505', 101), ('storage.state.soc', '1', 200),
+                ('equipment.power.battery_capacity', '100', 100000),
+                ('equipment.power.battery_voltage', '51.2', 51200),
+                ('equipment.power.battery_charging_current', '12.5', 12500),
+                ('equipment.power.battery_time_to_full', '5400', 5400),
                 ('evse.limit.allocated_current', '16', 16000),
                 ('evse.target.next_state_of_charge', '0.8', 80),
                 ('evse.limit.charging_enabled_until', '946684800', 0),
@@ -4784,11 +4862,23 @@ class Matter161ProjectionPageTests(unittest.TestCase):
             with self.subTest(replaced=text):
                 self.assertNotIn(text, flat)
 
-    def test_the_named_gap_of_a_battery_is_on_the_page(self):
+    def test_the_source_of_the_battery_capacity_is_on_the_page(self):
         flat = ' '.join(self.text.split())
-        entry = next(e for e in energy_entries(load(LEDGER)) if e['name'] == 'Battery Storage')
-        self.assertIn('`BatCapacity`', flat)
-        self.assertIn(entry['unsourced'][0]['reason'], flat)
+        self.assertIn('`BatCapacity` is a rating in mAh and not nullable. Its source is '
+                      '`equipment.power.battery_capacity`.', flat)
+        self.assertIn('a pack that publishes no rated capacity has its battery endpoint withheld', flat)
+
+    def test_the_battery_section_names_only_catalog_elements(self):
+        _, _, section = self.text.partition('\n### Power source\n')
+        section = section.partition('\n### Energy EVSE\n')[0]
+        named = set(re.findall(r'(?:storage|equipment|pv)\.[a-z_]+\.[a-z_]+', section))
+        self.assertIn('equipment.power.battery_time_remaining', named)
+        self.assertEqual(named - set(catalog_attributes()), set())
+        # Statements that denied the equipment.power elements.
+        for text in ['No element states whether a battery pack', 'No element with a Matter correspondence',
+                     'No element states the supply state of a battery', 'names no unit']:
+            with self.subTest(text=text):
+                self.assertNotIn(text, self.text)
 
     def test_no_false_unresolved_subject_schema_cause(self):
         self.assertNotIn('unresolved subject', self.text)

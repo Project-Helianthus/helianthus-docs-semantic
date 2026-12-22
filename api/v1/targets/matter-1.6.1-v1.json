@@ -17647,18 +17647,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "equipment.power.battery_capacity"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 17,
+        "cluster_id": 47,
+        "attribute_id": 24,
+        "value": {
+          "from_unit": "unit.ampere_hour",
+          "to_unit": "mAh",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1000,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 4294967295,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "equipment.dimension.unit",
+            "absent": "endpoint_withheld"
+          },
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.25 BatCapacity Attribute; rating in mAh; uint32, not nullable; range: Matter 1.6.1, Core Specification, 7.19.1.3 Unsigned Integer (8, 16, 24, 32, 40, 48, 56 and 64-bit)",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -17859,18 +17889,52 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "equipment.power.battery_charge_state"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol is replaced by the numeric code of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 17,
+        "cluster_id": 47,
+        "attribute_id": 26,
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "unknown": 0,
+              "charging": 1,
+              "full": 2,
+              "not_charging": 3
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 3,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "equipment.dimension.unit",
+            "absent": "declared_value"
+          },
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.27 BatChargeState Attribute",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -17912,18 +17976,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "equipment.power.battery_charging_current"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 17,
+        "cluster_id": 47,
+        "attribute_id": 29,
+        "value": {
+          "from_unit": "unit.ampere",
+          "to_unit": "mA",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1000,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 4294967294,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "equipment.dimension.unit",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.30 BatChargingCurrent Attribute; in mA; nullable uint32; range: Matter 1.6.1, Core Specification, 7.19.1.3 Unsigned Integer (8, 16, 24, 32, 40, 48, 56 and 64-bit)",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -18124,18 +18218,46 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "provenance",
           "source_items": [
             "equipment.power.battery_functional_while_charging"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the origin and time of the observation are not carried",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 17,
+        "cluster_id": 47,
+        "attribute_id": 28,
+        "value": {
+          "conversion": {
+            "algorithm": "boolean",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact"
+          },
+          "representation": {
+            "kind": "boolean",
+            "minimum": 0,
+            "maximum": 1,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "equipment.dimension.unit",
+            "absent": "declared_value"
+          },
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.29 BatFunctionalWhileCharging Attribute",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -18336,18 +18458,52 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "equipment.power.battery_replaceability"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol is replaced by the numeric code of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 17,
+        "cluster_id": 47,
+        "attribute_id": 16,
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "unspecified": 0,
+              "not_replaceable": 1,
+              "user_replaceable": 2,
+              "factory_replaceable": 3
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 3,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "equipment.dimension.unit",
+            "absent": "declared_value"
+          },
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.17 BatReplaceability Attribute",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -18495,18 +18651,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "equipment.power.battery_time_remaining"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 17,
+        "cluster_id": 47,
+        "attribute_id": 13,
+        "value": {
+          "from_unit": "unit.second",
+          "to_unit": "s",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 4294967294,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "equipment.dimension.unit",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.14 BatTimeRemaining Attribute; in seconds; nullable uint32; range: Matter 1.6.1, Core Specification, 7.19.1.3 Unsigned Integer (8, 16, 24, 32, 40, 48, 56 and 64-bit)",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -18548,18 +18734,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "equipment.power.battery_time_to_full"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 17,
+        "cluster_id": 47,
+        "attribute_id": 27,
+        "value": {
+          "from_unit": "unit.second",
+          "to_unit": "s",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 4294967294,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "equipment.dimension.unit",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.28 BatTimeToFullCharge Attribute; in seconds; nullable uint32; range: Matter 1.6.1, Core Specification, 7.19.1.3 Unsigned Integer (8, 16, 24, 32, 40, 48, 56 and 64-bit)",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -18601,18 +18817,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "equipment.power.battery_voltage"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 17,
+        "cluster_id": 47,
+        "attribute_id": 11,
+        "value": {
+          "from_unit": "unit.volt",
+          "to_unit": "mV",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1000,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 4294967294,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "equipment.dimension.unit",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.12 BatVoltage Attribute; in mV; nullable uint32; range: Matter 1.6.1, Core Specification, 7.19.1.3 Unsigned Integer (8, 16, 24, 32, 40, 48, 56 and 64-bit)",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -18654,18 +18900,46 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "provenance",
           "source_items": [
             "equipment.power.source_description"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the origin and time of the observation are not carried",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 17,
+        "cluster_id": 47,
+        "attribute_id": 2,
+        "value": {
+          "conversion": {
+            "algorithm": "text",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact"
+          },
+          "representation": {
+            "kind": "string",
+            "minimum": 0,
+            "maximum": 60,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "equipment.dimension.unit",
+            "absent": "declared_value"
+          },
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.3 Description Attribute; string of at most 60 bytes",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -18707,18 +18981,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "equipment.power.source_order"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 17,
+        "cluster_id": 47,
+        "attribute_id": 1,
+        "value": {
+          "from_unit": "unit.one",
+          "to_unit": "one",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "equipment.dimension.unit",
+            "absent": "declared_value"
+          },
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.2 Order Attribute; uint8",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -18760,18 +19064,52 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "equipment.power.source_status"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol is replaced by the numeric code of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 17,
+        "cluster_id": 47,
+        "attribute_id": 0,
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "unspecified": 0,
+              "active": 1,
+              "standby": 2,
+              "unavailable": 3
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 3,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "equipment.dimension.unit",
+            "absent": "declared_value"
+          },
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.1 Status Attribute",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -18866,18 +19204,50 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "symbol",
           "source_items": [
             "equipment.power.wired_current_type"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the symbol is replaced by the numeric code of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 17,
+        "cluster_id": 47,
+        "attribute_id": 5,
+        "value": {
+          "conversion": {
+            "algorithm": "symbol_code",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "exact",
+            "codes": {
+              "ac": 0,
+              "dc": 1
+            }
+          },
+          "representation": {
+            "kind": "enum8",
+            "minimum": 0,
+            "maximum": 1,
+            "nullable": false
+          },
+          "emission": {
+            "value_must_be_non_null": true,
+            "eligible_source_keys": 1,
+            "required_dimension": "equipment.dimension.unit",
+            "absent": "declared_value"
+          },
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.6 WiredCurrentType Attribute",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -62015,7 +62385,7 @@
             "required_dimension": "storage.dimension.pack",
             "absent": "null"
           },
-          "citation": "Matter 1.6.1, Core Specification, Power Source Cluster: BatPercentRemaining Attribute; uint8, not above 200; 200 is a full battery",
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.13 BatPercentRemaining Attribute; half percent units, 0 to 200; 200 is a full battery",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -62269,7 +62639,7 @@
             "absent": "endpoint_withheld",
             "maximum_entries": 16
           },
-          "citation": "Matter 1.6.1, Core Specification, Power Source Cluster: ActiveBatChargeFaults Attribute",
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.31 ActiveBatChargeFaults Attribute",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -62355,7 +62725,7 @@
             "required_dimension": "storage.dimension.pack",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, Core Specification, Power Source Cluster: BatChargeLevel Attribute",
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.15 BatChargeLevel Attribute",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -62442,7 +62812,7 @@
             "absent": "endpoint_withheld",
             "maximum_entries": 8
           },
-          "citation": "Matter 1.6.1, Core Specification, Power Source Cluster: ActiveBatFaults Attribute",
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.19 ActiveBatFaults Attribute",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -62629,7 +62999,7 @@
             "required_dimension": "storage.dimension.pack",
             "absent": "endpoint_withheld"
           },
-          "citation": "Matter 1.6.1, Core Specification, Power Source Cluster: BatReplacementNeeded Attribute",
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.16 BatReplacementNeeded Attribute",
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
@@ -91219,7 +91589,12 @@
             ],
             "client_list": [],
             "parts_list": [],
-            "elements": []
+            "elements": [
+              "equipment.power.source_status",
+              "equipment.power.source_order",
+              "equipment.power.source_description",
+              "equipment.power.wired_current_type"
+            ]
           },
           {
             "device_type_list": [
@@ -91307,7 +91682,7 @@
             "attribute": "Status",
             "attribute_id": 0,
             "basis": "design",
-            "declared": "No element states the supply state of the wired source of a solar power device, so Status is Unspecified.",
+            "declared": "Where the source states no supply state of the power source of a solar power device, Status is Unspecified.",
             "value": 0,
             "source": [
               "Matter 1.6.1, Core Specification, 11.7.7.1 Status Attribute",
@@ -91322,7 +91697,7 @@
             "attribute": "Order",
             "attribute_id": 1,
             "basis": "design",
-            "declared": "A solar power device has one power source, so its Order is 0.",
+            "declared": "A solar power device has one power source, so where the source states no order, its Order is 0.",
             "value": 0,
             "source": [
               "Matter 1.6.1, Core Specification, 11.7.7.2 Order Attribute"
@@ -91336,7 +91711,7 @@
             "attribute": "Description",
             "attribute_id": 2,
             "basis": "design",
-            "declared": "The power source of a solar power device is described as \"Solar\".",
+            "declared": "Where the source states no description, the power source of a solar power device is described as \"Solar\".",
             "value": "Solar",
             "source": [
               "Matter 1.6.1, Core Specification, 11.7.7.3 Description Attribute"
@@ -91350,7 +91725,7 @@
             "attribute": "WiredCurrentType",
             "attribute_id": 5,
             "basis": "design",
-            "declared": "The wired source of a solar power device is on alternating current, so WiredCurrentType is AC.",
+            "declared": "Where the source states no current type, the wired source of a solar power device is on alternating current, so WiredCurrentType is AC.",
             "value": 0,
             "source": [
               "Matter 1.6.1, Core Specification, 11.7.7.6 WiredCurrentType Attribute",
@@ -91998,7 +92373,9 @@
             ],
             "client_list": [],
             "parts_list": [],
-            "elements": []
+            "elements": [
+              "equipment.power.wired_current_type"
+            ]
           },
           {
             "device_type_list": [
@@ -92018,7 +92395,18 @@
               "storage.status.charge_level",
               "storage.status.replacement_needed",
               "storage.status.faults",
-              "storage.status.charge_faults"
+              "storage.status.charge_faults",
+              "equipment.power.source_status",
+              "equipment.power.source_order",
+              "equipment.power.source_description",
+              "equipment.power.battery_voltage",
+              "equipment.power.battery_time_remaining",
+              "equipment.power.battery_replaceability",
+              "equipment.power.battery_capacity",
+              "equipment.power.battery_charge_state",
+              "equipment.power.battery_time_to_full",
+              "equipment.power.battery_functional_while_charging",
+              "equipment.power.battery_charging_current"
             ]
           },
           {
@@ -92150,7 +92538,7 @@
             "attribute": "Status",
             "attribute_id": 0,
             "basis": "design",
-            "declared": "No element states the supply state of the wired source of a battery storage device, so Status is Unspecified.",
+            "declared": "The supply state that a pack publishes is that of its battery and says nothing of the wired source, so Status of the wired source of a battery storage device is Unspecified.",
             "value": 0,
             "source": [
               "Matter 1.6.1, Core Specification, 11.7.7.1 Status Attribute",
@@ -92193,7 +92581,7 @@
             "attribute": "WiredCurrentType",
             "attribute_id": 5,
             "basis": "design",
-            "declared": "The wired source of a battery storage device is on alternating current, so WiredCurrentType is AC.",
+            "declared": "Where the source states no current type, the wired source of a battery storage device is on alternating current, so WiredCurrentType is AC.",
             "value": 0,
             "source": [
               "Matter 1.6.1, Core Specification, 11.7.7.6 WiredCurrentType Attribute",
@@ -92271,7 +92659,7 @@
             "attribute": "Status",
             "attribute_id": 0,
             "basis": "design",
-            "declared": "No element states the supply state of a battery pack, so Status is Unspecified.",
+            "declared": "Where the source states no supply state of a battery pack, Status is Unspecified.",
             "value": 0,
             "source": [
               "Matter 1.6.1, Core Specification, 11.7.7.1 Status Attribute",
@@ -92286,7 +92674,7 @@
             "attribute": "Order",
             "attribute_id": 1,
             "basis": "design",
-            "declared": "The battery of a battery storage device comes after its wired source, so its Order is 1.",
+            "declared": "Where the source states no order, the battery of a battery storage device comes after its wired source, so its Order is 1.",
             "value": 1,
             "source": [
               "Matter 1.6.1, Core Specification, 11.7.7.2 Order Attribute"
@@ -92300,7 +92688,7 @@
             "attribute": "Description",
             "attribute_id": 2,
             "basis": "design",
-            "declared": "The battery of a battery storage device is described as \"Battery\".",
+            "declared": "Where the source states no description, the battery of a battery storage device is described as \"Battery\".",
             "value": "Battery",
             "source": [
               "Matter 1.6.1, Core Specification, 11.7.7.3 Description Attribute"
@@ -92325,43 +92713,13 @@
             "device_type_id": 17,
             "cluster": "Power Source",
             "cluster_id": 47,
-            "attribute": "BatVoltage",
-            "attribute_id": 11,
-            "basis": "design",
-            "declared": "BatVoltage is null: the attribute names no unit that this target can cite, so no conversion of storage.pack.voltage is declared.",
-            "value": null,
-            "source": [
-              "Matter 1.6.1, Core Specification, Power Source Cluster: BatVoltage Attribute",
-              "Matter 1.6.1, Device Library Specification, Battery Storage Device Type: Element Requirements on Component Device Types"
-            ]
-          },
-          {
-            "endpoint": 2,
-            "device_type_id": 17,
-            "cluster": "Power Source",
-            "cluster_id": 47,
-            "attribute": "BatTimeRemaining",
-            "attribute_id": 13,
-            "basis": "design",
-            "declared": "BatTimeRemaining is null: the attribute names no unit that this target can cite, so no conversion of storage.state.time_remaining is declared.",
-            "value": null,
-            "source": [
-              "Matter 1.6.1, Core Specification, Power Source Cluster: BatTimeRemaining Attribute",
-              "Matter 1.6.1, Device Library Specification, Battery Storage Device Type: Element Requirements on Component Device Types"
-            ]
-          },
-          {
-            "endpoint": 2,
-            "device_type_id": 17,
-            "cluster": "Power Source",
-            "cluster_id": 47,
             "attribute": "BatReplaceability",
             "attribute_id": 16,
             "basis": "design",
-            "declared": "No element states whether a battery pack can be replaced, so BatReplaceability is Unspecified.",
+            "declared": "Where the source does not state whether a battery pack can be replaced, BatReplaceability is Unspecified.",
             "value": 0,
             "source": [
-              "Matter 1.6.1, Core Specification, Power Source Cluster: BatReplaceability Attribute"
+              "Matter 1.6.1, Core Specification, 11.7.7.17 BatReplaceability Attribute"
             ]
           },
           {
@@ -92372,25 +92730,10 @@
             "attribute": "BatChargeState",
             "attribute_id": 26,
             "basis": "design",
-            "declared": "No element with a Matter correspondence states the charge state of a battery pack, so BatChargeState is Unknown.",
+            "declared": "Where the source states no charge state of a battery pack, BatChargeState is Unknown.",
             "value": 0,
             "source": [
-              "Matter 1.6.1, Core Specification, Power Source Cluster: BatChargeState Attribute"
-            ]
-          },
-          {
-            "endpoint": 2,
-            "device_type_id": 17,
-            "cluster": "Power Source",
-            "cluster_id": 47,
-            "attribute": "BatTimeToFullCharge",
-            "attribute_id": 27,
-            "basis": "design",
-            "declared": "BatTimeToFullCharge is null: the attribute names no unit that this target can cite, so no conversion of storage.state.time_to_full is declared.",
-            "value": null,
-            "source": [
-              "Matter 1.6.1, Core Specification, Power Source Cluster: BatTimeToFullCharge Attribute",
-              "Matter 1.6.1, Device Library Specification, Battery Storage Device Type: Element Requirements on Component Device Types"
+              "Matter 1.6.1, Core Specification, 11.7.7.27 BatChargeState Attribute"
             ]
           },
           {
@@ -92401,25 +92744,10 @@
             "attribute": "BatFunctionalWhileCharging",
             "attribute_id": 28,
             "basis": "design",
-            "declared": "A battery storage device stays in service while its battery charges, so BatFunctionalWhileCharging is true.",
+            "declared": "Where the source does not state it, a battery storage device stays in service while its battery charges, so BatFunctionalWhileCharging is true.",
             "value": true,
             "source": [
-              "Matter 1.6.1, Core Specification, Power Source Cluster: BatFunctionalWhileCharging Attribute"
-            ]
-          },
-          {
-            "endpoint": 2,
-            "device_type_id": 17,
-            "cluster": "Power Source",
-            "cluster_id": 47,
-            "attribute": "BatChargingCurrent",
-            "attribute_id": 29,
-            "basis": "design",
-            "declared": "BatChargingCurrent is null: the attribute names no unit that this target can cite, so no conversion of storage.pack.current is declared.",
-            "value": null,
-            "source": [
-              "Matter 1.6.1, Core Specification, Power Source Cluster: BatChargingCurrent Attribute",
-              "Matter 1.6.1, Device Library Specification, Battery Storage Device Type: Element Requirements on Component Device Types"
+              "Matter 1.6.1, Core Specification, 11.7.7.29 BatFunctionalWhileCharging Attribute"
             ]
           },
           {
@@ -93098,18 +93426,6 @@
               "Matter 1.6.1, Application Cluster Specification, 9.2.1 Revision History"
             ]
           }
-        ],
-        "unsourced": [
-          {
-            "endpoint": 2,
-            "device_type_id": 17,
-            "cluster_id": 47,
-            "cluster": "Power Source",
-            "attribute": "BatCapacity",
-            "attribute_id": 24,
-            "status": "unsourced",
-            "reason": "the attribute is not nullable, and neither its meaning nor its unit is established for storage.capacity.full_charge, so no conversion and no constant is declared"
-          }
         ]
       },
       {
@@ -93171,7 +93487,12 @@
             ],
             "client_list": [],
             "parts_list": [],
-            "elements": []
+            "elements": [
+              "equipment.power.source_status",
+              "equipment.power.source_order",
+              "equipment.power.source_description",
+              "equipment.power.wired_current_type"
+            ]
           },
           {
             "device_type_list": [
@@ -93385,7 +93706,7 @@
             "attribute": "Status",
             "attribute_id": 0,
             "basis": "design",
-            "declared": "No element states the supply state of the wired source of a charger, so Status is Unspecified.",
+            "declared": "Where the source states no supply state of the power source of a charger, Status is Unspecified.",
             "value": 0,
             "source": [
               "Matter 1.6.1, Core Specification, 11.7.7.1 Status Attribute",
@@ -93400,7 +93721,7 @@
             "attribute": "Order",
             "attribute_id": 1,
             "basis": "design",
-            "declared": "A charger has one power source, so its Order is 0.",
+            "declared": "A charger has one power source, so where the source states no order, its Order is 0.",
             "value": 0,
             "source": [
               "Matter 1.6.1, Core Specification, 11.7.7.2 Order Attribute"
@@ -93414,7 +93735,7 @@
             "attribute": "Description",
             "attribute_id": 2,
             "basis": "design",
-            "declared": "The power source of a charger is described as \"Mains\".",
+            "declared": "Where the source states no description, the power source of a charger is described as \"Mains\".",
             "value": "Mains",
             "source": [
               "Matter 1.6.1, Core Specification, 11.7.7.3 Description Attribute"
@@ -93428,7 +93749,7 @@
             "attribute": "WiredCurrentType",
             "attribute_id": 5,
             "basis": "design",
-            "declared": "The wired source of a charger is on alternating current, so WiredCurrentType is AC.",
+            "declared": "Where the source states no current type, the wired source of a charger is on alternating current, so WiredCurrentType is AC.",
             "value": 0,
             "source": [
               "Matter 1.6.1, Core Specification, 11.7.7.6 WiredCurrentType Attribute",
