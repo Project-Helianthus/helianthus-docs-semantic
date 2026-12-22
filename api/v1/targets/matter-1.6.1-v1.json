@@ -89729,7 +89729,17 @@
     "elements": [
       "evse.ac.active_power",
       "evse.ac.voltage",
-      "evse.ac.current"
+      "evse.ac.current",
+      "evse.accuracy.measured",
+      "evse.accuracy.measured_maximum_active_current",
+      "evse.accuracy.measured_maximum_active_power",
+      "evse.accuracy.measured_minimum_active_current",
+      "evse.accuracy.measured_minimum_active_power",
+      "evse.accuracy.range_maximum_active_current",
+      "evse.accuracy.range_maximum_active_power",
+      "evse.accuracy.range_minimum_active_current",
+      "evse.accuracy.range_minimum_active_power",
+      "evse.accuracy.ratio_maximum"
     ],
     "declared_values": [
       {
@@ -89792,7 +89802,7 @@
         "attribute": "Accuracy",
         "attribute_id": 2,
         "basis": "design",
-        "declared": "No element states the accuracy of the values of the sensor of one charger phase, so the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is false, because no source says that the values are measured.",
+        "declared": "The sensor of one charger phase takes each published value of the accuracy elements of the meter of that charger, because the meter states one accuracy for each measurement type and not one for each phase. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. An accuracy of a measurement type without an entry here adds none.",
         "value": [
           {
             "MeasurementType": 5,
@@ -93514,13 +93524,9 @@
               "evse.ac.frequency",
               "evse.energy.lifetime",
               "evse.accuracy.measured",
-              "evse.accuracy.measured_maximum_active_current",
               "evse.accuracy.measured_maximum_active_power",
-              "evse.accuracy.measured_minimum_active_current",
               "evse.accuracy.measured_minimum_active_power",
-              "evse.accuracy.range_maximum_active_current",
               "evse.accuracy.range_maximum_active_power",
-              "evse.accuracy.range_minimum_active_current",
               "evse.accuracy.range_minimum_active_power",
               "evse.accuracy.ratio_maximum"
             ]
@@ -93863,7 +93869,7 @@
             "attribute": "Accuracy",
             "attribute_id": 2,
             "basis": "design",
-            "declared": "The sensor of a charger takes each published value of the accuracy elements of the meter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so.",
+            "declared": "The sensor of a charger takes each published value of the accuracy elements of the meter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. An accuracy of a measurement type without an entry here adds none.",
             "value": [
               {
                 "MeasurementType": 5,
@@ -94139,13 +94145,9 @@
               "infrastructure.energy.import",
               "infrastructure.energy.export",
               "infrastructure.accuracy.measured",
-              "infrastructure.accuracy.measured_maximum_active_current",
               "infrastructure.accuracy.measured_maximum_active_power",
-              "infrastructure.accuracy.measured_minimum_active_current",
               "infrastructure.accuracy.measured_minimum_active_power",
-              "infrastructure.accuracy.range_maximum_active_current",
               "infrastructure.accuracy.range_maximum_active_power",
-              "infrastructure.accuracy.range_minimum_active_current",
               "infrastructure.accuracy.range_minimum_active_power",
               "infrastructure.accuracy.ratio_maximum"
             ]
@@ -94167,7 +94169,17 @@
             "elements": [
               "infrastructure.ac.active_power",
               "infrastructure.ac.voltage",
-              "infrastructure.ac.current"
+              "infrastructure.ac.current",
+              "infrastructure.accuracy.measured",
+              "infrastructure.accuracy.measured_maximum_active_current",
+              "infrastructure.accuracy.measured_maximum_active_power",
+              "infrastructure.accuracy.measured_minimum_active_current",
+              "infrastructure.accuracy.measured_minimum_active_power",
+              "infrastructure.accuracy.range_maximum_active_current",
+              "infrastructure.accuracy.range_maximum_active_power",
+              "infrastructure.accuracy.range_minimum_active_current",
+              "infrastructure.accuracy.range_minimum_active_power",
+              "infrastructure.accuracy.ratio_maximum"
             ],
             "when": "the grid connection has a phase that publishes at least one of the elements of this endpoint; one endpoint for each such phase"
           }
@@ -94258,7 +94270,7 @@
             "attribute": "Accuracy",
             "attribute_id": 2,
             "basis": "design",
-            "declared": "The sensor of a grid connection takes each published value of the accuracy elements of the meter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so.",
+            "declared": "The sensor of a grid connection takes each published value of the accuracy elements of the meter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. An accuracy of a measurement type without an entry here adds none.",
             "value": [
               {
                 "MeasurementType": 5,
@@ -94525,7 +94537,7 @@
             "attribute": "Accuracy",
             "attribute_id": 2,
             "basis": "design",
-            "declared": "No element states the accuracy of the values of the sensor of one phase of a grid connection, so the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is false, because no source says that the values are measured.",
+            "declared": "The sensor of one phase of a grid connection takes each published value of the accuracy elements of the meter of that connection, because the meter states one accuracy for each measurement type and not one for each phase. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. An accuracy of a measurement type without an entry here adds none.",
             "value": [
               {
                 "MeasurementType": 5,

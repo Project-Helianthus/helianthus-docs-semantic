@@ -194,15 +194,17 @@ attribute. No roster row uses `declared`: a constant is not a catalog element,
 so it stands in a `declared_values` list.
 
 The elements of the pilot are `evse.ac.current`, whose rule is below,
-`evse.ac.voltage` and `evse.ac.active_power`. Their rows are under [Energy
-EVSE](#energy-evse). The declared values are:
+`evse.ac.voltage` and `evse.ac.active_power`, whose rows are under [Energy
+EVSE](#energy-evse), and the ten `evse.accuracy` elements of the meter of the
+charger, whose rows are under [Power mode, sign and
+accuracy](#power-mode-sign-and-accuracy). The declared values are:
 
 | Value | Basis | Sentence | Matter 1.6.1 clause |
 | --- | --- | --- | --- |
 | Power Topology `FeatureMap` | design | The sensor of one charger phase measures its own endpoint and the endpoints below it, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
 | Electrical Power Measurement `PowerMode` | design | The sensor of one charger phase measures alternating current, so PowerMode is AC. | Application Cluster, 2.13.6.1 PowerMode Attribute; Application Cluster, 2.13.5.1 PowerModeEnum Type |
 | Electrical Power Measurement `NumberOfMeasurementTypes` | design | The sensor of one charger phase has one Accuracy entry each for ActivePower, Voltage and ActiveCurrent, so NumberOfMeasurementTypes is the length of that list, 3. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
-| Electrical Power Measurement `Accuracy` | design | No element states the accuracy of the values of the sensor of one charger phase, so the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is false, because no source says that the values are measured. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
+| Electrical Power Measurement `Accuracy` | design | The sensor of one charger phase takes each published value of the accuracy elements of the meter of that charger, because the meter states one accuracy for each measurement type and not one for each phase. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. An accuracy of a measurement type without an entry here adds none. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
 | Electrical Power Measurement `FeatureMap` | design | The sensor of one charger phase measures alternating current, so only feature AlternatingCurrent is set. | Application Cluster, 2.13.4 Features |
 | Electrical Power Measurement `ActivePower sign` | design | Charging power enters the charger, so ActivePower of the sensor of one charger phase is positive while it charges and negative while the vehicle supplies power. | Application Cluster, 2.13.6.9 ActivePower Attribute |
 
@@ -874,8 +876,22 @@ element counts as not published.
   only where the source says that the value is measured.
 
 The accuracy elements fill the entry of their `MeasurementType` in the
-`Accuracy` list of endpoint 2 of Solar Power, 4 of Battery Storage, 2 of Energy
-EVSE and 0 of Electrical Sensor:
+`Accuracy` list of these sensors:
+
+| Accuracy elements | Sensor | Measurement types with an entry |
+| --- | --- | --- |
+| `pv.accuracy` | Solar Power, endpoint 2 | ActivePower, Voltage, ActiveCurrent, Frequency |
+| `storage.accuracy` | Battery Storage, endpoint 4 | ActivePower, Voltage, ActiveCurrent |
+| `evse.accuracy` | Energy EVSE, endpoint 2 | ActivePower, Frequency |
+| `evse.accuracy` | the sensor of each charger phase | ActivePower, Voltage, ActiveCurrent |
+| `infrastructure.accuracy` | Electrical Sensor, endpoint 0 | ActivePower, Frequency |
+| `infrastructure.accuracy` | Electrical Sensor, endpoint 1, each phase | ActivePower, Voltage, ActiveCurrent |
+
+A charger or a grid connection as a whole has no `Voltage` or `ActiveCurrent`
+value, so the accuracy of these two types goes to the sensors of its phases. A
+phase takes the elements of the meter of its charger or grid connection. An
+accuracy never adds an entry to a list, so `NumberOfMeasurementTypes` stays as
+declared.
 
 | Element | Attribute, cluster / id | Conversion | Bounds | If not published | Matter 1.6.1 clause |
 | --- | --- | --- | --- | --- | --- |
@@ -1129,7 +1145,7 @@ null `ChargingEnabledUntil` says that no end is published.
 | 2 | Power Topology `FeatureMap` | design | The sensor of a charger measures the charger and its parts, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
 | 2 | Electrical Power Measurement `PowerMode` | design | The sensor of a charger measures alternating current, so PowerMode is AC. | Application Cluster, 2.13.6.1 PowerMode Attribute; Application Cluster, 2.13.5.1 PowerModeEnum Type |
 | 2 | Electrical Power Measurement `NumberOfMeasurementTypes` | design | The sensor of a charger has one Accuracy entry each for ActivePower and Frequency, so NumberOfMeasurementTypes is the length of that list, 2. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
-| 2 | Electrical Power Measurement `Accuracy` | design | The sensor of a charger takes each published value of the accuracy elements of the meter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
+| 2 | Electrical Power Measurement `Accuracy` | design | The sensor of a charger takes each published value of the accuracy elements of the meter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. An accuracy of a measurement type without an entry here adds none. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
 | 2 | Electrical Power Measurement `FeatureMap` | design | The sensor of a charger measures alternating current, so only feature AlternatingCurrent is set. | Application Cluster, 2.13.4 Features |
 | 2 | Electrical Power Measurement `ActivePower sign` | design | Charging power enters the charger, so ActivePower of the sensor of a charger is positive while it charges and negative while the vehicle supplies power. | Application Cluster, 2.13.6.9 ActivePower Attribute |
 | 2 | Electrical Energy Measurement `Accuracy` | design | The sensor of a charger takes the published ratio and measured flag of measurement type electrical_energy of the meter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. | Application Cluster, 2.12.6.1 Accuracy Attribute; Application Cluster, 2.12.5.1.2 MeasurementAccuracyStruct Type |
@@ -1164,7 +1180,7 @@ endpoint 1 is one of its phases.
 | 0 | Power Topology `FeatureMap` | design | The sensor of a grid connection measures its own endpoint and the endpoints below it, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
 | 0 | Electrical Power Measurement `PowerMode` | design | The sensor of a grid connection measures alternating current, so PowerMode is AC. | Application Cluster, 2.13.6.1 PowerMode Attribute; Application Cluster, 2.13.5.1 PowerModeEnum Type |
 | 0 | Electrical Power Measurement `NumberOfMeasurementTypes` | design | The sensor of a grid connection has one Accuracy entry each for ActivePower and Frequency, so NumberOfMeasurementTypes is the length of that list, 2. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
-| 0 | Electrical Power Measurement `Accuracy` | design | The sensor of a grid connection takes each published value of the accuracy elements of the meter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
+| 0 | Electrical Power Measurement `Accuracy` | design | The sensor of a grid connection takes each published value of the accuracy elements of the meter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. An accuracy of a measurement type without an entry here adds none. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
 | 0 | Electrical Power Measurement `FeatureMap` | design | The sensor of a grid connection measures alternating current, so only feature AlternatingCurrent is set. | Application Cluster, 2.13.4 Features |
 | 0 | Electrical Power Measurement `ActivePower sign` | design | Power from the grid enters the premises, so ActivePower of the sensor of a grid connection is positive for import and negative for export. | Application Cluster, 2.13.6.9 ActivePower Attribute |
 | 0 | Electrical Energy Measurement `Accuracy` | design | The sensor of a grid connection takes the published ratio and measured flag of measurement type electrical_energy of the meter. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. | Application Cluster, 2.12.6.1 Accuracy Attribute; Application Cluster, 2.12.5.1.2 MeasurementAccuracyStruct Type |
@@ -1174,7 +1190,7 @@ endpoint 1 is one of its phases.
 | 1 | Power Topology `FeatureMap` | design | The sensor of one phase of a grid connection measures its own endpoint and the endpoints below it, so Power Topology has feature TreeTopology. | Core, 11.8.4 Features |
 | 1 | Electrical Power Measurement `PowerMode` | design | The sensor of one phase of a grid connection measures alternating current, so PowerMode is AC. | Application Cluster, 2.13.6.1 PowerMode Attribute; Application Cluster, 2.13.5.1 PowerModeEnum Type |
 | 1 | Electrical Power Measurement `NumberOfMeasurementTypes` | design | The sensor of one phase of a grid connection has one Accuracy entry each for ActivePower, Voltage and ActiveCurrent, so NumberOfMeasurementTypes is the length of that list, 3. | Application Cluster, 2.13.6.2 NumberOfMeasurementTypes Attribute |
-| 1 | Electrical Power Measurement `Accuracy` | design | No element states the accuracy of the values of the sensor of one phase of a grid connection, so the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is false, because no source says that the values are measured. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
+| 1 | Electrical Power Measurement `Accuracy` | design | The sensor of one phase of a grid connection takes each published value of the accuracy elements of the meter of that connection, because the meter states one accuracy for each measurement type and not one for each phase. Where the source states none, the entry declares the widest accuracy range the attribute allows, over the full value range, which makes no claim about precision. Measured is true only where the source says so. An accuracy of a measurement type without an entry here adds none. | Application Cluster, 2.13.6.3 Accuracy Attribute; Application Cluster, 2.13.5.2.2 MeasurementAccuracyStruct Type |
 | 1 | Electrical Power Measurement `FeatureMap` | design | The sensor of one phase of a grid connection measures alternating current, so only feature AlternatingCurrent is set. | Application Cluster, 2.13.4 Features |
 | 1 | Electrical Power Measurement `ActivePower sign` | design | Power from the grid enters the premises, so ActivePower of the sensor of one phase is positive for import and negative for export. | Application Cluster, 2.13.6.9 ActivePower Attribute |
 | 1 | Descriptor `TagList` | design | Where a node has two or more endpoints of this device type under one parent, each carries one semantic tag of the Common Number namespace, numbered from 1 in the order of the resource identities; a single endpoint carries none. | Core, 9.5.6.5 TagList Attribute; Core, 9.2.9 Disambiguation; Standard Namespaces, 8 Common Number Semantic Tag Namespace |

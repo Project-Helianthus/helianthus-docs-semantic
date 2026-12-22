@@ -14,7 +14,8 @@ status: "unreleased change record; implementation and consumer adoption remain p
   accompanies: alternating current for ac elements and direct current for dc
   elements. Import is positive in `ActivePower`, each device type has its sign
   rule, and a value whose source does not state its sign is null. A published
-  accuracy is carried; without one the widest range is declared, and the
+  accuracy is carried, for a grid connection and a charger also to the sensors
+  of their phases; without one the widest range is declared, and the
   endpoint is not left out. A charger can be enabled, disabled and limited in
   current. A published `equipment.power` value reaches its Power Source
   attribute, `BatCapacity` among them, and the page lists the gaps.

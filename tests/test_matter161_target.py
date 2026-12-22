@@ -453,8 +453,10 @@ PUBLISHED_BATTERY = ['equipment.power.battery_' + i for i in (
 ESA = [i for i in list(QUANTITIES) + list(CODES) + list(BOOLEANS) if i.startswith('energy.esa.')]
 
 
-def accuracy_of(pack):
-    return [ident for ident in ACCURACY if ident.startswith(pack + '.')]
+def accuracy_of(pack, *kinds):
+    """The accuracy elements of a pack, or those of a sensor that has only these types."""
+    return [ident for ident, spec in ACCURACY.items() if ident.startswith(pack + '.')
+            and (not kinds or spec[1] is None or spec[1] in kinds)]
 
 
 ENERGY_DEVICES = {
@@ -487,16 +489,17 @@ ENERGY_DEVICES = {
         (0x0510, 1, [], {EPM: [0x0000, 0x0001, 0x0002, 0x0008] + GLOBALS,
                          EEM: [0x0000, 0x0001] + GLOBALS, 0x009C: GLOBALS},
          ['evse.ac.total_active_power', 'evse.ac.frequency', 'evse.energy.lifetime']
-         + accuracy_of('evse')),
+         + accuracy_of('evse', 'active_power', 'frequency')),
         (0x050D, 3, [], {DEM: MANAGED + [0x0006]}, ESA)]),
     'Electrical Sensor': (0x0510, 1, [
         (0x0510, 1, [], {EPM: [0x0000, 0x0001, 0x0002, 0x0008] + GLOBALS,
                          EEM: [0x0000, 0x0001, 0x0002] + GLOBALS, 0x009C: GLOBALS},
          ['infrastructure.power.pcc', 'infrastructure.ac.frequency', 'infrastructure.energy.import',
-          'infrastructure.energy.export'] + accuracy_of('infrastructure')),
+          'infrastructure.energy.export']
+         + accuracy_of('infrastructure', 'active_power', 'frequency')),
         (0x0510, 1, [], {EPM: [0x0000, 0x0001, 0x0002, 0x0008] + GLOBALS, 0x009C: GLOBALS},
          ['infrastructure.ac.active_power', 'infrastructure.ac.voltage',
-          'infrastructure.ac.current'])]),
+          'infrastructure.ac.current'] + accuracy_of('infrastructure'))]),
 }
 # Feature bits each device type requires of an endpoint: endpoint, cluster, bits.
 ENERGY_FEATURES = {
@@ -515,7 +518,8 @@ AC_ELEMENTS = {'pv.ac.aggregate_active_power', 'pv.ac.aggregate_voltage', 'pv.ac
                'evse.ac.frequency', 'infrastructure.power.pcc', 'infrastructure.ac.frequency',
                'infrastructure.ac.active_power', 'infrastructure.ac.voltage',
                'infrastructure.ac.current'}
-PILOT_ELEMENTS = ['evse.ac.active_power', 'evse.ac.voltage', 'evse.ac.current']
+PILOT_ELEMENTS = (['evse.ac.active_power', 'evse.ac.voltage', 'evse.ac.current']
+                  + accuracy_of('evse'))
 PILOT_MANDATORY = {EPM: [0x0000, 0x0001, 0x0002, 0x0008] + GLOBALS, 0x009C: GLOBALS}
 # Mandatory Descriptor attributes, and the global lists of every cluster.
 DESCRIPTOR = {0x0000: 'DeviceTypeList', 0x0001: 'ServerList', 0x0002: 'ClientList',
@@ -985,7 +989,7 @@ def check_pilot(d):
     pilot = d['electrical_sensor_pilot']
     require(set(pilot) == {'device_type_id', 'elements', 'declared_values', 'unsourced'}, 'pilot members')
     require(pilot['device_type_id'] == 1296, 'pilot device type')
-    require(pilot['elements'] == PILOT_ELEMENTS, 'pilot elements')
+    require(sorted(pilot['elements']) == sorted(PILOT_ELEMENTS), 'pilot elements')
     require(pilot['unsourced'] == [], 'every mandatory value of the pilot has a source')
     check_endpoint_sources(d, 0x0510, PILOT_MANDATORY, pilot['elements'], pilot['declared_values'])
     for row in d['rows']:
@@ -1438,6 +1442,35 @@ def check_accuracy(d):
                     'published energy accuracy')
 
 
+def check_accuracy_entries(d):
+    """Each published accuracy fills an entry of the sensors of its subject, and only an entry."""
+    emissions = {i: rows_by_id(d)[i]['target']['value']['emission'] for i in ACCURACY}
+    filled = set()
+    for elements, values in sensors(d):
+        entries = {e['MeasurementType'] for e in declared_value(values, EPM, 0x0002)['value']}
+        packs = {i.split('.')[0] for i in elements}
+        for ident in ACCURACY:
+            emission = emissions[ident]
+            kinds = ({MEASUREMENT_TYPES[k] for k in emission['required_qualifiers'].values()}
+                     if 'required_qualifiers' in emission else set(emission['measurement_types'].values()))
+            if ident in elements:
+                require(bool(kinds & entries), 'a published accuracy has an entry to fill')
+                filled |= {(ident, kind) for kind in kinds & entries}
+            elif ident.split('.')[0] in packs & {'evse', 'infrastructure'}:
+                # The meter states one accuracy for each type, for the whole and for its phases.
+                require(not kinds & entries, 'a sensor takes the accuracy its meter states')
+        if any(i in ACCURACY for i in elements):
+            require('takes each published value of the accuracy elements'
+                    in declared_value(values, EPM, 0x0002)['declared'], 'the stated accuracy is published')
+    for ident, emission in emissions.items():
+        kinds = (emission['required_qualifiers'].values() if 'required_qualifiers' in emission
+                 else emission['measurement_types'])
+        for kind in kinds:
+            # The pack has no frequency element, so no sensor of it has such an entry.
+            if (ident.split('.')[0], kind) != ('storage', 'frequency'):
+                require((ident, MEASUREMENT_TYPES[kind]) in filled, 'an accuracy without an entry')
+
+
 def check_signs(d):
     rows = rows_by_id(d)
     for ident in ENERGY_FACTS:
@@ -1555,8 +1588,8 @@ CHECKS = [check_model, check_roster, check_dispositions, check_relations,
           check_transformed_operations, check_device_types, check_composition,
           check_required_qualifiers, check_pump_features, check_control_sequence_writes,
           check_shared_hot_water_mode, check_power_adjustment, check_required_features,
-          check_energy_devices, check_power_modes, check_accuracy, check_signs, check_energy_facts,
-          check_energy_operations]
+          check_energy_devices, check_power_modes, check_accuracy, check_accuracy_entries, check_signs,
+          check_energy_facts, check_energy_operations]
 
 
 class Matter161TargetTests(unittest.TestCase):
@@ -4618,6 +4651,34 @@ class Matter161EnergyDeviceTests(Matter161Refusals, unittest.TestCase):
                             self.refuse(check_accuracy, first + ('AccuracyRanges', 0, field), wrong)
                     if 'published' in value:
                         self.refuse(check_accuracy, place + ('published',))
+
+    def test_every_published_accuracy_has_an_entry_to_fill(self):
+        """Production mutations: a current accuracy on a sensor without a current entry, a phase
+        sensor that loses an element of its meter, and a phase that calls a stated accuracy absent."""
+        check_accuracy_entries(self.document)
+        path, entry = self.entry_path('Electrical Sensor')
+        charger, evse = self.entry_path('Energy EVSE')
+        current = '.accuracy.range_maximum_active_current'
+        for place, elements, pack in [
+                (path + ('endpoints', 0, 'elements'), entry['endpoints'][0]['elements'], 'infrastructure'),
+                (charger + ('endpoints', 2, 'elements'), evse['endpoints'][2]['elements'], 'evse')]:
+            with self.subTest(no_entry=place):
+                self.refuse(check_accuracy_entries, place, elements + [pack + current])
+        phases = [(path + ('endpoints', 1, 'elements'), entry['endpoints'][1]['elements']),
+                  (('electrical_sensor_pilot', 'elements'),
+                   self.document['electrical_sensor_pilot']['elements'])]
+        for place, elements in phases:
+            for ident in [i for i in elements if i in ACCURACY]:
+                with self.subTest(lost=ident):
+                    self.refuse(check_accuracy_entries, place, [i for i in elements if i != ident])
+        for place, values in [(path, entry['declared_values']),
+                              (('electrical_sensor_pilot',),
+                               self.document['electrical_sensor_pilot']['declared_values'])]:
+            for i, value in enumerate(values):
+                if (value['cluster_id'], value['attribute_id']) == (EPM, 0x0002):
+                    with self.subTest(sentence=place, value=i):
+                        self.refuse(check_accuracy_entries, place + ('declared_values', i, 'declared'),
+                                    'No element states the accuracy.')
 
     def test_sign_rule_mutants(self):
         """Production mutations: a dropped rule on a signed row, a kept sign for an exporting
