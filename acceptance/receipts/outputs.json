@@ -1,0 +1,423 @@
+[
+  {
+    "name": "3a: the bridge serves what the SemReg graph holds, with the test certification",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-matterreg",
+        "version": "v0.0.0-20261223005004-b34daf58f593"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      }
+    ],
+    "transport": "simulated",
+    "result": "pass",
+    "test": "TestMatterBridgeFollowsTheGraph",
+    "verification_level": "simulated"
+  },
+  {
+    "name": "3b: an isolated commissioner reads every endpoint over CASE",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-matterreg",
+        "version": "v0.0.0-20261223005004-b34daf58f593"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      }
+    ],
+    "transport": "simulated",
+    "result": "pass",
+    "test": "TestMatterCommissionerReadsEveryEndpoint",
+    "verification_level": "simulated"
+  },
+  {
+    "name": "3c: the same endpoint numbers after a restart on the same state directory",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-matterreg",
+        "version": "v0.0.0-20261223005004-b34daf58f593"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      }
+    ],
+    "transport": "simulated",
+    "result": "open",
+    "test": "TestMatterEndpointNumbersSurviveARestart",
+    "verification_level": "simulated",
+    "reason": "The test passes with the kept state of the bridge and of the eeBUS node and with an empty SemReg state. With the kept SemReg state no endpoint comes back: the eeBUS driver publishes a paired device with revision 1 after every start, and SemReg refuses it with revision_conflict"
+  },
+  {
+    "name": "3d: a changed device value arrives as a subscription report",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-matterreg",
+        "version": "v0.0.0-20261223005004-b34daf58f593"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      }
+    ],
+    "transport": "simulated",
+    "result": "pass",
+    "test": "TestMatterSubscriptionReportsAChange",
+    "verification_level": "simulated"
+  },
+  {
+    "name": "3e: a command reaches the simulated device and the next report has the value read back",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-matterreg",
+        "version": "v0.0.0-20261223005004-b34daf58f593"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      }
+    ],
+    "transport": "simulated",
+    "result": "open",
+    "test": "",
+    "verification_level": "simulated",
+    "reason": "No driver offers an operation on a resource that Matter serves. The bridge serves the zone of a paired eeBUS device, the eeBUS driver takes a new setpoint or mode for the room of that zone only, and Matter has no profile for a room"
+  },
+  {
+    "name": "3f: withdrawal of a device",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-matterreg",
+        "version": "v0.0.0-20261223005004-b34daf58f593"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      }
+    ],
+    "transport": "simulated",
+    "result": "pass",
+    "test": "TestMatterWithdrawsAZone",
+    "verification_level": "simulated"
+  },
+  {
+    "name": "3f: corrupt store",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-matterreg",
+        "version": "v0.0.0-20261223005004-b34daf58f593"
+      }
+    ],
+    "transport": "simulated",
+    "result": "pass",
+    "test": "TestMatterCorruptStore",
+    "verification_level": "simulated"
+  },
+  {
+    "name": "3f: closed commissioning window",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-matterreg",
+        "version": "v0.0.0-20261223005004-b34daf58f593"
+      }
+    ],
+    "transport": "simulated",
+    "result": "pass",
+    "test": "TestMatterClosedCommissioningWindow",
+    "verification_level": "simulated"
+  },
+  {
+    "name": "3f: excluded resource",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-matterreg",
+        "version": "v0.0.0-20261223005004-b34daf58f593"
+      }
+    ],
+    "transport": "simulated",
+    "result": "open",
+    "test": "",
+    "verification_level": "simulated",
+    "reason": "The list of excluded elements is compiled into the driver and is empty, and the factory has no option for it"
+  },
+  {
+    "name": "3f: teardown",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-matterreg",
+        "version": "v0.0.0-20261223005004-b34daf58f593"
+      }
+    ],
+    "transport": "simulated",
+    "result": "pass",
+    "test": "TestMatterTeardown",
+    "verification_level": "simulated"
+  },
+  {
+    "name": "3f: veto denial sends nothing",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-matterreg",
+        "version": "v0.0.0-20261223005004-b34daf58f593"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      }
+    ],
+    "transport": "simulated",
+    "result": "open",
+    "test": "",
+    "verification_level": "simulated",
+    "reason": "No driver offers an operation on a resource that Matter serves. The bridge serves the zone of a paired eeBUS device, the eeBUS driver takes a new setpoint or mode for the room of that zone only, and Matter has no profile for a room. A veto has nothing to deny"
+  },
+  {
+    "name": "3f: many endpoints under one bridge",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-matterreg",
+        "version": "v0.0.0-20261223005004-b34daf58f593"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      }
+    ],
+    "transport": "simulated",
+    "result": "open",
+    "test": "",
+    "verification_level": "simulated",
+    "reason": "Two zones were served at the same time. With three and with eight zones the bridge served one after 90 s. The driver gives a value of a paired device one second of validity, and the host needs longer than that to publish the values of three zones, so they are never all valid together. No limit on the number of endpoints was met"
+  },
+  {
+    "name": "3g: an attribute write reaches the simulated device and is read back",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-matterreg",
+        "version": "v0.0.0-20261223005004-b34daf58f593"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      }
+    ],
+    "transport": "simulated",
+    "result": "open",
+    "test": "",
+    "verification_level": "simulated",
+    "reason": "No driver offers an operation on a resource that Matter serves. The bridge serves the zone of a paired eeBUS device, the eeBUS driver takes a new setpoint or mode for the room of that zone only, and Matter has no profile for a room"
+  },
+  {
+    "name": "3h: a timed interaction that times out sends nothing",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-matterreg",
+        "version": "v0.0.0-20261223005004-b34daf58f593"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      }
+    ],
+    "transport": "simulated",
+    "result": "pass",
+    "test": "TestMatterTimedWriteThatTimesOut",
+    "verification_level": "simulated"
+  },
+  {
+    "name": "4a: SHIP pairing with a simulated energy manager",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      }
+    ],
+    "transport": "simulated",
+    "result": "pass",
+    "test": "TestEEBUSPairing",
+    "verification_level": "simulated"
+  },
+  {
+    "name": "4b: monitoring of inverter, battery and charger values",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-modbusreg",
+        "version": "v0.6.8-0.20261223012548-9ce64ca94fd1"
+      }
+    ],
+    "transport": "simulated",
+    "result": "open",
+    "test": "TestEEBUSMonitoring, TestChargerMonitoring",
+    "verification_level": "simulated",
+    "platform": "darwin, linux",
+    "reason": "In TestEEBUSMonitoring the peer reads the frequency and temperature of the inverter and the state of charge of the battery, and gets their changes. The eeBUS output does not serve the active power, current and voltage of the inverter, which are in the graph. The charger is open. TestChargerMonitoring passes on Linux: the values of the charger are in the graph, and the peer sees the charger. It gets no value, because the eeBUS output serves none of the values that the charger driver publishes, the station energy and the connection state"
+  },
+  {
+    "name": "4c: charger consumption limit",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-modbusreg",
+        "version": "v0.6.8-0.20261223012548-9ce64ca94fd1"
+      }
+    ],
+    "transport": "simulated",
+    "result": "open",
+    "test": "TestChargerCurrentLimit",
+    "verification_level": "simulated",
+    "platform": "linux",
+    "reason": "The eeBUS output announces no consumption limit for a charger, so a peer cannot ask for one. Its conversion from watt to ampere also needs a phase of the connector, and the charger driver publishes none. TestChargerCurrentLimit passes on Linux: a limit in ampere, requested through the host, reaches the charger and is read back"
+  },
+  {
+    "name": "4d: SunSpec active power limit (MM06), requested by the peer",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-modbusreg",
+        "version": "v0.6.8-0.20261223012548-9ce64ca94fd1"
+      }
+    ],
+    "transport": "simulated",
+    "result": "pass",
+    "test": "TestEEBUSProductionLimit",
+    "verification_level": "simulated"
+  },
+  {
+    "name": "4d: dongle-family active power limit (MM08)",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-modbusreg",
+        "version": "v0.6.8-0.20261223012548-9ce64ca94fd1"
+      }
+    ],
+    "transport": "simulated",
+    "result": "open",
+    "test": "",
+    "verification_level": "simulated",
+    "reason": "No value of these registers is published"
+  },
+  {
+    "name": "4d: charge limit (MM09), requested by the peer",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-modbusreg",
+        "version": "v0.6.8-0.20261223012548-9ce64ca94fd1"
+      }
+    ],
+    "transport": "simulated",
+    "result": "pass",
+    "test": "TestEEBUSBatteryLimits/charge",
+    "verification_level": "simulated"
+  },
+  {
+    "name": "4d: discharge limit (MM09), requested by the peer",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-modbusreg",
+        "version": "v0.6.8-0.20261223012548-9ce64ca94fd1"
+      }
+    ],
+    "transport": "simulated",
+    "result": "pass",
+    "test": "TestEEBUSBatteryLimits/discharge",
+    "verification_level": "simulated"
+  },
+  {
+    "name": "4d: export limit (MM10)",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-modbusreg",
+        "version": "v0.6.8-0.20261223012548-9ce64ca94fd1"
+      }
+    ],
+    "transport": "simulated",
+    "result": "open",
+    "test": "",
+    "verification_level": "simulated",
+    "reason": "No value of these registers is published"
+  },
+  {
+    "name": "4e: a refused command sends nothing",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-modbusreg",
+        "version": "v0.6.8-0.20261223012548-9ce64ca94fd1"
+      }
+    ],
+    "transport": "simulated",
+    "result": "pass",
+    "test": "TestEEBUSRefusedLimitSendsNothing",
+    "verification_level": "simulated"
+  },
+  {
+    "name": "5: two lifecycles of the composed host give equal graphs",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-ebusreg",
+        "version": "v0.0.0-20261223010229-63bd651a39fd"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-matterreg",
+        "version": "v0.0.0-20261223005004-b34daf58f593"
+      },
+      {
+        "module": "github.com/Project-Helianthus/helianthus-modbusreg",
+        "version": "v0.6.8-0.20261223012548-9ce64ca94fd1"
+      }
+    ],
+    "transport": "simulated",
+    "result": "pass",
+    "test": "TestTwoLifecyclesGiveTheSameGraph",
+    "verification_level": "simulated"
+  },
+  {
+    "name": "Heating values of a paired eeBUS device: hot water, zone and outdoor",
+    "drivers": [
+      {
+        "module": "github.com/Project-Helianthus/helianthus-eebusreg",
+        "version": "v0.1.37-0.20261223023051-a6175b6bc892"
+      }
+    ],
+    "transport": "simulated",
+    "result": "pass",
+    "test": "TestEEBUSHeatingValues",
+    "verification_level": "simulated"
+  }
+]
