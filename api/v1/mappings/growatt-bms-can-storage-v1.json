@@ -63,6 +63,12 @@
         "dimension": "storage.dimension.pack",
         "source": "gateway_allocated_resource_id",
         "required": true
+      },
+      "cell": {
+        "dimension": "storage.dimension.cell",
+        "source": "gateway_allocated_resource_id",
+        "required": false,
+        "required_for": "cell_extrema"
       }
     }
   },
@@ -80,6 +86,19 @@
           "future_native_token:none_until_the_native_owner_documents_a_stable_pack_token",
           "native_owner_token_stability:unknown_until_the_native_owner_states_it",
           "identification_scheme:none_listed_for_family"
+        ]
+      },
+      {
+        "kind": "resource.battery_cell",
+        "anchor_class": "component",
+        "anchor_basis": "native_slot",
+        "anchor_source": "native_position",
+        "identification_scheme": "none_listed",
+        "parent_kind": "resource.battery_pack",
+        "evidence": [
+          "catalog_subject:storage.dimension.cell",
+          "slot:cell-<index>",
+          "index:as_carried_by_the_frame"
         ]
       }
     ],
@@ -143,7 +162,7 @@
       "from_kind": "resource.battery_pack",
       "to_kind": "resource.storage_interface",
       "outcome": "unknown_not_absent",
-      "withheld_by": "unsupported:charge_discharge_limits"
+      "withheld_by": "configuration:no_storage_interface_published_by_this_gate"
     },
     {
       "definition": "storage.relation.pack_module",
@@ -184,39 +203,55 @@
   },
   "unsupported": [
     "repeated_pack_identity",
-    "pack_module_cell_string_topology",
-    "charge_discharge_limits"
+    "pack_module_cell_string_topology"
   ],
-  "package_e_elements": [
+  "cell_resource": {
+    "kind": "resource.battery_cell",
+    "parent_kind": "resource.battery_pack",
+    "slot": "cell-<index>",
+    "index": "as_carried_by_the_frame",
+    "scope": "index_local_to_the_pack_that_states_the_frame",
+    "profiles_without_index": [
+      "common",
+      "pcs_gauge"
+    ]
+  },
+  "source_precedence": [
     {
-      "concern": "voltage_limit",
-      "element": "storage.limit.charge_voltage",
-      "dimension": "interface"
+      "profile": "pcs_gauge",
+      "target": "storage.capacity.full_charge",
+      "supplier": "full_charge_capacity",
+      "ranks_below": [],
+      "stays_native": [
+        "full_charge_capacity_estimate"
+      ]
     },
     {
-      "concern": "current_limit",
-      "element": "storage.limit.charge_current",
-      "dimension": "interface"
+      "profile": "link",
+      "target": "storage.capacity.full_charge",
+      "supplier": "capacity",
+      "ranks_below": [
+        "full_charge_capacity"
+      ],
+      "stays_native": []
     },
     {
-      "concern": "current_limit",
-      "element": "storage.limit.discharge_current",
-      "dimension": "interface"
+      "profile": "link",
+      "target": "storage.state.soc",
+      "supplier": "fine_state_of_charge",
+      "ranks_below": [
+        "whole_state_of_charge"
+      ],
+      "stays_native": []
     },
     {
-      "concern": "per_cell_voltage",
-      "element": "storage.measurement.cell_voltage",
-      "dimension": "cell"
-    },
-    {
-      "concern": "chemistry",
-      "element": "storage.attribute.chemistry",
-      "dimension": "pack"
-    },
-    {
-      "concern": "insulation_resistance",
-      "element": "storage.measurement.insulation_resistance",
-      "dimension": "pack"
+      "profile": "link",
+      "target": "storage.temperature.pack",
+      "supplier": "fine_average_temperature",
+      "ranks_below": [
+        "average_temperature"
+      ],
+      "stays_native": []
     }
   ],
   "qualified_observations": {
@@ -353,7 +388,7 @@
           "source": "charge_voltage_limit",
           "frame": "0x311",
           "native_unit": "V",
-          "element": "storage.limit.charge_voltage",
+          "element": null,
           "dimension": "interface",
           "qualifiers": [],
           "conversion": {
@@ -369,21 +404,21 @@
             },
             "rule": "identity"
           },
-          "disposition": "waiting",
+          "disposition": "not_admitted",
           "grade": "Proven",
           "subject_kind": null,
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": "voltage_limit",
-          "reason": null
+          "cell_index": null,
+          "reason": "no_charge_voltage_limit_element"
         },
         {
           "source": "charge_current_limit",
           "frame": "0x311",
           "native_unit": "A",
           "element": "storage.limit.charge_current",
-          "dimension": "interface",
+          "dimension": "pack",
           "qualifiers": [],
           "conversion": {
             "native_unit": "A",
@@ -398,13 +433,13 @@
             },
             "rule": "identity"
           },
-          "disposition": "waiting",
+          "disposition": "mapped",
           "grade": "Proven",
-          "subject_kind": null,
-          "measurement_point": null,
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
           "loss": [],
-          "emitted": false,
-          "package_e": "current_limit",
+          "emitted": true,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -412,7 +447,7 @@
           "frame": "0x311",
           "native_unit": "A",
           "element": "storage.limit.discharge_current",
-          "dimension": "interface",
+          "dimension": "pack",
           "qualifiers": [],
           "conversion": {
             "native_unit": "A",
@@ -427,13 +462,40 @@
             },
             "rule": "identity"
           },
-          "disposition": "waiting",
+          "disposition": "mapped",
           "grade": "Proven",
-          "subject_kind": null,
-          "measurement_point": null,
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
           "loss": [],
-          "emitted": false,
-          "package_e": "current_limit",
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "operating_state",
+          "frame": "0x311",
+          "native_unit": "code",
+          "element": "storage.status.charge_direction",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "code",
+            "canonical_unit": null,
+            "rule": "operating_state_code_to_charge_direction",
+            "symbols": {
+              "0": "starting",
+              "1": null,
+              "2": "charging",
+              "3": "discharging"
+            }
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -462,7 +524,7 @@
           "measurement_point": "pack_terminals",
           "loss": [],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -496,14 +558,14 @@
             }
           ],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
           "source": "maximum_cell_temperature",
           "frame": "0x313",
           "native_unit": "degC",
-          "element": "storage.temperature.cell",
+          "element": null,
           "dimension": "cell",
           "qualifiers": [],
           "conversion": {
@@ -519,10 +581,10 @@
             },
             "rule": "celsius_plus_273_15"
           },
-          "disposition": "mapped",
+          "disposition": "not_admitted",
           "grade": "Hypothesis",
-          "subject_kind": "resource.battery_cell",
-          "measurement_point": "cell_as_reported",
+          "subject_kind": null,
+          "measurement_point": null,
           "loss": [
             {
               "kind": "unit",
@@ -530,8 +592,8 @@
             }
           ],
           "emitted": false,
-          "package_e": null,
-          "reason": null
+          "cell_index": null,
+          "reason": "no_cell_number_for_this_temperature"
         },
         {
           "source": "state_of_charge",
@@ -564,7 +626,7 @@
             }
           ],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -598,14 +660,14 @@
             }
           ],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
           "source": "remaining_capacity",
           "frame": "0x314",
           "native_unit": "Ah",
-          "element": null,
+          "element": "storage.capacity.remaining",
           "dimension": "pack",
           "qualifiers": [],
           "conversion": {
@@ -621,20 +683,20 @@
             },
             "rule": "ampere_hour_unchanged"
           },
-          "disposition": "not_admitted",
+          "disposition": "mapped",
           "grade": "Proven",
-          "subject_kind": null,
-          "measurement_point": null,
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
           "loss": [],
-          "emitted": false,
-          "package_e": null,
-          "reason": "ampere_hour_estimate_is_not_a_pack_element"
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
         },
         {
           "source": "full_charge_capacity",
           "frame": "0x314",
           "native_unit": "Ah",
-          "element": null,
+          "element": "storage.capacity.full_charge",
           "dimension": "pack",
           "qualifiers": [],
           "conversion": {
@@ -650,14 +712,14 @@
             },
             "rule": "ampere_hour_unchanged"
           },
-          "disposition": "not_admitted",
+          "disposition": "mapped",
           "grade": "Proven",
-          "subject_kind": null,
-          "measurement_point": null,
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
           "loss": [],
-          "emitted": false,
-          "package_e": null,
-          "reason": "ampere_hour_estimate_is_not_a_pack_element"
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
         },
         {
           "source": "cell_voltage_spread",
@@ -690,7 +752,7 @@
             }
           ],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "spread_is_not_a_cell_voltage"
         },
         {
@@ -702,7 +764,7 @@
           "qualifiers": [],
           "conversion": {
             "native_unit": "cycles",
-            "canonical_unit": null,
+            "canonical_unit": "unit.one",
             "factor": {
               "coefficient": "1",
               "exponent10": 0
@@ -719,14 +781,14 @@
           "measurement_point": "pack_as_a_whole",
           "loss": [],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
           "source": "cell_voltage",
           "frame": "0x315",
           "native_unit": "mV",
-          "element": "storage.measurement.cell_voltage",
+          "element": null,
           "dimension": "cell",
           "qualifiers": [
             {
@@ -747,7 +809,7 @@
             },
             "rule": "millivolt_to_volt"
           },
-          "disposition": "waiting",
+          "disposition": "not_admitted",
           "grade": "Proven",
           "subject_kind": null,
           "measurement_point": null,
@@ -758,8 +820,8 @@
             }
           ],
           "emitted": false,
-          "package_e": "per_cell_voltage",
-          "reason": null
+          "cell_index": null,
+          "reason": "no_per_cell_voltage_element"
         },
         {
           "source": "maximum_cell_voltage",
@@ -791,8 +853,8 @@
               "reversible": true
             }
           ],
-          "emitted": false,
-          "package_e": null,
+          "emitted": true,
+          "cell_index": "B5",
           "reason": null
         },
         {
@@ -825,38 +887,72 @@
               "reversible": true
             }
           ],
-          "emitted": false,
-          "package_e": null,
+          "emitted": true,
+          "cell_index": "B6",
           "reason": null
         },
         {
           "source": "chemistry",
           "frame": "0x319",
           "native_unit": "code",
-          "element": "storage.attribute.chemistry",
+          "element": null,
           "dimension": "pack",
           "qualifiers": [],
           "conversion": null,
-          "disposition": "waiting",
+          "disposition": "not_admitted",
           "grade": "Proven",
           "subject_kind": null,
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": "chemistry",
-          "reason": null
+          "cell_index": null,
+          "reason": "chemistry_codes_not_stated"
+        },
+        {
+          "source": "enable_and_force_charge_bits",
+          "frame": "0x319",
+          "native_unit": "flag",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_storage_element_for_enable_or_force_charge"
+        },
+        {
+          "source": "build_date_time",
+          "frame": "0x320",
+          "native_unit": "unassigned",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_storage_element_for_date_and_time"
         }
       ]
     },
     {
-      "id": "pcs_standard",
-      "selector": "growatt.bms.low_voltage.can.pcs.standard",
+      "id": "v1_08",
+      "selector": "growatt.bms.low_voltage.can.v1_08",
       "fields": [
         {
           "source": "charge_voltage_limit",
           "frame": "0x311",
           "native_unit": "V",
-          "element": "storage.limit.charge_voltage",
+          "element": null,
           "dimension": "interface",
           "qualifiers": [],
           "conversion": {
@@ -872,21 +968,21 @@
             },
             "rule": "identity"
           },
-          "disposition": "waiting",
+          "disposition": "not_admitted",
           "grade": "Proven",
           "subject_kind": null,
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": "voltage_limit",
-          "reason": null
+          "cell_index": null,
+          "reason": "no_charge_voltage_limit_element"
         },
         {
           "source": "charge_current_limit",
           "frame": "0x311",
           "native_unit": "A",
           "element": "storage.limit.charge_current",
-          "dimension": "interface",
+          "dimension": "pack",
           "qualifiers": [],
           "conversion": {
             "native_unit": "A",
@@ -901,13 +997,13 @@
             },
             "rule": "identity"
           },
-          "disposition": "waiting",
-          "grade": "Hypothesis",
-          "subject_kind": null,
-          "measurement_point": null,
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
           "loss": [],
-          "emitted": false,
-          "package_e": "current_limit",
+          "emitted": true,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -915,7 +1011,7 @@
           "frame": "0x311",
           "native_unit": "A",
           "element": "storage.limit.discharge_current",
-          "dimension": "interface",
+          "dimension": "pack",
           "qualifiers": [],
           "conversion": {
             "native_unit": "A",
@@ -930,14 +1026,75 @@
             },
             "rule": "identity"
           },
-          "disposition": "waiting",
-          "grade": "Hypothesis",
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "operating_state",
+          "frame": "0x311",
+          "native_unit": "code",
+          "element": "storage.status.charge_direction",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "code",
+            "canonical_unit": null,
+            "rule": "operating_state_code_to_charge_direction",
+            "symbols": {
+              "0": "starting",
+              "1": null,
+              "2": "charging",
+              "3": "discharging"
+            }
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "protection_and_warning_bits",
+          "frame": "0x312",
+          "native_unit": "flag",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Proven",
           "subject_kind": null,
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": "current_limit",
-          "reason": null
+          "cell_index": null,
+          "reason": "no_declared_condition_crosswalk_for_this_profile"
+        },
+        {
+          "source": "derating_reason",
+          "frame": "0x312",
+          "native_unit": "flag",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_storage_element_for_derating"
         },
         {
           "source": "pack_voltage",
@@ -965,7 +1122,936 @@
           "measurement_point": "pack_terminals",
           "loss": [],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "pack_current",
+          "frame": "0x313",
+          "native_unit": "A",
+          "element": "storage.pack.current",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "A",
+            "canonical_unit": "unit.ampere",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [
+            {
+              "kind": "provenance",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "average_temperature",
+          "frame": "0x313",
+          "native_unit": "degC",
+          "element": "storage.temperature.pack",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "degC",
+            "canonical_unit": "unit.kelvin",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "27315",
+              "exponent10": -2
+            },
+            "rule": "celsius_plus_273_15"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "state_of_charge",
+          "frame": "0x313",
+          "native_unit": "%",
+          "element": "storage.state.soc",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "%",
+            "canonical_unit": "unit.ratio",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -2
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "percent_over_100"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "state_of_health",
+          "frame": "0x313",
+          "native_unit": "%",
+          "element": "storage.state.soh",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "%",
+            "canonical_unit": "unit.ratio",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -2
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "percent_over_100"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "remaining_capacity",
+          "frame": "0x314",
+          "native_unit": "Ah",
+          "element": "storage.capacity.remaining",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "Ah",
+            "canonical_unit": "unit.ampere_hour",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "ampere_hour_unchanged"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "full_charge_capacity",
+          "frame": "0x314",
+          "native_unit": "Ah",
+          "element": "storage.capacity.full_charge",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "Ah",
+            "canonical_unit": "unit.ampere_hour",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "ampere_hour_unchanged"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "cell_voltage_spread",
+          "frame": "0x314",
+          "native_unit": "mV",
+          "element": null,
+          "dimension": "cell",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "mV",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -3
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "millivolt_to_volt"
+          },
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "spread_is_not_a_cell_voltage"
+        },
+        {
+          "source": "cycle_count",
+          "frame": "0x314",
+          "native_unit": "cycles",
+          "element": "storage.state.cycle_count",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "cycles",
+            "canonical_unit": "unit.one",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "count_unchanged"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "cell_voltage",
+          "frame": "0x315",
+          "native_unit": "mV",
+          "element": null,
+          "dimension": "cell",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "cell_index"
+            }
+          ],
+          "conversion": {
+            "native_unit": "mV",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -3
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "millivolt_to_volt"
+          },
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_per_cell_voltage_element"
+        },
+        {
+          "source": "maximum_cell_voltage",
+          "frame": "0x319",
+          "native_unit": "mV",
+          "element": "storage.cell.voltage_maximum",
+          "dimension": "cell",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "mV",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -3
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "millivolt_to_volt"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_cell",
+          "measurement_point": "cell_extremum",
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": "B5",
+          "reason": null
+        },
+        {
+          "source": "minimum_cell_voltage",
+          "frame": "0x319",
+          "native_unit": "mV",
+          "element": "storage.cell.voltage_minimum",
+          "dimension": "cell",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "mV",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -3
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "millivolt_to_volt"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_cell",
+          "measurement_point": "cell_extremum",
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": "B6",
+          "reason": null
+        },
+        {
+          "source": "battery_type",
+          "frame": "0x319",
+          "native_unit": "code",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "chemistry_codes_name_no_single_battery_type"
+        },
+        {
+          "source": "enable_and_force_charge_bits",
+          "frame": "0x319",
+          "native_unit": "flag",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_storage_element_for_enable_or_force_charge"
+        },
+        {
+          "source": "highest_cell_temperature",
+          "frame": "0x322",
+          "native_unit": "degC",
+          "element": null,
+          "dimension": "cell",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "degC",
+            "canonical_unit": "unit.kelvin",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "27315",
+              "exponent10": -2
+            },
+            "rule": "celsius_plus_273_15"
+          },
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "gate_declares_no_cell_temperature"
+        },
+        {
+          "source": "lowest_cell_temperature",
+          "frame": "0x322",
+          "native_unit": "degC",
+          "element": null,
+          "dimension": "cell",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "degC",
+            "canonical_unit": "unit.kelvin",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "27315",
+              "exponent10": -2
+            },
+            "rule": "celsius_plus_273_15"
+          },
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "gate_declares_no_cell_temperature"
+        },
+        {
+          "source": "extreme_cell_states_of_charge",
+          "frame": "0x322",
+          "native_unit": "%",
+          "element": null,
+          "dimension": "cell",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "%",
+            "canonical_unit": "unit.ratio",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -2
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "percent_over_100"
+          },
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "extreme_cell_state_of_charge_is_not_the_pack"
+        },
+        {
+          "source": "extended_protection_and_warning_bits",
+          "frame": "0x323",
+          "native_unit": "flag",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_declared_condition_crosswalk_for_this_profile"
+        }
+      ]
+    },
+    {
+      "id": "common",
+      "selector": "growatt.bms.low_voltage.can.common_projection.v1",
+      "fields": [
+        {
+          "source": "charge_voltage_limit",
+          "frame": "0x311",
+          "native_unit": "V",
+          "element": null,
+          "dimension": "interface",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "V",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_charge_voltage_limit_element"
+        },
+        {
+          "source": "charge_current_limit",
+          "frame": "0x311",
+          "native_unit": "A",
+          "element": "storage.limit.charge_current",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "A",
+            "canonical_unit": "unit.ampere",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "discharge_current_limit",
+          "frame": "0x311",
+          "native_unit": "A",
+          "element": "storage.limit.discharge_current",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "A",
+            "canonical_unit": "unit.ampere",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "status_word",
+          "frame": "0x311",
+          "native_unit": "code",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "revisions_define_the_status_bits_differently"
+        },
+        {
+          "source": "protection_and_warning_status_word",
+          "frame": "0x312",
+          "native_unit": "flag",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_revision_selected_to_define_the_bits"
+        },
+        {
+          "source": "pack_voltage",
+          "frame": "0x313",
+          "native_unit": "V",
+          "element": "storage.pack.voltage",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "V",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "pack_current",
+          "frame": "0x313",
+          "native_unit": "A",
+          "element": "storage.pack.current",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "A",
+            "canonical_unit": "unit.ampere",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [
+            {
+              "kind": "provenance",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "temperature",
+          "frame": "0x313",
+          "native_unit": "degC",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "degC",
+            "canonical_unit": "unit.kelvin",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "27315",
+              "exponent10": -2
+            },
+            "rule": "celsius_plus_273_15"
+          },
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "revisions_define_the_temperature_differently"
+        },
+        {
+          "source": "state_of_charge",
+          "frame": "0x313",
+          "native_unit": "%",
+          "element": "storage.state.soc",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "%",
+            "canonical_unit": "unit.ratio",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -2
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "percent_over_100"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "state_of_health",
+          "frame": "0x313",
+          "native_unit": "%",
+          "element": "storage.state.soh",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "%",
+            "canonical_unit": "unit.ratio",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -2
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "percent_over_100"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "id": "pcs_standard",
+      "selector": "growatt.bms.low_voltage.can.pcs.standard",
+      "fields": [
+        {
+          "source": "charge_voltage_limit",
+          "frame": "0x311",
+          "native_unit": "unassigned",
+          "element": null,
+          "dimension": "interface",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_charge_voltage_limit_element"
+        },
+        {
+          "source": "charge_current_limit",
+          "frame": "0x311",
+          "native_unit": "unassigned",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "limit_scale_not_stated"
+        },
+        {
+          "source": "discharge_current_limit",
+          "frame": "0x311",
+          "native_unit": "unassigned",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "limit_scale_not_stated"
+        },
+        {
+          "source": "status_word",
+          "frame": "0x311",
+          "native_unit": "code",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "status_hints_state_no_charge_direction"
+        },
+        {
+          "source": "fault_summary_bits",
+          "frame": "0x312",
+          "native_unit": "flag",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_condition_class_stated_for_the_bits"
+        },
+        {
+          "source": "pack_voltage",
+          "frame": "0x313",
+          "native_unit": "V",
+          "element": "storage.pack.voltage",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "V",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -994,7 +2080,7 @@
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "output_port_is_not_pack_voltage"
         },
         {
@@ -1028,15 +2114,15 @@
             }
           ],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
           "source": "reported_temperature",
           "frame": "0x313",
           "native_unit": "degC",
-          "element": "storage.temperature.cell",
-          "dimension": "cell",
+          "element": "storage.temperature.pack",
+          "dimension": "pack",
           "qualifiers": [],
           "conversion": {
             "native_unit": "degC",
@@ -1053,16 +2139,16 @@
           },
           "disposition": "mapped",
           "grade": "Hypothesis",
-          "subject_kind": "resource.battery_cell",
-          "measurement_point": "cell_as_reported",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
           "loss": [
             {
               "kind": "unit",
               "reversible": true
             }
           ],
-          "emitted": false,
-          "package_e": null,
+          "emitted": true,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -1096,7 +2182,7 @@
             }
           ],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -1130,14 +2216,14 @@
             }
           ],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
           "source": "remaining_capacity",
           "frame": "0x314",
           "native_unit": "Ah",
-          "element": null,
+          "element": "storage.capacity.remaining",
           "dimension": "pack",
           "qualifiers": [],
           "conversion": {
@@ -1153,20 +2239,20 @@
             },
             "rule": "ampere_hour_unchanged"
           },
-          "disposition": "not_admitted",
+          "disposition": "mapped",
           "grade": "Proven",
-          "subject_kind": null,
-          "measurement_point": null,
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
           "loss": [],
-          "emitted": false,
-          "package_e": null,
-          "reason": "ampere_hour_estimate_is_not_a_pack_element"
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
         },
         {
           "source": "full_charge_capacity",
           "frame": "0x314",
           "native_unit": "Ah",
-          "element": null,
+          "element": "storage.capacity.full_charge",
           "dimension": "pack",
           "qualifiers": [],
           "conversion": {
@@ -1182,14 +2268,14 @@
             },
             "rule": "ampere_hour_unchanged"
           },
-          "disposition": "not_admitted",
+          "disposition": "mapped",
           "grade": "Proven",
-          "subject_kind": null,
-          "measurement_point": null,
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
           "loss": [],
-          "emitted": false,
-          "package_e": null,
-          "reason": "ampere_hour_estimate_is_not_a_pack_element"
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
         },
         {
           "source": "cell_voltage_spread",
@@ -1222,7 +2308,7 @@
             }
           ],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "spread_is_not_a_cell_voltage"
         },
         {
@@ -1234,7 +2320,7 @@
           "qualifiers": [],
           "conversion": {
             "native_unit": "cycles",
-            "canonical_unit": null,
+            "canonical_unit": "unit.one",
             "factor": {
               "coefficient": "1",
               "exponent10": 0
@@ -1251,7 +2337,7 @@
           "measurement_point": "pack_as_a_whole",
           "loss": [],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -1284,8 +2370,8 @@
               "reversible": true
             }
           ],
-          "emitted": false,
-          "package_e": null,
+          "emitted": true,
+          "cell_index": "B5",
           "reason": null
         },
         {
@@ -1318,15 +2404,15 @@
               "reversible": true
             }
           ],
-          "emitted": false,
-          "package_e": null,
+          "emitted": true,
+          "cell_index": "B6",
           "reason": null
         },
         {
           "source": "temperature_maximum",
           "frame": "0x322",
           "native_unit": "degC",
-          "element": "storage.temperature.cell",
+          "element": null,
           "dimension": "cell",
           "qualifiers": [],
           "conversion": {
@@ -1342,10 +2428,10 @@
             },
             "rule": "celsius_plus_273_15"
           },
-          "disposition": "mapped",
+          "disposition": "not_admitted",
           "grade": "Hypothesis",
-          "subject_kind": "resource.battery_cell",
-          "measurement_point": "cell_as_reported",
+          "subject_kind": null,
+          "measurement_point": null,
           "loss": [
             {
               "kind": "unit",
@@ -1353,14 +2439,14 @@
             }
           ],
           "emitted": false,
-          "package_e": null,
-          "reason": null
+          "cell_index": null,
+          "reason": "temperature_position_is_not_a_cell_number"
         },
         {
           "source": "temperature_minimum",
           "frame": "0x322",
           "native_unit": "degC",
-          "element": "storage.temperature.cell",
+          "element": null,
           "dimension": "cell",
           "qualifiers": [],
           "conversion": {
@@ -1376,10 +2462,10 @@
             },
             "rule": "celsius_plus_273_15"
           },
-          "disposition": "mapped",
+          "disposition": "not_admitted",
           "grade": "Hypothesis",
-          "subject_kind": "resource.battery_cell",
-          "measurement_point": "cell_as_reported",
+          "subject_kind": null,
+          "measurement_point": null,
           "loss": [
             {
               "kind": "unit",
@@ -1387,8 +2473,227 @@
             }
           ],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
+          "reason": "temperature_position_is_not_a_cell_number"
+        },
+        {
+          "source": "slot_voltage",
+          "frame": "0x326",
+          "native_unit": "V",
+          "element": "storage.pack.voltage",
+          "dimension": "pack",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "reporting_slot"
+            }
+          ],
+          "conversion": {
+            "native_unit": "V",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
           "reason": null
+        },
+        {
+          "source": "slot_current",
+          "frame": "0x326",
+          "native_unit": "A",
+          "element": "storage.pack.current",
+          "dimension": "pack",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "reporting_slot"
+            }
+          ],
+          "conversion": {
+            "native_unit": "A",
+            "canonical_unit": "unit.ampere",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "mapped",
+          "grade": "Hypothesis",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [
+            {
+              "kind": "provenance",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "slot_maximum_cell_voltage",
+          "frame": "0x327",
+          "native_unit": "mV",
+          "element": "storage.cell.voltage_maximum",
+          "dimension": "cell",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "reporting_slot"
+            }
+          ],
+          "conversion": {
+            "native_unit": "mV",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -3
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "millivolt_to_volt"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_cell",
+          "measurement_point": "cell_extremum",
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": "B5",
+          "reason": null
+        },
+        {
+          "source": "slot_minimum_cell_voltage",
+          "frame": "0x327",
+          "native_unit": "mV",
+          "element": "storage.cell.voltage_minimum",
+          "dimension": "cell",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "reporting_slot"
+            }
+          ],
+          "conversion": {
+            "native_unit": "mV",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -3
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "millivolt_to_volt"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_cell",
+          "measurement_point": "cell_extremum",
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": "B6",
+          "reason": null
+        },
+        {
+          "source": "location_maximum_cell_voltage",
+          "frame": "0x330",
+          "native_unit": "mV",
+          "element": null,
+          "dimension": "cell",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "mV",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -3
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "millivolt_to_volt"
+          },
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "cell_index_is_local_to_a_reported_location"
+        },
+        {
+          "source": "location_minimum_cell_voltage",
+          "frame": "0x330",
+          "native_unit": "mV",
+          "element": null,
+          "dimension": "cell",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "mV",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -3
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "millivolt_to_volt"
+          },
+          "disposition": "not_admitted",
+          "grade": "Proven",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "cell_index_is_local_to_a_reported_location"
         }
       ]
     },
@@ -1427,7 +2732,7 @@
           "measurement_point": "pack_terminals",
           "loss": [],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -1461,7 +2766,7 @@
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "port_voltage_is_not_pack_voltage"
         },
         {
@@ -1500,7 +2805,7 @@
             }
           ],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -1539,7 +2844,7 @@
             }
           ],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -1561,7 +2866,7 @@
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "limit_quantity_unassigned"
         },
         {
@@ -1583,14 +2888,14 @@
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "limit_quantity_unassigned"
         },
         {
           "source": "full_charge_capacity",
           "frame": "0x1904",
           "native_unit": "Ah",
-          "element": null,
+          "element": "storage.capacity.full_charge",
           "dimension": "pack",
           "qualifiers": [
             {
@@ -1611,20 +2916,20 @@
             },
             "rule": "ampere_hour_unchanged"
           },
-          "disposition": "not_admitted",
+          "disposition": "mapped",
           "grade": "Proven",
-          "subject_kind": null,
-          "measurement_point": null,
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
           "loss": [],
-          "emitted": false,
-          "package_e": null,
-          "reason": "ampere_hour_estimate_is_not_a_pack_element"
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
         },
         {
           "source": "remaining_capacity",
           "frame": "0x1904",
           "native_unit": "Ah",
-          "element": null,
+          "element": "storage.capacity.remaining",
           "dimension": "pack",
           "qualifiers": [
             {
@@ -1645,14 +2950,14 @@
             },
             "rule": "ampere_hour_unchanged"
           },
-          "disposition": "not_admitted",
+          "disposition": "mapped",
           "grade": "Proven",
-          "subject_kind": null,
-          "measurement_point": null,
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
           "loss": [],
-          "emitted": false,
-          "package_e": null,
-          "reason": "ampere_hour_estimate_is_not_a_pack_element"
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
         },
         {
           "source": "cycle_count",
@@ -1668,7 +2973,7 @@
           ],
           "conversion": {
             "native_unit": "cycles",
-            "canonical_unit": null,
+            "canonical_unit": "unit.one",
             "factor": {
               "coefficient": "1",
               "exponent10": 0
@@ -1685,7 +2990,7 @@
           "measurement_point": "pack_as_a_whole",
           "loss": [],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -1723,8 +3028,8 @@
               "reversible": true
             }
           ],
-          "emitted": false,
-          "package_e": null,
+          "emitted": true,
+          "cell_index": "B0-B1",
           "reason": null
         },
         {
@@ -1762,15 +3067,15 @@
               "reversible": true
             }
           ],
-          "emitted": false,
-          "package_e": null,
+          "emitted": true,
+          "cell_index": "B4-B5",
           "reason": null
         },
         {
           "source": "temperature_maximum",
           "frame": "0x1906",
           "native_unit": "degC",
-          "element": "storage.temperature.cell",
+          "element": null,
           "dimension": "cell",
           "qualifiers": [
             {
@@ -1791,10 +3096,10 @@
             },
             "rule": "celsius_plus_273_15"
           },
-          "disposition": "mapped",
+          "disposition": "not_admitted",
           "grade": "Hypothesis",
-          "subject_kind": "resource.battery_cell",
-          "measurement_point": "cell_as_reported",
+          "subject_kind": null,
+          "measurement_point": null,
           "loss": [
             {
               "kind": "unit",
@@ -1802,14 +3107,14 @@
             }
           ],
           "emitted": false,
-          "package_e": null,
-          "reason": null
+          "cell_index": null,
+          "reason": "temperature_position_is_not_a_cell_number"
         },
         {
           "source": "temperature_minimum",
           "frame": "0x1906",
           "native_unit": "degC",
-          "element": "storage.temperature.cell",
+          "element": null,
           "dimension": "cell",
           "qualifiers": [
             {
@@ -1830,10 +3135,10 @@
             },
             "rule": "celsius_plus_273_15"
           },
-          "disposition": "mapped",
+          "disposition": "not_admitted",
           "grade": "Hypothesis",
-          "subject_kind": "resource.battery_cell",
-          "measurement_point": "cell_as_reported",
+          "subject_kind": null,
+          "measurement_point": null,
           "loss": [
             {
               "kind": "unit",
@@ -1841,8 +3146,8 @@
             }
           ],
           "emitted": false,
-          "package_e": null,
-          "reason": null
+          "cell_index": null,
+          "reason": "temperature_position_is_not_a_cell_number"
         },
         {
           "source": "state_of_health",
@@ -1880,8 +3185,52 @@
             }
           ],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
+        },
+        {
+          "source": "fault_block_0",
+          "frame": "0x1907",
+          "native_unit": "flag",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "stack_address"
+            }
+          ],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_condition_class_stated_for_the_bits"
+        },
+        {
+          "source": "fault_block_1",
+          "frame": "0x1908",
+          "native_unit": "flag",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "stack_address"
+            }
+          ],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_condition_class_stated_for_the_bits"
         }
       ]
     },
@@ -1892,6 +3241,35 @@
         {
           "source": "full_charge_capacity",
           "frame": "0x316",
+          "native_unit": "Ah",
+          "element": "storage.capacity.full_charge",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "Ah",
+            "canonical_unit": "unit.ampere_hour",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "ampere_hour_unchanged"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "full_charge_capacity_estimate",
+          "frame": "0x315",
           "native_unit": "Ah",
           "element": null,
           "dimension": "pack",
@@ -1915,8 +3293,8 @@
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": null,
-          "reason": "ampere_hour_estimate_is_not_a_pack_element"
+          "cell_index": null,
+          "reason": "full_capacity_is_supplied_by_0x316"
         },
         {
           "source": "fine_cycle_count",
@@ -1927,7 +3305,7 @@
           "qualifiers": [],
           "conversion": {
             "native_unit": "cycles",
-            "canonical_unit": null,
+            "canonical_unit": "unit.one",
             "factor": {
               "coefficient": "1",
               "exponent10": 0
@@ -1944,14 +3322,14 @@
           "measurement_point": "pack_as_a_whole",
           "loss": [],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
           "source": "cell_source_word",
           "frame": "0x315",
           "native_unit": "mV",
-          "element": "storage.measurement.cell_voltage",
+          "element": null,
           "dimension": "cell",
           "qualifiers": [
             {
@@ -1972,7 +3350,7 @@
             },
             "rule": "millivolt_to_volt"
           },
-          "disposition": "waiting",
+          "disposition": "not_admitted",
           "grade": "Hypothesis",
           "subject_kind": null,
           "measurement_point": null,
@@ -1983,8 +3361,8 @@
             }
           ],
           "emitted": false,
-          "package_e": "per_cell_voltage",
-          "reason": null
+          "cell_index": null,
+          "reason": "no_per_cell_voltage_element"
         },
         {
           "source": "biased_accumulator",
@@ -2000,7 +3378,7 @@
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "accumulator_is_not_ampere_hour"
         }
       ]
@@ -2028,7 +3406,7 @@
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "multiplexer_selects_the_quantity"
         },
         {
@@ -2067,7 +3445,7 @@
             }
           ],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -2101,7 +3479,7 @@
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "port_voltage_is_not_pack_voltage"
         },
         {
@@ -2140,7 +3518,7 @@
             }
           ],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -2162,7 +3540,7 @@
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "limit_quantity_unassigned"
         },
         {
@@ -2184,7 +3562,7 @@
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "limit_quantity_unassigned"
         },
         {
@@ -2206,7 +3584,7 @@
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "capacity_unit_unassigned"
         },
         {
@@ -2228,7 +3606,7 @@
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "capacity_unit_unassigned"
         },
         {
@@ -2245,7 +3623,7 @@
           ],
           "conversion": {
             "native_unit": "cycles",
-            "canonical_unit": null,
+            "canonical_unit": "unit.one",
             "factor": {
               "coefficient": "1",
               "exponent10": 0
@@ -2262,7 +3640,7 @@
           "measurement_point": "pack_as_a_whole",
           "loss": [],
           "emitted": true,
-          "package_e": null,
+          "cell_index": null,
           "reason": null
         },
         {
@@ -2300,8 +3678,8 @@
               "reversible": true
             }
           ],
-          "emitted": false,
-          "package_e": null,
+          "emitted": true,
+          "cell_index": "B0",
           "reason": null
         },
         {
@@ -2339,15 +3717,15 @@
               "reversible": true
             }
           ],
-          "emitted": false,
-          "package_e": null,
+          "emitted": true,
+          "cell_index": "B4",
           "reason": null
         },
         {
           "source": "temperature_maximum",
           "frame": "0x65X",
           "native_unit": "degC",
-          "element": "storage.temperature.cell",
+          "element": null,
           "dimension": "cell",
           "qualifiers": [
             {
@@ -2368,10 +3746,10 @@
             },
             "rule": "celsius_plus_273_15"
           },
-          "disposition": "mapped",
+          "disposition": "not_admitted",
           "grade": "Hypothesis",
-          "subject_kind": "resource.battery_cell",
-          "measurement_point": "cell_as_reported",
+          "subject_kind": null,
+          "measurement_point": null,
           "loss": [
             {
               "kind": "unit",
@@ -2379,14 +3757,14 @@
             }
           ],
           "emitted": false,
-          "package_e": null,
-          "reason": null
+          "cell_index": null,
+          "reason": "temperature_position_is_not_a_cell_number"
         },
         {
           "source": "temperature_minimum",
           "frame": "0x65X",
           "native_unit": "degC",
-          "element": "storage.temperature.cell",
+          "element": null,
           "dimension": "cell",
           "qualifiers": [
             {
@@ -2407,10 +3785,10 @@
             },
             "rule": "celsius_plus_273_15"
           },
-          "disposition": "mapped",
+          "disposition": "not_admitted",
           "grade": "Hypothesis",
-          "subject_kind": "resource.battery_cell",
-          "measurement_point": "cell_as_reported",
+          "subject_kind": null,
+          "measurement_point": null,
           "loss": [
             {
               "kind": "unit",
@@ -2418,8 +3796,8 @@
             }
           ],
           "emitted": false,
-          "package_e": null,
-          "reason": null
+          "cell_index": null,
+          "reason": "temperature_position_is_not_a_cell_number"
         },
         {
           "source": "cell_sum_voltage",
@@ -2452,8 +3830,197 @@
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "sum_is_not_one_cell_voltage"
+        },
+        {
+          "source": "slot_voltage",
+          "frame": "0x326",
+          "native_unit": "V",
+          "element": "storage.pack.voltage",
+          "dimension": "pack",
+          "qualifiers": [
+            {
+              "name": "bank",
+              "role": "caller_resolved_bank"
+            },
+            {
+              "name": "slot",
+              "role": "reporting_slot"
+            }
+          ],
+          "conversion": {
+            "native_unit": "V",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "slot_current",
+          "frame": "0x326",
+          "native_unit": "A",
+          "element": "storage.pack.current",
+          "dimension": "pack",
+          "qualifiers": [
+            {
+              "name": "bank",
+              "role": "caller_resolved_bank"
+            },
+            {
+              "name": "slot",
+              "role": "reporting_slot"
+            }
+          ],
+          "conversion": {
+            "native_unit": "A",
+            "canonical_unit": "unit.ampere",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "mapped",
+          "grade": "Hypothesis",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [
+            {
+              "kind": "provenance",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "slot_maximum_cell_voltage",
+          "frame": "0x327",
+          "native_unit": "mV",
+          "element": "storage.cell.voltage_maximum",
+          "dimension": "cell",
+          "qualifiers": [
+            {
+              "name": "bank",
+              "role": "caller_resolved_bank"
+            },
+            {
+              "name": "slot",
+              "role": "reporting_slot"
+            }
+          ],
+          "conversion": {
+            "native_unit": "mV",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -3
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "millivolt_to_volt"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_cell",
+          "measurement_point": "cell_extremum",
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": "B5",
+          "reason": null
+        },
+        {
+          "source": "slot_minimum_cell_voltage",
+          "frame": "0x327",
+          "native_unit": "mV",
+          "element": "storage.cell.voltage_minimum",
+          "dimension": "cell",
+          "qualifiers": [
+            {
+              "name": "bank",
+              "role": "caller_resolved_bank"
+            },
+            {
+              "name": "slot",
+              "role": "reporting_slot"
+            }
+          ],
+          "conversion": {
+            "native_unit": "mV",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -3
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "millivolt_to_volt"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_cell",
+          "measurement_point": "cell_extremum",
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": "B6",
+          "reason": null
+        },
+        {
+          "source": "diagnostic_code_words",
+          "frame": "0x52X",
+          "native_unit": "unassigned",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [
+            {
+              "name": "bank",
+              "role": "caller_resolved_bank"
+            }
+          ],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_condition_class_stated_for_the_bits"
         }
       ]
     },
@@ -2465,8 +4032,8 @@
           "source": "module_voltage",
           "frame": "0x1805",
           "native_unit": "V",
-          "element": null,
-          "dimension": "module",
+          "element": "storage.pack.voltage",
+          "dimension": "pack",
           "qualifiers": [
             {
               "name": "slot",
@@ -2486,21 +4053,21 @@
             },
             "rule": "identity"
           },
-          "disposition": "not_admitted",
+          "disposition": "mapped",
           "grade": "Proven",
-          "subject_kind": null,
-          "measurement_point": null,
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
           "loss": [],
-          "emitted": false,
-          "package_e": null,
-          "reason": "module_report_is_not_the_pack"
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
         },
         {
           "source": "module_current",
           "frame": "0x1805",
           "native_unit": "A",
-          "element": null,
-          "dimension": "module",
+          "element": "storage.pack.current",
+          "dimension": "pack",
           "qualifiers": [
             {
               "name": "slot",
@@ -2520,14 +4087,19 @@
             },
             "rule": "identity"
           },
-          "disposition": "not_admitted",
+          "disposition": "mapped",
           "grade": "Proven",
-          "subject_kind": null,
-          "measurement_point": null,
-          "loss": [],
-          "emitted": false,
-          "package_e": null,
-          "reason": "module_report_is_not_the_pack"
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [
+            {
+              "kind": "provenance",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
         },
         {
           "source": "port_voltage",
@@ -2560,15 +4132,15 @@
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "port_voltage_is_not_pack_voltage"
         },
         {
           "source": "charge_limit",
           "frame": "0x1805",
           "native_unit": "unassigned",
-          "element": "storage.limit.charge_current",
-          "dimension": "interface",
+          "element": null,
+          "dimension": "pack",
           "qualifiers": [
             {
               "name": "slot",
@@ -2576,21 +4148,21 @@
             }
           ],
           "conversion": null,
-          "disposition": "waiting",
+          "disposition": "not_admitted",
           "grade": "Unknown",
           "subject_kind": null,
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": "current_limit",
-          "reason": null
+          "cell_index": null,
+          "reason": "limit_scale_not_stated"
         },
         {
           "source": "discharge_limit",
           "frame": "0x1805",
           "native_unit": "unassigned",
-          "element": "storage.limit.discharge_current",
-          "dimension": "interface",
+          "element": null,
+          "dimension": "pack",
           "qualifiers": [
             {
               "name": "slot",
@@ -2598,20 +4170,42 @@
             }
           ],
           "conversion": null,
-          "disposition": "waiting",
+          "disposition": "not_admitted",
           "grade": "Unknown",
           "subject_kind": null,
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": "current_limit",
-          "reason": null
+          "cell_index": null,
+          "reason": "limit_scale_not_stated"
+        },
+        {
+          "source": "permission_flags",
+          "frame": "0x1800",
+          "native_unit": "flag",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "module_source"
+            }
+          ],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_storage_element_for_enable_or_force_charge"
         },
         {
           "source": "maximum_cell_voltage",
           "frame": "0x1806",
           "native_unit": "mV",
-          "element": "storage.cell.voltage_maximum",
+          "element": null,
           "dimension": "cell",
           "qualifiers": [
             {
@@ -2632,10 +4226,10 @@
             },
             "rule": "millivolt_to_volt"
           },
-          "disposition": "mapped",
+          "disposition": "not_admitted",
           "grade": "Proven",
-          "subject_kind": "resource.battery_cell",
-          "measurement_point": "cell_extremum",
+          "subject_kind": null,
+          "measurement_point": null,
           "loss": [
             {
               "kind": "unit",
@@ -2643,8 +4237,8 @@
             }
           ],
           "emitted": false,
-          "package_e": null,
-          "reason": null
+          "cell_index": null,
+          "reason": "frame_states_no_index_for_the_maximum_cell"
         },
         {
           "source": "minimum_cell_voltage",
@@ -2681,8 +4275,8 @@
               "reversible": true
             }
           ],
-          "emitted": false,
-          "package_e": null,
+          "emitted": true,
+          "cell_index": "B3",
           "reason": null
         },
         {
@@ -2721,14 +4315,14 @@
             }
           ],
           "emitted": false,
-          "package_e": null,
+          "cell_index": null,
           "reason": "mean_is_not_a_cell_or_an_extremum"
         },
         {
           "source": "cell_voltage",
           "frame": "0x1810",
           "native_unit": "mV",
-          "element": "storage.measurement.cell_voltage",
+          "element": null,
           "dimension": "cell",
           "qualifiers": [
             {
@@ -2753,7 +4347,7 @@
             },
             "rule": "millivolt_to_volt"
           },
-          "disposition": "waiting",
+          "disposition": "not_admitted",
           "grade": "Proven",
           "subject_kind": null,
           "measurement_point": null,
@@ -2764,14 +4358,14 @@
             }
           ],
           "emitted": false,
-          "package_e": "per_cell_voltage",
-          "reason": null
+          "cell_index": null,
+          "reason": "no_per_cell_voltage_element"
         },
         {
           "source": "temperature_maximum",
           "frame": "0x1808",
           "native_unit": "degC",
-          "element": "storage.temperature.cell",
+          "element": null,
           "dimension": "cell",
           "qualifiers": [
             {
@@ -2792,10 +4386,10 @@
             },
             "rule": "celsius_plus_273_15"
           },
-          "disposition": "mapped",
+          "disposition": "not_admitted",
           "grade": "Hypothesis",
-          "subject_kind": "resource.battery_cell",
-          "measurement_point": "cell_as_reported",
+          "subject_kind": null,
+          "measurement_point": null,
           "loss": [
             {
               "kind": "unit",
@@ -2803,15 +4397,54 @@
             }
           ],
           "emitted": false,
-          "package_e": null,
-          "reason": null
+          "cell_index": null,
+          "reason": "temperature_position_is_not_a_cell_number"
         },
         {
           "source": "temperature_minimum",
           "frame": "0x1808",
           "native_unit": "degC",
-          "element": "storage.temperature.cell",
+          "element": null,
           "dimension": "cell",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "module_source"
+            }
+          ],
+          "conversion": {
+            "native_unit": "degC",
+            "canonical_unit": "unit.kelvin",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "27315",
+              "exponent10": -2
+            },
+            "rule": "celsius_plus_273_15"
+          },
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "temperature_position_is_not_a_cell_number"
+        },
+        {
+          "source": "average_temperature",
+          "frame": "0x1808",
+          "native_unit": "degC",
+          "element": "storage.temperature.pack",
+          "dimension": "pack",
           "qualifiers": [
             {
               "name": "slot",
@@ -2833,23 +4466,23 @@
           },
           "disposition": "mapped",
           "grade": "Hypothesis",
-          "subject_kind": "resource.battery_cell",
-          "measurement_point": "cell_as_reported",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
           "loss": [
             {
               "kind": "unit",
               "reversible": true
             }
           ],
-          "emitted": false,
-          "package_e": null,
+          "emitted": true,
+          "cell_index": null,
           "reason": null
         },
         {
           "source": "temperature_slot",
           "frame": "0x1830",
           "native_unit": "degC",
-          "element": "storage.temperature.cell",
+          "element": null,
           "dimension": "cell",
           "qualifiers": [
             {
@@ -2874,10 +4507,10 @@
             },
             "rule": "celsius_plus_273_15"
           },
-          "disposition": "mapped",
+          "disposition": "not_admitted",
           "grade": "Hypothesis",
-          "subject_kind": "resource.battery_cell",
-          "measurement_point": "cell_as_reported",
+          "subject_kind": null,
+          "measurement_point": null,
           "loss": [
             {
               "kind": "unit",
@@ -2885,15 +4518,15 @@
             }
           ],
           "emitted": false,
-          "package_e": null,
-          "reason": null
+          "cell_index": null,
+          "reason": "temperature_position_is_not_a_cell_number"
         },
         {
           "source": "fine_state_of_charge",
           "frame": "0x1807",
           "native_unit": "%",
-          "element": null,
-          "dimension": "module",
+          "element": "storage.state.soc",
+          "dimension": "pack",
           "qualifiers": [
             {
               "name": "slot",
@@ -2913,25 +4546,98 @@
             },
             "rule": "percent_over_100"
           },
-          "disposition": "not_admitted",
+          "disposition": "mapped",
           "grade": "Hypothesis",
-          "subject_kind": null,
-          "measurement_point": null,
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
           "loss": [
             {
               "kind": "unit",
               "reversible": true
             }
           ],
-          "emitted": false,
-          "package_e": null,
-          "reason": "module_report_is_not_the_pack"
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "whole_state_of_charge",
+          "frame": "0x1807",
+          "native_unit": "%",
+          "element": "storage.state.soc",
+          "dimension": "pack",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "module_source"
+            }
+          ],
+          "conversion": {
+            "native_unit": "%",
+            "canonical_unit": "unit.ratio",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -2
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "percent_over_100"
+          },
+          "disposition": "mapped",
+          "grade": "Hypothesis",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "capacity",
+          "frame": "0x1803",
+          "native_unit": "Ah",
+          "element": "storage.capacity.full_charge",
+          "dimension": "pack",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "module_source"
+            }
+          ],
+          "conversion": {
+            "native_unit": "Ah",
+            "canonical_unit": "unit.ampere_hour",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "ampere_hour_unchanged"
+          },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
         },
         {
           "source": "full_charge_capacity",
           "frame": "0x180B",
           "native_unit": "Ah",
-          "element": null,
+          "element": "storage.capacity.full_charge",
           "dimension": "pack",
           "qualifiers": [
             {
@@ -2952,20 +4658,20 @@
             },
             "rule": "ampere_hour_unchanged"
           },
-          "disposition": "not_admitted",
+          "disposition": "mapped",
           "grade": "Proven",
-          "subject_kind": null,
-          "measurement_point": null,
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
           "loss": [],
-          "emitted": false,
-          "package_e": null,
-          "reason": "ampere_hour_estimate_is_not_a_pack_element"
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
         },
         {
           "source": "remaining_capacity",
           "frame": "0x180B",
           "native_unit": "Ah",
-          "element": null,
+          "element": "storage.capacity.remaining",
           "dimension": "pack",
           "qualifiers": [
             {
@@ -2986,21 +4692,21 @@
             },
             "rule": "ampere_hour_unchanged"
           },
-          "disposition": "not_admitted",
+          "disposition": "mapped",
           "grade": "Proven",
-          "subject_kind": null,
-          "measurement_point": null,
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
           "loss": [],
-          "emitted": false,
-          "package_e": null,
-          "reason": "ampere_hour_estimate_is_not_a_pack_element"
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
         },
         {
           "source": "fine_cycle_count",
           "frame": "0x180B",
           "native_unit": "cycles",
-          "element": null,
-          "dimension": "module",
+          "element": "storage.state.cycle_count",
+          "dimension": "pack",
           "qualifiers": [
             {
               "name": "slot",
@@ -3009,7 +4715,7 @@
           ],
           "conversion": {
             "native_unit": "cycles",
-            "canonical_unit": null,
+            "canonical_unit": "unit.one",
             "factor": {
               "coefficient": "1",
               "exponent10": 0
@@ -3020,25 +4726,710 @@
             },
             "rule": "count_unchanged"
           },
+          "disposition": "mapped",
+          "grade": "Proven",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "fine_temperature_maximum",
+          "frame": "0x1862",
+          "native_unit": "degC",
+          "element": null,
+          "dimension": "cell",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "module_source"
+            }
+          ],
+          "conversion": {
+            "native_unit": "degC",
+            "canonical_unit": "unit.kelvin",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "27315",
+              "exponent10": -2
+            },
+            "rule": "celsius_plus_273_15"
+          },
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "temperature_position_is_not_a_cell_number"
+        },
+        {
+          "source": "fine_temperature_minimum",
+          "frame": "0x1862",
+          "native_unit": "degC",
+          "element": null,
+          "dimension": "cell",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "module_source"
+            }
+          ],
+          "conversion": {
+            "native_unit": "degC",
+            "canonical_unit": "unit.kelvin",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "27315",
+              "exponent10": -2
+            },
+            "rule": "celsius_plus_273_15"
+          },
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "temperature_position_is_not_a_cell_number"
+        },
+        {
+          "source": "fine_average_temperature",
+          "frame": "0x1862",
+          "native_unit": "degC",
+          "element": "storage.temperature.pack",
+          "dimension": "pack",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "module_source"
+            }
+          ],
+          "conversion": {
+            "native_unit": "degC",
+            "canonical_unit": "unit.kelvin",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "27315",
+              "exponent10": -2
+            },
+            "rule": "celsius_plus_273_15"
+          },
+          "disposition": "mapped",
+          "grade": "Hypothesis",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "clock",
+          "frame": "0x1809",
+          "native_unit": "unassigned",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "module_source"
+            }
+          ],
+          "conversion": null,
           "disposition": "not_admitted",
           "grade": "Proven",
           "subject_kind": null,
           "measurement_point": null,
           "loss": [],
           "emitted": false,
-          "package_e": null,
-          "reason": "module_report_is_not_the_pack"
+          "cell_index": null,
+          "reason": "no_storage_element_for_date_and_time"
         },
         {
-          "source": "fine_temperature_maximum",
-          "frame": "0x1862",
-          "native_unit": "degC",
-          "element": "storage.temperature.cell",
-          "dimension": "cell",
+          "source": "fault_bytes",
+          "frame": "0x1850",
+          "native_unit": "flag",
+          "element": null,
+          "dimension": "pack",
           "qualifiers": [
             {
               "name": "slot",
               "role": "module_source"
+            }
+          ],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_condition_class_stated_for_the_bits"
+        }
+      ]
+    },
+    {
+      "id": "monitor",
+      "selector": "growatt.bms.low_voltage.can.addressed_monitor.v1",
+      "fields": [
+        {
+          "source": "pack_voltage",
+          "frame": "0x04010000",
+          "native_unit": "V",
+          "element": "storage.pack.voltage",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "V",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "mapped",
+          "grade": "Hypothesis",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "pack_current",
+          "frame": "0x04010000",
+          "native_unit": "A",
+          "element": "storage.pack.current",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "A",
+            "canonical_unit": "unit.ampere",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "mapped",
+          "grade": "Hypothesis",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [
+            {
+              "kind": "provenance",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "output_port_voltage",
+          "frame": "0x04010000",
+          "native_unit": "V",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "V",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "output_port_is_not_pack_voltage"
+        },
+        {
+          "source": "maximum_cell_voltage",
+          "frame": "0x04020000",
+          "native_unit": "mV",
+          "element": "storage.cell.voltage_maximum",
+          "dimension": "cell",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "mV",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -3
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "millivolt_to_volt"
+          },
+          "disposition": "mapped",
+          "grade": "Hypothesis",
+          "subject_kind": "resource.battery_cell",
+          "measurement_point": "cell_extremum",
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": "B4-B5",
+          "reason": null
+        },
+        {
+          "source": "minimum_cell_voltage",
+          "frame": "0x04020000",
+          "native_unit": "mV",
+          "element": "storage.cell.voltage_minimum",
+          "dimension": "cell",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "mV",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -3
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "millivolt_to_volt"
+          },
+          "disposition": "mapped",
+          "grade": "Hypothesis",
+          "subject_kind": "resource.battery_cell",
+          "measurement_point": "cell_extremum",
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": true,
+          "cell_index": "B6-B7",
+          "reason": null
+        },
+        {
+          "source": "maximum_cell_temperature",
+          "frame": "0x04030000",
+          "native_unit": "degC",
+          "element": null,
+          "dimension": "cell",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "degC",
+            "canonical_unit": "unit.kelvin",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "27315",
+              "exponent10": -2
+            },
+            "rule": "celsius_plus_273_15"
+          },
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "temperature_position_is_not_a_cell_number"
+        },
+        {
+          "source": "state_of_charge_and_health",
+          "frame": "0x04040000",
+          "native_unit": "unassigned",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "unit_not_stated"
+        },
+        {
+          "source": "cycle_count",
+          "frame": "0x04040000",
+          "native_unit": "cycles",
+          "element": "storage.state.cycle_count",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "cycles",
+            "canonical_unit": "unit.one",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "count_unchanged"
+          },
+          "disposition": "mapped",
+          "grade": "Hypothesis",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "permitted_charge_current",
+          "frame": "0x04050000",
+          "native_unit": "A",
+          "element": "storage.limit.charge_current",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "A",
+            "canonical_unit": "unit.ampere",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "mapped",
+          "grade": "Hypothesis",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "permitted_discharge_current",
+          "frame": "0x04050000",
+          "native_unit": "A",
+          "element": "storage.limit.discharge_current",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "A",
+            "canonical_unit": "unit.ampere",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "identity"
+          },
+          "disposition": "mapped",
+          "grade": "Hypothesis",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_terminals",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "full_charge_capacity_estimate",
+          "frame": "0x04050000",
+          "native_unit": "Ah",
+          "element": "storage.capacity.full_charge",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "Ah",
+            "canonical_unit": "unit.ampere_hour",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "ampere_hour_unchanged"
+          },
+          "disposition": "mapped",
+          "grade": "Hypothesis",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "remaining_capacity_estimate",
+          "frame": "0x04050000",
+          "native_unit": "Ah",
+          "element": "storage.capacity.remaining",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "Ah",
+            "canonical_unit": "unit.ampere_hour",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "ampere_hour_unchanged"
+          },
+          "disposition": "mapped",
+          "grade": "Hypothesis",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "cumulative_charge",
+          "frame": "0x04060000",
+          "native_unit": "unassigned",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Unknown",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "integer_byte_order_not_stated"
+        },
+        {
+          "source": "cumulative_energy",
+          "frame": "0x04070000",
+          "native_unit": "unassigned",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Unknown",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "integer_byte_order_not_stated"
+        },
+        {
+          "source": "alarm_and_fault_bits",
+          "frame": "0x040A0000",
+          "native_unit": "flag",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_condition_class_stated_for_the_bits"
+        },
+        {
+          "source": "qmax_capacity",
+          "frame": "0x04100000",
+          "native_unit": "Ah",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "Ah",
+            "canonical_unit": "unit.ampere_hour",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": 0
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "ampere_hour_unchanged"
+          },
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "capacity_field_is_not_stated_as_full_capacity"
+        },
+        {
+          "source": "work_mode",
+          "frame": "0x04110000",
+          "native_unit": "code",
+          "element": "storage.status.charge_direction",
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": {
+            "native_unit": "code",
+            "canonical_unit": null,
+            "rule": "work_mode_code_to_charge_direction",
+            "symbols": {
+              "0": null,
+              "1": "discharging",
+              "2": "charging"
+            }
+          },
+          "disposition": "mapped",
+          "grade": "Hypothesis",
+          "subject_kind": "resource.battery_pack",
+          "measurement_point": "pack_as_a_whole",
+          "loss": [],
+          "emitted": true,
+          "cell_index": null,
+          "reason": null
+        },
+        {
+          "source": "insulation_resistance",
+          "frame": "0x04170000",
+          "native_unit": "unassigned",
+          "element": null,
+          "dimension": "pack",
+          "qualifiers": [],
+          "conversion": null,
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_insulation_resistance_element"
+        },
+        {
+          "source": "cell_voltage",
+          "frame": "0x08000000",
+          "native_unit": "mV",
+          "element": null,
+          "dimension": "cell",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "cell_index"
+            }
+          ],
+          "conversion": {
+            "native_unit": "mV",
+            "canonical_unit": "unit.volt",
+            "factor": {
+              "coefficient": "1",
+              "exponent10": -3
+            },
+            "offset": {
+              "coefficient": "0",
+              "exponent10": 0
+            },
+            "rule": "millivolt_to_volt"
+          },
+          "disposition": "not_admitted",
+          "grade": "Hypothesis",
+          "subject_kind": null,
+          "measurement_point": null,
+          "loss": [
+            {
+              "kind": "unit",
+              "reversible": true
+            }
+          ],
+          "emitted": false,
+          "cell_index": null,
+          "reason": "no_per_cell_voltage_element"
+        },
+        {
+          "source": "temperature_slot",
+          "frame": "0x10000000",
+          "native_unit": "degC",
+          "element": null,
+          "dimension": "cell",
+          "qualifiers": [
+            {
+              "name": "slot",
+              "role": "sensor_index"
             }
           ],
           "conversion": {
@@ -3054,10 +5445,10 @@
             },
             "rule": "celsius_plus_273_15"
           },
-          "disposition": "mapped",
+          "disposition": "not_admitted",
           "grade": "Hypothesis",
-          "subject_kind": "resource.battery_cell",
-          "measurement_point": "cell_as_reported",
+          "subject_kind": null,
+          "measurement_point": null,
           "loss": [
             {
               "kind": "unit",
@@ -3065,52 +5456,69 @@
             }
           ],
           "emitted": false,
-          "package_e": null,
-          "reason": null
-        },
-        {
-          "source": "fine_temperature_minimum",
-          "frame": "0x1862",
-          "native_unit": "degC",
-          "element": "storage.temperature.cell",
-          "dimension": "cell",
-          "qualifiers": [
-            {
-              "name": "slot",
-              "role": "module_source"
-            }
-          ],
-          "conversion": {
-            "native_unit": "degC",
-            "canonical_unit": "unit.kelvin",
-            "factor": {
-              "coefficient": "1",
-              "exponent10": 0
-            },
-            "offset": {
-              "coefficient": "27315",
-              "exponent10": -2
-            },
-            "rule": "celsius_plus_273_15"
-          },
-          "disposition": "mapped",
-          "grade": "Hypothesis",
-          "subject_kind": "resource.battery_cell",
-          "measurement_point": "cell_as_reported",
-          "loss": [
-            {
-              "kind": "unit",
-              "reversible": true
-            }
-          ],
-          "emitted": false,
-          "package_e": null,
-          "reason": null
+          "cell_index": null,
+          "reason": "temperature_position_is_not_a_cell_number"
         }
       ]
     }
   ],
   "field_rules": [
+    {
+      "target": "storage.limit.charge_current",
+      "native_unit": "A",
+      "unit": "unit.ampere",
+      "conversion": {
+        "factor": {
+          "coefficient": "1",
+          "exponent10": 0
+        },
+        "offset": {
+          "coefficient": "0",
+          "exponent10": 0
+        }
+      },
+      "subject_kind": "resource.battery_pack",
+      "measurement_point": "pack_terminals",
+      "dimension": "storage.dimension.pack",
+      "loss": []
+    },
+    {
+      "target": "storage.limit.discharge_current",
+      "native_unit": "A",
+      "unit": "unit.ampere",
+      "conversion": {
+        "factor": {
+          "coefficient": "1",
+          "exponent10": 0
+        },
+        "offset": {
+          "coefficient": "0",
+          "exponent10": 0
+        }
+      },
+      "subject_kind": "resource.battery_pack",
+      "measurement_point": "pack_terminals",
+      "dimension": "storage.dimension.pack",
+      "loss": []
+    },
+    {
+      "target": "storage.status.charge_direction",
+      "native_unit": "code",
+      "unit": null,
+      "conversion": {
+        "rule": "operating_state_code_to_charge_direction",
+        "symbols": {
+          "0": "starting",
+          "1": null,
+          "2": "charging",
+          "3": "discharging"
+        }
+      },
+      "subject_kind": "resource.battery_pack",
+      "measurement_point": "pack_as_a_whole",
+      "dimension": "storage.dimension.pack",
+      "loss": []
+    },
     {
       "target": "storage.pack.voltage",
       "native_unit": "V",
@@ -3203,9 +5611,9 @@
       ]
     },
     {
-      "target": "storage.state.cycle_count",
-      "native_unit": "cycles",
-      "unit": null,
+      "target": "storage.capacity.remaining",
+      "native_unit": "Ah",
+      "unit": "unit.ampere_hour",
       "conversion": {
         "factor": {
           "coefficient": "1",
@@ -3214,6 +5622,133 @@
         "offset": {
           "coefficient": "0",
           "exponent10": 0
+        }
+      },
+      "subject_kind": "resource.battery_pack",
+      "measurement_point": "pack_as_a_whole",
+      "dimension": "storage.dimension.pack",
+      "loss": []
+    },
+    {
+      "target": "storage.capacity.full_charge",
+      "native_unit": "Ah",
+      "unit": "unit.ampere_hour",
+      "conversion": {
+        "factor": {
+          "coefficient": "1",
+          "exponent10": 0
+        },
+        "offset": {
+          "coefficient": "0",
+          "exponent10": 0
+        }
+      },
+      "subject_kind": "resource.battery_pack",
+      "measurement_point": "pack_as_a_whole",
+      "dimension": "storage.dimension.pack",
+      "loss": []
+    },
+    {
+      "target": "storage.state.cycle_count",
+      "native_unit": "cycles",
+      "unit": "unit.one",
+      "conversion": {
+        "factor": {
+          "coefficient": "1",
+          "exponent10": 0
+        },
+        "offset": {
+          "coefficient": "0",
+          "exponent10": 0
+        }
+      },
+      "subject_kind": "resource.battery_pack",
+      "measurement_point": "pack_as_a_whole",
+      "dimension": "storage.dimension.pack",
+      "loss": []
+    },
+    {
+      "target": "storage.cell.voltage_maximum",
+      "native_unit": "mV",
+      "unit": "unit.volt",
+      "conversion": {
+        "factor": {
+          "coefficient": "1",
+          "exponent10": -3
+        },
+        "offset": {
+          "coefficient": "0",
+          "exponent10": 0
+        }
+      },
+      "subject_kind": "resource.battery_cell",
+      "measurement_point": "cell_extremum",
+      "dimension": "storage.dimension.cell",
+      "loss": [
+        {
+          "kind": "unit",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "target": "storage.cell.voltage_minimum",
+      "native_unit": "mV",
+      "unit": "unit.volt",
+      "conversion": {
+        "factor": {
+          "coefficient": "1",
+          "exponent10": -3
+        },
+        "offset": {
+          "coefficient": "0",
+          "exponent10": 0
+        }
+      },
+      "subject_kind": "resource.battery_cell",
+      "measurement_point": "cell_extremum",
+      "dimension": "storage.dimension.cell",
+      "loss": [
+        {
+          "kind": "unit",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "target": "storage.temperature.pack",
+      "native_unit": "degC",
+      "unit": "unit.kelvin",
+      "conversion": {
+        "factor": {
+          "coefficient": "1",
+          "exponent10": 0
+        },
+        "offset": {
+          "coefficient": "27315",
+          "exponent10": -2
+        }
+      },
+      "subject_kind": "resource.battery_pack",
+      "measurement_point": "pack_as_a_whole",
+      "dimension": "storage.dimension.pack",
+      "loss": [
+        {
+          "kind": "unit",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "target": "storage.status.charge_direction",
+      "native_unit": "code",
+      "unit": null,
+      "conversion": {
+        "rule": "work_mode_code_to_charge_direction",
+        "symbols": {
+          "0": null,
+          "1": "discharging",
+          "2": "charging"
         }
       },
       "subject_kind": "resource.battery_pack",
