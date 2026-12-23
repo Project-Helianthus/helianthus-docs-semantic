@@ -177,7 +177,7 @@ func TestGreeNamedSettingReadback(t *testing.T) {
 		{"after-deadline", "synthetic-can", 1, 0x1effd073, []byte{0, 0xe6, 0}, 0, "not reported"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			options := `{"profile":"gree-vrf-can","units":[{"anchor":"equipment-main","unit":32,"zones":[{"zone":"zone-main","basis":"supply-main","priority":1}]},{"anchor":"equipment-other","unit":33}]}`
+			options := `{"profile":"gree-vrf-can","cache_age":30000000000,"units":[{"anchor":"equipment-main","unit":32,"zones":[{"zone":"zone-main","basis":"supply-main","priority":1}]},{"anchor":"equipment-other","unit":33}]}`
 			ctx, site, p := openSite(t, profileInstance(options), replay.Script{Name: "gree", Interface: "synthetic-can", Index: 1, Frames: []replay.Frame{
 				{ID: 0x1effd010, Extended: true, Data: []byte{0, 1, 0, 1, 0, 0x40, 0x60}, Monotonic: 100 * time.Microsecond},
 				{ID: 0x1effd073, Extended: true, Data: []byte{0, 0xdc, 0}, Monotonic: 200 * time.Microsecond},
@@ -229,7 +229,7 @@ func TestGreeNamedSettingReadback(t *testing.T) {
 }
 
 func TestGreeNamedClockAndProperty(t *testing.T) {
-	options := `{"profile":"gree-vrf-can","units":[{"anchor":"equipment-main","unit":54}]}`
+	options := `{"profile":"gree-vrf-can","cache_age":30000000000,"units":[{"anchor":"equipment-main","unit":54}]}`
 	ctx, site, p := openSite(t, profileInstance(options), replay.Script{Name: "gree", Interface: "synthetic-can", Index: 1})
 	cut, _, methods := walk(t, ctx, site)
 	assertSent(t, ctx, site, cut, p, methods, "time",
