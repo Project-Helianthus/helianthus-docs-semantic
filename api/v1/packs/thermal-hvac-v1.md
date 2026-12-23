@@ -668,13 +668,20 @@ ceiling, requested DHW temperature and bounds on keyed DHW setpoint records
 retain their separate definitions and owners.
 
 For the [candidate eBUS binding](../mappings/ebus-boiler-flow-temperature-limits.md),
-the existing native writer enforces these inclusive input domains when the
-corresponding device setting is applicable.
+the contract admits these inclusive input domains when the corresponding
+device setting is applicable.
 
 | Boiler setting | Celsius input | Absolute kelvin input |
 | --- | --- | --- |
 | Space heating | 20–80 °C | 293.15–353.15 K |
-| DHW storage charging | 30–65 °C | 303.15–338.15 K |
+| DHW storage charging | 30–80 °C | 303.15–353.15 K |
+
+The source of the printed ranges is the
+[boiler register page of helianthus-docs-ebus](https://github.com/Project-Helianthus/helianthus-docs-ebus/blob/main/protocols/vaillant/ebus-vaillant-b509-boiler-register-map.md#additional-read-candidates),
+which quotes the device manuals. They print 40 to 80 °C for space heating,
+and 50 to 80 °C or 55 to 80 °C for DHW storage charging, with a factory
+setting of 75 °C. The printed range depends on the model. The lower ends
+admitted here, 20 °C and 30 °C, are wider than the printed ones.
 
 The signed little-endian DATA2c value is in sixteenths of a degree Celsius.
 Decode a valid signed value `n` as exactly `273.15 + n/16` K. Preserve the
@@ -683,13 +690,13 @@ kelvin value `K` to fall within the qualified setting's input domain and
 `(K − 273.15) × 16` to be an integer. Reject off-grid requests before
 dispatch. For example, 328.2125 K is representable and 328.25 K is off-grid.
 The existing native writer checks
-the Celsius range and then truncates to the wire grid. For example, a native
-request of 55.1 °C becomes 55.0625 °C (328.2125 K). The writer's
-bounds constrain writes. A qualified read can report a decodable ceiling
+its own Celsius range and then truncates to the wire grid. For example, a native
+request of 55.1 °C becomes 55.0625 °C (328.2125 K). The input
+domain constrains writes. A qualified read can report a decodable ceiling
 outside that input domain.
 
 The ownership decision distinguishes the two setting roles and records
-proven writer bounds. Applicability remains device-specific. A fallback
+the admitted input domains. Applicability remains device-specific. A fallback
 heating selector requires its own qualification and remains distinct in
 source evidence. A matching value or a family identifier alone cannot qualify
 the owner or the selector. A qualified observation establishing a different

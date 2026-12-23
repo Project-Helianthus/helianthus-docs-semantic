@@ -593,14 +593,15 @@
         ]
       },
       "dhw_charging": {
-        "minimum":"303.15","maximum":"338.15","owner":"boiler-a","selector":"dhw_charging-primary","source_epoch":11,"generation":3,"semantic_revision":13,"binding_revision":5,
+        "minimum":"303.15","maximum":"353.15","owner":"boiler-a","selector":"dhw_charging-primary","source_epoch":11,"generation":3,"semantic_revision":13,"binding_revision":5,
         "cases": [
           {"id":"TH-BOILER-2-LOWER","requested_kelvin":"303.15","expect":"applied","readback":{"owner":"boiler-a","setting":"dhw_charging","selector":"dhw_charging-primary","source_epoch":11,"generation":3,"semantic_revision":13,"binding_revision":5,"source_qualified":true,"write_correlated":true,"observation_sequence":8,"encoded_value":480}},
-          {"id":"TH-BOILER-2-UPPER","requested_kelvin":"338.15","expect":"applied","readback":{"owner":"boiler-a","setting":"dhw_charging","selector":"dhw_charging-primary","source_epoch":11,"generation":3,"semantic_revision":13,"binding_revision":5,"source_qualified":true,"write_correlated":true,"observation_sequence":8,"encoded_value":1040}},
+          {"id":"TH-BOILER-2-UPPER","requested_kelvin":"353.15","expect":"applied","readback":{"owner":"boiler-a","setting":"dhw_charging","selector":"dhw_charging-primary","source_epoch":11,"generation":3,"semantic_revision":13,"binding_revision":5,"source_qualified":true,"write_correlated":true,"observation_sequence":8,"encoded_value":1280}},
+          {"id":"TH-BOILER-2-FACTORY","requested_kelvin":"348.15","expect":"applied","readback":{"owner":"boiler-a","setting":"dhw_charging","selector":"dhw_charging-primary","source_epoch":11,"generation":3,"semantic_revision":13,"binding_revision":5,"source_qualified":true,"write_correlated":true,"observation_sequence":8,"encoded_value":1200}},
           {"id":"TH-BOILER-2-UNAVAILABLE","requested_kelvin":"328.2125","expect":"acknowledged_unverified","readback":{"owner":"boiler-a","setting":"dhw_charging","selector":"dhw_charging-primary","source_epoch":11,"generation":3,"semantic_revision":13,"binding_revision":5,"source_qualified":true,"write_correlated":true,"observation_sequence":8,"encoded_value":null}},
           {"id":"TH-BOILER-2-MATCH","requested_kelvin":"328.2125","expect":"applied","readback":{"owner":"boiler-a","setting":"dhw_charging","selector":"dhw_charging-primary","source_epoch":11,"generation":3,"semantic_revision":13,"binding_revision":5,"source_qualified":true,"write_correlated":true,"observation_sequence":8,"encoded_value":881}},
           {"id":"TH-BOILER-2-BELOW","requested_kelvin":"303.0875","expect":"rejected"},
-          {"id":"TH-BOILER-2-ABOVE","requested_kelvin":"338.2125","expect":"rejected"},
+          {"id":"TH-BOILER-2-ABOVE","requested_kelvin":"353.2125","expect":"rejected"},
           {"id":"TH-BOILER-2-OFF-GRID","requested_kelvin":"328.25","expect":"rejected"},
           {"id":"TH-BOILER-2-NO-QUALIFICATION","requested_kelvin":"328.2125","expect":"rejected","qualified_binding":false},
           {"id":"TH-BOILER-2-MISSING","requested_kelvin":"328.2125","expect":"acknowledged_unverified"},

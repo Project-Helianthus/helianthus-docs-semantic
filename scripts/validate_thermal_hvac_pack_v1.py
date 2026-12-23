@@ -385,8 +385,10 @@ for subject, direction, dimension in ADDRESSED_SETPOINT_SUBJECTS:
     EFFECTS.add(effect)
 BOILER_CEILING_BOUNDS = {
     "heating": ("293.15", "353.15"),
-    "dhw_charging": ("303.15", "338.15"),
+    "dhw_charging": ("303.15", "353.15"),
 }
+# The factory setting that the device manuals print for hot-water charging.
+BOILER_CEILING_EXTRA_WITNESSES = {"dhw_charging": {"FACTORY"}}
 BOILER_CEILING_EFFECTS = {}
 BOILER_CEILING_OPERATIONS = {}
 for setting in BOILER_CEILING_BOUNDS:
@@ -1088,7 +1090,9 @@ def validate_boiler_ceiling_vectors(group):
         route = {key: fixture[key] for key in route_keys}
         route["setting"] = setting
         exact(sorted(case["id"] for case in fixture["cases"]),
-              sorted(f"TH-BOILER-{number}-{name}" for name in witnesses), f"{label} {setting} witnesses")
+              sorted(f"TH-BOILER-{number}-{name}"
+                     for name in witnesses | BOILER_CEILING_EXTRA_WITNESSES.get(setting, set())),
+              f"{label} {setting} witnesses")
         for case in fixture["cases"]:
             actual = boiler_ceiling_outcome(case, route, minimum, maximum, offset, step, group["write_sequence"])
             exact(actual, case.get("expect"), f"{case['id']} outcome")
