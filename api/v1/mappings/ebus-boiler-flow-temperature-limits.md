@@ -11,19 +11,28 @@ managed operation for either ceiling. [Docs Semantic #416](https://github.com/Pr
 
 ## Native evidence and supported values
 
-| B509 setting | Boiler configuration role | Inclusive input domain in the existing writer |
+| B509 setting | Boiler configuration role | Admitted inclusive input domain |
 | --- | --- | --- |
 | `0x0E04`, `maximum_heating_flow_temperature_setpoint` | Heating flow-temperature ceiling. The vendor correspondence labels it d.71. | 20–80 °C (293.15–353.15 K) |
-| `0x0F04`, `maximum_dhw_flow_temperature_setpoint` | Flow-temperature ceiling while charging DHW storage. The vendor correspondence labels it d.78. | 30–65 °C (303.15–338.15 K) |
+| `0x0F04`, `maximum_dhw_flow_temperature_setpoint` | Flow-temperature ceiling while charging DHW storage. The vendor correspondence labels it d.78. | 30–80 °C (303.15–353.15 K) |
 
 The public register map describes these as target-dependent candidates.
 The vendor labels corroborate the two roles. The native map leaves
-family-wide range and selector applicability unknown. The ranges above
-are proven implementation bounds for writes. Reads decode the configured
+family-wide range and selector applicability unknown.
+
+The source of the printed ranges is the
+[boiler register page of helianthus-docs-ebus](https://github.com/Project-Helianthus/helianthus-docs-ebus/blob/main/protocols/vaillant/ebus-vaillant-b509-boiler-register-map.md#additional-read-candidates),
+which quotes the device manuals. They print 40 to 80 °C for the heating
+ceiling, and 50 to 80 °C or 55 to 80 °C for the DHW charging ceiling, with a
+factory setting of 75 °C. The printed range depends on the model. The lower
+ends admitted above, 20 °C and 30 °C, are wider than the printed ones. The
+reply of a boiler to a value outside its own range is not documented.
+
+The ranges above constrain writes. Reads decode the configured
 ceiling independently of those input bounds. Both settings use signed
 little-endian DATA2c in °C, with a 1/16 °C step and an unavailable sentinel.
-The writer truncates the Celsius input to the wire grid after checking
-the range. For example, 55.1 °C becomes 55.0625 °C (328.2125 K). The
+The native writer truncates the Celsius input to the wire grid after its
+own range check. For example, 55.1 °C becomes 55.0625 °C (328.2125 K). The
 absolute kelvin grid is anchored at 273.15 K.
 [Boiler register map](https://github.com/Project-Helianthus/helianthus-docs-ebus/blob/main/protocols/vaillant/ebus-vaillant-b509-boiler-register-map.md#additional-read-candidates),
 [vendor name correspondence](https://github.com/Project-Helianthus/helianthus-docs-ebus/blob/main/protocols/vaillant/fixtures/b509-register-name-correspondence.csv),

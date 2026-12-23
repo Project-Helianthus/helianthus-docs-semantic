@@ -2284,6 +2284,39 @@ def test_direct_room_setpoint_vectors() -> None:
         reject(candidate, changed["id"])
 
 
+def test_boiler_ceiling_ranges() -> None:
+    """Each variation and the production change that it catches:
+
+    minimum, maximum of each setting: a changed bound in the validator.
+    TH-BOILER-2-UPPER, TH-BOILER-2-FACTORY (removed): an unproven 80 or 75 degree value.
+    TH-BOILER-2-ABOVE (expected applied): admission above 80 degrees.
+    """
+    document = validator.load_document(validator.VECTORS)
+    for setting, limits in (("heating", ("293.15", "353.15")), ("dhw_charging", ("303.15", "353.15"))):
+        fixture = document["boiler_flow_ceiling_vectors"]["settings"][setting]
+        assert (fixture["minimum"], fixture["maximum"]) == limits
+        for side, other in (("minimum", "313.15"), ("maximum", "338.15")):
+            candidate = copy.deepcopy(document)
+            candidate["boiler_flow_ceiling_vectors"]["settings"][setting][side] = other
+            reject(candidate, f"{setting} bounds")
+    cases = {case["id"]: case for case in
+             document["boiler_flow_ceiling_vectors"]["settings"]["dhw_charging"]["cases"]}
+    for suffix, requested, outcome in (("FACTORY", "348.15", "applied"), ("UPPER", "353.15", "applied"),
+                                       ("ABOVE", "353.2125", "rejected")):
+        case = cases[f"TH-BOILER-2-{suffix}"]
+        assert (case["requested_kelvin"], case["expect"]) == (requested, outcome)
+    for suffix in ("FACTORY", "UPPER"):
+        candidate = copy.deepcopy(document)
+        listed = candidate["boiler_flow_ceiling_vectors"]["settings"]["dhw_charging"]["cases"]
+        listed[:] = [case for case in listed if case["id"] != f"TH-BOILER-2-{suffix}"]
+        reject(candidate, "dhw_charging witnesses")
+    candidate = copy.deepcopy(document)
+    for case in candidate["boiler_flow_ceiling_vectors"]["settings"]["dhw_charging"]["cases"]:
+        if case["id"] == "TH-BOILER-2-ABOVE":
+            case["expect"] = "applied"
+    reject(candidate, "TH-BOILER-2-ABOVE outcome")
+
+
 def test_direct_room_setpoint_witnesses() -> None:
     document = validator.load_document(validator.VECTORS)
     fixture = document["direct_room_setpoint_vectors"]["fixture"]
@@ -2361,6 +2394,7 @@ def main() -> None:
     check_overrun_identity(document)
     check_addressed_setpoint_rejections(document)
     check_supported_mode_constraints(document)
+    test_boiler_ceiling_ranges()
     test_direct_room_setpoint_vectors()
     test_direct_room_setpoint_witnesses()
     test_direct_room_setpoint_step_refuses_nothing()
