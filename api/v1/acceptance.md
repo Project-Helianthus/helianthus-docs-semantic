@@ -114,7 +114,8 @@ idempotent replay, conflicting sequence reuse, and all-or-nothing changes.
 
 Distinct source epoch, driver generation, object/semantic revisions, lifecycle
 operation, and intent correlation; activation publication, mandatory explicit
-generation supersession, resolvable non-actionable fenced/retired tombstones,
+generation supersession, non-actionable fenced/retired tombstones that resolve
+while the snapshot holds them, their removal once nothing holds them,
 complete post-transition snapshot validation, and fencing order.
 
 ### Coverage: `retained_observation`
@@ -522,7 +523,10 @@ cannot satisfy the existing cursor bound: each fence and each live tuple require
 a distinct cursor. The `structural_restore` rows describe rejected input and
 assert an unchanged empty destination, not imported debt. Publication excess
 starts from a valid state with 128 fences and no live tuples; refusing a new
-generation does not mark that unchanged prior state as overcommitted. A path group
+generation does not mark that unchanged prior state as overcommitted. Those
+fences belong to a current epoch, or to an ended epoch that a record still
+holds, so [removal of ended records](kernel.md#removal-of-ended-records) does
+not take them. A path group
 denotes `count` synthetic instances whose candidate IDs
 are its `candidate_id` prefix followed by `:` and a zero-based ordinal; other
 identity axes are shared within the group. It is not repeated use of one literal
@@ -532,6 +536,19 @@ The validator checks arithmetic and exact controls; runtime enforcement, maximum
 native-profile proof, restore/startup behavior and physical qualification are not
 established by a green documentation check. SemReg and gateway must execute the
 corresponding behavior tests. Retained observations remain non-actionable.
+
+## Ended-record removal falsifiers
+
+The companion [removal fixture](epoch-removal-acceptance.json) is normative for
+the kernel's
+[removal of ended records](kernel.md#removal-of-ended-records). It covers the
+batch that ends a record and the batch that removes it, each kind of record that
+holds an ended epoch, the binding of a child lost inside one epoch, repeated
+restarts, the unchanged source limit, the party that refuses a late batch of a
+removed epoch, and the equality of a restart from kept state with a replay of
+all entries. Its identifiers are synthetic. The scenarios are declarative
+contract falsifiers, not execution of a publication kernel or host; SemReg must
+execute the corresponding behavior tests.
 
 ## PublicationKernel fork falsifiers
 

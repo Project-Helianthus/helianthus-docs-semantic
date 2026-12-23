@@ -448,6 +448,12 @@ explicitly (`withdrawn`, reversible to `current` with a new revision) or
 retires it (`retired`, irreversible). Whether a current resource is presently
 observed is computed by evaluation from its current bindings.
 
+A current resource holds the ended source epoch or binding that its origin
+names, under the kernel's
+[removal of ended records](kernel.md#removal-of-ended-records). An upsert with
+an origin on a current binding releases it. A withdrawn or retired resource
+holds nothing.
+
 ### 6.8 Rules
 
 - **RES-1** Every published resource has a kind whose catalog entry is a
@@ -967,8 +973,11 @@ published and marked validity suspect. It is not dropped and it is not clamped.
 - **PUB-2** The gateway chooses the home asset. Moving a resource to another
   home is a withdrawal in the old home followed by an upsert in the new one.
   Asset granularity is a publication decision, not a resource-model decision.
-- **PUB-3** A resource's origin resolves in its home snapshot: a current or
-  tombstoned binding of that asset, or an operator origin. Operator-origin
+- **PUB-3** A current resource's origin resolves in its home snapshot: a
+  current or tombstoned binding of that asset, or an operator origin. A
+  withdrawn or retired resource keeps its recorded origin, whose binding may
+  have left under the kernel's
+  [removal of ended records](kernel.md#removal-of-ended-records). Operator-origin
   records are published as follows:
   - A resource that only configuration knows is homed in an asset whose
     single source is the gateway's configuration provider; it needs no second
@@ -1290,12 +1299,12 @@ present sentence stays and the amendment follows it.
 | `api/v1/kernel.md`, Type: IdentityLink | struct sketch | Adds the optional members `resource` and `key` (section 6.4). |
 | `api/v1/kernel.md`, Type: ServiceInstance | struct sketch | Adds the optional member `resource` (section 6.2). |
 | `api/v1/kernel.md`, Type: CapabilityInstance | "Catalog completeness cannot create an instance." | Kept; adds "Plane membership, lens inclusion and relation instances cannot create, select or authorize an instance." |
-| `api/v1/kernel.md`, Type: GenerationFence | "Every binding from that generation is retained as `state=fenced`; its identity links are retained as `state=withdrawn`; its services and capabilities are retained as `availability=withdrawn`." | Kept; adds "Its relation instances and absence statements with a native basis are removed from the current snapshot; resources are not affected." |
+| `api/v1/kernel.md`, Type: GenerationFence | "Every binding from that generation is retained as `state=fenced`; its identity links are retained as `state=withdrawn`; its services and capabilities are retained as `availability=withdrawn`." | Kept; adds "Its relation instances and absence statements with a native basis are removed from the current snapshot; resources are not affected." The retained records stay until the kernel's [removal of ended records](kernel.md#removal-of-ended-records) takes them. |
 | `api/v1/kernel.md`, Type: PublicationBatch | "Cross-asset changes require a separate batch and cannot be partially committed together." | Kept; adds "A relation instance whose `to` endpoint is homed in another asset is a change of the holding asset only; graph.md defines its coherence." The struct gains the optional members of section 11.2. |
 | `api/v1/kernel.md`, Type: RevisionVector | "Each value is monotonic per asset and greater than zero in a published snapshot." | Replaced by: "Each present value is monotonic per asset and greater than zero in a published snapshot. `structure` is omitted until the asset's first accepted change to resources, relation instances or absence statements and is present in every later snapshot of that asset." |
 | `api/v1/kernel.md`, Type: Snapshot | "A snapshot is immutable, self-consistent, and complete for one asset at one semantic revision." | Kept; adds "It holds the resources homed in that asset and every relation instance and absence statement the asset holds." |
 | same | "Every reference resolves inside the snapshot or to an `EvidenceRef`." | Replaced by: "Every reference resolves inside the snapshot or to an `EvidenceRef`, except the `to` endpoint of a relation instance homed in another asset, which resolves in a graph cut." |
-| same | "Limits are 32 sources, 128 bindings, 128 identity links, 4096 fact envelopes, 4096 retained observations, 1024 services, 2048 capabilities, and 128 retained fences per asset." | Kept. Section 11.5 adds graph bounds and applies the 128 unscoped links limit to links without `resource`. The retained admission reservation is defined in [kernel.md](kernel.md). |
+| same | "Limits are 32 sources, 128 bindings, 128 identity links, 4096 fact envelopes, 4096 retained observations, 1024 services, 2048 capabilities, and 128 retained fences per asset." | Kept. Section 11.5 adds graph bounds and applies the 128 unscoped links limit to links without `resource`. The retained admission reservation is defined in [kernel.md](kernel.md). The limits apply after the kernel's [removal of ended records](kernel.md#removal-of-ended-records). |
 | same | "It never observes mixed identity, fact, service, capability, or fence revisions." | Replaced by: "It never observes mixed identity, fact, service, capability, structure or fence revisions." |
 | `api/v1/kernel.md`, Type: Route | "Presentation `Selection`, compatibility aliases, projections, or caller-supplied native IDs cannot select the route." | Replaced by: "Presentation `Selection`, compatibility aliases, projections, plane membership, lens results, relation instances, or caller-supplied native IDs cannot select the route." |
 | `api/v1/kernel.md`, Type: RequestedItem | "`ItemKind` is `fact`, `relation`, `capability`, or `operation`." | Kept; adds "A `relation` item names a relation definition of the element catalog." |
