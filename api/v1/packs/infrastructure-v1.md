@@ -306,7 +306,9 @@ Run `python3 scripts/validate_infrastructure_pack_v1.py`,
 `infrastructure.capability.read.load` is not a member.
 `infrastructure.dimension.harmonic_order` is `unit.one` and stores no minimum.
 `infrastructure.ac.phase_power_factor` is a signed quantity in `unit.ratio` on `infrastructure.dimension.phase` with empty bounds.
-`infrastructure.ac.harmonic_current` and `infrastructure.ac.harmonic_phase` withhold the unit.
+`infrastructure.ac.harmonic_current` is `unit.ampere` and `infrastructure.ac.harmonic_phase` is `unit.radian`, each on `infrastructure.dimension.phase` for one `infrastructure.dimension.harmonic_order`.
+A harmonic phase is positive when the phase leads.
+The Matter Electrical Power Measurement lists state the current in milliamperes and the phase in millidegrees.
 `infrastructure.limit.pv_curtailment_factor` is closed from 0 to 1.
 Empty bounds stay empty.
 A signed quantity of the grid connection or of a phase is positive for flow

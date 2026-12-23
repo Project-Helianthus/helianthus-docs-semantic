@@ -1119,6 +1119,7 @@ These rules decide where a quantity goes. They place no specific quantity.
   | Battery pack, battery and every storage quantity | charging, the direction of `storage.interface.ac_power` | `storage.relation.interface_supply` |
   | Charger, connector, their phases and the vehicle | power that enters the vehicle | `evse.relation.connector_supply` |
   | Thermal circuit power | flow along the fluid supply | `thermal.relation.fluid_supply` |
+  | Electrical power of an appliance that an energy manager states, of its power series and direct control, and of a heat generator | power that the device or the premises takes | `infrastructure.relation.feeder_circuit`, the sense of a load quantity |
 
   Reactive power and power factor follow the active power of the same
   subject. What a source states about quadrants stays as it is.

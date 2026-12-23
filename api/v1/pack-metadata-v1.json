@@ -3374,7 +3374,14 @@
             "id": "energy.grid.carbon_intensity",
             "version": "1.0.0"
           },
-          "canonical_unit": null,
+          "canonical_unit": {
+            "pack": {
+              "id": "helianthus.pack.energy_management",
+              "version": "1.0.0"
+            },
+            "id": "unit.kilogram_per_joule",
+            "version": "1.0.0"
+          },
           "dimension": {
             "pack": {
               "id": "helianthus.pack.energy_management",
@@ -3431,7 +3438,14 @@
             "id": "energy.grid.local_carbon_intensity",
             "version": "1.0.0"
           },
-          "canonical_unit": null,
+          "canonical_unit": {
+            "pack": {
+              "id": "helianthus.pack.energy_management",
+              "version": "1.0.0"
+            },
+            "id": "unit.kilogram_per_joule",
+            "version": "1.0.0"
+          },
           "dimension": {
             "pack": {
               "id": "helianthus.pack.energy_management",
@@ -11738,6 +11752,14 @@
             "id": "helianthus.pack.evse",
             "version": "1.0.0"
           },
+          "id": "unit.metre_per_joule",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
           "id": "unit.one",
           "version": "1.0.0"
         },
@@ -15365,6 +15387,14 @@
             "version": "1.0.0"
           },
           "id": "unit.metre",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "unit.metre_per_joule",
           "version": "1.0.0"
         },
         {
@@ -23096,7 +23126,14 @@
             "id": "evse.vehicle.approximate_efficiency",
             "version": "1.0.0"
           },
-          "canonical_unit": null,
+          "canonical_unit": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "unit.metre_per_joule",
+            "version": "1.0.0"
+          },
           "dimension": {
             "pack": {
               "id": "helianthus.pack.evse",
@@ -25011,6 +25048,14 @@
             "id": "helianthus.pack.infrastructure",
             "version": "1.0.0"
           },
+          "id": "unit.radian",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.infrastructure",
+            "version": "1.0.0"
+          },
           "id": "unit.ratio",
           "version": "1.0.0"
         },
@@ -25805,6 +25850,14 @@
             "id": "helianthus.pack.infrastructure",
             "version": "1.0.0"
           },
+          "id": "unit.radian",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.infrastructure",
+            "version": "1.0.0"
+          },
           "id": "unit.ratio",
           "version": "1.0.0"
         },
@@ -25997,7 +26050,14 @@
             "id": "infrastructure.ac.harmonic_current",
             "version": "1.0.0"
           },
-          "canonical_unit": null,
+          "canonical_unit": {
+            "pack": {
+              "id": "helianthus.pack.infrastructure",
+              "version": "1.0.0"
+            },
+            "id": "unit.ampere",
+            "version": "1.0.0"
+          },
           "dimension": {
             "pack": {
               "id": "helianthus.pack.infrastructure",
@@ -26016,7 +26076,14 @@
             "id": "infrastructure.ac.harmonic_phase",
             "version": "1.0.0"
           },
-          "canonical_unit": null,
+          "canonical_unit": {
+            "pack": {
+              "id": "helianthus.pack.infrastructure",
+              "version": "1.0.0"
+            },
+            "id": "unit.radian",
+            "version": "1.0.0"
+          },
           "dimension": {
             "pack": {
               "id": "helianthus.pack.infrastructure",
@@ -33073,6 +33140,22 @@
             "id": "helianthus.pack.storage",
             "version": "1.1.0"
           },
+          "id": "storage.state.time_remaining",
+          "version": "1.1.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.storage",
+            "version": "1.1.0"
+          },
+          "id": "storage.state.time_to_full",
+          "version": "1.1.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.storage",
+            "version": "1.1.0"
+          },
           "id": "storage.status.alarm",
           "version": "1.1.0"
         },
@@ -35301,6 +35384,58 @@
               "version": "1.1.0"
             },
             "id": "unit.ratio",
+            "version": "1.1.0"
+          },
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.storage",
+              "version": "1.1.0"
+            },
+            "id": "storage.dimension.pack",
+            "version": "1.1.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.storage",
+              "version": "1.1.0"
+            },
+            "id": "storage.state.time_remaining",
+            "version": "1.1.0"
+          },
+          "canonical_unit": {
+            "pack": {
+              "id": "helianthus.pack.storage",
+              "version": "1.1.0"
+            },
+            "id": "unit.second",
+            "version": "1.1.0"
+          },
+          "dimension": {
+            "pack": {
+              "id": "helianthus.pack.storage",
+              "version": "1.1.0"
+            },
+            "id": "storage.dimension.pack",
+            "version": "1.1.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.storage",
+              "version": "1.1.0"
+            },
+            "id": "storage.state.time_to_full",
+            "version": "1.1.0"
+          },
+          "canonical_unit": {
+            "pack": {
+              "id": "helianthus.pack.storage",
+              "version": "1.1.0"
+            },
+            "id": "unit.second",
             "version": "1.1.0"
           },
           "dimension": {

@@ -637,12 +637,31 @@ def expected_row(element, kind, records):
     return row
 
 
+# The factor from the value a use case or function defines to the element, for the power
+# rows that are positive for power taken. Monitoring of Inverter states charge powers in
+# scenario 063 and discharge powers, which are delivered, in scenario 065.
+TAKEN = {'factor': 1}
+SIGN_FACTORS = dict.fromkeys((
+    'energy.series.slot_power_nominal', 'energy.series.slot_power_minimum',
+    'energy.series.slot_power_maximum', 'energy.series.slot_adjustment_minimum_power',
+    'energy.series.slot_adjustment_maximum_power', 'thermal.measurement.electrical_power'), TAKEN) | {
+    'energy.esa.minimum_power': {
+        'scenario_factors': {'MOI-063a': 1, 'MOI-065a': -1}, 'bound_assignment': 'unknown'},
+    'energy.esa.maximum_power': {
+        'scenario_factors': {'MOI-063b': 1, 'MOI-065b': -1}, 'bound_assignment': 'unknown'},
+    'energy.direct_control.power': {
+        'description_direction_factors': {'consume': 1, 'produce': -1},
+        'description_direction': 'energy.direct_control.positive_energy_direction',
+        'description_direction_omitted': 'unstated'},
+}
+
+
 def signed_electrical(element, kind):
     """A signed electrical power, current or power factor fact."""
     ident = element['ref']['id']
     attributes = element.get('attributes', {})
     return (kind == 'fact' and attributes.get('direction') == 'signed'
-            and not ident.startswith('thermal.')
+            and ident != 'thermal.measurement.thermal_power'
             and ('power' in ident or 'current' in ident))
 
 
@@ -654,6 +673,7 @@ def direction_member(element):
         'positive_energy_direction': 'produce' if relation == 'pv.relation.inverter_array' else 'consume',
         'unstated_reason': 'quality.reason.direction_unstated',
         'unstated': 'not_emitted',
+        **SIGN_FACTORS.get(element['ref']['id'], {}),
     }
 
 
@@ -860,6 +880,28 @@ class EebusTargetTests(unittest.TestCase):
                     self.reject(check_rows, mutate)
             with self.subTest(row=rows[n]['ref']['id'], member='absent'):
                 self.reject(check_rows, lambda c, n=n: c['rows'][n]['target'].pop('direction'))
+
+    def test_factor_of_a_power_row_is_independent(self):
+        """Production mutations of each factor member of each named power row: a changed
+        scenario, direction or plain factor, another bound statement, a dropped member."""
+        rows = self.document['rows']
+        named = {row['ref']['id']: n for n, row in enumerate(rows)
+                 if row['ref']['id'] in SIGN_FACTORS and 'target' in row}
+        self.assertEqual(set(named), set(SIGN_FACTORS))
+        for ident, n in named.items():
+            member = rows[n]['target']['direction']
+            for name, expected in SIGN_FACTORS[ident].items():
+                self.assertEqual(member[name], expected)
+                wrongs = ([dict(expected, **{key: -value}) for key, value in expected.items()]
+                          if isinstance(expected, dict) else [-1 if expected == 1 else 'other'])
+                for wrong in wrongs:
+                    def mutate(candidate, n=n, name=name, wrong=wrong):
+                        candidate['rows'][n]['target']['direction'][name] = wrong
+                    with self.subTest(row=ident, member=name, value=wrong):
+                        self.reject(check_rows, mutate)
+                with self.subTest(row=ident, member=name, value='absent'):
+                    self.reject(check_rows,
+                                lambda c, n=n, name=name: c['rows'][n]['target']['direction'].pop(name))
 
     def test_function_name_rejects_a_note(self):
         index = next(

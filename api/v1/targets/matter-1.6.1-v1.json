@@ -1770,7 +1770,13 @@
             "required_dimension": "energy.dimension.subject",
             "absent": "null",
             "one_entry_per_qualifier": "energy.dimension.adjustment_range",
-            "maximum_entries": 8
+            "maximum_entries": 8,
+            "sign_rule": {
+              "reference": "import_positive",
+              "sign_reference": "infrastructure.relation.feeder_circuit",
+              "unstated_reason": "quality.reason.direction_unstated",
+              "source_sign_not_stated": "null"
+            }
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.6 PowerAdjustmentCapability Attribute; field: 9.2.7.10.2 MaxPower Field; data type power-mW, signed 64 bits, not below MinPower",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -1942,7 +1948,13 @@
             "required_dimension": "energy.dimension.subject",
             "absent": "null",
             "one_entry_per_qualifier": "energy.dimension.adjustment_range",
-            "maximum_entries": 8
+            "maximum_entries": 8,
+            "sign_rule": {
+              "reference": "import_positive",
+              "sign_reference": "infrastructure.relation.feeder_circuit",
+              "unstated_reason": "quality.reason.direction_unstated",
+              "source_sign_not_stated": "null"
+            }
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.6 PowerAdjustmentCapability Attribute; field: 9.2.7.10.1 MinPower Field; data type power-mW, signed 64 bits",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -2106,7 +2118,13 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "energy.dimension.subject",
-            "absent": "endpoint_withheld"
+            "absent": "endpoint_withheld",
+            "sign_rule": {
+              "reference": "import_positive",
+              "sign_reference": "infrastructure.relation.feeder_circuit",
+              "unstated_reason": "quality.reason.direction_unstated",
+              "source_sign_not_stated": "endpoint_withheld"
+            }
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.5 AbsMaxPower Attribute; data type power-mW, signed 64 bits, not below AbsMinPower",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -2189,7 +2207,13 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "energy.dimension.subject",
-            "absent": "endpoint_withheld"
+            "absent": "endpoint_withheld",
+            "sign_rule": {
+              "reference": "import_positive",
+              "sign_reference": "infrastructure.relation.feeder_circuit",
+              "unstated_reason": "quality.reason.direction_unstated",
+              "source_sign_not_stated": "endpoint_withheld"
+            }
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.8.4 AbsMinPower Attribute; data type power-mW, signed 64 bits, no narrower constraint",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -37408,18 +37432,63 @@
         "version": "1.0.0"
       },
       "kind": "operation",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "operation",
           "source_items": [
             "evse.operation.set_vehicle_efficiency"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the target carries no reason or origin of the request",
+          "reversible": false
+        },
+        {
+          "kind": "precision",
+          "source_items": [
+            "evse.operation.set_vehicle_efficiency"
+          ],
+          "description": "the written value is rounded to 12 decimal places of metre per joule",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1292,
+        "cluster_id": 153,
+        "attribute_id": 39,
+        "value": {
+          "argument": {
+            "pack": {
+              "id": "helianthus.pack.evse",
+              "version": "1.0.0"
+            },
+            "id": "evse.vehicle.approximate_efficiency",
+            "version": "1.0.0"
+          },
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 3600000,
+            "divisor": 1,
+            "offset": 0,
+            "direction": "target_to_source",
+            "rounding": "nearest_ties_to_even",
+            "decimal_places": 12
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 65534,
+            "nullable": false
+          },
+          "routes": [
+            {
+              "kind": "attribute_write"
+            }
+          ],
+          "citation": "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: ApproximateEVEfficiency Attribute; kilometres for each kilowatt-hour times 1000, nullable uint16",
+          "on_nonrepresentable": "refuse_request"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -42691,18 +42760,48 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "evse.vehicle.approximate_efficiency"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the value is rounded to the nearest step of the target type",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1292,
+        "cluster_id": 153,
+        "attribute_id": 39,
+        "value": {
+          "from_unit": "unit.metre_per_joule",
+          "to_unit": "km/kWh x 1000",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 3600000,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 65534,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "evse.dimension.evse",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: ApproximateEVEfficiency Attribute; kilometres for each kilowatt-hour times 1000, nullable uint16",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -62523,6 +62622,174 @@
           "id": "helianthus.pack.storage",
           "version": "1.1.0"
         },
+        "id": "storage.state.time_remaining",
+        "version": "1.1.0"
+      },
+      "kind": "fact",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
+      "loss": [
+        {
+          "kind": "precision",
+          "source_items": [
+            "storage.state.time_remaining"
+          ],
+          "description": "the value is rounded to the nearest step of the target type",
+          "reversible": false
+        }
+      ],
+      "target": {
+        "device_type_id": 17,
+        "cluster_id": 47,
+        "attribute_id": 13,
+        "value": {
+          "from_unit": "unit.second",
+          "to_unit": "s",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 4294967294,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "storage.dimension.pack",
+            "absent": "null",
+            "only_without": "equipment.power.battery_time_remaining"
+          },
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.14 BatTimeRemaining Attribute; in seconds; nullable uint32; range: Matter 1.6.1, Core Specification, 7.19.1.3 Unsigned Integer (8, 16, 24, 32, 40, 48, 56 and 64-bit)",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "fact",
+          "item_id": "storage.state.time_remaining",
+          "item_version": "1.1.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": [
+          {
+            "pack_id": "helianthus.pack.storage",
+            "pack_version": "1.1.0",
+            "fact_id": "storage.state.time_remaining",
+            "dimensions": {
+              "mode": "exact_runtime_fact_key",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.storage",
+                  "version": "1.1.0"
+                },
+                "id": "storage.dimension.pack",
+                "version": "1.1.0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.storage",
+          "version": "1.1.0"
+        },
+        "id": "storage.state.time_to_full",
+        "version": "1.1.0"
+      },
+      "kind": "fact",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
+      "loss": [
+        {
+          "kind": "precision",
+          "source_items": [
+            "storage.state.time_to_full"
+          ],
+          "description": "the value is rounded to the nearest step of the target type",
+          "reversible": false
+        }
+      ],
+      "target": {
+        "device_type_id": 17,
+        "cluster_id": 47,
+        "attribute_id": 27,
+        "value": {
+          "from_unit": "unit.second",
+          "to_unit": "s",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 1,
+            "divisor": 1,
+            "offset": 0,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "unsigned_integer",
+            "minimum": 0,
+            "maximum": 4294967294,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "storage.dimension.pack",
+            "absent": "null",
+            "only_without": "equipment.power.battery_time_to_full"
+          },
+          "citation": "Matter 1.6.1, Core Specification, 11.7.7.28 BatTimeToFullCharge Attribute; in seconds; nullable uint32; range: Matter 1.6.1, Core Specification, 7.19.1.3 Unsigned Integer (8, 16, 24, 32, 40, 48, 56 and 64-bit)",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "fact",
+          "item_id": "storage.state.time_to_full",
+          "item_version": "1.1.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": [
+          {
+            "pack_id": "helianthus.pack.storage",
+            "pack_version": "1.1.0",
+            "fact_id": "storage.state.time_to_full",
+            "dimensions": {
+              "mode": "exact_runtime_fact_key",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.storage",
+                  "version": "1.1.0"
+                },
+                "id": "storage.dimension.pack",
+                "version": "1.1.0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.storage",
+          "version": "1.1.0"
+        },
         "id": "storage.status.alarm",
         "version": "1.1.0"
       },
@@ -73832,7 +74099,13 @@
             "value_must_be_non_null": false,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.heat_generator",
-            "absent": "null"
+            "absent": "null",
+            "sign_rule": {
+              "reference": "import_positive",
+              "sign_reference": "infrastructure.relation.feeder_circuit",
+              "unstated_reason": "quality.reason.direction_unstated",
+              "source_sign_not_stated": "null"
+            }
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 2.13.6.9 ActivePower Attribute; data type power-mW, -2^62 to 2^62",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -90057,6 +90330,259 @@
       }
     }
   ],
+  "unit_conversions": [
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.storage",
+          "version": "1.1.0"
+        },
+        "id": "storage.state.time_remaining",
+        "version": "1.1.0"
+      },
+      "cluster": "Power Source",
+      "attribute": "BatTimeRemaining",
+      "section": "Matter 1.6.1, Core Specification, 11.7.7.14 BatTimeRemaining Attribute",
+      "native_unit": "s",
+      "semantic_unit": "unit.second",
+      "conversion": {
+        "factor": 1,
+        "divisor": 1,
+        "to_source_rounding": "exact",
+        "to_target_rounding": "nearest_ties_to_even"
+      },
+      "writable": false,
+      "vector": {
+        "native": 5400,
+        "semantic": {
+          "coefficient": "54",
+          "exponent10": 2
+        }
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.storage",
+          "version": "1.1.0"
+        },
+        "id": "storage.state.time_to_full",
+        "version": "1.1.0"
+      },
+      "cluster": "Power Source",
+      "attribute": "BatTimeToFullCharge",
+      "section": "Matter 1.6.1, Core Specification, 11.7.7.28 BatTimeToFullCharge Attribute",
+      "native_unit": "s",
+      "semantic_unit": "unit.second",
+      "conversion": {
+        "factor": 1,
+        "divisor": 1,
+        "to_source_rounding": "exact",
+        "to_target_rounding": "nearest_ties_to_even"
+      },
+      "writable": false,
+      "vector": {
+        "native": 3600,
+        "semantic": {
+          "coefficient": "36",
+          "exponent10": 2
+        }
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.evse",
+          "version": "1.0.0"
+        },
+        "id": "evse.vehicle.approximate_efficiency",
+        "version": "1.0.0"
+      },
+      "cluster": "Energy EVSE",
+      "attribute": "ApproximateEVEfficiency",
+      "section": "Matter 1.6.1, Application Cluster Specification, 9.3.8.16 ApproximateEVEfficiency Attribute",
+      "native_unit": "km/kWh x 1000",
+      "semantic_unit": "unit.metre_per_joule",
+      "conversion": {
+        "factor": 3600000,
+        "divisor": 1,
+        "to_source_rounding": "nearest_ties_to_even",
+        "to_source_decimal_places": 12,
+        "to_target_rounding": "nearest_ties_to_even"
+      },
+      "writable": true,
+      "vector": {
+        "native": 6000,
+        "semantic": {
+          "coefficient": "1666666667",
+          "exponent10": -12
+        }
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.infrastructure",
+          "version": "1.0.0"
+        },
+        "id": "infrastructure.ac.harmonic_current",
+        "version": "1.0.0"
+      },
+      "cluster": "Electrical Power Measurement",
+      "attribute": "HarmonicCurrents",
+      "field": "Measurement",
+      "section": "Matter 1.6.1, Application Cluster Specification, 2.13.5.4.2 Measurement Field",
+      "native_unit": "mA",
+      "semantic_unit": "unit.ampere",
+      "conversion": {
+        "factor": 1000,
+        "divisor": 1,
+        "to_source_rounding": "exact",
+        "to_target_rounding": "nearest_ties_to_even"
+      },
+      "writable": false,
+      "vector": {
+        "native": 1500,
+        "semantic": {
+          "coefficient": "15",
+          "exponent10": -1
+        }
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.infrastructure",
+          "version": "1.0.0"
+        },
+        "id": "infrastructure.ac.harmonic_phase",
+        "version": "1.0.0"
+      },
+      "cluster": "Electrical Power Measurement",
+      "attribute": "HarmonicPhases",
+      "field": "Measurement",
+      "section": "Matter 1.6.1, Application Cluster Specification, 2.13.5.4.2 Measurement Field",
+      "native_unit": "millidegree",
+      "semantic_unit": "unit.radian",
+      "conversion": {
+        "factor": 180000,
+        "divisor": 1,
+        "divisor_constant": "pi",
+        "to_source_rounding": "nearest_ties_to_even",
+        "to_source_decimal_places": 12,
+        "to_target_rounding": "nearest_ties_to_even"
+      },
+      "writable": false,
+      "vector": {
+        "native": -30000,
+        "semantic": {
+          "coefficient": "-523598775598",
+          "exponent10": -12
+        }
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.energy_management",
+          "version": "1.0.0"
+        },
+        "id": "energy.grid.carbon_intensity",
+        "version": "1.0.0"
+      },
+      "cluster": "Electrical Grid Conditions",
+      "attribute": "CurrentConditions, ForecastConditions",
+      "field": "GridCarbonIntensity",
+      "section": "Matter 1.6.1, Application Cluster Specification, 9.13.5.2.3 GridCarbonIntensity Field",
+      "native_unit": "g CO2e/kWh",
+      "semantic_unit": "unit.kilogram_per_joule",
+      "conversion": {
+        "factor": 3600000000,
+        "divisor": 1,
+        "to_source_rounding": "nearest_ties_to_even",
+        "to_source_decimal_places": 15,
+        "to_target_rounding": "nearest_ties_to_even"
+      },
+      "writable": false,
+      "vector": {
+        "native": 360,
+        "semantic": {
+          "coefficient": "1",
+          "exponent10": -7
+        }
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.energy_management",
+          "version": "1.0.0"
+        },
+        "id": "energy.grid.local_carbon_intensity",
+        "version": "1.0.0"
+      },
+      "cluster": "Electrical Grid Conditions",
+      "attribute": "CurrentConditions, ForecastConditions",
+      "field": "LocalCarbonIntensity",
+      "section": "Matter 1.6.1, Application Cluster Specification, 9.13.5.2.5 LocalCarbonIntensity Field",
+      "native_unit": "g CO2e/kWh",
+      "semantic_unit": "unit.kilogram_per_joule",
+      "conversion": {
+        "factor": 3600000000,
+        "divisor": 1,
+        "to_source_rounding": "nearest_ties_to_even",
+        "to_source_decimal_places": 15,
+        "to_target_rounding": "nearest_ties_to_even"
+      },
+      "writable": false,
+      "vector": {
+        "native": 90,
+        "semantic": {
+          "coefficient": "25",
+          "exponent10": -9
+        }
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.energy_management",
+          "version": "1.0.0"
+        },
+        "id": "energy.tariff.component_threshold",
+        "version": "1.0.0"
+      },
+      "cluster": "Commodity Tariff",
+      "attribute": "TariffComponents",
+      "field": "Threshold",
+      "section": "Matter 1.6.1, Application Cluster Specification, 9.12.5.16.7 Threshold Field",
+      "native_unit": "TariffUnit",
+      "semantic_unit": null,
+      "semantic_unit_by": {
+        "fact": "energy.tariff.unit_basis",
+        "dimension": "energy.dimension.tariff",
+        "units": {
+          "energy.tariff.unit_basis.energy": "kilowatt-hour",
+          "energy.tariff.unit_basis.apparent_energy": "kilovolt-ampere-hour"
+        },
+        "null_value": "any level"
+      },
+      "conversion": {
+        "factor": 1,
+        "divisor": 1,
+        "to_source_rounding": "exact",
+        "to_target_rounding": "nearest_ties_to_even"
+      },
+      "writable": false,
+      "vector": {
+        "native": 250,
+        "semantic": {
+          "coefficient": "25",
+          "exponent10": 1
+        }
+      }
+    }
+  ],
   "input_guards": {
     "whole_document_no_payload": [
       "stale",
@@ -92849,6 +93375,8 @@
               "storage.status.replacement_needed",
               "storage.status.faults",
               "storage.status.charge_faults",
+              "storage.state.time_remaining",
+              "storage.state.time_to_full",
               "equipment.power.source_status",
               "equipment.power.source_order",
               "equipment.power.source_description",
@@ -93916,7 +94444,8 @@
               "evse.target.next_required_energy",
               "evse.target.next_start",
               "evse.target.next_state_of_charge",
-              "evse.target.next_target_time"
+              "evse.target.next_target_time",
+              "evse.vehicle.approximate_efficiency"
             ]
           },
           {

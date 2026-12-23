@@ -77,7 +77,8 @@ its catalog element ([graph EN-4](../graph.md#12-power-and-energy-the-subject-ru
 Its cited row carries `target.direction`: the element's `sign_reference` and
 the `positive_energy_direction` under which the value keeps its sign. It is
 `produce` for the inverter, its phases and the photovoltaic system, and
-`consume` for the grid connection, loads, storage and the charger. Under the
+`consume` for the grid connection, loads, storage and the charger, and for the
+power of an energy manager and of a heat generator. Under the
 opposite direction the value is negated. SPINE 1.3.0 defines the two
 directions for energy and also for power and current (§3.10.1.14), and reads
 an omitted direction on an Electrical Connection description as `consume`. A
@@ -85,6 +86,34 @@ value with `quality.reason.direction_unstated` is therefore not emitted as a
 directed value: `target.direction.unstated` is `not_emitted`. The value stays
 published in the semantic facts. A use case that fixes one direction takes the
 converted value in that direction.
+
+The power of an energy manager's appliance, of its power series and direct
+control, and of a heat generator is positive for power that is taken. Its cited
+row states the factor from the value that the use case or function defines:
+
+| Element | Cited by | Factor |
+| --- | --- | --- |
+| `energy.esa.minimum_power` | MOI-063a, charge power; MOI-065a, discharge power | MOI-063a × 1; MOI-065a × -1 |
+| `energy.esa.maximum_power` | MOI-063b, charge power; MOI-065b, discharge power | MOI-063b × 1; MOI-065b × -1 |
+| `energy.series.slot_power_nominal`, `slot_power_minimum`, `slot_power_maximum`, `slot_adjustment_minimum_power`, `slot_adjustment_maximum_power` | TimeSeries slots of CEVC, OHPCF, PODF and POEN | × 1 |
+| `energy.direct_control.power` | DirectControl activity list | × 1 under `consume`, × -1 under `produce` |
+| `thermal.measurement.electrical_power` | MPC-011 | × 1 |
+
+- `target.direction.factor`, `scenario_factors` and
+  `description_direction_factors` hold these factors.
+- The direct control direction is the one that
+  `energy.direct_control.positive_energy_direction` states. Where it states
+  none, the value has no stated direction.
+- The fact table cites the discharge scenarios beside the charge scenarios for
+  the minimum and the maximum. A discharge power is negative on the signed
+  axis, so which of the two bounds each scenario supplies is not settled:
+  `bound_assignment` is `unknown` on both rows, and no bound is taken from
+  them until it is settled.
+- `energy.esa.adjustment_minimum_power`,
+  `energy.esa.adjustment_maximum_power` and `energy.esa.requested_power` have
+  no cited row and no factor.
+- The eight quantities whose unit the Matter text states have no cited SPINE
+  row. Their rows stay `unknown`, and this target converts none of them.
 
 ## Row accounting
 

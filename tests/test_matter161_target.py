@@ -286,6 +286,8 @@ ENERGY_QUANTITIES = {
     'storage.pack.voltage': VOLTS, 'storage.pack.current': AMPS,
     'storage.energy.charged': IMPORTED, 'storage.energy.discharged': EXPORTED,
     'storage.state.soc': (PS, 0x000C, 200, 1, 0, 200, 'null'),
+    'storage.state.time_remaining': (PS, 0x000D, 1, 1, 0, 2**32 - 2, 'null'),
+    'storage.state.time_to_full': (PS, 0x001B, 1, 1, 0, 2**32 - 2, 'null'),
     'equipment.power.source_order': (PS, 0x0001, 1, 1, 0, 255, 'declared_value'),
     'equipment.power.battery_voltage': (PS, 0x000B, 1000, 1, 0, 2**32 - 2, 'null'),
     'equipment.power.battery_time_remaining': (PS, 0x000D, 1, 1, 0, 2**32 - 2, 'null'),
@@ -306,6 +308,7 @@ ENERGY_QUANTITIES = {
     'evse.target.next_state_of_charge': (EVSE, 0x0026, 100, 1, 0, 100, 'null'),
     'evse.session.duration': (EVSE, 0x0041, 1, 1, 0, 2**32 - 1, 'null'),
     'evse.energy.session': (EVSE, 0x0042, 5, 18, 0, 2**63 - 1, 'null'),
+    'evse.vehicle.approximate_efficiency': (EVSE, 0x0027, 3600000, 1, 0, 65534, 'null'),
     'infrastructure.power.pcc': POWER, 'infrastructure.ac.frequency': HERTZ,
     'infrastructure.energy.import': IMPORTED, 'infrastructure.energy.export': EXPORTED,
     'infrastructure.ac.active_power': POWER, 'infrastructure.ac.voltage': VOLTS,
@@ -408,6 +411,8 @@ ENERGY_OPERATIONS = {
             'MaximumDischargeCurrent': 'evse.limit.maximum_discharge_current'})]),
     'evse.operation.set_user_maximum_charge_current': (
         0x0009, 'evse.limit.user_maximum_charge_current', [(None, None, None, None, {})]),
+    'evse.operation.set_vehicle_efficiency': (
+        0x0027, 'evse.vehicle.approximate_efficiency', [(None, None, None, None, {})]),
 }
 TRANSFORMED = ({'evse.ac.current'} | set(QUANTITIES) | set(CODES) | set(BOOLEANS) | set(OPERATIONS)
                | ENERGY_FACTS | set(ENERGY_OPERATIONS))
@@ -502,7 +507,8 @@ ENERGY_DEVICES = {
         (0x0011, 1, [], {PS: POWER_SOURCE}, WIRED_TYPE),
         (0x0011, 1, [], {PS: BATTERY}, [
             'storage.state.soc', 'storage.status.charge_level', 'storage.status.replacement_needed',
-            'storage.status.faults', 'storage.status.charge_faults']
+            'storage.status.faults', 'storage.status.charge_faults', 'storage.state.time_remaining',
+            'storage.state.time_to_full']
          + PUBLISHED_SOURCE + PUBLISHED_BATTERY),
         (0x0510, 1, [], {EPM: MEASURED, EEM: [0x0000, 0x0002] + GLOBALS, 0x009C: GLOBALS},
          ['storage.interface.ac_power']),
@@ -642,6 +648,7 @@ ATTRIBUTE_TITLES = {
     0x0098: {0x06: 'Forecast'},
     0x0099: {0x00: 'State', 0x01: 'SupplyState', 0x02: 'FaultState', 0x03: 'ChargingEnabledUntil',
              0x05: 'CircuitCapacity', 0x06: 'MinimumChargeCurrent', 0x07: 'MaximumChargeCurrent',
+             0x27: 'ApproximateEVEfficiency',
              0x09: 'UserMaximumChargeCurrent', 0x23: 'NextChargeStartTime',
              0x24: 'NextChargeTargetTime', 0x25: 'NextChargeRequiredEnergy',
              0x26: 'NextChargeTargetSoC', 0x40: 'SessionID', 0x41: 'SessionDuration',
@@ -1697,9 +1704,144 @@ def check_energy_operations(d):
     require((limit['conversion']['factor'], limit['conversion']['divisor'], limit['conversion']['offset'],
              limit['representation']['minimum'], limit['representation']['maximum']) ==
             (1000, 1, 0, 0, 2**63 - 1), 'current limit conversion')
+    efficiency = rows['evse.operation.set_vehicle_efficiency']['target']['value']
+    require((efficiency['conversion']['factor'], efficiency['conversion']['divisor'],
+             efficiency['conversion']['offset'], efficiency['conversion']['rounding'],
+             efficiency['conversion']['decimal_places'], efficiency['representation']['minimum'],
+             efficiency['representation']['maximum']) ==
+            (3600000, 1, 0, 'nearest_ties_to_even', 12, 0, 65534), 'efficiency conversion')
 
 
-CHECKS = [check_zone_modes, check_dead_band, check_mode_tags, check_model, check_roster, check_dispositions, check_relations,
+# The eight quantities: cluster, attribute, field, unit of the element, the factor and divisor
+# from the element to the Matter value, the decimal places of the reverse direction and whether
+# the attribute is written. The factors are those of the units the Matter text states.
+PI = Fraction('3.14159265358979323846264338327950288419716939937510')
+GRID = ('Electrical Grid Conditions', 'CurrentConditions, ForecastConditions')
+HARMONIC = 'Electrical Power Measurement'
+UNIT_CONVERSIONS = {
+    'storage.state.time_remaining': (
+        'Power Source', 'BatTimeRemaining', None, '11.7.7.14 BatTimeRemaining Attribute',
+        's', 'unit.second', 1, None, None, False),
+    'storage.state.time_to_full': (
+        'Power Source', 'BatTimeToFullCharge', None, '11.7.7.28 BatTimeToFullCharge Attribute',
+        's', 'unit.second', 1, None, None, False),
+    'evse.vehicle.approximate_efficiency': (
+        'Energy EVSE', 'ApproximateEVEfficiency', None, '9.3.8.16 ApproximateEVEfficiency Attribute',
+        'km/kWh x 1000', 'unit.metre_per_joule', 3600000, None, 12, True),
+    'infrastructure.ac.harmonic_current': (
+        HARMONIC, 'HarmonicCurrents', 'Measurement', '2.13.5.4.2 Measurement Field',
+        'mA', 'unit.ampere', 1000, None, None, False),
+    'infrastructure.ac.harmonic_phase': (
+        HARMONIC, 'HarmonicPhases', 'Measurement', '2.13.5.4.2 Measurement Field',
+        'millidegree', 'unit.radian', 180000, 'pi', 12, False),
+    'energy.grid.carbon_intensity': GRID + (
+        'GridCarbonIntensity', '9.13.5.2.3 GridCarbonIntensity Field',
+        'g CO2e/kWh', 'unit.kilogram_per_joule', 3600000000, None, 15, False),
+    'energy.grid.local_carbon_intensity': GRID + (
+        'LocalCarbonIntensity', '9.13.5.2.5 LocalCarbonIntensity Field',
+        'g CO2e/kWh', 'unit.kilogram_per_joule', 3600000000, None, 15, False),
+    'energy.tariff.component_threshold': (
+        'Commodity Tariff', 'TariffComponents', 'Threshold', '9.12.5.16.7 Threshold Field',
+        'TariffUnit', None, 1, None, None, False),
+}
+CONVERSION_MEMBERS = ['ref', 'cluster', 'attribute', 'field', 'section', 'native_unit', 'semantic_unit',
+                      'semantic_unit_by', 'conversion', 'writable', 'vector']
+THRESHOLD_UNIT = {
+    'fact': 'energy.tariff.unit_basis', 'dimension': 'energy.dimension.tariff',
+    'units': {'energy.tariff.unit_basis.energy': 'kilowatt-hour',
+              'energy.tariff.unit_basis.apparent_energy': 'kilovolt-ampere-hour'},
+    'null_value': 'any level'}
+POWER_SIGNS = ('energy.esa.minimum_power', 'energy.esa.maximum_power',
+               'energy.esa.adjustment_minimum_power', 'energy.esa.adjustment_maximum_power',
+               'thermal.measurement.electrical_power')
+
+
+@lru_cache(maxsize=None)
+def canonical_units():
+    metadata = load(ROOT / 'api/v1/pack-metadata-v1.json')
+    return {field['ref']['id']: field['canonical_unit'] and field['canonical_unit']['id']
+            for pack in metadata['packs'] for field in pack['fields']}
+
+
+def conversion_scale(conversion):
+    require(conversion.get('divisor_constant') in (None, 'pi'), 'a known constant')
+    return Fraction(conversion['factor'], conversion['divisor']) / (
+        PI if conversion.get('divisor_constant') == 'pi' else 1)
+
+
+def check_conversion_vector(entry):
+    # Both directions with independent rational arithmetic; round() takes ties to even.
+    conversion, vector = entry['conversion'], entry['vector']
+    scale = conversion_scale(conversion)
+    places = conversion.get('to_source_decimal_places')
+    exact = vector['native'] / scale
+    semantic = exact if places is None else Fraction(round(exact * 10**places), 10**places)
+    stated = Fraction(int(vector['semantic']['coefficient'])) * Fraction(10) ** vector['semantic']['exponent10']
+    require(stated == semantic, 'vector: native to semantic')
+    require(round(stated * scale) == vector['native'], 'vector: semantic to native')
+
+
+def check_unit_conversions(d):
+    entries = {entry['ref']['id']: entry for entry in d['unit_conversions']}
+    require(len(entries) == len(d['unit_conversions']) and set(entries) == set(UNIT_CONVERSIONS),
+            'one conversion for each quantity')
+    refs = {element['ref']['id']: pack_ref(element['ref']) for element, _ in items()}
+    rows = rows_by_id(d)
+    written = {row['target']['value']['argument']['id']: row for row in rows.values()
+               if row['kind'] == 'operation' and
+               any(r['kind'] == 'attribute_write' for r in row['target']['value']['routes'])}
+    for ident, (cluster, attribute, field, section, native, unit, factor, constant, places,
+                writable) in UNIT_CONVERSIONS.items():
+        entry = entries[ident]
+        require(list(entry) == [m for m in CONVERSION_MEMBERS if
+                                (m != 'field' or field) and (m != 'semantic_unit_by' or not unit)],
+                'members of a conversion')
+        require(entry['ref'] == refs[ident], 'catalog reference')
+        require((entry['cluster'], entry['attribute'], entry.get('field'), entry['native_unit']) ==
+                (cluster, attribute, field, native), 'Matter element and unit')
+        require(SOURCE.match(entry['section']) and entry['section'].endswith(', ' + section), 'section')
+        require(entry['semantic_unit'] == unit == canonical_units()[ident], 'unit of the element')
+        require(entry.get('semantic_unit_by') == (None if unit else THRESHOLD_UNIT), 'unit of the tariff')
+        expected = {'factor': factor, 'divisor': 1,
+                    'to_source_rounding': 'exact' if places is None else 'nearest_ties_to_even',
+                    'to_target_rounding': 'nearest_ties_to_even'}
+        if constant:
+            expected['divisor_constant'] = constant
+        if places is not None:
+            expected['to_source_decimal_places'] = places
+        require(entry['conversion'] == expected, 'factor')
+        require(entry['writable'] is writable is (ident in written), 'writable attribute')
+        check_conversion_vector(entry)
+        if ident in rows:
+            value = rows[ident]['target']['value']
+            require((value['conversion']['factor'], value['conversion']['divisor'], value['from_unit']) ==
+                    (factor, 1, unit), 'the row has the same conversion')
+
+
+def check_power_signs(d):
+    rows = rows_by_id(d)
+    catalog = catalog_attributes()
+    signed = {ident for ident in list(QUANTITIES) + list(CODES) + list(BOOLEANS)
+              if 'sign_rule' in rows[ident]['target']['value']['emission']}
+    require(signed == set(POWER_SIGNS), 'exact set of signed power rows')
+    for ident in POWER_SIGNS:
+        value = rows[ident]['target']['value']
+        require(value['emission']['sign_rule'] == {
+            'reference': 'import_positive', 'sign_reference': 'infrastructure.relation.feeder_circuit',
+            'unstated_reason': UNSTATED, 'source_sign_not_stated': value['emission']['absent']},
+                'sign rule of a row')
+        require(catalog[ident]['direction'] == 'signed' and
+                catalog[ident]['sign_reference']['id'] == 'infrastructure.relation.feeder_circuit',
+                'catalog direction')
+        require(value['conversion']['factor'] == 1000, 'factor of the direction')
+    for ident in ('storage.state.time_remaining', 'storage.state.time_to_full'):
+        other = ident.replace('storage.state.', 'equipment.power.battery_')
+        require(rows[ident]['target']['value']['emission'].get('only_without') == other,
+                'one source of a battery time')
+        require(target_ids(rows[ident]['target']) == target_ids(rows[other]['target']), 'same attribute')
+
+
+CHECKS = [check_unit_conversions, check_power_signs, check_zone_modes, check_dead_band, check_mode_tags, check_model, check_roster, check_dispositions, check_relations,
           check_source, check_target, check_phase, check_conversion,
           check_guards, check_loss, check_pilot, check_transformed_facts,
           check_transformed_operations, check_device_types, check_composition,
@@ -3169,6 +3311,7 @@ class Matter161TargetTests(unittest.TestCase):
             | storage_rows | evse_rows | energy_rows | qu08_energy
             | qu09_thermal | qu10_thermal | qu11_thermal | qu12_equipment
             | supported_room_modes
+            | {'storage.state.time_remaining', 'storage.state.time_to_full'}
             | {
                 "evse.energy.station_lifetime_charged",
                 "evse.energy.station_lifetime_discharged",
@@ -3692,6 +3835,54 @@ class Matter161TargetTests(unittest.TestCase):
                 continue
             with self.subTest(item=row['ref']['id'], kind=row['kind']):
                 self.reject(check_dispositions, ('rows', i, 'disposition'), 'exact')
+
+    def test_each_unit_conversion_member_is_checked(self):
+        """Each member of each conversion, changed alone, is refused.
+
+        ref, cluster, attribute, field and section: another item or Matter element. native_unit
+        and semantic_unit: another unit. semantic_unit_by: a unit of its own for the threshold.
+        conversion: another factor, divisor, constant, rounding or number of places. writable:
+        the other value. vector: another native or semantic value.
+        """
+        check_unit_conversions(self.document)
+        for i, entry in enumerate(self.document['unit_conversions']):
+            path = ('unit_conversions', i)
+            conversion, vector = entry['conversion'], entry['vector']
+            changes = [
+                (('ref',), dict(entry['ref'], id='storage.state.soc')),
+                (('ref',), dict(entry['ref'], version='9.0.0')),
+                (('cluster',), 'Thermostat'), (('attribute',), 'Status'),
+                (('section',), entry['section'] + ' x'), (('native_unit',), 'W'),
+                (('semantic_unit',), 'unit.watt'), (('writable',), not entry['writable']),
+                (('conversion',), dict(conversion, factor=conversion['factor'] * 10)),
+                (('conversion',), dict(conversion, divisor=10)),
+                (('conversion',), dict(conversion, to_target_rounding='floor')),
+                (('conversion',), dict(conversion, to_source_rounding='floor')),
+                (('conversion',), dict(conversion, to_source_decimal_places=2)),
+                (('conversion',), dict(conversion, divisor_constant='e')),
+                (('vector',), dict(vector, native=vector['native'] + 1)),
+                (('vector',), dict(vector, semantic={'coefficient': '7', 'exponent10': 0})),
+            ]
+            if 'field' in entry:
+                changes.append((('field',), 'Order'))
+            if 'semantic_unit_by' in entry:
+                changes.append((('semantic_unit_by',), None))
+            for member, replacement in changes:
+                with self.subTest(item=entry['ref']['id'], member=member[0], value=replacement):
+                    self.reject(check_unit_conversions, path + member, replacement)
+        self.reject(check_unit_conversions, ('unit_conversions',), self.document['unit_conversions'][1:])
+
+    def test_each_signed_power_row_is_checked(self):
+        check_power_signs(self.document)
+        for ident in POWER_SIGNS:
+            path = ('rows', self.index(self.ref_of(ident)), 'target', 'value', 'emission', 'sign_rule')
+            rule_ = self.document['rows'][path[1]]['target']['value']['emission']['sign_rule']
+            for member in rule_:
+                with self.subTest(item=ident, member=member):
+                    self.reject(check_power_signs, path + (member,), 'another')
+
+    def ref_of(self, ident):
+        return next(r['ref'] for r in self.document['rows'] if r['ref']['id'] == ident)
 
     def test_exact_arithmetic_examples_are_spec_oracles_only(self):
         # Independent rational arithmetic illustrates the contract, not runtime code.

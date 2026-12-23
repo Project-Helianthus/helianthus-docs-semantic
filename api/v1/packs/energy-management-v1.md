@@ -58,14 +58,24 @@ are not the mode value. `energy.operation.set_esa_mode` writes that identifier.
 `energy.operation.modify_series_slot` has no start timestamp and derives neither input
 from the other. `energy.operation.set_esa_state`: paused pauses and online resumes.
 
-These quantities are signed in the admitted field table. This pack admits no supplies
-relation, and a signed catalog fact names one. Their catalog direction and vector
-direction are `not_applicable`: `energy.esa.minimum_power`, `energy.esa.maximum_power`,
+These power quantities are `signed`. Power that a device or the premises takes is
+positive, and power that it delivers is negative
+([graph EN-4](../graph.md#12-power-and-energy-the-subject-rule)):
+`energy.esa.minimum_power`, `energy.esa.maximum_power`,
 `energy.esa.adjustment_minimum_power`, `energy.esa.adjustment_maximum_power`,
 `energy.esa.requested_power`, `energy.series.slot_power_nominal`,
 `energy.series.slot_power_minimum`, `energy.series.slot_power_maximum`,
-`energy.series.slot_energy_nominal`, `energy.series.slot_adjustment_minimum_power`,
-`energy.series.slot_adjustment_maximum_power`.
+`energy.series.slot_adjustment_minimum_power`,
+`energy.series.slot_adjustment_maximum_power`, `energy.direct_control.power`.
+Their catalog sign reference is `infrastructure.relation.feeder_circuit`, the
+definition under which a load quantity is positive. It names the direction and
+asserts no feeder or circuit instance. The driver converts the source's
+convention with the source document as evidence. Where the source states no
+direction, the value stays published with `quality.reason.direction_unstated`.
+
+`energy.series.slot_energy_nominal` is signed in the admitted field table. This pack
+admits no supplies relation for it, so its catalog direction and vector direction are
+`not_applicable`.
 
 These further quantities are signed in the admitted field table. This pack admits no
 supplies relation, and a signed catalog fact names one. Their catalog direction and
@@ -92,13 +102,21 @@ maximum 32767; `energy.price.forecast_level` (unit.one) minimum -32768, maximum 
 `energy.incentive.renewable_ratio` (unit.ratio) minimum 0, maximum 1;
 `energy.incentive.maximum_tiers` (unit.one) minimum 3, maximum empty.
 
-These quantities name no unit, and the registry does not invent one:
-`energy.tariff.component_threshold`, `energy.grid.carbon_intensity`,
-`energy.grid.local_carbon_intensity`.
+`energy.grid.carbon_intensity` and `energy.grid.local_carbon_intensity` are in
+`unit.kilogram_per_joule`, the mass of carbon dioxide equivalent for each joule. The
+Matter Electrical Grid Conditions fields state them in grams of carbon dioxide
+equivalent for each kilowatt-hour.
+
+`energy.tariff.component_threshold` is the one quantity of this pack with no unit of its
+own. Its unit is the one of its tariff, which `energy.tariff.unit_basis` states for the
+same `energy.dimension.tariff`: kilowatt-hour for `energy` and kilovolt-ampere-hour for
+`apparent_energy`, as the Matter Commodity Tariff attribute TariffUnit defines them. The
+value is not converted, and an absent threshold means any level. Where the tariff states
+no unit basis, the unit of the value is unknown.
 
 These quantities have an empty direction in the admitted table. Their catalog direction
-and vector direction are `not_applicable`: `energy.grid.carbon_intensity`,
-`energy.grid.local_carbon_intensity`, `energy.direct_control.power`,
+and vector direction are `not_applicable`: `energy.tariff.component_threshold`,
+`energy.grid.carbon_intensity`, `energy.grid.local_carbon_intensity`,
 `energy.direct_control.energy`, `energy.task.elapsed_time`,
 `energy.task.remaining_time`.
 

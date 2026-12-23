@@ -30,6 +30,13 @@ absolute zero, and an explicit unbounded maximum. Pack current and pack power re
 explicit unbounded minimum and maximum because their native reference or sign is
 not normalized by this contract. Symbol records carry their complete accepted set.
 
+`storage.state.time_remaining` and `storage.state.time_to_full` are quantities in
+`unit.second` on `storage.dimension.pack`: the time until the battery pack is
+empty and the time until it is full. The Matter Power Source attributes
+BatTimeRemaining and BatTimeToFullCharge state both in seconds. Neither value is
+negative, and both bounds are empty. A value that a device does not publish
+stays absent.
+
 Ten facts carry what an electrical measurement of the battery pack states about
 its accuracy, each on `storage.dimension.pack` and qualified by
 `storage.dimension.measurement_type`, a symbol dimension with the same

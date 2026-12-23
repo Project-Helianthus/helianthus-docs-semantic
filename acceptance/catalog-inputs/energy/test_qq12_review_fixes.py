@@ -717,7 +717,7 @@ def test_allocated_current_expiry_withholds_enable_charging():
     assert "evse.limit.minimum_charge_current" in supply["parameters"]
 
 
-def test_grid_carbon_intensity_withholds_unknown_native_unit():
+def test_grid_carbon_intensity_states_the_unit_of_the_matter_text():
     fields = {row["id"]: row for row in _rows("pe12-fields.tsv")}
     native = {
         "energy.grid.carbon_intensity": "GridCarbonIntensity",
@@ -725,28 +725,16 @@ def test_grid_carbon_intensity_withholds_unknown_native_unit():
     }
     for element, field_name in native.items():
         row = fields[element]
-        assert row["matter_1_6_1"] == ""
-        assert row["eebus"] == ""
-        assert row["unit"] == ""
+        assert row["unit"] == "unit.kilogram_per_joule"
         assert row["direction"] == ""
+        assert row["eebus"] == ""
         assert row["minimum"] == "" and row["maximum"] == ""
-        assert "kilogram_per_joule" not in row["unit"] + row["source"] + row["review"]
-        assert "kg/Wh" not in row["source"] + row["review"]
-        assert "ElectricalGridConditions" not in row["matter_1_6_1"]
-        assert "ElectricalGridConditions" not in row["source"]
-        assert "Matter 1.6.1" not in row["source"]
-        assert "matter.unmapped.v1" in row["source"]
-        assert "eebus.unmapped.v1" in row["source"]
+        assert "ElectricalGridConditions.ForecastConditions" in row["matter_1_6_1"]
+        assert field_name in row["source"]
         assert "int16" in row["source"]
-        assert "no unit name" in row["source"]
-        assert "conversion undeclared" in row["source"]
+        assert "grams of CO2 equivalent for each kilowatt-hour" in row["source"]
+        assert "eebus.unmapped.v1" in row["source"]
         assert "bound not in specification" in row["source"]
-        assert field_name in row["review"]
-        assert "int16" in row["review"]
-        assert "no unit name" in row["review"]
-        assert "native unit" in row["review"]
-        assert "conversion" in row["review"]
-        assert "matter association removed" in row["review"]
         assert row["verification_level"] == "specification"
         assert row["value_kind"] == "quantity"
     for element in ("energy.grid.carbon_level", "energy.grid.local_carbon_level", "energy.grid.start", "energy.grid.end"):
@@ -754,6 +742,7 @@ def test_grid_carbon_intensity_withholds_unknown_native_unit():
     incentive = fields["energy.incentive.co2_intensity"]
     assert "TOUT-011" in incentive["eebus"]
     assert "SPINE:IncentiveTable" in incentive["eebus"]
+    assert incentive["unit"] == "unit.kilogram_per_joule"
 
 
 def test_current_and_next_tariff_days_project_date():
@@ -826,35 +815,31 @@ def test_harmonic_order_keeps_uint8_source_range():
     assert "max 25" in row["review"]
     assert row["verification_level"] == "specification"
     fields = {item["id"]: item for item in _rows("pe10-fields.tsv")}
-    withheld = {
+    stated = {
         "infrastructure.ac.harmonic_current": (
             "ElectricalPowerMeasurement.HarmonicCurrents",
-            "ampere qualification withheld",
+            "milliamperes",
             "unit.ampere",
         ),
         "infrastructure.ac.harmonic_phase": (
             "ElectricalPowerMeasurement.HarmonicPhases",
-            "radian qualification withheld",
+            "millidegrees",
             "unit.radian",
         ),
     }
-    for element, (matter, qualification, unit) in withheld.items():
+    for element, (matter, native_unit, unit) in stated.items():
         row = fields[element]
         assert row["qualifiers"] == "infrastructure.dimension.harmonic_order"
-        assert row["unit"] == ""
+        assert row["unit"] == unit
         assert row["minimum"] == "" and row["maximum"] == ""
         assert matter in row["matter_1_6_1"]
         assert "HarmonicMeasurement.Measurement" in row["source"]
-        assert "no unit name" in row["source"]
-        assert "conversion undeclared" in row["source"]
+        assert native_unit in row["source"]
         assert "eebus.unmapped.v1" in row["source"]
         assert "bound not in specification" in row["source"]
-        assert "HarmonicMeasurement.Measurement" in row["review"]
-        assert "no scale" in row["review"]
-        assert qualification in row["review"]
-        assert "bound not in specification" in row["review"]
-        assert unit not in "\t".join(row.values())
+        assert row["review"] == "bound not in specification"
         assert row["verification_level"] == "specification"
+    assert "positive when the phase leads" in fields["infrastructure.ac.harmonic_phase"]["source"]
 
 
 def test_reactive_import_export_leave_signed_power_mapped():
@@ -938,7 +923,7 @@ def test_operating_status_restricts_power_source_projection():
     assert row["verification_level"] == "specification"
 
 
-def test_battery_time_withholds_undeclared_seconds():
+def test_battery_time_states_the_seconds_of_the_matter_text():
     fields = {row["id"]: row for row in _rows("pe08-fields.tsv")}
     expected = {
         "storage.state.time_remaining": "PowerSource.BatTimeRemaining",
@@ -946,20 +931,12 @@ def test_battery_time_withholds_undeclared_seconds():
     }
     for element, matter in expected.items():
         row = fields[element]
-        assert row["unit"] == ""
+        assert row["unit"] == "unit.second"
         assert row["matter_1_6_1"] == matter
         assert row["direction"] == "non_negative"
         assert row["value_kind"] == "quantity"
-        assert "uint32" in row["source"]
-        assert "no unit name" in row["source"]
-        assert "unit not declared" in row["source"]
-        assert "seconds qualification withheld" in row["source"]
-        assert "unit uncertainty" in row["source"]
-        assert "uint32" in row["review"]
-        assert "unit not declared" in row["review"]
-        assert "seconds qualification withheld" in row["review"]
-        assert "unit uncertainty" in row["review"]
-        assert "bound not in specification" in row["review"]
+        assert "uint32 in seconds" in row["source"]
+        assert row["review"] == "bound not in specification"
         assert row["verification_level"] == "specification"
 
 
@@ -1087,32 +1064,23 @@ def test_forecast_nominal_energy_stays_signed():
     assert power["unit"] == "unit.watt"
 
 
-def test_tariff_component_threshold_withholds_joule_unit():
+def test_tariff_component_threshold_takes_the_unit_of_its_tariff():
     fields = {row["id"]: row for row in _rows("pe12-fields.tsv")}
     row = fields["energy.tariff.component_threshold"]
     assert row["value_kind"] == "quantity"
     assert row["unit"] == ""
+    assert row["direction"] == ""
+    assert row["minimum"] == "" and row["maximum"] == ""
     assert row["matter_1_6_1"] == "CommodityTariff.TariffComponents"
     assert "unit.joule" not in "\t".join(row.values())
     assert "TariffComponentStruct.Threshold" in row["source"]
     assert "nullable int64" in row["source"]
-    assert "no unit name" in row["source"]
-    assert "no scale" in row["source"]
-    assert "conversion undeclared" in row["source"]
-    assert "KWh" in row["source"] and "KVAh" in row["source"]
-    assert "supply no conversion" in row["source"]
-    assert "joule qualification withheld" in row["source"]
-    assert "unit uncertainty" in row["source"]
-    assert "bound not in specification" in row["source"]
-    assert "joule qualification withheld" in row["review"]
-    assert "no unit name" in row["review"]
-    assert "no scale" in row["review"]
-    assert "unit uncertainty" in row["review"]
-    assert "KWh" in row["review"] and "KVAh" in row["review"]
-    assert "supply no conversion" in row["review"]
-    assert row["verification_level"] == "specification"
-    assert fields["energy.tariff.component_power_threshold"]["unit"] == "unit.watt"
-    assert fields["energy.tariff.component_apparent_power_threshold"]["unit"] == "unit.volt_ampere"
+    assert "in the unit of TariffUnit" in row["source"]
+    assert "null means any level" in row["source"]
+    assert "energy.tariff.unit_basis" in row["source"]
+    assert "kilowatt-hour for energy" in row["source"]
+    assert "kilovolt-ampere-hour for apparent_energy" in row["source"]
+    assert row["review"] == "bound not in specification"
 
 
 def test_measured_flags_use_accuracy_measured():

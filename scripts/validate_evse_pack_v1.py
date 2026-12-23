@@ -128,7 +128,7 @@ FIELD_CONTRACTS = {
     'evse.target.next_target_time': ('time', None, 'evse.dimension.evse', True, None, None),
     'evse.target.next_required_energy': ('quantity', 'unit.joule', 'evse.dimension.evse', True, None, None),
     'evse.target.next_state_of_charge': ('quantity', 'unit.ratio', 'evse.dimension.evse', True, None, None),
-    'evse.vehicle.approximate_efficiency': ('quantity', None, 'evse.dimension.evse', True, None, None),
+    'evse.vehicle.approximate_efficiency': ('quantity', 'unit.metre_per_joule', 'evse.dimension.evse', True, None, None),
     'evse.vehicle.state_of_charge': ('quantity', 'unit.ratio', 'evse.dimension.vehicle', True, None, None),
     'evse.vehicle.battery_capacity': ('quantity', 'unit.joule', 'evse.dimension.vehicle', True, None, None),
     'evse.vehicle.state_of_health': ('quantity', 'unit.ratio', 'evse.dimension.vehicle', True, None, None),

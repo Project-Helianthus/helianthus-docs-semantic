@@ -940,6 +940,18 @@ element counts as not published.
   | `evse.ac.active_power` | power that enters the vehicle | ActivePower | 1000 |
   | `infrastructure.power.pcc` | flow from the grid into the premises | ActivePower | 1000 |
   | `infrastructure.ac.active_power` | flow from the grid into the premises | ActivePower | 1000 |
+  | `energy.esa.minimum_power` | power that the appliance takes | AbsMinPower | 1000 |
+  | `energy.esa.maximum_power` | power that the appliance takes | AbsMaxPower | 1000 |
+  | `energy.esa.adjustment_minimum_power` | power that the appliance takes | PowerAdjustmentCapability MinPower | 1000 |
+  | `energy.esa.adjustment_maximum_power` | power that the appliance takes | PowerAdjustmentCapability MaxPower | 1000 |
+  | `thermal.measurement.electrical_power` | power that the heat generator takes | ActivePower | 1000 |
+
+  The `energy.esa` and `thermal` rows name
+  `infrastructure.relation.feeder_circuit`. A value without a stated direction
+  withholds the endpoint of `AbsMinPower` and `AbsMaxPower`, which are not
+  nullable, and is null in the other three. `energy.esa.requested_power` is the
+  argument of `energy.operation.adjust_power` and has the same direction: a
+  positive `Power` of `PowerAdjustRequest` asks the appliance to take power.
 - `Voltage` and `ActiveCurrent` are magnitudes, except `storage.pack.current`,
   which follows the sign rule of its power.
 - `Accuracy` has one entry for each measurement type the sensor has: 5
@@ -1098,6 +1110,11 @@ fault lists of the battery come from the `storage` elements, so
 attributes come from the `equipment.power` elements; `storage.pack.voltage` and
 `storage.pack.current` feed the direct current sensor.
 
+`storage.state.time_remaining` and `storage.state.time_to_full` are in seconds,
+as their two attributes are. Each attribute takes the `equipment.power` element
+of the same time where it is published, and the `storage` element only where it
+is not.
+
 | Element | Attribute, cluster / id | Conversion | Bounds | If not published | Matter 1.6.1 clause |
 | --- | --- | --- | --- | --- | --- |
 | `storage.state.soc` | BatPercentRemaining `0x002F` / `0x000C` | × 200 | 0 to 200 | null | Core, 11.7.7.13 BatPercentRemaining Attribute |
@@ -1105,6 +1122,8 @@ attributes come from the `equipment.power` elements; `storage.pack.voltage` and
 | `storage.status.replacement_needed` | BatReplacementNeeded `0x002F` / `0x000F` | false 0, true 1 | 0 to 1 | endpoint withheld | Core, 11.7.7.16 BatReplacementNeeded Attribute |
 | `storage.status.faults` | ActiveBatFaults `0x002F` / `0x0012` | unspecified 0, over_temperature 1, under_temperature 2 | 0 to 2 | endpoint withheld | Core, 11.7.7.19 ActiveBatFaults Attribute |
 | `storage.status.charge_faults` | ActiveBatChargeFaults `0x002F` / `0x001E` | unspecified 0, ambient_too_hot 1, ambient_too_cold 2, battery_too_hot 3, battery_too_cold 4, battery_absent 5, battery_over_voltage 6, battery_under_voltage 7, charger_over_voltage 8, charger_under_voltage 9, safety_timeout 10 | 0 to 10 | endpoint withheld | Core, 11.7.7.31 ActiveBatChargeFaults Attribute |
+| `storage.state.time_remaining` | BatTimeRemaining `0x002F` / `0x000D` | × 1 | 0 to 4294967294 | null | Core, 11.7.7.14 BatTimeRemaining Attribute |
+| `storage.state.time_to_full` | BatTimeToFullCharge `0x002F` / `0x001B` | × 1 | 0 to 4294967294 | null | Core, 11.7.7.28 BatTimeToFullCharge Attribute |
 | `equipment.power.battery_voltage` | BatVoltage `0x002F` / `0x000B` | × 1000 | 0 to 4294967294 | null | Core, 11.7.7.12 BatVoltage Attribute |
 | `equipment.power.battery_time_remaining` | BatTimeRemaining `0x002F` / `0x000D` | × 1 | 0 to 4294967294 | null | Core, 11.7.7.14 BatTimeRemaining Attribute |
 | `equipment.power.battery_replaceability` | BatReplaceability `0x002F` / `0x0010` | unspecified 0, not_replaceable 1, user_replaceable 2, factory_replaceable 3 | 0 to 3 | declared value | Core, 11.7.7.17 BatReplaceability Attribute |
@@ -1194,6 +1213,7 @@ that element. The Device Energy Management rows are the `energy.esa` rows under
 | `evse.target.next_start` | NextChargeStartTime `0x0099` / `0x0023` | - 946684800 s | 0 to 4294967295 | null | Application Cluster, Energy EVSE Cluster: NextChargeStartTime Attribute |
 | `evse.target.next_state_of_charge` | NextChargeTargetSoC `0x0099` / `0x0026` | × 100 | 0 to 100 | null | Application Cluster, Energy EVSE Cluster: NextChargeTargetSoC Attribute |
 | `evse.target.next_target_time` | NextChargeTargetTime `0x0099` / `0x0024` | - 946684800 s | 0 to 4294967295 | null | Application Cluster, Energy EVSE Cluster: NextChargeTargetTime Attribute |
+| `evse.vehicle.approximate_efficiency` | ApproximateEVEfficiency `0x0099` / `0x0027` | × 3600000 | 0 to 65534 | null | Application Cluster, Energy EVSE Cluster: ApproximateEVEfficiency Attribute |
 | `evse.ac.total_active_power` | ActivePower `0x0090` / `0x0008` | × 1000 | -4611686018427387904 to 4611686018427387904 | null | Application Cluster, 2.13.6.9 ActivePower Attribute |
 | `evse.ac.frequency` | Frequency `0x0090` / `0x000E` | × 1000 | 0 to 1000000 | null | Application Cluster, Electrical Power Measurement Cluster: Frequency Attribute |
 | `evse.energy.lifetime` | CumulativeEnergyImported.Energy `0x0091` / `0x0001` | × 5 / 18 | 0 to 4611686018427387904 | null | Application Cluster, Electrical Energy Measurement Cluster: CumulativeEnergyImported Attribute |
@@ -1280,6 +1300,7 @@ Electrical Power Measurement 3, Electrical Energy Measurement 2.
 | --- | --- | --- | --- | --- |
 | `evse.operation.set_supply` | `evse.status.supply` | Energy EVSE `0x0099` | command `Disable`, command `EnableCharging`, command `EnableDischarging` | Application Cluster, Energy EVSE Cluster: SupplyState Attribute; Energy EVSE Cluster: Disable Command; EnableCharging Command; EnableDischarging Command |
 | `evse.operation.set_user_maximum_charge_current` | `evse.limit.user_maximum_charge_current` | Energy EVSE `0x0099` | write of `UserMaximumChargeCurrent` | Application Cluster, Energy EVSE Cluster: UserMaximumChargeCurrent Attribute |
+| `evse.operation.set_vehicle_efficiency` | `evse.vehicle.approximate_efficiency` | Energy EVSE `0x0099` | write of `ApproximateEVEfficiency` | Application Cluster, Energy EVSE Cluster: ApproximateEVEfficiency Attribute |
 
 - `EnableCharging` requests `charging_enabled`. `ChargingEnabledUntil` fills
   `evse.limit.charging_enabled_until`, and null sends no such parameter.
@@ -1291,6 +1312,9 @@ Electrical Power Measurement 3, Electrical Energy Measurement 2.
   feature is not set, so the command is refused.
 - A write of `UserMaximumChargeCurrent` requests the charging current limit of
   the user, in amperes, exactly.
+- A write of `ApproximateEVEfficiency` requests the efficiency in metre per
+  joule: the written value divided by 3600000, rounded half to even to 12 decimal
+  places. A written null requests nothing and is refused.
 
 ### Gaps and requirements that are not met
 
@@ -1320,6 +1344,42 @@ Electrical Power Measurement 3, Electrical Energy Measurement 2.
   pack without a published rated capacity, charge level, replacement flag or
   fault list, and a subject without the required `energy.esa` values have that
   endpoint withheld.
+
+## Units of eight quantities
+
+The Matter text states a unit for each of these quantities. The element has the
+SI unit, and the factor turns a value of the element into the Matter value. The
+`unit_conversions` list of this target records each factor with one example in
+both directions.
+
+| Element | Matter value and section | Matter unit | Unit of the element | Factor, element to Matter | Example: Matter value = element value |
+| --- | --- | --- | --- | --- | --- |
+| `storage.state.time_remaining` | Power Source `BatTimeRemaining`; Core, 11.7.7.14 | second | `unit.second` | 1 | 5400 = 5400 |
+| `storage.state.time_to_full` | Power Source `BatTimeToFullCharge`; Core, 11.7.7.28 | second | `unit.second` | 1 | 3600 = 3600 |
+| `evse.vehicle.approximate_efficiency` | Energy EVSE `ApproximateEVEfficiency`; Application Cluster, 9.3.8.16 | km/kWh × 1000 | `unit.metre_per_joule` | 3600000 | 6000 = 0.001666666667 |
+| `infrastructure.ac.harmonic_current` | Electrical Power Measurement `HarmonicCurrents`, field `Measurement`; Application Cluster, 2.13.5.4.2 | milliampere | `unit.ampere` | 1000 | 1500 = 1.5 |
+| `infrastructure.ac.harmonic_phase` | Electrical Power Measurement `HarmonicPhases`, field `Measurement`; Application Cluster, 2.13.5.4.2 | millidegree, positive when the phase leads | `unit.radian`, positive when the phase leads | 180000 / π | -30000 = -0.523598775598 |
+| `energy.grid.carbon_intensity` | Electrical Grid Conditions field `GridCarbonIntensity`; Application Cluster, 9.13.5.2.3 | g CO2e/kWh | `unit.kilogram_per_joule` | 3600000000 | 360 = 0.0000001 |
+| `energy.grid.local_carbon_intensity` | Electrical Grid Conditions field `LocalCarbonIntensity`; Application Cluster, 9.13.5.2.5 | g CO2e/kWh | `unit.kilogram_per_joule` | 3600000000 | 90 = 0.000000025 |
+| `energy.tariff.component_threshold` | Commodity Tariff `TariffComponents`, field `Threshold`; Application Cluster, 9.12.5.16.7 | the unit of `TariffUnit` | the unit of its tariff | 1 | 250 = 250 |
+
+- A value from Matter is divided by the factor. Where the quotient does not
+  terminate, it is rounded half to even to 12 decimal places for the efficiency
+  and the harmonic phase and to 15 for the two carbon intensities. Converting
+  back and rounding to a whole Matter value gives the value that was read
+  ([unit rule](../../README.md#unit-rule)). A value toward Matter is rounded half
+  to even to a whole value.
+- The unit of `energy.tariff.component_threshold` is the one that
+  `energy.tariff.unit_basis` states for the same tariff: kilowatt-hour for
+  `energy` and kilovolt-ampere-hour for `apparent_energy`. A null `Threshold`
+  means any level and publishes no value.
+- Only `ApproximateEVEfficiency` is written.
+- The rows of the two battery times and of the efficiency are `transformed`. The
+  rows of the two harmonic elements, the two carbon intensities and the tariff
+  threshold stay `unknown`: this target composes no endpoint that carries them.
+  The composed sensors set neither of the harmonic features, and no endpoint
+  has the Electrical Grid Conditions or the Commodity Tariff cluster. Their
+  factors are stated here for whoever reads or writes the Matter value.
 
 ## Explicit losses and compatibility
 

@@ -92,7 +92,9 @@ def reject_field_identity(body, text):
     # symbols: production symbol comparison.
     expect_reject(body, text, lambda item: field(item, SYMBOL).update(symbols=["energy.limit.state.init"]), f"{SYMBOL} symbols")
     # direction: production direction comparison, including a signed-table field.
-    expect_reject(body, text, lambda item: field(item, QUALIFIED).update(direction="signed"), f"{QUALIFIED} direction")
+    expect_reject(body, text, lambda item: field(item, QUALIFIED).update(direction="not_applicable"), f"{QUALIFIED} direction")
+    expect_reject(body, text, lambda item: field(item, "energy.series.slot_energy_nominal").update(direction="signed"),
+                  "energy.series.slot_energy_nominal direction")
     # bounds.minimum: production minimum comparison. The committed minimum is 7200 s.
     expect_reject(
         body, text,
@@ -149,8 +151,10 @@ def positive_contracts(body):
     if duration["direction"] != "non_negative":
         raise AssertionError("duration direction")
     signed = field(body, QUALIFIED)
-    if signed["direction"] != "not_applicable":
-        raise AssertionError("signed table field stored signed")
+    if signed["direction"] != "signed":
+        raise AssertionError("signed power field not stored signed")
+    if field(body, "energy.series.slot_energy_nominal")["direction"] != "not_applicable":
+        raise AssertionError("signed energy field with no supplies relation stored signed")
     if "sensitive" in signed or "hidden" in signed:
         raise AssertionError("field is marked")
     heartbeat = field(body, "energy.heartbeat.timeout")
@@ -261,12 +265,13 @@ def added_members(body):
     qq = [row for row in catalog_input_rows("qq12-fields.tsv") if row["id"].startswith("energy.")]
     if set(validator.FIELD_CONTRACTS) != pe07 | {row["id"] for row in pe12} | {row["id"] for row in qq}:
         raise AssertionError("field set")
+    named = dict.fromkeys(validator.SIGNED_POWER_FIELDS, "signed")
     for row in pe12 + qq:
         contract = validator.FIELD_CONTRACTS[row["id"]]
         expected = row["unit"] or None
         if contract["unit"] != expected:
             raise AssertionError(f"{row['id']} unit rewritten")
-        if row["direction"] == "signed" and contract["direction"] != "not_applicable":
+        if row["direction"] == "signed" and contract["direction"] != named.get(row["id"], "not_applicable"):
             raise AssertionError(f"{row['id']} direction")
     operations = {row["operation"] for row in catalog_input_rows("pe12-operations.tsv")}
     operations |= {row["operation"] for row in catalog_input_rows("qq12-operations.tsv") if row["operation"].startswith("energy.")}
@@ -291,6 +296,22 @@ def added_members(body):
     if field(body, "energy.price.current")["unit"] != "unit.currency_per_joule":
         raise AssertionError("price unit")
     print("added member set: PASS")
+
+
+def signed_power(body):
+    """Every power row that an input table calls signed is signed in the pack, and no other row is."""
+    rows = catalog_input_rows("pe07-fields.tsv") + catalog_input_rows("qq12-fields.tsv")
+    named = {row["id"] for row in rows
+             if row["id"].startswith("energy.") and row["unit"] == "unit.watt" and row["direction"] == "signed"}
+    if named != set(validator.SIGNED_POWER_FIELDS):
+        raise AssertionError("signed power set")
+    found = {item["id"] for item in body["catalog"]["definitions"]["fields"] if item.get("direction") == "signed"}
+    if found != named:
+        raise AssertionError("signed power direction")
+    for ident in sorted(named):
+        expect_reject(body, page(), lambda item: field(item, ident).update(direction="not_applicable"),
+                      f"{ident} direction")
+    print("signed_power: PASS")
 
 
 def pe07_operation_ids():
@@ -323,6 +344,7 @@ def main():
     reject_pack_identity(body, text)
     check_added_members_complexity()
     added_members(body)
+    signed_power(body)
     reject_added_identity(body, text)
     print("energy management pack tests: PASS")
 
