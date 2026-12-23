@@ -36,6 +36,11 @@ members use `omitempty` in the Go sketches and are omitted when absent. Empty
 string, zero identifier, synthetic time, empty evidence, and JSON `null` do not
 stand in for absence.
 
+The `symbols` member of a `Value` of kind `symbols` is its payload, not an
+optional member. It is emitted also for the empty set, as `"symbols":[]`, and
+a decoder keeps that present empty list apart from an omitted member. A value
+of that kind without the member is `invalid_value`.
+
 Unknown semantic object members are `unknown_member`. Forward-compatible native
 data remains in the native owner's evidence object and is referenced by
 `EvidenceRef`. Unknown native symbols are represented by `Symbol` with

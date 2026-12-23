@@ -136,6 +136,27 @@ class KernelRuleTests(unittest.TestCase):
             "duplicate vector id",
         )
 
+    def test_empty_symbol_set_vectors(self):
+        # K-POS-028: input kind and symbols, result and canonical JSON. K-NEG-075:
+        # input and error. Each mutation loses the difference between empty and missing.
+        for ident, category, path, replacement in [
+            ("K-POS-028", "K-POS-028", ("input", "symbols"), None),
+            ("K-POS-028", "K-POS-028", ("input", "kind"), "records"),
+            ("K-POS-028", "K-POS-028", ("expect", "canonical_json"), '{"kind":"symbols"}'),
+            ("K-NEG-075", "K-NEG-075", ("input", "symbols"), []),
+            ("K-NEG-075", "K-NEG-075", ("expect", "error_id"), "missing_member"),
+        ]:
+            with self.subTest(vector=ident, member=path):
+
+                def mutate(data):
+                    vector = next(v for v in data["vectors"] if v["id"] == ident)
+                    if replacement is None:
+                        del vector[path[0]][path[1]]
+                    else:
+                        vector[path[0]][path[1]] = replacement
+
+                self.vectors_case(mutate, category)
+
     def test_malformed_vector(self):
         self.vectors_case(
             lambda data: data["vectors"].__setitem__(0, "invalid"), "not an object"
