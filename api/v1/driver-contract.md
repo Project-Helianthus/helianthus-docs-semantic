@@ -1950,6 +1950,14 @@ name violates this contract.
     caller's value. A value that would be taken down is not sent when the step
     is not a positive quantity in the value's unit, when the minimum is not a
     valid quantity in that unit, or when no `Decimal` holds the result exactly.
+- A published setting value is an observation, and a request with another value
+  is admitted ([kernel
+  rule](kernel.md#constraints-on-a-value-that-the-operation-sets)).
+  - A zone temperature route without limits passes the value to the driver.
+  - A room temperature that is not on the advertised step is sent as requested,
+    because the room rounds it (Configuration of Room Heating Temperature
+    V1.0.0, section 3.4.1).
+  - A route's minimum and maximum still refuse a value outside them.
 - Nothing is sent unless an operation is called. The runtime correctness checks
   stay: the participant actually present, configured against observed topology,
   codec and range checks against queried or specified limits, freshness,

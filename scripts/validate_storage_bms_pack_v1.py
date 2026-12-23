@@ -240,7 +240,7 @@ def check_duration_vectors(data, table):
 
 
 def check_setting_owner_vectors(data, table):
-    """Pin owner-validated and fixed instance settings for both watt limits."""
+    """Pin owner-validated settings and a new value over a published limit."""
     operations = {item['id']: item for item in table['operations']}
     expected = []
     for direction in ('charge', 'discharge'):
@@ -252,7 +252,7 @@ def check_setting_owner_vectors(data, table):
         for case, fixed, request, outcome in (
             ('native_range', [], '4', 'admitted_for_dispatch'),
             ('route_maximum', [], '7', 'rejected'),
-            ('fixed_value', [watts('3')], '4', 'rejected'),
+            ('fixed_value', [watts('3')], '4', 'admitted_for_dispatch'),
         ):
             expected.append({'case': case, 'operation': operation,
                              'constraints': fixed, 'argument': watts(request),

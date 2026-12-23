@@ -926,13 +926,14 @@ def check_vector(document, vector):
 DIRECT_ROOM_SETPOINT_REFUSALS = {
     "BELOW-MIN": "below_minimum",
     "ABOVE-MAX": "above_maximum",
-    "OFF-STEP": "off_step",
     "NO-OWNER": "owner_unavailable",
     "STALE-OWNER": "owner_unavailable",
     "UNQUALIFIED-OWNER": "owner_unavailable",
     "AMBIGUOUS-OWNER": "owner_unavailable",
     "NO-LIMITS": "limits_unavailable",
 }
+# The step refuses nothing: these requests leave with the requested value.
+DIRECT_ROOM_SETPOINT_UNROUNDED = ("OFF-STEP", "NO-STEP")
 DIRECT_ROOM_OWNER_CASES = {
     "missing": "NO-OWNER",
     "stale": "STALE-OWNER",
@@ -952,12 +953,20 @@ def direct_room_setpoint_limits(limits, label):
         isinstance(limits.get(key), str) and limits[key].strip() for key in ("origin", "evidence")
     ):
         raise ValueError(f"{label} needs sourced limits")
-    minimum, maximum, step = (
-        setpoint_decimal(limits.get(key), f"{label} {key}") for key in ("min", "max", "step")
+    minimum, maximum = (
+        setpoint_decimal(limits.get(key), f"{label} {key}") for key in ("min", "max")
     )
-    if minimum > maximum or step <= 0:
-        raise ValueError(f"{label} needs ordered limits and a positive step")
+    step = setpoint_decimal(limits["step"], f"{label} step") if "step" in limits else None
+    if minimum > maximum or (step is not None and step <= 0):
+        raise ValueError(f"{label} needs ordered limits and a positive step when it has one")
     return minimum, maximum, step
+
+
+def direct_room_step_scenario(requested, minimum, step):
+    """The scenario of a request inside the bounds that the step alone names, if any."""
+    if step is None:
+        return "NO-STEP"
+    return "OFF-STEP" if (requested - minimum) % step else None
 
 
 def direct_room_setpoint_scenario(case, fixture, label):
@@ -975,8 +984,9 @@ def direct_room_setpoint_scenario(case, fixture, label):
         return "BELOW-MIN"
     if requested > maximum:
         return "ABOVE-MAX"
-    if (requested - minimum) % step:
-        return "OFF-STEP"
+    off_step = direct_room_step_scenario(requested, minimum, step)
+    if off_step is not None:
+        return off_step
     if requested == minimum:
         return "LOWER-BOUND"
     if requested == maximum:
@@ -996,6 +1006,8 @@ def check_direct_room_setpoint_case(case, fixture):
         expected["reason"] = reason
     if scenario == "CHANGED":
         expected["confirmed_by_same_scope_readback"] = case["requested"]
+    if scenario in DIRECT_ROOM_SETPOINT_UNROUNDED:
+        expected["sent"] = case["requested"]
     actual = case.get("expect")
     if not isinstance(actual, dict) or actual.get("dispatch") is not expected["dispatch"]:
         raise ValueError(f"{label} dispatch expectation differs")
@@ -1008,7 +1020,8 @@ def check_direct_room_setpoint_cases(cases, fixture):
         isinstance(case, dict) and isinstance(case.get("id"), str) for case in cases
     ):
         raise ValueError(f"{label} must be a list of named cases")
-    required = {*DIRECT_ROOM_SETPOINT_REFUSALS, "CHANGED", "LOWER-BOUND", "UPPER-BOUND"}
+    required = {*DIRECT_ROOM_SETPOINT_REFUSALS, *DIRECT_ROOM_SETPOINT_UNROUNDED,
+                "CHANGED", "LOWER-BOUND", "UPPER-BOUND"}
     expected_ids = sorted(f"TH-ROOM-SETPOINT-{name}" for name in required)
     exact(sorted(case["id"] for case in cases), expected_ids, label)
     for case in cases:

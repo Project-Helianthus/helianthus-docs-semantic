@@ -1229,11 +1229,28 @@ An actionable capability is exactly one instance whose definition pack, ID, and
 version match the request, `qualification=qualified`, availability is
 `available` or explicitly permitted `degraded`, binding/source/generation are
 current, activation evidence is non-empty, and every constraint admits the
-arguments. Catalog completeness cannot create an instance. Plane membership,
+arguments; [a constraint on a value that the operation
+sets](#constraints-on-a-value-that-the-operation-sets) admits every value.
+Catalog completeness cannot create an instance. Plane membership,
 lens inclusion and relation instances cannot create, select or authorize an
 instance. A pack or native
 mapping decides which degraded capabilities remain actionable; absence of that
 decision means unavailable.
+
+### Constraints on a value that the operation sets
+
+A constraint is on a value that the operation sets when its field ID is the
+argument of the operation or one of its declared parameters. Such a constraint
+records what was observed. It is not compared with the request, and a request
+with another value is admitted.
+
+The arguments are checked against the declaration of the operation: the field,
+its value kind, its unit and the pack bounds. The setting route supplies the
+limits of the value. Only the limits of the device or of its specification
+refuse a value that the declaration accepts.
+
+A constraint on any other field, such as a published list of supported choices,
+admits the arguments as its pack states.
 
 ## Publication, fencing, and immutable snapshots
 

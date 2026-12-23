@@ -86,13 +86,17 @@ The limit operation shapes are `storage.operation.set_charge_limit` and `storage
 
 For `storage.operation.set_charge_limit` and
 `storage.operation.set_discharge_limit`, a qualified capability may publish
-explicit empty instance `constraints: []`. The current-generation setting
-owner validates the writable range, and the request still supplies a typed
-watt argument. A value outside an applicable bound declared on the chosen route
-is `rejected` before dispatch. The device's observed setting is a fact about
-its current value. The owner checks the device's active limits when applying a
-new request. A scalar instance constraint still requires exact equality. The
-[acceptance vectors](storage-bms-acceptance-vectors.json) cover both forms.
+explicit empty instance `constraints: []` or a scalar instance constraint on
+the limit. The scalar follows the
+[kernel rule](../kernel.md#constraints-on-a-value-that-the-operation-sets): it
+records what was observed, and a request with another value is admitted. The
+current-generation setting owner validates the writable range, and the request
+still supplies a typed watt argument. A value outside an applicable bound
+declared on the chosen route is `rejected` before dispatch. The device's
+observed setting is a fact about its current value. The owner checks the
+device's active limits when applying a new request. The
+[acceptance vectors](storage-bms-acceptance-vectors.json) cover both forms,
+with a new value over a published limit as an admitted case.
 
 The qualified-current `storage.capability.read.interface` covers `storage.limit.charge_power` and `storage.limit.discharge_power`. Through that capability, `storage.portal.read.interface` exposes those two fields. An exact qualified native route, capability, generation, and authority are required before dispatch. ACK, readback, and terminal outcome remain separate. `applied` needs exact current-generation readback. No generic contactor, enable/disable, balancing, firmware, reset, or raw native write is published.
 
