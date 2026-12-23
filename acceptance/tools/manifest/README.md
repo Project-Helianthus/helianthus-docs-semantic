@@ -1,5 +1,5 @@
 ---
-status: "candidate sealed-manifest tool; receipts stay empty until destination acceptance, and a deletion list requires the approved row and whole-session comparisons"
+status: "candidate sealed-manifest tool; receipts record the comparisons of a destination with the donor behaviour, and a deletion list requires the approved row and whole-session comparisons"
 ---
 
 # Sealed move manifests
@@ -9,9 +9,9 @@ status: "candidate sealed-manifest tool; receipts stay empty until destination a
 `check` and `compare` do not write manifests, sealed lists or expectations, and neither command regenerates an expected output.
 
 The manifest records the donor commit, one sealed path list per repository, the moved symbols and the assertions that transfer with them, the pattern signature of each mapping row, the destination of each symbol and transferred assertion, the independent expectations, the approved expected-difference vectors, and the receipts.
-Receipts are empty at generation.
-A candidate manifest is published before destination acceptance.
-Final merged receipts are published before any donor deletion.
+Receipts are empty at generation and are filed as destinations are compared, each at a merged destination commit.
+The moved code may since have been removed from the donor's main branch: `compare` reads the expectations in the manifest and runs the destination, and `check` and `receipt` name the donor by commit, which stays in the donor's history.
+A case without a receipt is an open comparison and not a pass.
 
 `acceptance/oracle/check.py --replay` re-runs a reference pin and compares the reference vectors.
 It does not run a destination commit and it is not `compare`.
@@ -54,6 +54,7 @@ python3 acceptance/tools/manifest/main.py deletion --input <deletion.json> --gat
 ```
 
 `check` reads the donor checkout and the immutable objects named by the manifest.
+As for `generate`, the donor checkout has to contain the recorded donor commit; its HEAD may be a later commit.
 It does not read a destination checkout and it cannot see a destination regression.
 `compare` is the command that executes the destination.
 `--repository-checkout` may be repeated, once per destination repository in the result.
@@ -431,9 +432,29 @@ An approved `execution_status` vector does not account for any other output chan
 An extra field is an unapproved difference.
 The stored receipt keeps `case`, `old_status`, `new_status`, both outputs, the differences, `donor_sha`, `destination_commit` and `outcome` (`equal` or `approved-difference`).
 
+The whole-test comparisons and transferred assertions of a manifest are filed as one `row` result with the case `whole-tests`.
+Its output lines are `<donor test file>:<test>=pass` and `<test>#<assertion>=pass`: the old side is the donor test run at the donor commit, the new side is what `compare` reports for the bound destination test.
+
 The row comparison is filed at the batch's merged commit.
 The whole-session comparison is filed at its own integrated commit, which may be later.
 A classifier manifest, one whose paths include `cmd/growatt-can-classify/` or `internal/growattcanclassify/`, also takes a `standalone-classifier` result whose `compared` list names `local-file`, `stdin`, `json`, `text`, `monitor-association`, `error-stdout`, `error-stderr` and `status`.
+
+## Typed-output cases
+
+`compare` does not run a `typed-output` expectation, because it names no destination test.
+For the publication owner of ebusreg, `typed_replay.py` ports the [recorder of the donor vectors](../../oracle/recorders/go/gateway-vaillant-typed/) to the owner package, runs it, and compares what the owner publishes with the pinned vectors:
+
+```
+python3 acceptance/tools/manifest/typed_replay.py --manifest acceptance/manifests/EE01.json \
+  --ebusreg <scratch-checkout-of-ebusreg> --results <empty-directory>
+```
+
+It writes one test file into the checkout, so give it a scratch copy whose HEAD is the commit under test.
+The compared surfaces are the input state, the recorded decisions, the GraphQL data and the MCP adapter values.
+GraphQL query texts and MCP tool envelopes are composed by the gateway and are not compared.
+Two input members of the system snapshot carry their new names, and `age_seconds` follows the gateway's GraphQL resolver, which gives null without an observation time.
+For each equal case it writes a `<case>.json` result that `receipt` accepts.
+A case that differs gets no result, and a case the port does not run, such as a cache case, is `not-observed`.
 
 ## Deletion lists
 

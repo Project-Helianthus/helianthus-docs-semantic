@@ -1378,7 +1378,9 @@ def _same_repository_destinations(manifest: dict[str, Any]) -> set[str]:
 
 def _closure_check(donor: Path, manifest: dict[str, Any]) -> list[str]:
     errors = []
-    if gitstore.head_sha(donor) != manifest["donor"]["sha"]:
+    # Every donor read below names the recorded commit, so the checkout only has
+    # to hold that commit. Its HEAD may be a later commit, as for generate.
+    if not gitstore.commit_exists(donor, manifest["donor"]["sha"]):
         errors.append("donor-sha")
         return errors
     donor_entry = next(

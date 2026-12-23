@@ -29,11 +29,6 @@ def run_git(repo: Path, args: list[str], check: bool = True) -> subprocess.Compl
     return completed
 
 
-def head_sha(repo: Path) -> str:
-    completed = run_git(repo, ["rev-parse", "HEAD"])
-    return completed.stdout.strip()
-
-
 def commit_exists(repo: Path, revision: str) -> bool:
     if not revision or any(character.isspace() for character in revision):
         return False
