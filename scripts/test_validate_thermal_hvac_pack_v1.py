@@ -2293,6 +2293,7 @@ def test_direct_room_setpoint_witnesses() -> None:
         ("BELOW-MIN", {"requested": fixture["limits"]["min"]}),
         ("ABOVE-MAX", {"requested": fixture["limits"]["max"]}),
         ("OFF-STEP", {"requested": fixture["observed"]}),
+        ("NO-STEP", {"limits": fixture["limits"]}),
         ("STALE-OWNER", {"owner": fixture["owner"]}),
         ("NO-LIMITS", {"limits": fixture["limits"]}),
     ):
@@ -2304,6 +2305,55 @@ def test_direct_room_setpoint_witnesses() -> None:
         reject(candidate, case_id)
 
 
+def direct_room_case(document, suffix):
+    case_id = f"TH-ROOM-SETPOINT-{suffix}"
+    return next(case for case in document["direct_room_setpoint_vectors"]["cases"]
+                if case["id"] == case_id)
+
+
+def test_direct_room_setpoint_step_refuses_nothing() -> None:
+    """A temperature off the step is sent unchanged; minimum and maximum still refuse.
+
+    Each variation and the production behaviour it catches:
+    expect.dispatch and expect.reason: a step refusal.
+    expect.sent (removed, or the step neighbour): a rounded value.
+    limits.min, limits.max (removed): admission without the reported bounds.
+    limits.origin, limits.evidence (empty): bounds without their source.
+    limits.step (zero): a step that is not a positive quantity.
+    requested off the step and outside a bound: a step path that skips the bounds.
+    """
+    document = validator.load_document(validator.VECTORS)
+    for suffix in ("OFF-STEP", "NO-STEP"):
+        for expect in (
+            {"dispatch": False, "reason": "off_step"},
+            {"dispatch": True},
+            {"dispatch": True, "sent": "294.65"},
+            {"dispatch": True, "sent": "294.40", "reason": "off_step"},
+        ):
+            candidate = copy.deepcopy(document)
+            direct_room_case(candidate, suffix)["expect"] = expect
+            reject(candidate, f"TH-ROOM-SETPOINT-{suffix}")
+    for member, value, message in (
+        ("min", None, "min must be a finite decimal"),
+        ("max", None, "max must be a finite decimal"),
+        ("origin", "", "needs sourced limits"),
+        ("evidence", "", "needs sourced limits"),
+        ("step", "0", "positive step"),
+    ):
+        candidate = copy.deepcopy(document)
+        limits = dict(candidate["direct_room_setpoint_vectors"]["fixture"]["limits"])
+        if value is None:
+            del limits[member]
+        else:
+            limits[member] = value
+        direct_room_case(candidate, "NO-STEP")["limits"] = limits
+        reject(candidate, message)
+    for suffix, requested in (("BELOW-MIN", "287.40"), ("ABOVE-MAX", "298.40")):
+        candidate = copy.deepcopy(document)
+        direct_room_case(candidate, suffix)["requested"] = requested
+        validator.validate_document(candidate)
+
+
 def main() -> None:
     document = validator.load_document(validator.VECTORS)
     validator.validate_document(document)
@@ -2313,6 +2363,7 @@ def main() -> None:
     check_supported_mode_constraints(document)
     test_direct_room_setpoint_vectors()
     test_direct_room_setpoint_witnesses()
+    test_direct_room_setpoint_step_refuses_nothing()
     check_dhw_overrun_control(document)
     check_occupancy_setpoints(document)
     check_pump_and_valve(document)

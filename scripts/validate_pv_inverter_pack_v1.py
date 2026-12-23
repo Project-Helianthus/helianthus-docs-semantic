@@ -576,7 +576,7 @@ def validate_setting_constraints(text):
     """Check the two documented qualified PV watt admission forms."""
     expected = [
         ("Explicit empty list", "Typed watt argument within the setting route limits"),
-        ("Scalar", "Exact equality and setting route limits"),
+        ("Scalar", "Typed watt argument within the setting route limits; the scalar records what was observed"),
     ]
     owner_check = "Exact qualified owner verifies manufacturer bounds and native representation"
     rows = []

@@ -356,7 +356,8 @@ def check_setting_constraints():
     validator.validate_setting_constraints(text)
     cases = (
         ("Explicit empty list", "Any missing constraints"),
-        ("Exact equality and setting route limits", "Setting route limits"),
+        ("Typed watt argument within the setting route limits; the scalar records what was observed",
+         "Exact equality and setting route limits"),
         ("Exact qualified owner verifies manufacturer bounds and native representation", "No native owner check required"),
     )
     for original, changed in cases:

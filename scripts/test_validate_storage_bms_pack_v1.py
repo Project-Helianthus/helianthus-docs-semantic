@@ -274,6 +274,7 @@ def main():
  ]
  for case in table_cases: table_case(*case)
  check_duration_identity()
+ check_setting_owner_identity()
  print('baseline: PASS; %d catalog and %d table mutations rejected'%(len(catalog_cases),len(table_cases)))
 
 
@@ -327,6 +328,67 @@ def check_duration_identity():
     for case in cases:
         duration_case(*case)
     print('duration_vectors: PASS')
+
+
+def reject_setting_owner(change):
+    data = copy.deepcopy(v.load())
+    change(data['setting_owner_vectors'])
+    try:
+        v.check_setting_owner_vectors(data, v.tables())
+    except ValueError as value:
+        if 'storage setting owner vectors' not in str(value):
+            raise AssertionError(value)
+    else:
+        raise AssertionError('setting owner mutation accepted')
+
+
+def check_setting_owner_identity():
+    """A new value over a published limit is admitted, on both limit operations.
+
+    Every field of the two records is varied; each variation fails the pinned
+    records of check_setting_owner_vectors:
+    case: another case name. operation: the other limit operation.
+    constraints: the published scalar removed, or equal to the request, so no
+    new value is asked. constraints id, unit, coefficient, exponent10.
+    argument id, unit, coefficient, exponent10. route_maximum id, unit,
+    coefficient, exponent10.
+    expected: the refusal of a value other than the published one.
+    """
+    data = v.load()
+    v.check_setting_owner_vectors(data, v.tables())
+    records = data['setting_owner_vectors']
+    fixed = [index for index, item in enumerate(records) if item['case'] == 'fixed_value']
+    if [records[index]['operation'] for index in fixed] != [
+            'storage.operation.set_charge_limit', 'storage.operation.set_discharge_limit']:
+        raise AssertionError('both limit operations need a fixed_value record')
+    mutations = 0
+    for index in fixed:
+        record = records[index]
+        published = record['constraints'][0]
+        requested = record['argument']
+        if record['expected'] != 'admitted_for_dispatch' or published['number'] == requested['number']:
+            raise AssertionError('a new value over a published limit is not admitted')
+        other = records[fixed[1 - fixed.index(index)]]['operation']
+        changes = [
+            lambda r: r.update(case='native_range'),
+            lambda r, other=other: r.update(operation=other),
+            lambda r: r.update(constraints=[]),
+            lambda r: r['constraints'][0].update(number=dict(r['argument']['number'])),
+            lambda r: r.update(expected='rejected'),
+        ]
+        for member in ('constraints', 'argument', 'route_maximum'):
+            def target(r, member=member):
+                return r[member][0] if member == 'constraints' else r[member]
+            changes += [
+                lambda r, target=target: target(r).update(id='storage.limit.charge_current'),
+                lambda r, target=target: target(r).update(unit='unit.ampere'),
+                lambda r, target=target: target(r)['number'].update(coefficient='9'),
+                lambda r, target=target: target(r)['number'].update(exponent10=2),
+            ]
+        for change in changes:
+            reject_setting_owner(lambda items, change=change, index=index: change(items[index]))
+            mutations += 1
+    print('setting_owner_vectors: PASS (%d mutations rejected)' % mutations)
 
 
 def function_lines(path, name):

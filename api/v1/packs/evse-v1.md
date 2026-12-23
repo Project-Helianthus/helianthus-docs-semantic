@@ -150,13 +150,27 @@ is acknowledgement only: at best `acknowledged_unverified`, with no readback.
 The enabled state remains Unknown.
 
 A qualified `evse.capability.set_allocated_current` instance may publish an
-empty constraint list when its exact registered setting owner determines
-quantitative admission from the current device state. SemReg still validates
-the operation argument, binding, generation, capability and intent before
-dispatch. The setting owner evaluates its device rules before transmission and
-refuses unsupported values. An explicitly declared
-`evse.limit.allocated_current` constraint retains exact-match semantics. The
-phase-scoped operation retains its own constraint rule.
+empty constraint list or a constraint on `evse.limit.allocated_current`. The
+constraint follows the
+[kernel rule](../kernel.md#constraints-on-a-value-that-the-operation-sets): it
+records what was observed, and a request with another value is admitted. The
+same rule holds for the constraints of every other EVSE setting operation, the
+per-phase operations among them. SemReg still validates the operation argument,
+binding, generation, capability and intent before dispatch. The setting route
+supplies the limits. Its setting owner evaluates the device rules before
+transmission and refuses a value that the limits of the device or of its
+specification exclude.
+
+Two conditions of the vehicle stay. Each is what the vehicle states about the
+size of a request, under
+[vehicle charging coordination](#vehicle-charging-coordination), and the source
+of both is CEVC as the [native CEVC write scope][coord-native-write] states it:
+
+- Slot count of a power curve: an advertised `curve.slot_count_max` constrains
+  the requested slots and the resulting set.
+- Slot and count limits of a tariff: the supplied limits for slots, tiers per
+  tariff, boundaries per tier and incentives per tier constrain the complete
+  request, and `tariff.slot_ids_supported=true` disallows the unnumbered form.
 
 A watt value becomes ampere by the watt-to-ampere rule. RR05 is the row that
 converts it: measured voltage when SemReg has one, else the specification

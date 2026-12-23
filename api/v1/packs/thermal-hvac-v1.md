@@ -309,6 +309,26 @@ current generation, qualified active capability, exact route, and authority
 admission. Dispatch, ACK, readback, and result remain separate; applied needs
 current-generation confirming readback and indeterminate handoff forbids retry.
 
+A capability constraint on a value that the operation sets follows the
+[kernel rule](../kernel.md#constraints-on-a-value-that-the-operation-sets): it
+records what was observed, and a request with another value is admitted. A zone
+temperature route without limits passes the value to the driver
+([driver contract](../driver-contract.md#10-row-evaluator)).
+
+These conditions stay, each from its source:
+
+- Published choices: a mode write takes a member of the supported set of its
+  room function or domestic-hot-water circuit. The source of the room sets is
+  Monitoring of Room Heating System Function V1.0.0 and Monitoring of Room
+  Cooling System Function V1.0.0, §2.3.1.1 and §3.2.2.2, tables 9–10. The source
+  of the hot-water set is Configuration of DHW System Function V1.0.0, scenario
+  1, tables 10–12. See
+  [HVAC mode capability choices](#hvac-mode-capability-choices).
+- The two one-time hot-water commands: start takes `active` and stop takes
+  `inactive`. The sources are the oneTimeDhw record and the optional stop
+  scenario of Configuration of DHW System Function V1.0.0, tables 13–14; see
+  [DHW circuit one-time loading](#dhw-circuit-one-time-loading).
+
 `resource.room` is the SPINE 1.3.0 section 4.2.33 entity type HVACRoom.
 HeatingZone remains `resource.zone`. A room is not folded into a zone.
 `thermal.dimension.room`, `thermal.service.room` and
@@ -413,7 +433,7 @@ exact relationship for the admitted binding. The supported mode list remains
 independently observed. The [eeBUS CRHT V1.0.0 reference](https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/_candidate/eebus-output-publication-v1.md#configure-room-heating-temperature)
 owns the protocol-specific qualification, cardinalities and native step behavior.
 
-The control operation `thermal.room.operation_set_heating_setpoint` takes the temperature and exact heating setpoint selector on `thermal.service.room` through `thermal.room.capability_set_heating_setpoint`. The selector must agree with the admitted setting route's qualifier, and the request must satisfy the exact selected record's available limits. This updates one selected value. A shared record still has one value, with its source-declared mode associations preserved. The effect `thermal.room.effect_set_heating_setpoint` checks the same room and setpoint key in confirming current-generation readback. A write acknowledgement does not supply an observation. Missing identity, duplicate ownership, incomplete mandatory relation, or stale evidence leaves the setting unqualified for a CRHT peer.
+The control operation `thermal.room.operation_set_heating_setpoint` takes the temperature and exact heating setpoint selector on `thermal.service.room` through `thermal.room.capability_set_heating_setpoint`. The selector must agree with the admitted setting route's qualifier, and the request must satisfy the exact selected record's available limits. A temperature that is not on the record's step is sent as requested, as for the [direct room setpoint](#direct-room-temperature-setpoint-admission). This updates one selected value. A shared record still has one value, with its source-declared mode associations preserved. The effect `thermal.room.effect_set_heating_setpoint` checks the same room and setpoint key in confirming current-generation readback. A write acknowledgement does not supply an observation. Missing identity, duplicate ownership, incomplete mandatory relation, or stale evidence leaves the setting unqualified for a CRHT peer.
 
 ### Room cooling setpoint identity
 
@@ -485,20 +505,22 @@ The direct scalar capability takes one `unit.kelvin` quantity. Its selected
 setting route must have one current, qualified owner for the exact room,
 binding, and scalar capability instance. Use the existing `SettingRoute.Limits`
 (`ValueLimits`) with evidence and origin from that owner. The limits supply
-both inclusive bounds in kelvin and a finite positive step in kelvin when a
-step applies. The driver establishes applicability and the step's alignment
-from the qualified setting. Missing applicable step evidence leaves the
-setting unavailable. The [driver contract](../driver-contract.md#5-several-sources-of-one-element)
+both inclusive bounds in kelvin, the minimum and maximum that the device
+reports (Configuration of Room Heating Temperature V1.0.0, scenario 1). They
+may also carry the advertised step, a finite positive quantity in kelvin. The
+[driver contract](../driver-contract.md#5-several-sources-of-one-element)
 governs route ownership and limit provenance. The pack supplies no numeric
 default for the bounds or step.
 
-Validate the requested quantity against the selected route's bounds and any
-applicable step. The current observation and the requested value are
-independent. An otherwise admissible changed value can dispatch. Reject an
-out-of-range or off-step request before dispatch. Reject before dispatch if
-the owner is missing, stale, unqualified or ambiguous, or the required limits
-are missing or invalid. Retained last-known-good observations keep their
-existing read semantics and cannot confer write authority.
+Validate the requested quantity against the selected route's bounds. The
+current observation and the requested value are independent. An otherwise
+admissible changed value can dispatch. A requested temperature that is not on
+the advertised step is sent as requested, because the room rounds it
+(Configuration of Room Heating Temperature V1.0.0, section 3.4.1). Reject an
+out-of-range request before dispatch. Reject before dispatch if the owner is
+missing, stale, unqualified or ambiguous, or the minimum or maximum is missing
+or invalid. Retained last-known-good observations keep their existing read
+semantics and cannot confer write authority.
 
 The confirming effect compares the requested value with post-dispatch,
 current-generation readback of `thermal.room.setpoint_temperature_setpoint`
@@ -508,8 +530,9 @@ selectors and effects. Each driver owns its protocol-specific qualifiers.
 
 The acceptance file's `direct_room_setpoint_vectors` specify invocation
 behavior for a synthetic owner. An otherwise valid changed request refused
-because it differs from the current observation, or a request dispatched
-without the owner or outside its limits, falsifies this contract.
+because it differs from the current observation or is not on the step, or a
+request dispatched without the owner or outside its minimum and maximum,
+falsifies this contract.
 
 ### HVAC mode capability choices
 
