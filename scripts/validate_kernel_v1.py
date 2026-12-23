@@ -166,6 +166,8 @@ RULE_SCHEMAS = {
         "K-NEG-063": ["tuple", ["str", "str"]],
         "K-NEG-064": ["tuple", ["str", "str"]],
         "K-NEG-065": ["tuple", ["str", "str"]],
+        "K-POS-028": ["tuple", ["str", "str"]],
+        "K-NEG-075": ["tuple", ["str", "str"]],
     },
     "release-vector-results": {
         "K-POS-026": "str", "K-POS-027": "str",
@@ -1704,11 +1706,25 @@ def check_release_vectors(by_id):
             raise ValueError(f"{ident}: release form result differs from {expected}")
 
 
+def check_empty_symbol_set_vectors(by_id):
+    """The empty set keeps its member; a symbols value without the member stays invalid."""
+    empty = by_id["K-POS-028"]
+    if (empty.get("input") != {"kind": "symbols", "symbols": []}
+            or empty["expect"].get("result") != "accept"
+            or empty["expect"].get("canonical_json") != '{"kind":"symbols","symbols":[]}'):
+        raise ValueError("K-POS-028: the empty symbol set does not keep its member")
+    missing = by_id["K-NEG-075"]
+    if (missing.get("input") != {"kind": "symbols"}
+            or missing["expect"].get("error_id") != "invalid_value"):
+        raise ValueError("K-NEG-075: a symbols value without its member is not refused")
+
+
 def require_correction_vectors(vectors: list[dict[str, Any]]) -> None:
     by_id, required_readback = check_vector_id_required_correction_vector_is_missing(
         vectors
     )
     check_release_vectors(by_id)
+    check_empty_symbol_set_vectors(by_id)
     derivation, sources = check_vector_id_readback_binding_scenario_is_incomplete(
         by_id, required_readback
     )

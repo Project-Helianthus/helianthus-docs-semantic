@@ -451,7 +451,7 @@ type Value struct {
     Boolean   *bool      `json:"boolean,omitempty"`
     Text      *string    `json:"text,omitempty"`
     Symbol    *Symbol    `json:"symbol,omitempty"`
-    Symbols   []Symbol   `json:"symbols,omitempty"`
+    Symbols   *[]Symbol  `json:"symbols,omitempty"`
     Time      *TimePoint `json:"time,omitempty"`
     Records   *[]FieldRecord `json:"records,omitempty"`
 }
@@ -467,12 +467,13 @@ type Quantity struct {
 Exactly one matching payload is present; every other payload is omitted. JSON
 `null` is invalid. `text` is NFC UTF-8 of at most 4096 bytes without control
 characters other than tab, line feed, and carriage return. A `symbols` value
-contains 1 through 64 unique symbols sorted by namespace then token. A
-`records` value carries an ordered list of `FieldRecord` values. A present
-empty list is distinct from an omitted payload. A pack defines the row order,
-member identity, cardinality and meaning of an empty list. A pack
-defines the allowed kind, dimension, unit, range, resolution, and symbol set for
-each fact or argument.
+contains 0 through 64 unique symbols sorted by namespace then token. A present
+empty list is distinct from an omitted payload. The empty set says that no
+member applies and is different from a missing value. A `records` value carries
+an ordered list of `FieldRecord` values. A present empty list is distinct from
+an omitted payload. A pack defines the row order, member identity, cardinality
+and meaning of an empty list. A pack defines the allowed kind, dimension, unit,
+range, resolution, and symbol set for each fact or argument.
 
 ### Type: Dimension
 

@@ -273,6 +273,45 @@ inferred fallback, intent, authority, route, operation or control. A similar
 name or model identity cannot promote them. Protocol-native facts still require
 the public native documentation owner's contract before a semantic mapping.
 
+## Values that a device does not publish
+
+A value that a device does not report does not remove the device. Each row below
+lists the sources of one attribute in order, and the first rule whose input is
+published applies. So a published value always comes first, and a rule never
+replaces it. A published empty symbol set is a value: it gives an empty list, or
+a bitmap with no bit set.
+
+The descriptor holds each list in the `rules` member of the declared value of
+the attribute. A step with `element` takes that element, converted as its row
+states, from the subject of the endpoint or the one its relation reaches. A step
+with `value` gives that value; with `while_any` it applies only while one of the
+named elements is published with the named value. `BatCapacity` is left out as
+its row states, and the Device Energy Management part is an endpoint with a
+`when` and the elements in `requires`.
+
+`storage.status.protection`, `storage.status.alarm` and `evse.status.fault` are
+read only as a condition of a rule. None of them has an attribute of its own, so
+their rows stay `unknown`.
+
+| Attribute | Rules in order | Basis | Sentence | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- |
+| Power Source `ActiveBatFaults` | `storage.status.faults`; one entry Unspecified while `storage.status.protection` is active or `storage.status.alarm` is present; empty list | design | Where a pack publishes no storage.status.faults, ActiveBatFaults has the one entry Unspecified while storage.status.protection is active or storage.status.alarm is present, and is empty otherwise; an empty list says that no fault is active. | Core, 11.7.7.19 ActiveBatFaults Attribute |
+| Power Source `ActiveBatChargeFaults` | `storage.status.charge_faults`; empty list | design | Where a pack publishes no storage.status.charge_faults, ActiveBatChargeFaults is empty; an empty list says that no charge fault is active. | Core, 11.7.7.31 ActiveBatChargeFaults Attribute |
+| Power Source `BatChargeLevel` | `storage.status.charge_level`; OK | design | Where a pack publishes no storage.status.charge_level, BatChargeLevel is OK: the level says whether somebody has to act, the system of a home battery charges it, and its exact charge is in BatPercentRemaining. | Core, 11.7.7.15 BatChargeLevel Attribute |
+| Power Source `BatReplacementNeeded` | `storage.status.replacement_needed`; false | design | Where a pack publishes no storage.status.replacement_needed, BatReplacementNeeded is false, because nothing says that the battery has to be replaced. | Core, 11.7.7.16 BatReplacementNeeded Attribute |
+| Power Source `BatCapacity` | `equipment.power.battery_capacity`; attribute left out | clause | BatCapacity is optional in the Power Source cluster, so a pack that publishes no rated capacity has the attribute left out. | Core, 11.7.7.25 BatCapacity Attribute |
+| Energy EVSE `SupplyState` | `evse.status.supply`; Disabled while `evse.limit.allocated_current` is 0; ChargingEnabled | design | Where a charger publishes no evse.status.supply, SupplyState is Disabled while evse.limit.allocated_current is 0, and ChargingEnabled otherwise. | Application Cluster, Energy EVSE Cluster: SupplyState Attribute |
+| Energy EVSE `FaultState` | `evse.status.fault_cause`; Other while `evse.status.fault` is present or `evse.status.state` is fault; NoError | design | Where a charger publishes no evse.status.fault_cause, FaultState is Other while evse.status.fault is present or evse.status.state is fault, and NoError otherwise. | Application Cluster, Energy EVSE Cluster: FaultState Attribute |
+| Energy EVSE `CircuitCapacity` | `evse.limit.configured_current`; 0 mA | design | Where a charger publishes no evse.limit.configured_current, CircuitCapacity is 0 mA, so that the target states no capacity that no source states. | Application Cluster, Energy EVSE Cluster: CircuitCapacity Attribute |
+| Energy EVSE `MinimumChargeCurrent` | `evse.limit.minimum_charge_current`; 6000 mA | clause | Where a charger publishes no evse.limit.minimum_charge_current, MinimumChargeCurrent has the fallback value of the attribute, 6000 mA, the lowest current that IEC 61851-1 can signal. | Application Cluster, Energy EVSE Cluster: MinimumChargeCurrent Attribute |
+| Energy EVSE `MaximumChargeCurrent` | `evse.limit.allocated_current`; `evse.limit.configured_current`; 0 mA | design | Where a charger publishes no evse.limit.allocated_current, MaximumChargeCurrent is evse.limit.configured_current, and where it publishes neither, 0 mA, so that the target states no current that no source states. | Application Cluster, Energy EVSE Cluster: MaximumChargeCurrent Attribute |
+| Water Heater Management `HeaterTypes` | `thermal.dhw.heater_types`; Other | design | Where a hot water circuit publishes no thermal.dhw.heater_types, HeaterTypes has the one bit Other. | Application Cluster, 9.5.7.1 HeaterTypes Attribute |
+| Water Heater Management `HeatDemand` | `thermal.dhw.heat_demand`; no bit set | design | Where a hot water circuit publishes no thermal.dhw.heat_demand, HeatDemand has no bit set, which claims no demand. | Application Cluster, 9.5.7.2 HeatDemand Attribute |
+| Water Heater Management `BoostState` | `thermal.dhw.boost_state`; Inactive | design | Where a hot water circuit publishes no thermal.dhw.boost_state, BoostState is Inactive. | Application Cluster, 9.5.7.6 BoostState Attribute |
+| Device Energy Management part of a heat pump | present only while the device publishes every mandatory `energy.esa.*` value of the cluster | design | The Device Energy Management part of a heat pump is present only while the device publishes energy.esa.type, energy.esa.can_generate, energy.esa.state, energy.esa.minimum_power, energy.esa.maximum_power and energy.esa.opt_out, the two powers with a stated direction. | Device Library, 14.5.6 Device Type Requirements |
+| Device Energy Management part of a battery storage device | present only while the device publishes every mandatory `energy.esa.*` value of the cluster | design | The Device Energy Management part of a battery storage device is present only while the device publishes energy.esa.type, energy.esa.can_generate, energy.esa.state, energy.esa.minimum_power, energy.esa.maximum_power and energy.esa.opt_out, the two powers with a stated direction. | Device Library, Battery Storage Device Type: Device Type Requirements |
+| Device Energy Management part of a charger | present only while the device publishes every mandatory `energy.esa.*` value of the cluster | design | The Device Energy Management part of a charger is present only while the device publishes energy.esa.type, energy.esa.can_generate, energy.esa.state, energy.esa.minimum_power, energy.esa.maximum_power and energy.esa.opt_out, the two powers with a stated direction. | Device Library, Energy EVSE Device Type: Device Type Requirements |
+
 ## Thermostat, Water Heater, Pump and Heat Pump
 
 Each mandatory attribute of Thermostat `0x0301`, Water Heater `0x050F`, Pump
@@ -366,6 +405,10 @@ The member `composition` gives the source of each mandatory Descriptor
 | Heat Pump part | `0x0510`, 1 | `0x001D`, `0x0090`, `0x0091`, `0x009C` | none |
 | Heat Pump part | `0x050D`, 3 | `0x001D`, `0x0098` | none |
 
+The Device Energy Management part of a heat pump, and its place in `PartsList`,
+exist only while the [device publishes its
+values](#values-that-a-device-does-not-publish).
+
 - `DeviceTypeList`: DeviceTypeList names the device type of the endpoint and its revision. (Core, 9.5.6.1 DeviceTypeList Attribute)
 - `ServerList`: ServerList names the server clusters of the endpoint. (Core, 9.5.6.2 ServerList Attribute)
 - `ClientList`: ClientList names the client clusters of the endpoint; no endpoint of this target has one. (Core, 9.5.6.3 ClientList Attribute)
@@ -392,7 +435,8 @@ allocates no endpoint. If the resource does not publish the element:
 - `null`: the attribute is nullable and is null, where the endpoint has it.
 - `feature_not_set`: the feature that asks for the attribute is not set.
 - `attribute_omitted`: the optional attribute is left out.
-- `declared_value`: the declared value of the same attribute stands in.
+- `declared_value`: the declared value of the same attribute stands in, or
+  its [rules](#values-that-a-device-does-not-publish) apply in their order.
 - `endpoint_withheld`: the endpoint has no complete source and is withheld.
 
 ### Thermostat
@@ -647,7 +691,8 @@ so that state becomes Online and the row declares the loss.
 representable. The attribute is nullable, and null states that no adjustment is
 possible (Application Cluster, 9.2.8.6 PowerAdjustmentCapability Attribute).
 `OptOutState` is not nullable, so a generator that publishes no
-`energy.esa.opt_out` is withheld, as for the other values of this cluster.
+`energy.esa.opt_out` has no Device Energy Management part, as for the other
+mandatory values of this cluster.
 
 The time zone is the element `equipment.time.timezone` of the unit of the meter.
 A text that does not fix the local midnight counts as missing. An observation
@@ -795,6 +840,9 @@ target does not claim that it does.
   modes.
 - Water Heater: the events `BoostStarted` and `BoostEnded` (Application Cluster,
   9.5.9 Events) have no catalog event.
+- Heat Pump: the device type requires a Device Energy Management part (Device
+  Library, 14.5.6 Device Type Requirements). A heat pump that does not publish
+  every mandatory `energy.esa.*` value of the cluster has none.
 - Heat Pump: a Device Energy Management endpoint that accepts adjustment commands
   also has the Device Energy Management Mode cluster `0x009F` (Device Library,
   2.7.3 Conditions; Device Library, 2.7.4 Cluster Requirements).
@@ -899,11 +947,11 @@ does not state the choice.
 | Battery Storage | 2 | `0x0011`, 1 | `0x001D`, `0x002F` | none | always |
 | Battery Storage | 3 | `0x0510`, 1 | `0x001D`, `0x0090`, `0x0091`, `0x009C` | none | always |
 | Battery Storage | 4 | `0x0510`, 1 | `0x001D`, `0x0090`, `0x0091`, `0x009C` | none | always |
-| Battery Storage | 5 | `0x050D`, 3 | `0x001D`, `0x0098` | none | always |
+| Battery Storage | 5 | `0x050D`, 3 | `0x001D`, `0x0098` | none | the device publishes every mandatory `energy.esa.*` value of the cluster |
 | Energy EVSE | 0 | `0x050C`, 2 | `0x001D`, `0x0099`, `0x009D` | `0x0011`, `0x0510`, `0x050D` | always |
 | Energy EVSE | 1 | `0x0011`, 1 | `0x001D`, `0x002F` | none | always |
 | Energy EVSE | 2 | `0x0510`, 1 | `0x001D`, `0x0090`, `0x0091`, `0x009C` | none | always |
-| Energy EVSE | 3 | `0x050D`, 3 | `0x001D`, `0x0098` | none | always |
+| Energy EVSE | 3 | `0x050D`, 3 | `0x001D`, `0x0098` | none | the device publishes every mandatory `energy.esa.*` value of the cluster |
 | Electrical Sensor | 0 | `0x0510`, 1 | `0x001D`, `0x0090`, `0x0091`, `0x009C` | none | always |
 | Electrical Sensor | 1 | `0x0510`, 1 | `0x001D`, `0x0090`, `0x009C` | none | the grid connection has a phase that publishes at least one of the elements of this endpoint; one endpoint for each such phase |
 
@@ -1099,8 +1147,9 @@ Topology 1, Electrical Power Measurement 3, Electrical Energy Measurement 2.
 ### Battery Storage
 
 A battery storage device is one battery pack. It has a wired source and a
-battery, a sensor on each side, and a Device Energy Management endpoint. The
-rows of that endpoint are the `energy.esa` rows under [Heat Pump](#heat-pump).
+battery, a sensor on each side, and, while it publishes the values of that
+cluster, a Device Energy Management endpoint. The rows of that endpoint are the
+`energy.esa` rows under [Heat Pump](#heat-pump).
 
 An attribute has one source. The charge ratio, charge level, replacement flag and
 fault lists of the battery come from the `storage` elements, so
@@ -1118,16 +1167,16 @@ is not.
 | Element | Attribute, cluster / id | Conversion | Bounds | If not published | Matter 1.6.1 clause |
 | --- | --- | --- | --- | --- | --- |
 | `storage.state.soc` | BatPercentRemaining `0x002F` / `0x000C` | × 200 | 0 to 200 | null | Core, 11.7.7.13 BatPercentRemaining Attribute |
-| `storage.status.charge_level` | BatChargeLevel `0x002F` / `0x000E` | ok 0, warning 1, critical 2 | 0 to 2 | endpoint withheld | Core, 11.7.7.15 BatChargeLevel Attribute |
-| `storage.status.replacement_needed` | BatReplacementNeeded `0x002F` / `0x000F` | false 0, true 1 | 0 to 1 | endpoint withheld | Core, 11.7.7.16 BatReplacementNeeded Attribute |
-| `storage.status.faults` | ActiveBatFaults `0x002F` / `0x0012` | unspecified 0, over_temperature 1, under_temperature 2 | 0 to 2 | endpoint withheld | Core, 11.7.7.19 ActiveBatFaults Attribute |
-| `storage.status.charge_faults` | ActiveBatChargeFaults `0x002F` / `0x001E` | unspecified 0, ambient_too_hot 1, ambient_too_cold 2, battery_too_hot 3, battery_too_cold 4, battery_absent 5, battery_over_voltage 6, battery_under_voltage 7, charger_over_voltage 8, charger_under_voltage 9, safety_timeout 10 | 0 to 10 | endpoint withheld | Core, 11.7.7.31 ActiveBatChargeFaults Attribute |
+| `storage.status.charge_level` | BatChargeLevel `0x002F` / `0x000E` | ok 0, warning 1, critical 2 | 0 to 2 | declared value | Core, 11.7.7.15 BatChargeLevel Attribute |
+| `storage.status.replacement_needed` | BatReplacementNeeded `0x002F` / `0x000F` | false 0, true 1 | 0 to 1 | declared value | Core, 11.7.7.16 BatReplacementNeeded Attribute |
+| `storage.status.faults` | ActiveBatFaults `0x002F` / `0x0012` | unspecified 0, over_temperature 1, under_temperature 2 | 0 to 2 | declared value | Core, 11.7.7.19 ActiveBatFaults Attribute |
+| `storage.status.charge_faults` | ActiveBatChargeFaults `0x002F` / `0x001E` | unspecified 0, ambient_too_hot 1, ambient_too_cold 2, battery_too_hot 3, battery_too_cold 4, battery_absent 5, battery_over_voltage 6, battery_under_voltage 7, charger_over_voltage 8, charger_under_voltage 9, safety_timeout 10 | 0 to 10 | declared value | Core, 11.7.7.31 ActiveBatChargeFaults Attribute |
 | `storage.state.time_remaining` | BatTimeRemaining `0x002F` / `0x000D` | × 1 | 0 to 4294967294 | null | Core, 11.7.7.14 BatTimeRemaining Attribute |
 | `storage.state.time_to_full` | BatTimeToFullCharge `0x002F` / `0x001B` | × 1 | 0 to 4294967294 | null | Core, 11.7.7.28 BatTimeToFullCharge Attribute |
 | `equipment.power.battery_voltage` | BatVoltage `0x002F` / `0x000B` | × 1000 | 0 to 4294967294 | null | Core, 11.7.7.12 BatVoltage Attribute |
 | `equipment.power.battery_time_remaining` | BatTimeRemaining `0x002F` / `0x000D` | × 1 | 0 to 4294967294 | null | Core, 11.7.7.14 BatTimeRemaining Attribute |
 | `equipment.power.battery_replaceability` | BatReplaceability `0x002F` / `0x0010` | unspecified 0, not_replaceable 1, user_replaceable 2, factory_replaceable 3 | 0 to 3 | declared value | Core, 11.7.7.17 BatReplaceability Attribute |
-| `equipment.power.battery_capacity` | BatCapacity `0x002F` / `0x0018` | × 1000 | 0 to 4294967295 | endpoint withheld | Core, 11.7.7.25 BatCapacity Attribute |
+| `equipment.power.battery_capacity` | BatCapacity `0x002F` / `0x0018` | × 1000 | 0 to 4294967295 | attribute left out | Core, 11.7.7.25 BatCapacity Attribute |
 | `equipment.power.battery_charge_state` | BatChargeState `0x002F` / `0x001A` | unknown 0, charging 1, full 2, not_charging 3 | 0 to 3 | declared value | Core, 11.7.7.27 BatChargeState Attribute |
 | `equipment.power.battery_time_to_full` | BatTimeToFullCharge `0x002F` / `0x001B` | × 1 | 0 to 4294967294 | null | Core, 11.7.7.28 BatTimeToFullCharge Attribute |
 | `equipment.power.battery_functional_while_charging` | BatFunctionalWhileCharging `0x002F` / `0x001C` | false 0, true 1 | 0 to 1 | declared value | Core, 11.7.7.29 BatFunctionalWhileCharging Attribute |
@@ -1195,20 +1244,21 @@ the sensor of one charger phase is the
 [pilot](#electrical-sensor-pilot-every-mandatory-value-and-its-source).
 `MaximumChargeCurrent` is the allocated current, because `EnableCharging` sets
 that element. The Device Energy Management rows are the `energy.esa` rows under
-[Heat Pump](#heat-pump).
+[Heat Pump](#heat-pump), and that endpoint exists only while the charger
+publishes the values of its cluster.
 
 | Element | Attribute, cluster / id | Conversion | Bounds | If not published | Matter 1.6.1 clause |
 | --- | --- | --- | --- | --- | --- |
 | `evse.energy.session` | SessionEnergyCharged `0x0099` / `0x0042` | × 5 / 18 | 0 to 9223372036854775807 | null | Application Cluster, Energy EVSE Cluster: SessionEnergyCharged Attribute |
-| `evse.limit.allocated_current` | MaximumChargeCurrent `0x0099` / `0x0007` | × 1000 | 0 to 9223372036854775807 | endpoint withheld | Application Cluster, Energy EVSE Cluster: MaximumChargeCurrent Attribute |
+| `evse.limit.allocated_current` | MaximumChargeCurrent `0x0099` / `0x0007` | × 1000 | 0 to 9223372036854775807 | declared value | Application Cluster, Energy EVSE Cluster: MaximumChargeCurrent Attribute |
 | `evse.limit.charging_enabled_until` | ChargingEnabledUntil `0x0099` / `0x0003` | - 946684800 s | 0 to 4294967295 | null | Application Cluster, Energy EVSE Cluster: ChargingEnabledUntil Attribute |
-| `evse.limit.configured_current` | CircuitCapacity `0x0099` / `0x0005` | × 1000 | 0 to 9223372036854775807 | endpoint withheld | Application Cluster, Energy EVSE Cluster: CircuitCapacity Attribute |
-| `evse.limit.minimum_charge_current` | MinimumChargeCurrent `0x0099` / `0x0006` | × 1000 | 0 to 9223372036854775807 | endpoint withheld | Application Cluster, Energy EVSE Cluster: MinimumChargeCurrent Attribute |
+| `evse.limit.configured_current` | CircuitCapacity `0x0099` / `0x0005` | × 1000 | 0 to 9223372036854775807 | declared value | Application Cluster, Energy EVSE Cluster: CircuitCapacity Attribute |
+| `evse.limit.minimum_charge_current` | MinimumChargeCurrent `0x0099` / `0x0006` | × 1000 | 0 to 9223372036854775807 | declared value | Application Cluster, Energy EVSE Cluster: MinimumChargeCurrent Attribute |
 | `evse.limit.user_maximum_charge_current` | UserMaximumChargeCurrent `0x0099` / `0x0009` | × 1000 | 0 to 9223372036854775807 | attribute left out | Application Cluster, Energy EVSE Cluster: UserMaximumChargeCurrent Attribute |
 | `evse.session.duration` | SessionDuration `0x0099` / `0x0041` | × 1 | 0 to 4294967295 | null | Application Cluster, Energy EVSE Cluster: SessionDuration Attribute |
-| `evse.status.fault_cause` | FaultState `0x0099` / `0x0002` | no_error 0, meter_failure 1, over_voltage 2, under_voltage 3, over_current 4, contact_wet_failure 5, contact_dry_failure 6, ground_fault 7, power_loss 8, power_quality 9, pilot_short_circuit 10, emergency_stop 11, ev_disconnected 12, wrong_power_supply 13, live_neutral_swap 14, over_temperature 15, other 255 | 0 to 255 | endpoint withheld | Application Cluster, Energy EVSE Cluster: FaultState Attribute |
+| `evse.status.fault_cause` | FaultState `0x0099` / `0x0002` | no_error 0, meter_failure 1, over_voltage 2, under_voltage 3, over_current 4, contact_wet_failure 5, contact_dry_failure 6, ground_fault 7, power_loss 8, power_quality 9, pilot_short_circuit 10, emergency_stop 11, ev_disconnected 12, wrong_power_supply 13, live_neutral_swap 14, over_temperature 15, other 255 | 0 to 255 | declared value | Application Cluster, Energy EVSE Cluster: FaultState Attribute |
 | `evse.status.state` | State `0x0099` / `0x0000` | not_plugged_in 0, plugged_in_no_demand 1, plugged_in_demand 2, plugged_in_charging 3, session_ending 5, fault 6, plugged_in_discharging null | 0 to 6 | null | Application Cluster, Energy EVSE Cluster: State Attribute |
-| `evse.status.supply` | SupplyState `0x0099` / `0x0001` | disabled 0, discharging_enabled 0, charging_enabled 1, enabled 1, disabled_error 3, disabled_diagnostics 4 | 0 to 4 | endpoint withheld | Application Cluster, Energy EVSE Cluster: SupplyState Attribute |
+| `evse.status.supply` | SupplyState `0x0099` / `0x0001` | disabled 0, discharging_enabled 0, charging_enabled 1, enabled 1, disabled_error 3, disabled_diagnostics 4 | 0 to 4 | declared value | Application Cluster, Energy EVSE Cluster: SupplyState Attribute |
 | `evse.target.next_required_energy` | NextChargeRequiredEnergy `0x0099` / `0x0025` | × 5 / 18 | 0 to 9223372036854775807 | null | Application Cluster, Energy EVSE Cluster: NextChargeRequiredEnergy Attribute |
 | `evse.target.next_start` | NextChargeStartTime `0x0099` / `0x0023` | - 946684800 s | 0 to 4294967295 | null | Application Cluster, Energy EVSE Cluster: NextChargeStartTime Attribute |
 | `evse.target.next_state_of_charge` | NextChargeTargetSoC `0x0099` / `0x0026` | × 100 | 0 to 100 | null | Application Cluster, Energy EVSE Cluster: NextChargeTargetSoC Attribute |
@@ -1321,7 +1371,9 @@ Electrical Power Measurement 3, Electrical Energy Measurement 2.
 - Battery Storage: `BatCapacity` is a rating in mAh and not nullable. Its source is
   `equipment.power.battery_capacity`. `storage.capacity.full_charge` does not say
   that it is a rating and does not stand in, so a pack that publishes no rated
-  capacity has its battery endpoint withheld.
+  capacity has the attribute left out. The Battery Storage device type asks for
+  it (Device Library, Battery Storage Device Type: Element Requirements on
+  Component Device Types), so that battery endpoint does not conform yet.
 - The scale of `Frequency`, millihertz, is read from its range, 0 to 1000000. No
   clause that names the scale is recorded.
 - Clause numbers of the Energy EVSE and Energy EVSE Mode clusters, of the Solar
@@ -1340,10 +1392,12 @@ Electrical Power Measurement 3, Electrical Energy Measurement 2.
 - Energy EVSE: the events `EVConnected`, `EVNotDetected`,
   `EnergyTransferStarted`, `EnergyTransferStopped` and `Fault` have no mapped
   catalog event.
-- A charger without a published supply state, fault cause or current limit, a
-  pack without a published rated capacity, charge level, replacement flag or
-  fault list, and a subject without the required `energy.esa` values have that
-  endpoint withheld.
+- Energy EVSE: the device type requires a Device Energy Management part (Device
+  Library, Energy EVSE Device Type: Device Type Requirements). A charger that
+  does not publish every mandatory `energy.esa.*` value of the cluster has none,
+  so it does not conform yet.
+- Battery Storage: the Device Energy Management part is optional, so a pack that
+  does not publish every mandatory `energy.esa.*` value of the cluster has none.
 
 ## Units of eight quantities
 

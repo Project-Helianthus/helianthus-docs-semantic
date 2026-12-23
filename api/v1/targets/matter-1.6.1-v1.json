@@ -17707,7 +17707,7 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "equipment.dimension.unit",
-            "absent": "endpoint_withheld"
+            "absent": "attribute_omitted"
           },
           "citation": "Matter 1.6.1, Core Specification, 11.7.7.25 BatCapacity Attribute; rating in mAh; uint32, not nullable; range: Matter 1.6.1, Core Specification, 7.19.1.3 Unsigned Integer (8, 16, 24, 32, 40, 48, 56 and 64-bit)",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -35677,7 +35677,7 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "evse.dimension.connector",
-            "absent": "endpoint_withheld",
+            "absent": "declared_value",
             "related_by": [
               "evse.relation.evse_connector"
             ]
@@ -36010,7 +36010,7 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "evse.dimension.evse",
-            "absent": "endpoint_withheld"
+            "absent": "declared_value"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: CircuitCapacity Attribute; data type amperage-mA, not below 0",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -36252,7 +36252,7 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "evse.dimension.connector",
-            "absent": "endpoint_withheld",
+            "absent": "declared_value",
             "related_by": [
               "evse.relation.evse_connector"
             ]
@@ -41498,7 +41498,7 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "evse.dimension.evse",
-            "absent": "endpoint_withheld"
+            "absent": "declared_value"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: FaultState Attribute",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -41735,7 +41735,7 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "evse.dimension.evse",
-            "absent": "endpoint_withheld"
+            "absent": "declared_value"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: SupplyState Attribute",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -62947,7 +62947,7 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "storage.dimension.pack",
-            "absent": "endpoint_withheld",
+            "absent": "declared_value",
             "maximum_entries": 16
           },
           "citation": "Matter 1.6.1, Core Specification, 11.7.7.31 ActiveBatChargeFaults Attribute",
@@ -63034,7 +63034,7 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "storage.dimension.pack",
-            "absent": "endpoint_withheld"
+            "absent": "declared_value"
           },
           "citation": "Matter 1.6.1, Core Specification, 11.7.7.15 BatChargeLevel Attribute",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -63120,7 +63120,7 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "storage.dimension.pack",
-            "absent": "endpoint_withheld",
+            "absent": "declared_value",
             "maximum_entries": 8
           },
           "citation": "Matter 1.6.1, Core Specification, 11.7.7.19 ActiveBatFaults Attribute",
@@ -63308,7 +63308,7 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "storage.dimension.pack",
-            "absent": "endpoint_withheld"
+            "absent": "declared_value"
           },
           "citation": "Matter 1.6.1, Core Specification, 11.7.7.16 BatReplacementNeeded Attribute",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -69014,7 +69014,7 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.dhw",
-            "absent": "endpoint_withheld"
+            "absent": "declared_value"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 9.5.7.6 BoostState Attribute; values: 9.5.6.2 BoostStateEnum Type",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -69475,7 +69475,7 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.dhw",
-            "absent": "endpoint_withheld"
+            "absent": "declared_value"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 9.5.7.2 HeatDemand Attribute; values: 9.5.6.1 WaterHeaterHeatSourceBitmap Type",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -69563,7 +69563,7 @@
             "value_must_be_non_null": true,
             "eligible_source_keys": 1,
             "required_dimension": "thermal.dimension.dhw",
-            "absent": "endpoint_withheld"
+            "absent": "declared_value"
           },
           "citation": "Matter 1.6.1, Application Cluster Specification, 9.5.7.1 HeaterTypes Attribute; values: 9.5.6.1 WaterHeaterHeatSourceBitmap Type",
           "on_nonrepresentable": "whole_document_no_payload"
@@ -91813,6 +91813,66 @@
             "device_type_id": 1295,
             "cluster": "Water Heater Management",
             "cluster_id": 148,
+            "attribute": "HeaterTypes",
+            "attribute_id": 0,
+            "basis": "design",
+            "declared": "Where a hot water circuit publishes no thermal.dhw.heater_types, HeaterTypes has the one bit Other.",
+            "rules": [
+              {
+                "element": "thermal.dhw.heater_types"
+              },
+              {
+                "value": 16
+              }
+            ],
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 9.5.7.1 HeaterTypes Attribute"
+            ]
+          },
+          {
+            "device_type_id": 1295,
+            "cluster": "Water Heater Management",
+            "cluster_id": 148,
+            "attribute": "HeatDemand",
+            "attribute_id": 1,
+            "basis": "design",
+            "declared": "Where a hot water circuit publishes no thermal.dhw.heat_demand, HeatDemand has no bit set, which claims no demand.",
+            "rules": [
+              {
+                "element": "thermal.dhw.heat_demand"
+              },
+              {
+                "value": 0
+              }
+            ],
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 9.5.7.2 HeatDemand Attribute"
+            ]
+          },
+          {
+            "device_type_id": 1295,
+            "cluster": "Water Heater Management",
+            "cluster_id": 148,
+            "attribute": "BoostState",
+            "attribute_id": 5,
+            "basis": "design",
+            "declared": "Where a hot water circuit publishes no thermal.dhw.boost_state, BoostState is Inactive.",
+            "rules": [
+              {
+                "element": "thermal.dhw.boost_state"
+              },
+              {
+                "value": 0
+              }
+            ],
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 9.5.7.6 BoostState Attribute"
+            ]
+          },
+          {
+            "device_type_id": 1295,
+            "cluster": "Water Heater Management",
+            "cluster_id": 148,
             "attribute": "ClusterRevision",
             "attribute_id": 65533,
             "basis": "clause",
@@ -92102,7 +92162,21 @@
               152
             ],
             "client_list": [],
-            "parts_list": []
+            "parts_list": [],
+            "when": "the device publishes every mandatory energy.esa.* value of the cluster",
+            "requires": [
+              "energy.esa.type",
+              "energy.esa.can_generate",
+              "energy.esa.state",
+              "energy.esa.minimum_power",
+              "energy.esa.maximum_power",
+              "energy.esa.opt_out"
+            ],
+            "basis": "design",
+            "declared": "The Device Energy Management part of a heat pump is present only while the device publishes energy.esa.type, energy.esa.can_generate, energy.esa.state, energy.esa.minimum_power, energy.esa.maximum_power and energy.esa.opt_out, the two powers with a stated direction.",
+            "source": [
+              "Matter 1.6.1, Device Library Specification, 14.5.6 Device Type Requirements"
+            ]
           }
         ],
         "declared_values": [
@@ -93455,6 +93529,20 @@
             ],
             "client_list": [],
             "parts_list": [],
+            "when": "the device publishes every mandatory energy.esa.* value of the cluster",
+            "requires": [
+              "energy.esa.type",
+              "energy.esa.can_generate",
+              "energy.esa.state",
+              "energy.esa.minimum_power",
+              "energy.esa.maximum_power",
+              "energy.esa.opt_out"
+            ],
+            "basis": "design",
+            "declared": "The Device Energy Management part of a battery storage device is present only while the device publishes energy.esa.type, energy.esa.can_generate, energy.esa.state, energy.esa.minimum_power, energy.esa.maximum_power and energy.esa.opt_out, the two powers with a stated direction.",
+            "source": [
+              "Matter 1.6.1, Device Library Specification, Battery Storage Device Type: Device Type Requirements"
+            ],
             "elements": [
               "energy.esa.adjustment_cause",
               "energy.esa.adjustment_maximum_duration",
@@ -93744,6 +93832,105 @@
             "source": [
               "Matter 1.6.1, Core Specification, 11.7.4 Features",
               "Matter 1.6.1, Device Library Specification, Battery Storage Device Type: Element Requirements on Component Device Types"
+            ]
+          },
+          {
+            "endpoint": 2,
+            "device_type_id": 17,
+            "cluster": "Power Source",
+            "cluster_id": 47,
+            "attribute": "BatChargeLevel",
+            "attribute_id": 14,
+            "basis": "design",
+            "declared": "Where a pack publishes no storage.status.charge_level, BatChargeLevel is OK: the level says whether somebody has to act, the system of a home battery charges it, and its exact charge is in BatPercentRemaining.",
+            "rules": [
+              {
+                "element": "storage.status.charge_level"
+              },
+              {
+                "value": 0
+              }
+            ],
+            "source": [
+              "Matter 1.6.1, Core Specification, 11.7.7.15 BatChargeLevel Attribute"
+            ]
+          },
+          {
+            "endpoint": 2,
+            "device_type_id": 17,
+            "cluster": "Power Source",
+            "cluster_id": 47,
+            "attribute": "BatReplacementNeeded",
+            "attribute_id": 15,
+            "basis": "design",
+            "declared": "Where a pack publishes no storage.status.replacement_needed, BatReplacementNeeded is false, because nothing says that the battery has to be replaced.",
+            "rules": [
+              {
+                "element": "storage.status.replacement_needed"
+              },
+              {
+                "value": false
+              }
+            ],
+            "source": [
+              "Matter 1.6.1, Core Specification, 11.7.7.16 BatReplacementNeeded Attribute"
+            ]
+          },
+          {
+            "endpoint": 2,
+            "device_type_id": 17,
+            "cluster": "Power Source",
+            "cluster_id": 47,
+            "attribute": "ActiveBatFaults",
+            "attribute_id": 18,
+            "basis": "design",
+            "declared": "Where a pack publishes no storage.status.faults, ActiveBatFaults has the one entry Unspecified while storage.status.protection is active or storage.status.alarm is present, and is empty otherwise; an empty list says that no fault is active.",
+            "rules": [
+              {
+                "element": "storage.status.faults"
+              },
+              {
+                "value": [
+                  0
+                ],
+                "while_any": [
+                  {
+                    "element": "storage.status.protection",
+                    "is": "storage.status.protection.active"
+                  },
+                  {
+                    "element": "storage.status.alarm",
+                    "is": "storage.status.alarm.present"
+                  }
+                ]
+              },
+              {
+                "value": []
+              }
+            ],
+            "source": [
+              "Matter 1.6.1, Core Specification, 11.7.7.19 ActiveBatFaults Attribute"
+            ]
+          },
+          {
+            "endpoint": 2,
+            "device_type_id": 17,
+            "cluster": "Power Source",
+            "cluster_id": 47,
+            "attribute": "ActiveBatChargeFaults",
+            "attribute_id": 30,
+            "basis": "design",
+            "declared": "Where a pack publishes no storage.status.charge_faults, ActiveBatChargeFaults is empty; an empty list says that no charge fault is active.",
+            "rules": [
+              {
+                "element": "storage.status.charge_faults"
+              },
+              {
+                "value": []
+              }
+            ],
+            "source": [
+              "Matter 1.6.1, Core Specification, 11.7.7.31 ActiveBatChargeFaults Attribute"
             ]
           },
           {
@@ -94508,6 +94695,20 @@
             ],
             "client_list": [],
             "parts_list": [],
+            "when": "the device publishes every mandatory energy.esa.* value of the cluster",
+            "requires": [
+              "energy.esa.type",
+              "energy.esa.can_generate",
+              "energy.esa.state",
+              "energy.esa.minimum_power",
+              "energy.esa.maximum_power",
+              "energy.esa.opt_out"
+            ],
+            "basis": "design",
+            "declared": "The Device Energy Management part of a charger is present only while the device publishes energy.esa.type, energy.esa.can_generate, energy.esa.state, energy.esa.minimum_power, energy.esa.maximum_power and energy.esa.opt_out, the two powers with a stated direction.",
+            "source": [
+              "Matter 1.6.1, Device Library Specification, Energy EVSE Device Type: Device Type Requirements"
+            ],
             "elements": [
               "energy.esa.adjustment_cause",
               "energy.esa.adjustment_maximum_duration",
@@ -94571,6 +94772,136 @@
             "source": [
               "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: Features",
               "Matter 1.6.1, Device Library Specification, Energy EVSE Device Type: Element Requirements"
+            ]
+          },
+          {
+            "endpoint": 0,
+            "device_type_id": 1292,
+            "cluster": "Energy EVSE",
+            "cluster_id": 153,
+            "attribute": "SupplyState",
+            "attribute_id": 1,
+            "basis": "design",
+            "declared": "Where a charger publishes no evse.status.supply, SupplyState is Disabled while evse.limit.allocated_current is 0, and ChargingEnabled otherwise.",
+            "rules": [
+              {
+                "element": "evse.status.supply"
+              },
+              {
+                "value": 0,
+                "while_any": [
+                  {
+                    "element": "evse.limit.allocated_current",
+                    "is": 0
+                  }
+                ]
+              },
+              {
+                "value": 1
+              }
+            ],
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: SupplyState Attribute"
+            ]
+          },
+          {
+            "endpoint": 0,
+            "device_type_id": 1292,
+            "cluster": "Energy EVSE",
+            "cluster_id": 153,
+            "attribute": "FaultState",
+            "attribute_id": 2,
+            "basis": "design",
+            "declared": "Where a charger publishes no evse.status.fault_cause, FaultState is Other while evse.status.fault is present or evse.status.state is fault, and NoError otherwise.",
+            "rules": [
+              {
+                "element": "evse.status.fault_cause"
+              },
+              {
+                "value": 255,
+                "while_any": [
+                  {
+                    "element": "evse.status.fault",
+                    "is": "evse.status.fault.present"
+                  },
+                  {
+                    "element": "evse.status.state",
+                    "is": "evse.status.state.fault"
+                  }
+                ]
+              },
+              {
+                "value": 0
+              }
+            ],
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: FaultState Attribute"
+            ]
+          },
+          {
+            "endpoint": 0,
+            "device_type_id": 1292,
+            "cluster": "Energy EVSE",
+            "cluster_id": 153,
+            "attribute": "CircuitCapacity",
+            "attribute_id": 5,
+            "basis": "design",
+            "declared": "Where a charger publishes no evse.limit.configured_current, CircuitCapacity is 0 mA, so that the target states no capacity that no source states.",
+            "rules": [
+              {
+                "element": "evse.limit.configured_current"
+              },
+              {
+                "value": 0
+              }
+            ],
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: CircuitCapacity Attribute"
+            ]
+          },
+          {
+            "endpoint": 0,
+            "device_type_id": 1292,
+            "cluster": "Energy EVSE",
+            "cluster_id": 153,
+            "attribute": "MinimumChargeCurrent",
+            "attribute_id": 6,
+            "basis": "clause",
+            "declared": "Where a charger publishes no evse.limit.minimum_charge_current, MinimumChargeCurrent has the fallback value of the attribute, 6000 mA, the lowest current that IEC 61851-1 can signal.",
+            "rules": [
+              {
+                "element": "evse.limit.minimum_charge_current"
+              },
+              {
+                "value": 6000
+              }
+            ],
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: MinimumChargeCurrent Attribute"
+            ]
+          },
+          {
+            "endpoint": 0,
+            "device_type_id": 1292,
+            "cluster": "Energy EVSE",
+            "cluster_id": 153,
+            "attribute": "MaximumChargeCurrent",
+            "attribute_id": 7,
+            "basis": "design",
+            "declared": "Where a charger publishes no evse.limit.allocated_current, MaximumChargeCurrent is evse.limit.configured_current, and where it publishes neither, 0 mA, so that the target states no current that no source states.",
+            "rules": [
+              {
+                "element": "evse.limit.allocated_current"
+              },
+              {
+                "element": "evse.limit.configured_current"
+              },
+              {
+                "value": 0
+              }
+            ],
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: MaximumChargeCurrent Attribute"
             ]
           },
           {

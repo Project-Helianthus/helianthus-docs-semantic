@@ -231,6 +231,10 @@ DECLARED_FALLBACKS = {
     (0x0301, 0x0201, 0x0019): DEAD_BAND,
     (0x050F, 0x0201, 0x0003): 'thermal.dhw.setpoint_temperature_minimum',
     (0x050F, 0x0201, 0x0004): 'thermal.dhw.setpoint_temperature_maximum'}
+# Water heater values with a rule for a circuit that does not publish them.
+DHW_RULED = {(0x050F, 0x0094, 0x0000): 'thermal.dhw.heater_types',
+             (0x050F, 0x0094, 0x0001): 'thermal.dhw.heat_demand',
+             (0x050F, 0x0094, 0x0005): 'thermal.dhw.boost_state'}
 # Every limit that counts as not published when it would exclude the setpoint of its side.
 HEATING_LIMITS = (set(DECLARED_FALLBACKS.values()) - COOLING_LIMITS - {DEAD_BAND}) | {
     'thermal.limit.minimum_heating_setpoint', 'thermal.limit.maximum_heating_setpoint'}
@@ -291,15 +295,15 @@ ENERGY_QUANTITIES = {
     'equipment.power.source_order': (PS, 0x0001, 1, 1, 0, 255, 'declared_value'),
     'equipment.power.battery_voltage': (PS, 0x000B, 1000, 1, 0, 2**32 - 2, 'null'),
     'equipment.power.battery_time_remaining': (PS, 0x000D, 1, 1, 0, 2**32 - 2, 'null'),
-    'equipment.power.battery_capacity': (PS, 0x0018, 1000, 1, 0, 2**32 - 1, 'endpoint_withheld'),
+    'equipment.power.battery_capacity': (PS, 0x0018, 1000, 1, 0, 2**32 - 1, 'attribute_omitted'),
     'equipment.power.battery_time_to_full': (PS, 0x001B, 1, 1, 0, 2**32 - 2, 'null'),
     'equipment.power.battery_charging_current': (PS, 0x001D, 1000, 1, 0, 2**32 - 2, 'null'),
     'evse.ac.active_power': POWER, 'evse.ac.voltage': VOLTS,
     'evse.ac.total_active_power': POWER, 'evse.ac.frequency': HERTZ,
     'evse.energy.lifetime': IMPORTED,
-    'evse.limit.configured_current': (EVSE, 0x0005, 1000, 1, 0, 2**63 - 1, 'endpoint_withheld'),
-    'evse.limit.minimum_charge_current': (EVSE, 0x0006, 1000, 1, 0, 2**63 - 1, 'endpoint_withheld'),
-    'evse.limit.allocated_current': (EVSE, 0x0007, 1000, 1, 0, 2**63 - 1, 'endpoint_withheld'),
+    'evse.limit.configured_current': (EVSE, 0x0005, 1000, 1, 0, 2**63 - 1, 'declared_value'),
+    'evse.limit.minimum_charge_current': (EVSE, 0x0006, 1000, 1, 0, 2**63 - 1, 'declared_value'),
+    'evse.limit.allocated_current': (EVSE, 0x0007, 1000, 1, 0, 2**63 - 1, 'declared_value'),
     'evse.limit.user_maximum_charge_current': (EVSE, 0x0009, 1000, 1, 0, 2**63 - 1, 'attribute_omitted'),
     'evse.limit.charging_enabled_until': (EVSE, 0x0003) + EPOCH,
     'evse.target.next_start': (EVSE, 0x0023) + EPOCH,
@@ -333,11 +337,11 @@ def sign_rule(ident):
     return {'reference': 'import_positive', 'sign_reference': SIGNED[ident][0],
             'unstated_reason': UNSTATED, 'source_sign_not_stated': 'null'}
 ENERGY_CODES = {
-    'storage.status.charge_level': (PS, 0x000E, 'endpoint_withheld', '', {
+    'storage.status.charge_level': (PS, 0x000E, 'declared_value', '', {
         'ok': 0, 'warning': 1, 'critical': 2}),
-    'storage.status.faults': (PS, 0x0012, 'endpoint_withheld', '', {
+    'storage.status.faults': (PS, 0x0012, 'declared_value', '', {
         'unspecified': 0, 'over_temperature': 1, 'under_temperature': 2}),
-    'storage.status.charge_faults': (PS, 0x001E, 'endpoint_withheld', '', {
+    'storage.status.charge_faults': (PS, 0x001E, 'declared_value', '', {
         'unspecified': 0, 'ambient_too_hot': 1, 'ambient_too_cold': 2, 'battery_too_hot': 3,
         'battery_too_cold': 4, 'battery_absent': 5, 'battery_over_voltage': 6,
         'battery_under_voltage': 7, 'charger_over_voltage': 8, 'charger_under_voltage': 9,
@@ -352,10 +356,10 @@ ENERGY_CODES = {
     'evse.status.state': (EVSE, 0x0000, 'null', 'evse.status.state.', {
         'not_plugged_in': 0, 'plugged_in_no_demand': 1, 'plugged_in_demand': 2,
         'plugged_in_charging': 3, 'session_ending': 5, 'fault': 6}),
-    'evse.status.supply': (EVSE, 0x0001, 'endpoint_withheld', 'evse.status.supply.', {
+    'evse.status.supply': (EVSE, 0x0001, 'declared_value', 'evse.status.supply.', {
         'disabled': 0, 'charging_enabled': 1, 'disabled_error': 3, 'disabled_diagnostics': 4,
         'enabled': 1, 'discharging_enabled': 0}),
-    'evse.status.fault_cause': (EVSE, 0x0002, 'endpoint_withheld', 'evse.status.fault_cause.', {
+    'evse.status.fault_cause': (EVSE, 0x0002, 'declared_value', 'evse.status.fault_cause.', {
         'no_error': 0, 'meter_failure': 1, 'over_voltage': 2, 'under_voltage': 3, 'over_current': 4,
         'contact_wet_failure': 5, 'contact_dry_failure': 6, 'ground_fault': 7, 'power_loss': 8,
         'power_quality': 9, 'pilot_short_circuit': 10, 'emergency_stop': 11, 'ev_disconnected': 12,
@@ -363,7 +367,7 @@ ENERGY_CODES = {
 }
 LIST_CODES = {'storage.status.faults': 8, 'storage.status.charge_faults': 16}
 ENERGY_BOOLEANS = {
-    'storage.status.replacement_needed': (PS, 0x000F, 'endpoint_withheld'),
+    'storage.status.replacement_needed': (PS, 0x000F, 'declared_value'),
     'equipment.power.battery_functional_while_charging': (PS, 0x001C, 'declared_value')}
 # Texts: cluster, attribute, greatest size in bytes, value when absent.
 ENERGY_TEXTS = {'equipment.power.source_description': (PS, 0x0002, 60, 'declared_value')}
@@ -852,6 +856,61 @@ def rule(element, kind):
     return UNMAPPED
 
 
+def element_step(ident):
+    return {'element': ident}
+
+
+def while_any(value, *conditions):
+    return {'value': value, 'while_any': [{'element': e, 'is': i} for e, i in conditions]}
+
+
+# The rules of each attribute, literal: device type, endpoint, cluster and attribute.
+ATTRIBUTE_RULES = {
+    ('Battery Storage', 2, 0x002F, 0x0012): ('design', [
+        element_step('storage.status.faults'),
+        while_any([0], ('storage.status.protection', 'storage.status.protection.active'),
+                  ('storage.status.alarm', 'storage.status.alarm.present')),
+        {'value': []}]),
+    ('Battery Storage', 2, 0x002F, 0x001E): ('design', [
+        element_step('storage.status.charge_faults'), {'value': []}]),
+    ('Battery Storage', 2, 0x002F, 0x000E): ('design', [
+        element_step('storage.status.charge_level'), {'value': 0}]),
+    ('Battery Storage', 2, 0x002F, 0x000F): ('design', [
+        element_step('storage.status.replacement_needed'), {'value': False}]),
+    ('Energy EVSE', 0, 0x0099, 0x0001): ('design', [
+        element_step('evse.status.supply'),
+        while_any(0, ('evse.limit.allocated_current', 0)), {'value': 1}]),
+    ('Energy EVSE', 0, 0x0099, 0x0002): ('design', [
+        element_step('evse.status.fault_cause'),
+        while_any(255, ('evse.status.fault', 'evse.status.fault.present'),
+                  ('evse.status.state', 'evse.status.state.fault')),
+        {'value': 0}]),
+    ('Energy EVSE', 0, 0x0099, 0x0005): ('design', [
+        element_step('evse.limit.configured_current'), {'value': 0}]),
+    ('Energy EVSE', 0, 0x0099, 0x0006): ('clause', [
+        element_step('evse.limit.minimum_charge_current'), {'value': 6000}]),
+    ('Energy EVSE', 0, 0x0099, 0x0007): ('design', [
+        element_step('evse.limit.allocated_current'),
+        element_step('evse.limit.configured_current'), {'value': 0}]),
+    ('Water Heater', None, 0x0094, 0x0000): ('design', [
+        element_step('thermal.dhw.heater_types'), {'value': 16}]),
+    ('Water Heater', None, 0x0094, 0x0001): ('design', [
+        element_step('thermal.dhw.heat_demand'), {'value': 0}]),
+    ('Water Heater', None, 0x0094, 0x0005): ('design', [
+        element_step('thermal.dhw.boost_state'), {'value': 0}]),
+}
+MANAGED_VALUES = ['energy.esa.' + name for name in (
+    'type', 'can_generate', 'state', 'minimum_power', 'maximum_power', 'opt_out')]
+# Device Energy Management parts: the subject of their sentence and their clause.
+MANAGED_PARTS = {
+    ('Heat Pump', 3): ('a heat pump', '14.5.6 Device Type Requirements'),
+    ('Battery Storage', 5): ('a battery storage device',
+                             'Battery Storage Device Type: Device Type Requirements'),
+    ('Energy EVSE', 3): ('a charger', 'Energy EVSE Device Type: Device Type Requirements'),
+}
+PART_MEMBERS = ('when', 'requires', 'basis', 'declared', 'source')
+
+
 def check_model(d):
     require(d['contract'] == 'helianthus.gateway.matter-projection/v1', 'contract')
     require(d['status'] == 'adoption_projection_contract_pre_1_0', 'status')
@@ -1080,8 +1139,9 @@ def check_transformed_facts(d):
                 'a value is carried only with the feature it needs')
         require(emission.get('only_with_any_feature') == PUMP_GATES.get(ident),
                 'a limit of one control mode needs its feature or AUTO')
-        require((emission['absent'] == 'declared_value') is (ident in DECLARED_FALLBACKS.values()),
-                'a declared value stands in for an absolute limit and the dead band')
+        require((emission['absent'] == 'declared_value') is
+                (ident in DECLARED_FALLBACKS.values() or ident in DHW_RULED.values()),
+                'a declared value stands in for a limit, the dead band and a ruled value')
         require(emission.get('must_admit') == (
             'OccupiedHeatingSetpoint' if ident in HEATING_LIMITS else
             'OccupiedCoolingSetpoint' if ident in COOLING_LIMITS else None),
@@ -1376,7 +1436,8 @@ def check_composition(d):
     require([r.get('member') for r in composition['descriptor'][:4]] ==
             ['device_type_list', 'server_list', 'client_list', 'parts_list'], 'list members')
     for entry in sources['device_types'][:len(ENDPOINTS)]:
-        require(entry['endpoints'] == [
+        require([{k: v for k, v in e.items() if k not in PART_MEMBERS}
+                 for e in entry['endpoints']] == [
             {'device_type_list': [{'DeviceType': device, 'Revision': revision}],
              'server_list': servers, 'client_list': [], 'parts_list': parts}
             for device, revision, servers, parts in ENDPOINTS[entry['name']]], 'endpoints')
@@ -1416,16 +1477,24 @@ def check_device_types(d):
         for value in entry['declared_values']:
             require(value['basis'] in ('clause', 'design') and value['declared'].endswith('.'),
                     'a declared value carries its sentence')
-            require(len({'value', 'values', 'cases', 'bits'} & set(value)) == 1, 'one declared value')
+            require(len({'value', 'values', 'cases', 'bits', 'rules'} & set(value)) == 1,
+                    'one declared value')
             key = target_ids(value)
             check_declared_source(value)
             require((key, value.get('field')) not in declared, 'one declaration per value')
             declared[key, value.get('field')] = value
+            if 'rules' in value:
+                require(value['rules'][0] == {'element': DHW_RULED.get(key)},
+                        'the published value comes first')
             # Such a value stands only where the named fact of the same attribute does not.
             require(value.get('only_without') == DECLARED_FALLBACKS.get(key), 'the fact it stands in for')
         require({key for key in DECLARED_FALLBACKS if key[0] == entry['device_type_id']} <=
                 {key for key, _ in declared}, 'no default range of the cluster')
-        whole = {key for key, field in declared if field is None and key not in DECLARED_FALLBACKS}
+        require({key for key in DHW_RULED if key[0] == entry['device_type_id']} <=
+                {key for key, field in declared if 'rules' in declared[key, field]},
+                'a rule for a value that a circuit need not publish')
+        whole = {key for key, field in declared if field is None
+                 and key not in DECLARED_FALLBACKS and key not in DHW_RULED}
         require(not whole & mapped, 'an attribute has one source')
         for key in MANDATORY[entry['name']][2]:
             require(key in mapped or key in whole, 'mandatory attribute without a source')
@@ -1447,7 +1516,7 @@ def check_endpoint_sources(d, device, mandatory, elements, values):
     for value in values:
         require(value['basis'] in ('clause', 'design') and value['declared'].endswith('.'),
                 'a declared value carries its sentence')
-        require(len({'value', 'cases'} & set(value)) == 1, 'one declared value')
+        require(len({'value', 'cases', 'rules'} & set(value)) == 1, 'one declared value')
         require(value['device_type_id'] == device and
                 value['cluster'] == CLUSTERS[value['cluster_id']][0], 'device type and cluster')
         check_declared_source(value)
@@ -1482,7 +1551,8 @@ def check_energy_devices(d):
         require('unsourced' not in entry, 'every mandatory attribute has a source')
         for number, (device, rev, parts, clusters, elements) in enumerate(endpoints):
             endpoint = entry['endpoints'][number]
-            require({k: v for k, v in endpoint.items() if k not in ('when', 'elements')} == {
+            require({k: v for k, v in endpoint.items()
+                     if k not in PART_MEMBERS + ('elements',)} == {
                 'device_type_list': [{'DeviceType': device, 'Revision': rev}],
                 'server_list': sorted([0x001D] + list(clusters)), 'client_list': [],
                 'parts_list': parts}, 'endpoint with its parts')
@@ -1841,7 +1911,153 @@ def check_power_signs(d):
         require(target_ids(rows[ident]['target']) == target_ids(rows[other]['target']), 'same attribute')
 
 
-CHECKS = [check_unit_conversions, check_power_signs, check_zone_modes, check_dead_band, check_mode_tags, check_model, check_roster, check_dispositions, check_relations,
+def check_attribute_rules(d):
+    # The rules of each attribute in order, the published value first.
+    found = {}
+    for entry in d['device_type_sources']['device_types']:
+        for value in entry['declared_values']:
+            if 'rules' not in value:
+                continue
+            key = (entry['name'], value.get('endpoint'), value['cluster_id'], value['attribute_id'])
+            require(key not in found, 'one rule list per attribute')
+            found[key] = (value['basis'], value['rules'])
+    require(found == {key: (basis, rules) for key, (basis, rules) in ATTRIBUTE_RULES.items()},
+            'the rules of each attribute')
+    rows = rows_by_id(d)
+    ruled = {rules[0]['element'] for _, rules in ATTRIBUTE_RULES.values()}
+    for ident in ruled:
+        require(rows[ident]['target']['value']['emission']['absent'] == 'declared_value',
+                'the row of a ruled attribute takes the rules')
+    capacity = rows['equipment.power.battery_capacity']['target']
+    require(capacity['value']['emission']['absent'] == 'attribute_omitted' and
+            capacity['value']['citation'].startswith(attribute_clause(PS, 0x0018)),
+            'the rated capacity is left out')
+
+
+def check_managed_parts(d):
+    # Device Energy Management exists only with every mandatory value of the cluster.
+    rows = rows_by_id(d)
+    withheld = {ident for ident, row in rows.items() if row['kind'] == 'fact'
+                and row['target']['cluster_id'] == DEM
+                and row['target']['value']['emission']['absent'] == 'endpoint_withheld'}
+    require(withheld == set(MANAGED_VALUES), 'the mandatory values of the cluster')
+    entries = {e['name']: e for e in d['device_type_sources']['device_types']}
+    found = {(name, number) for name, e in entries.items()
+             for number, part in enumerate(e['endpoints']) if 'requires' in part}
+    require(found == set(MANAGED_PARTS), 'the parts that depend on published values')
+    for (name, number), (subject, clause) in MANAGED_PARTS.items():
+        part = entries[name]['endpoints'][number]
+        require(part['device_type_list'][0]['DeviceType'] == 0x050D, 'an energy management part')
+        require({k: part.get(k) for k in PART_MEMBERS} == {
+            'when': 'the device publishes every mandatory energy.esa.* value of the cluster',
+            'requires': MANAGED_VALUES, 'basis': 'design',
+            'declared': 'The Device Energy Management part of %s is present only while the device '
+                        'publishes energy.esa.type, energy.esa.can_generate, energy.esa.state, '
+                        'energy.esa.minimum_power, energy.esa.maximum_power and '
+                        'energy.esa.opt_out, the two powers with a stated direction.' % subject,
+            'source': [LIBRARY + clause]}, 'presence of the part')
+
+
+def converted_value(document, ident, source):
+    """The Matter value of a published element, as its row states."""
+    value = rows_by_id(document)[ident]['target']['value']
+    conversion = value['conversion']
+
+    def code(symbol):
+        # A code is keyed by the token or by the whole symbol.
+        codes = conversion['codes']
+        return codes[symbol] if symbol in codes else codes[ident + '.' + symbol]
+    if conversion['algorithm'] == 'one_entry_per_code':
+        return [code(s) for s in source]
+    if conversion['algorithm'] == 'symbols_to_bits':
+        return sum(code(s) for s in source)
+    if conversion['algorithm'] == 'symbol_code':
+        return code(source)
+    if conversion['algorithm'] in ('boolean', 'text'):
+        return source
+    return round(Fraction(str(source)) * conversion['factor'] / conversion['divisor']
+                 + conversion['offset'])
+
+
+def apply_rules(document, rules, published):
+    """The first rule whose input is published applies."""
+    for step in rules:
+        if 'element' in step:
+            if step['element'] in published:
+                return converted_value(document, step['element'], published[step['element']])
+        elif 'while_any' not in step or any(
+                c['element'] in published and published[c['element']] == c['is']
+                for c in step['while_any']):
+            return step['value']
+    raise ValueError('no rule applies')
+
+
+def endpoint_sources(document, name, number):
+    """Mandatory attributes, elements and declared values of one endpoint."""
+    entry = next(e for e in document['device_type_sources']['device_types'] if e['name'] == name)
+    endpoint = entry['endpoints'][number]
+    if name in ENERGY_DEVICES:
+        return ENERGY_DEVICES[name][2][number][3], endpoint['elements'], endpoint_values(entry, number)
+    device = endpoint['device_type_list'][0]['DeviceType']
+    clusters = {}
+    for part, cluster, attribute in MANDATORY[name][2]:
+        if part == device and cluster != 0x001D:
+            clusters.setdefault(cluster, []).append(attribute)
+    elements = [i for i, r in rows_by_id(document).items() if r['kind'] == 'fact'
+                and r['target']['device_type_id'] == device
+                and r['target']['cluster_id'] in clusters]
+    values = [v for v in entry['declared_values'] if v.get('device_type_id', device) == device]
+    return clusters, elements, values
+
+
+def attribute_value(document, key, elements, values, published):
+    """(True, value) of one attribute, (False, None) where it is left out; no source raises."""
+    rows = rows_by_id(document)
+    fed = [i for i in elements if target_ids(rows[i]['target'])[1:] == key]
+    declared = [v for v in values
+                if (v['cluster_id'], v['attribute_id']) == key and 'field' not in v]
+    if declared and 'rules' in declared[0]:
+        return True, apply_rules(document, declared[0]['rules'], published)
+    present = [i for i in fed if i in published]
+    if present:
+        return True, converted_value(document, present[0], published[present[0]])
+    if declared:
+        constant = next(m for m in ('value', 'values', 'cases', 'bits') if m in declared[0])
+        return True, declared[0][constant]
+    absent = {rows[i]['target']['value']['emission']['absent'] for i in fed}
+    if absent == {'null'}:
+        return True, None
+    require(absent == {'attribute_omitted'}, 'an attribute without a value')
+    return False, None
+
+
+def endpoint_attributes(document, name, number, published):
+    """The attributes of one endpoint, or None where it is withheld."""
+    clusters, elements, values = endpoint_sources(document, name, number)
+    attributes = {}
+    for key in [(c, a) for c, wanted in clusters.items() for a in wanted]:
+        try:
+            present, value = attribute_value(document, key, elements, values, published)
+        except ValueError:
+            return None
+        if present:
+            attributes[key] = value
+    return attributes
+
+
+def endpoints_of(document, name, published):
+    """The attributes of each endpoint that the published elements give this device.
+
+    An endpoint that is withheld or absent has no entry.
+    """
+    entry = next(e for e in document['device_type_sources']['device_types'] if e['name'] == name)
+    found = {number: endpoint_attributes(document, name, number, published)
+             for number, endpoint in enumerate(entry['endpoints'])
+             if set(endpoint.get('requires', [])) <= set(published)}
+    return {number: attributes for number, attributes in found.items() if attributes is not None}
+
+
+CHECKS = [check_attribute_rules, check_managed_parts, check_unit_conversions, check_power_signs, check_zone_modes, check_dead_band, check_mode_tags, check_model, check_roster, check_dispositions, check_relations,
           check_source, check_target, check_phase, check_conversion,
           check_guards, check_loss, check_pilot, check_transformed_facts,
           check_transformed_operations, check_device_types, check_composition,
@@ -5285,7 +5501,8 @@ class Matter161EnergyDeviceTests(Matter161Refusals, unittest.TestCase):
                                      ('basis', 'assumed'), ('declared', '')]:
                     with self.subTest(device=name, value=value['attribute'], field=field):
                         self.refuse(check_energy_devices, place + (field,), wrong)
-                self.refuse(check_energy_devices, place + ('value' if 'value' in value else 'cases',))
+                member = next(m for m in ('value', 'cases', 'rules') if m in value)
+                self.refuse(check_energy_devices, place + (member,))
             for field, wrong in [('name', 'Fan'), ('device_type_id', 0x002B), ('revision', 9)]:
                 with self.subTest(device=name, field=field):
                     self.refuse(check_device_types, path + (field,), wrong)
@@ -5541,6 +5758,203 @@ class Matter161EnergyDeviceTests(Matter161Refusals, unittest.TestCase):
                 self.assertFalse(used & codes)
 
 
+class Matter161UnpublishedValueTests(Matter161Refusals, unittest.TestCase):
+    """What an attribute shows when a device does not publish its value."""
+
+    BATTERY = {'storage.state.soc': '0.5', 'storage.pack.voltage': '51.2',
+               'storage.pack.current': '10', 'storage.pack.power': '512'}
+    CHARGER = {'evse.limit.allocated_current': '16', 'evse.limit.configured_current': '32'}
+    CIRCUIT = {'thermal.setpoint.dhw_temperature_setpoint': '323.15',
+               'thermal.mode.dhw': 'auto', 'thermal.mode.dhw_supported': ['off', 'auto']}
+    MANAGED = {'energy.esa.type': 'battery_storage', 'energy.esa.can_generate': True,
+               'energy.esa.state': 'online', 'energy.esa.minimum_power': '-5000',
+               'energy.esa.maximum_power': '5000', 'energy.esa.opt_out': 'no_opt_out'}
+
+    def place(self, key):
+        """Path of the declared value of one rule list."""
+        name, number, cluster, attribute = key
+        devices = self.document['device_type_sources']['device_types']
+        position = next(i for i, e in enumerate(devices) if e['name'] == name)
+        index = next(i for i, v in enumerate(devices[position]['declared_values'])
+                     if (v.get('endpoint'), v['cluster_id'], v['attribute_id'])
+                     == (number, cluster, attribute))
+        return ('device_type_sources', 'device_types', position, 'declared_values', index)
+
+    def value(self, key, published):
+        """One attribute, by the rules that the JSON document holds for it."""
+        node = self.document
+        for step in self.place(key):
+            node = node[step]
+        return apply_rules(self.document, node['rules'], published)
+
+    def test_every_rule_list_is_checked_member_by_member(self):
+        """Members of each rule list and the production mutation each one catches:
+
+        rules: a lost list. step order: a rule that replaces a published value. element: another
+        source. value: another constant. while_any: a lost or unconditional condition.
+        condition element and is: another input or another state. basis, declared, source and
+        attribute_id: a list without its sentence, its clause or its attribute.
+        """
+        check_attribute_rules(self.document)
+        for key, (_, rules) in ATTRIBUTE_RULES.items():
+            path = self.place(key)
+            checker = check_device_types if key[1] is None else check_energy_devices
+            with self.subTest(attribute=key):
+                self.refuse(check_attribute_rules, path + ('rules',))
+                self.refuse(check_attribute_rules, path + ('rules',), rules[::-1])
+                self.refuse(check_attribute_rules, path + ('basis',), 'assumed')
+                self.refuse(check_attribute_rules, path + ('attribute_id',), 0x0999)
+                self.refuse(checker, path + ('declared',), '')
+                self.refuse(checker, path + ('source',), [])
+            for i, step in enumerate(rules):
+                place = path + ('rules', i)
+                with self.subTest(attribute=key, step=i):
+                    self.refuse(check_attribute_rules, place)
+                    if 'element' in step:
+                        self.refuse(check_attribute_rules, place + ('element',), 'evse.mode')
+                        continue
+                    self.refuse(check_attribute_rules, place + ('value',), 'guessed')
+                    if 'while_any' in step:
+                        self.refuse(check_attribute_rules, place + ('while_any',))
+                for j in range(len(step.get('while_any', []))):
+                    condition = place + ('while_any', j)
+                    with self.subTest(attribute=key, step=i, condition=j):
+                        self.refuse(check_attribute_rules, condition)
+                        self.refuse(check_attribute_rules, condition + ('element',), 'evse.mode')
+                        self.refuse(check_attribute_rules, condition + ('is',), 'clear')
+
+    def test_every_managed_part_is_checked_member_by_member(self):
+        """when, requires, basis, declared and source of each part: a part without its condition.
+
+        Each element of requires: a part that exists without one mandatory value. A row that no
+        longer withholds the part is refused too.
+        """
+        check_managed_parts(self.document)
+        devices = self.document['device_type_sources']['device_types']
+        for name, number in MANAGED_PARTS:
+            position = next(i for i, e in enumerate(devices) if e['name'] == name)
+            path = ('device_type_sources', 'device_types', position, 'endpoints', number)
+            for member in PART_MEMBERS:
+                with self.subTest(device=name, member=member):
+                    self.refuse(check_managed_parts, path + (member,))
+            for i in range(len(MANAGED_VALUES)):
+                with self.subTest(device=name, value=MANAGED_VALUES[i]):
+                    self.refuse(check_managed_parts, path + ('requires', i))
+        for ident in MANAGED_VALUES:
+            with self.subTest(row=ident):
+                self.refuse(check_managed_parts, ('rows', self.index(ident), 'target', 'value',
+                                                  'emission', 'absent'), 'null')
+
+    def test_a_published_value_is_never_replaced(self):
+        faults = ('Battery Storage', 2, 0x002F, 0x0012)
+        raised = {'storage.status.protection': 'storage.status.protection.active',
+                  'storage.status.alarm': 'storage.status.alarm.present'}
+        self.assertEqual(self.value(faults, {}), [])
+        for ident, symbol in raised.items():
+            self.assertEqual(self.value(faults, {ident: symbol}), [0])
+        self.assertEqual(self.value(faults, {
+            'storage.status.protection': 'storage.status.protection.clear',
+            'storage.status.alarm': 'storage.status.alarm.clear'}), [])
+        # A published empty set says that no fault is active, also beside an alarm.
+        self.assertEqual(self.value(faults, raised | {'storage.status.faults': []}), [])
+        self.assertEqual(self.value(faults, {'storage.status.faults': ['over_temperature']}), [1])
+
+        supply = ('Energy EVSE', 0, 0x0099, 0x0001)
+        self.assertEqual(self.value(supply, {}), 1)
+        self.assertEqual(self.value(supply, {'evse.limit.allocated_current': 0}), 0)
+        self.assertEqual(self.value(supply, {'evse.limit.allocated_current': '16'}), 1)
+        self.assertEqual(self.value(supply, {'evse.limit.allocated_current': '16',
+                                             'evse.status.supply': 'disabled_error'}), 3)
+
+        fault = ('Energy EVSE', 0, 0x0099, 0x0002)
+        self.assertEqual(self.value(fault, {}), 0)
+        self.assertEqual(self.value(fault, {'evse.status.fault': 'evse.status.fault.present'}), 255)
+        self.assertEqual(self.value(fault, {'evse.status.state': 'evse.status.state.fault'}), 255)
+        self.assertEqual(self.value(fault, {'evse.status.fault': 'evse.status.fault.present',
+                                            'evse.status.fault_cause': 'ground_fault'}), 7)
+
+        maximum = ('Energy EVSE', 0, 0x0099, 0x0007)
+        self.assertEqual(self.value(maximum, {}), 0)
+        self.assertEqual(self.value(maximum, {'evse.limit.configured_current': '32'}), 32000)
+        self.assertEqual(self.value(maximum, self.CHARGER), 16000)
+        self.assertEqual(self.value(('Energy EVSE', 0, 0x0099, 0x0005), {}), 0)
+        self.assertEqual(self.value(('Energy EVSE', 0, 0x0099, 0x0006), {}), 6000)
+
+        heater = ('Water Heater', None, 0x0094, 0x0000)
+        self.assertEqual(self.value(heater, {}), 16)
+        self.assertEqual(self.value(heater, {'thermal.dhw.heater_types': []}), 0)
+        self.assertEqual(self.value(heater, {'thermal.dhw.heater_types': ['boiler']}), 8)
+
+    def test_a_battery_without_faults_has_its_endpoints(self):
+        found = endpoints_of(self.document, 'Battery Storage', self.BATTERY)
+        self.assertEqual(sorted(found), [0, 1, 2, 3, 4])
+        battery = found[2]
+        self.assertEqual((battery[0x002F, 0x000C], battery[0x002F, 0x000E],
+                          battery[0x002F, 0x000F], battery[0x002F, 0x0012],
+                          battery[0x002F, 0x001E]), (100, 0, False, [], []))
+        self.assertNotIn((0x002F, 0x0018), battery)
+        self.assertEqual((found[4][0x0090, 0x0004], found[4][0x0090, 0x0005],
+                          found[4][0x0090, 0x0008]), (51200, 10000, 512000))
+        for missing in MANAGED_VALUES:
+            with self.subTest(missing=missing):
+                part = dict(self.MANAGED)
+                del part[missing]
+                self.assertNotIn(5, endpoints_of(self.document, 'Battery Storage',
+                                                 self.BATTERY | part))
+        self.assertIn(5, endpoints_of(self.document, 'Battery Storage', self.BATTERY | self.MANAGED))
+
+    def test_a_charger_with_two_currents_has_its_endpoints(self):
+        found = endpoints_of(self.document, 'Energy EVSE', self.CHARGER)
+        self.assertEqual(sorted(found), [0, 1, 2])
+        self.assertEqual([found[0][0x0099, a] for a in (0x0001, 0x0002, 0x0005, 0x0006, 0x0007)],
+                         [1, 0, 32000, 6000, 16000])
+        self.assertIn(3, endpoints_of(self.document, 'Energy EVSE', self.CHARGER | self.MANAGED))
+
+    def test_a_heat_pump_and_a_hot_water_circuit_have_their_endpoints(self):
+        self.assertEqual(sorted(endpoints_of(self.document, 'Heat Pump', {})), [0, 1, 2])
+        self.assertEqual(sorted(endpoints_of(self.document, 'Heat Pump', self.MANAGED)),
+                         [0, 1, 2, 3])
+        circuit = endpoints_of(self.document, 'Water Heater', self.CIRCUIT)
+        self.assertEqual([circuit[0][0x0094, a] for a in (0x0000, 0x0001, 0x0005)], [16, 0, 0])
+
+    def test_the_page_has_every_rule_and_names_what_is_not_met(self):
+        page = (ROOT / 'api/v1/targets/matter-1.6.1-v1.md').read_text()
+        flat = ' '.join(page.split())
+        section = page.partition('\n## Values that a device does not publish\n')[2]
+        section = section.partition('\n## ')[0]
+        for key, (basis, _) in ATTRIBUTE_RULES.items():
+            node = self.document
+            for step in self.place(key):
+                node = node[step]
+            with self.subTest(attribute=node['attribute']):
+                line = next(line for line in section.split('\n')
+                            if line.startswith('| %s `%s` |' % (node['cluster'], node['attribute'])))
+                self.assertIn('| %s | %s |' % (basis, node['declared']), line)
+        self.assertIn('| Power Source `BatCapacity` | `equipment.power.battery_capacity`; '
+                      'attribute left out |', section)
+        devices = {e['name']: e for e in self.document['device_type_sources']['device_types']}
+        for name, number in MANAGED_PARTS:
+            self.assertIn(devices[name]['endpoints'][number]['declared'], section)
+        unmet = ' '.join(page.partition('\n### Requirements that are not met\n')[2]
+                         .partition('\n### ')[0].split())
+        self.assertIn('the device type requires a Device Energy Management part', unmet)
+        gaps = ' '.join(page.partition('\n### Gaps and requirements that are not met\n')[2]
+                        .partition('\n## ')[0].split())
+        self.assertIn('`BatCapacity`', gaps)
+        self.assertIn('Energy EVSE: the device type requires a Device Energy Management part', gaps)
+        self.assertNotIn('endpoint withheld', gaps)
+        self.assertNotIn('has that endpoint withheld', flat)
+        # The last column of each element table states the rule of its row.
+        words = {'null': 'null', 'declared_value': 'declared value',
+                 'endpoint_withheld': 'endpoint withheld', 'attribute_omitted': 'attribute left out'}
+        rows = rows_by_id(self.document)
+        for ident in ENERGY_FACTS:
+            absent = rows[ident]['target']['value']['emission']['absent']
+            with self.subTest(row=ident):
+                line = next(line for line in page.split('\n') if line.startswith('| `%s` | ' % ident))
+                self.assertIn('| %s |' % words[absent], line)
+
+
 class Matter161ProjectionPageTests(unittest.TestCase):
     PAGE = ROOT / 'api/v1/targets/matter-1.6.1-v1.md'
 
@@ -5652,7 +6066,7 @@ class Matter161ProjectionPageTests(unittest.TestCase):
         flat = ' '.join(self.text.split())
         self.assertIn('`BatCapacity` is a rating in mAh and not nullable. Its source is '
                       '`equipment.power.battery_capacity`.', flat)
-        self.assertIn('a pack that publishes no rated capacity has its battery endpoint withheld', flat)
+        self.assertIn('a pack that publishes no rated capacity has the attribute left out', flat)
 
     def test_the_battery_section_names_only_catalog_elements(self):
         _, _, section = self.text.partition('\n### Power source\n')

@@ -352,6 +352,14 @@
         "K-NEG-065": [
           "Selection",
           "negative"
+        ],
+        "K-POS-028": [
+          "Value",
+          "positive"
+        ],
+        "K-NEG-075": [
+          "Value",
+          "negative"
         ]
       }
     },

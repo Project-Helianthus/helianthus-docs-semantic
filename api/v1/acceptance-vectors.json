@@ -5208,6 +5208,42 @@
         "state_unchanged": true
       },
       "criterion": "A release cannot report no effect."
+    },
+    {
+      "id": "K-POS-028",
+      "polarity": "positive",
+      "record_type": "Value",
+      "operation": "validate",
+      "coverage": [
+        "serialization"
+      ],
+      "input": {
+        "kind": "symbols",
+        "symbols": []
+      },
+      "expect": {
+        "result": "accept",
+        "canonical_json": "{\"kind\":\"symbols\",\"symbols\":[]}"
+      },
+      "criterion": "An empty symbol set says that no member applies and keeps its member through encoding and decoding."
+    },
+    {
+      "id": "K-NEG-075",
+      "polarity": "negative",
+      "record_type": "Value",
+      "operation": "validate",
+      "coverage": [
+        "serialization"
+      ],
+      "input": {
+        "kind": "symbols"
+      },
+      "expect": {
+        "result": "reject",
+        "error_id": "invalid_value",
+        "state_unchanged": true
+      },
+      "criterion": "A value of kind symbols without the symbols member is not the empty set."
     }
   ]
 }
