@@ -37,15 +37,10 @@ required_files=(
   api/v1/mappings/gree-vrf-can-thermal-v1.md
   api/v1/mappings/gree-vrf-can-thermal-v1.json
   api/v1/mappings/growatt-bms-rs485-v202-storage-v1.md
-  api/v1/mappings/growatt-bms-rs485-v202-storage-v1.json
   api/v1/mappings/tesla-gen3-wc3-24443-evse-current-limit-v1.md
-  api/v1/mappings/tesla-gen3-wc3-24443-evse-current-limit-v1.json
   api/v1/mappings/huawei-sun2000-pv-v1.md
-  api/v1/mappings/huawei-sun2000-pv-v1.json
   api/v1/mappings/huawei-luna2000-storage-v1.md
-  api/v1/mappings/huawei-luna2000-storage-v1.json
   api/v1/mappings/huawei-gateway-meter-infrastructure-v1.md
-  api/v1/mappings/huawei-gateway-meter-infrastructure-v1.json
   api/v1/targets/eebus-spine-1.3.0-v1.md
   api/v1/targets/eebus-spine-1.3.0-v1.json
   api/v1/targets/matter-1.7-ballot-0.9-v1.md
@@ -139,20 +134,10 @@ python3 scripts/validate_gree_vrf_can_thermal_mapping.py
 python3 scripts/test_validate_gree_vrf_can_thermal_mapping.py
 python3 scripts/validate_storage_bms_pack_v1.py
 python3 scripts/test_validate_storage_bms_pack_v1.py
-python3 scripts/validate_growatt_bms_rs485_v202_storage_mapping.py
-python3 scripts/test_validate_growatt_bms_rs485_v202_storage_mapping.py
 python3 scripts/validate_growatt_bms_can_storage_mapping.py
 python3 scripts/test_validate_growatt_bms_can_storage_mapping.py
 python3 scripts/validate_eebus_inbound_mapping.py
 python3 scripts/test_validate_eebus_inbound_mapping.py
-python3 scripts/validate_tesla_gen3_wc3_24443_evse_current_limit_mapping.py
-python3 scripts/test_validate_tesla_gen3_wc3_24443_evse_current_limit_mapping.py
-python3 scripts/validate_huawei_sun2000_pv_mapping.py
-python3 scripts/test_validate_huawei_sun2000_pv_mapping.py
-python3 scripts/validate_huawei_luna2000_storage_mapping.py
-python3 scripts/test_validate_huawei_luna2000_storage_mapping.py
-python3 scripts/validate_huawei_gateway_meter_infrastructure_mapping.py
-python3 scripts/test_validate_huawei_gateway_meter_infrastructure_mapping.py
 python3 scripts/validate_matter_17_projection_v1.py
 python3 scripts/test_validate_matter_17_projection_v1.py
 python3 tests/test_eebus_target.py

@@ -21,12 +21,6 @@
       "count": 1
     },
     {
-      "path": "scripts/huawei_mapping_test_support.py",
-      "symbol": "raises:Class name `raises` should use CapWords convention",
-      "rule": "N801",
-      "count": 1
-    },
-    {
       "path": "scripts/test_validate_family_catalog_v1.py",
       "symbol": "FamilyCatalogPageTest.test_evidence_member_deleted:Ambiguous variable name: `l`",
       "rule": "E741",
@@ -36,42 +30,6 @@
       "path": "scripts/test_validate_family_catalog_v1.py",
       "symbol": "FamilyCatalogPageTest.test_family_id_row_deleted:Ambiguous variable name: `l`",
       "rule": "E741",
-      "count": 1
-    },
-    {
-      "path": "scripts/test_validate_growatt_bms_rs485_v202_storage_mapping.py",
-      "symbol": "<module>:Multiple statements on one line (colon)",
-      "rule": "E701",
-      "count": 1
-    },
-    {
-      "path": "scripts/test_validate_growatt_bms_rs485_v202_storage_mapping.py",
-      "symbol": "<module>:Multiple statements on one line (semicolon)",
-      "rule": "E702",
-      "count": 2
-    },
-    {
-      "path": "scripts/test_validate_growatt_bms_rs485_v202_storage_mapping.py",
-      "symbol": "main:Multiple statements on one line (colon)",
-      "rule": "E701",
-      "count": 4
-    },
-    {
-      "path": "scripts/test_validate_growatt_bms_rs485_v202_storage_mapping.py",
-      "symbol": "main:Multiple statements on one line (semicolon)",
-      "rule": "E702",
-      "count": 1
-    },
-    {
-      "path": "scripts/test_validate_growatt_bms_rs485_v202_storage_mapping.py",
-      "symbol": "reject:Multiple statements on one line (colon)",
-      "rule": "E701",
-      "count": 3
-    },
-    {
-      "path": "scripts/test_validate_growatt_bms_rs485_v202_storage_mapping.py",
-      "symbol": "reject:Multiple statements on one line (semicolon)",
-      "rule": "E702",
       "count": 1
     },
     {
@@ -183,42 +141,6 @@
       "count": 3
     },
     {
-      "path": "scripts/test_validate_tesla_gen3_wc3_24443_evse_current_limit_mapping.py",
-      "symbol": "<module>:Multiple statements on one line (colon)",
-      "rule": "E701",
-      "count": 1
-    },
-    {
-      "path": "scripts/test_validate_tesla_gen3_wc3_24443_evse_current_limit_mapping.py",
-      "symbol": "<module>:Multiple statements on one line (semicolon)",
-      "rule": "E702",
-      "count": 2
-    },
-    {
-      "path": "scripts/test_validate_tesla_gen3_wc3_24443_evse_current_limit_mapping.py",
-      "symbol": "main:Multiple statements on one line (colon)",
-      "rule": "E701",
-      "count": 6
-    },
-    {
-      "path": "scripts/test_validate_tesla_gen3_wc3_24443_evse_current_limit_mapping.py",
-      "symbol": "main:Multiple statements on one line (semicolon)",
-      "rule": "E702",
-      "count": 3
-    },
-    {
-      "path": "scripts/test_validate_tesla_gen3_wc3_24443_evse_current_limit_mapping.py",
-      "symbol": "reject:Multiple statements on one line (colon)",
-      "rule": "E701",
-      "count": 3
-    },
-    {
-      "path": "scripts/test_validate_tesla_gen3_wc3_24443_evse_current_limit_mapping.py",
-      "symbol": "reject:Multiple statements on one line (semicolon)",
-      "rule": "E702",
-      "count": 1
-    },
-    {
       "path": "scripts/validate_evse_pack_v1.py",
       "symbol": "validate_defs",
       "rule": "C901",
@@ -229,120 +151,6 @@
       "symbol": "check",
       "rule": "C901",
       "count": 11
-    },
-    {
-      "path": "scripts/validate_growatt_bms_rs485_v202_storage_mapping.py",
-      "symbol": "validate_contract",
-      "rule": "C901",
-      "count": 15
-    },
-    {
-      "path": "scripts/validate_growatt_bms_rs485_v202_storage_mapping.py",
-      "symbol": "validate_observation",
-      "rule": "C901",
-      "count": 20
-    },
-    {
-      "path": "scripts/validate_growatt_bms_rs485_v202_storage_mapping.py",
-      "symbol": "validate_observation",
-      "rule": "PLR0915",
-      "count": 57
-    },
-    {
-      "path": "scripts/validate_huawei_gateway_meter_infrastructure_mapping.py",
-      "symbol": "validate_case",
-      "rule": "C901",
-      "count": 16
-    },
-    {
-      "path": "scripts/validate_huawei_gateway_meter_infrastructure_mapping.py",
-      "symbol": "validate_contract",
-      "rule": "C901",
-      "count": 26
-    },
-    {
-      "path": "scripts/validate_huawei_gateway_meter_infrastructure_mapping.py",
-      "symbol": "validate_contract",
-      "rule": "PLR0915",
-      "count": 54
-    },
-    {
-      "path": "scripts/validate_huawei_gateway_meter_infrastructure_mapping.py",
-      "symbol": "validate_scenarios",
-      "rule": "C901",
-      "count": 14
-    },
-    {
-      "path": "scripts/validate_huawei_luna2000_storage_mapping.py",
-      "symbol": "validate_case",
-      "rule": "C901",
-      "count": 17
-    },
-    {
-      "path": "scripts/validate_huawei_luna2000_storage_mapping.py",
-      "symbol": "validate_contract",
-      "rule": "C901",
-      "count": 30
-    },
-    {
-      "path": "scripts/validate_huawei_luna2000_storage_mapping.py",
-      "symbol": "validate_contract",
-      "rule": "PLR0915",
-      "count": 68
-    },
-    {
-      "path": "scripts/validate_huawei_luna2000_storage_mapping.py",
-      "symbol": "validate_scenarios",
-      "rule": "C901",
-      "count": 14
-    },
-    {
-      "path": "scripts/validate_huawei_sun2000_pv_mapping.py",
-      "symbol": "check_fact",
-      "rule": "C901",
-      "count": 13
-    },
-    {
-      "path": "scripts/validate_huawei_sun2000_pv_mapping.py",
-      "symbol": "project",
-      "rule": "C901",
-      "count": 22
-    },
-    {
-      "path": "scripts/validate_huawei_sun2000_pv_mapping.py",
-      "symbol": "project",
-      "rule": "PLR0915",
-      "count": 74
-    },
-    {
-      "path": "scripts/validate_huawei_sun2000_pv_mapping.py",
-      "symbol": "validate_case",
-      "rule": "C901",
-      "count": 30
-    },
-    {
-      "path": "scripts/validate_huawei_sun2000_pv_mapping.py",
-      "symbol": "validate_case",
-      "rule": "PLR0915",
-      "count": 76
-    },
-    {
-      "path": "scripts/validate_huawei_sun2000_pv_mapping.py",
-      "symbol": "validate_contract",
-      "rule": "C901",
-      "count": 55
-    },
-    {
-      "path": "scripts/validate_huawei_sun2000_pv_mapping.py",
-      "symbol": "validate_contract",
-      "rule": "PLR0915",
-      "count": 117
-    },
-    {
-      "path": "scripts/validate_huawei_sun2000_pv_mapping.py",
-      "symbol": "validate_scenarios",
-      "rule": "C901",
-      "count": 14
     },
     {
       "path": "scripts/validate_infrastructure_pack_v1.py",
@@ -565,42 +373,6 @@
       "symbol": "validate_tables:Multiple statements on one line (semicolon)",
       "rule": "E702",
       "count": 1
-    },
-    {
-      "path": "scripts/validate_tesla_gen3_wc3_24443_evse_current_limit_mapping.py",
-      "symbol": "<module>:Multiple statements on one line (colon)",
-      "rule": "E701",
-      "count": 1
-    },
-    {
-      "path": "scripts/validate_tesla_gen3_wc3_24443_evse_current_limit_mapping.py",
-      "symbol": "document:Multiple statements on one line (colon)",
-      "rule": "E701",
-      "count": 6
-    },
-    {
-      "path": "scripts/validate_tesla_gen3_wc3_24443_evse_current_limit_mapping.py",
-      "symbol": "main:Multiple statements on one line (colon)",
-      "rule": "E701",
-      "count": 1
-    },
-    {
-      "path": "scripts/validate_tesla_gen3_wc3_24443_evse_current_limit_mapping.py",
-      "symbol": "main:Multiple statements on one line (semicolon)",
-      "rule": "E702",
-      "count": 1
-    },
-    {
-      "path": "scripts/validate_tesla_gen3_wc3_24443_evse_current_limit_mapping.py",
-      "symbol": "project",
-      "rule": "C901",
-      "count": 16
-    },
-    {
-      "path": "scripts/validate_tesla_gen3_wc3_24443_evse_current_limit_mapping.py",
-      "symbol": "project:Multiple statements on one line (colon)",
-      "rule": "E701",
-      "count": 8
     },
     {
       "path": "tests/test_storage_cell_voltage_contract.py",
