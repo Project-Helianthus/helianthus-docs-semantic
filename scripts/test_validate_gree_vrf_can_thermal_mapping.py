@@ -16,12 +16,14 @@ from validate_gree_vrf_can_thermal_mapping import (
     THERMAL,
     graph_rules,
     load,
+    page_rows,
     project,
     project_terminal_unit_fault,
     relation_dispositions,
     resolve_air_supply,
     resolve_resource,
     validate_mapping,
+    validate_page,
 )
 
 # Decoded native values and their distinct raw bytes are synthetic.
@@ -273,7 +275,8 @@ class GreeResourceGraphTest(unittest.TestCase):
         self.assertEqual(self.mapping["identity"], IDENTITY)
         self.assertEqual(
             [resource["kind"] for resource in self.mapping["graph"]["resources"]],
-            ["resource.zone", "resource.heat_generator", "resource.terminal_unit"],
+            ["resource.zone", "resource.heat_generator", "resource.terminal_unit",
+             "resource.thermal_system", "resource.refrigerant_circuit"],
         )
 
     def test_resources_keep_the_configured_basis_and_no_native_token(self):
@@ -386,7 +389,7 @@ class GreeResourceGraphTest(unittest.TestCase):
     def test_a_reused_or_misplaced_identity_is_rejected(self):
         mapping = deepcopy(self.mapping)
         mapping["graph"]["resources"].append(deepcopy(mapping["graph"]["resources"][0]))
-        self.assertIn(("duplicate_entry", "$.graph.resources[3]"), graph_rules.check(mapping, self.catalog))
+        self.assertIn(("duplicate_entry", "$.graph.resources[5]"), graph_rules.check(mapping, self.catalog))
         self.rejected(mapping, "duplicate_entry")
         # One association resolves to one kind; the module never resolves to a zone.
         self.rejected(self.mutated("rows.4.association", "zones"), "zones: association does not resolve")
@@ -409,7 +412,7 @@ class GreeResourceGraphTest(unittest.TestCase):
             ("shared_zone", {"kind": "resource.terminal_unit", "observations": ["unit-a", "unit-b"],
                              "basis": "same_zone", "native_tokens": "not_exposed"}, "join_basis_not_allowed"),
             ("single_view", {**base, "observations": ["humidity_sensor_zone"]}, "invalid_value"),
-            ("unpublished_kind", {**base, "kind": "resource.thermal_system"}, "kind_not_published"),
+            ("unpublished_kind", {**base, "kind": "resource.room"}, "kind_not_published"),
         )
         for name, join, error in cases:
             with self.subTest(name=name):
@@ -423,15 +426,15 @@ class GreeResourceGraphTest(unittest.TestCase):
 
     def test_dangling_endpoints_are_rejected(self):
         cases = (
-            ("system_to_zone", relation("thermal.relation.system_member", "configuration", "resource.thermal_system", "resource.zone"),
-             "$.graph.relations[0].from_kind"),
+            ("system_to_tank", relation("thermal.relation.system_member", "configuration", "resource.thermal_system",
+                                        "resource.water_tank"), "$.graph.relations[0].to_kind"),
             ("zone_to_room", relation("thermal.relation.zone_room", "configuration", "resource.zone", "resource.room"),
              "$.graph.relations[0].to_kind"),
             ("circuit_to_zone", relation("thermal.relation.circuit_zone", "configuration", "resource.thermal_circuit", "resource.zone"),
              "$.graph.relations[0].from_kind"),
-            ("circuit_to_generator", relation("thermal.relation.refrigerant_circuit_member", "configuration",
-                                              "resource.refrigerant_circuit", "resource.heat_generator"),
-             "$.graph.relations[0].from_kind"),
+            ("generator_to_compressor", relation("thermal.relation.generator_compressor", "configuration",
+                                                 "resource.heat_generator", "resource.compressor"),
+             "$.graph.relations[0].to_kind"),
         )
         for name, item, path in cases:
             with self.subTest(name=name):
@@ -524,7 +527,7 @@ class GreeResourceGraphTest(unittest.TestCase):
                 self.rejected(self.mutated(path, value), "identity: differs")
 
     def test_the_five_conversions_and_sources_are_unchanged(self):
-        rows = self.mapping["rows"]
+        rows = self.mapping["rows"][:5]
         self.assertEqual(
             [(row["point"]["type"], row["point"]["coordinate"], row["conversion"]) for row in rows],
             [("20", "0000", "celsius_to_kelvin"), ("73", "0000", "celsius_to_kelvin"),
@@ -1112,7 +1115,11 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
         self.assertNotEqual(link["to"], result["subject"])
 
     def test_the_earlier_correspondences_and_relations_are_unchanged(self):
-        self.assertEqual(len(self.mapping["rows"]), 5)
+        self.assertEqual(len(self.mapping["rows"]), 18)
+        self.assertEqual(
+            [row["point"]["type"] + ":" + row["point"]["coordinate"] for row in self.mapping["rows"][:5]],
+            ["20:0000", "73:0000", "20:0009", "20:0018", "31:0085"],
+        )
         self.assertNotIn(FAULT_POINT, {
             (row["point"]["type"], row["point"]["coordinate"], row["point"]["kind"]) for row in self.mapping["rows"]
         })
@@ -1267,6 +1274,227 @@ class GreeTerminalUnitFaultTest(unittest.TestCase):
                 self.assertIn(text, driver[0])
         self.assertNotRegex(page, r"\b[0-9a-f]{40}\b")
         self.assertNotRegex(page, r"#L[0-9]+")
+
+
+def _fact(name):
+    return f"thermal.{name}"
+
+
+class GreeManagedReadRowTest(unittest.TestCase):
+    """The rows beyond the first five: their record entries, page rows and conditions."""
+
+    def setUp(self):
+        self.mapping = load(MAPPING)
+        self.thermal = load(THERMAL)["catalog"]
+        self.catalog = load(CATALOG)
+        self.page = MAPPING.with_suffix(".md").read_text(encoding="utf-8")
+        self.fields = validate_mapping(self.mapping, self.thermal, self.catalog)
+
+    def row(self, point):
+        kind, coordinate = point.split(":")
+        found, = (
+            row for row in self.mapping["rows"]
+            if row["point"]["type"] == kind and row["point"]["coordinate"] == "00" + coordinate
+        )
+        return found
+
+    def record(self, point, value, unit="09", raw=None, **body):
+        row_point = self.row(point)["point"] if point != "1f:00" else {
+            "type": "1f", "coordinate": "0000", "kind": "bit", "bit": 0, "width": 1, "unit": None,
+            "device_class": "indoor",
+        }
+        if row_point["kind"] == "bit":
+            raw = [int(value) << row_point["bit"]] if raw is None else raw
+        elif raw is None:
+            raw = [int(value) % 256, int(value) // 256][:row_point["width"]]
+        scope = {"interface_instance": "example", "family": "data", "unit": unit, "receive_generation": "2"}
+        member = "point.data.{}.{}.{}.{}".format(
+            unit, row_point["type"], row_point["coordinate"], row_point["kind"])
+        return {
+            "interface_instance": "example", "member": member, "receive_generation": "2",
+            "body": {
+                "device_class": row_point["device_class"], "raw": raw, "value": str(value),
+                "unit": row_point["unit"] or "", "enumeration": "synthetic", "received_at": "1000",
+                "label_only": False, "validity": "good", **body,
+            },
+        }, scope
+
+    def evaluate(self, point, value, companions=None, unit="09", **body):
+        record, scope = self.record(point, value, unit=unit, **body)
+        row = self.row(point)
+        placement = {row["association"]: {"subject": "subject", "basis": "declared", "priority": 1}}
+        return project(row, record, scope, placement, self.fields[row["target"]["fact"]], companions)
+
+    def value(self, *args, **kwargs):
+        result = self.evaluate(*args, **kwargs)
+        return None if result is None else result["value"]
+
+    def test_quantities_keep_exact_values_and_pack_bounds(self):
+        for point, unit, native, expected in (
+            ("31:91", "09", 2467, 2467000),
+            ("31:93", "09", 345, 345000),
+            ("20:50", "08", -5, Fraction("268.15")),
+            ("20:51", "08", 48, Fraction("321.15")),
+            ("20:52", "08", -11, Fraction("262.15")),
+            ("20:69", "0b", 39, Fraction("312.15")),
+            ("20:6a", "09", 0, Fraction("273.15")),
+        ):
+            with self.subTest(point=point):
+                self.assertEqual(self.value(point, native, unit=unit, raw=[1, 0][:self.row(point)["point"]["width"]]), expected)
+        self.assertIsNone(self.value("20:6a", -101, raw=[0]))
+        self.assertIsNone(self.value("31:91", 100001, raw=[1, 0]))
+
+    def test_system_points_come_from_the_master_outdoor_unit_alone(self):
+        for point in ("21:51", "1f:51", "1e:51", "20:50", "20:51", "20:52"):
+            with self.subTest(point=point):
+                self.assertIsNotNone(self.value(point, 1, unit="08"))
+                self.assertIsNone(self.value(point, 1, unit="09"))
+
+    def test_enumerations_and_flags_select_only_the_row_symbols(self):
+        cases = (
+            ("21:51", "08", "mode.system", {0: None, 1: "off", 2: "cool", 3: "dry", 4: "fan_only", 5: "heat", 6: None}),
+            ("1f:51", "08", "status.operation", {0: "idle", 1: "active"}),
+            ("1f:04", "09", "status.terminal_unit_operation", {0: "idle", 1: "active"}),
+        )
+        for point, unit, fact, values in cases:
+            for native, symbol in values.items():
+                with self.subTest(point=point, native=native):
+                    expected = None if symbol is None else f"thermal.{fact}.{symbol}"
+                    self.assertEqual(self.value(point, native, unit=unit), expected)
+            with self.subTest(point=point, missing="label"):
+                self.assertIsNone(self.value(point, 1, unit=unit, enumeration=""))
+
+    def test_a_bit_row_reads_its_own_bit(self):
+        for point in ("1f:04", "1f:51"):
+            bit = self.row(point)["point"]["bit"]
+            with self.subTest(point=point):
+                self.assertIsNone(self.value(point, 1, unit="08", raw=[0xFF ^ (1 << bit)]))
+
+    def test_terminal_mode_needs_the_power_state_of_the_same_unit_and_generation(self):
+        on, scope = self.record("1f:00", 1)
+        off, _ = self.record("1f:00", 0)
+        for native, symbol in ((1, "cool"), (2, "dry"), (3, "fan_only"), (4, "heat"), (0, None), (5, None)):
+            with self.subTest(native=native):
+                expected = None if symbol is None else f"thermal.mode.terminal_unit.{symbol}"
+                self.assertEqual(self.value("21:00", native, {"indoor_power_state": on}), expected)
+                self.assertEqual(self.value("21:00", native, {"indoor_power_state": off}),
+                                 "thermal.mode.terminal_unit.off")
+        for name, other in (
+            ("absent", None),
+            ("interface", {**on, "interface_instance": "other"}),
+            ("family", {**on, "member": on["member"].replace(".data.", ".addressed_data.")}),
+            ("unit", {**on, "member": on["member"].replace(".09.", ".0a.")}),
+            ("type", {**on, "member": on["member"].replace(".1f.", ".1e.")}),
+            ("coordinate", {**on, "member": on["member"].replace(".0000.", ".0004.")}),
+            ("kind", {**on, "member": on["member"].replace(".bit", ".byte")}),
+            ("generation", {**on, "receive_generation": "1"}),
+            ("stale", {**on, "body": {**on["body"], "validity": "stale"}}),
+        ):
+            with self.subTest(companion=name):
+                self.assertIsNone(self.value("21:00", 1, {"indoor_power_state": other}))
+
+    def test_overall_faults_need_the_non_halt_flag_only_while_clear(self):
+        for point, unit, fact, flag_coordinate, bit in (
+            ("1e:51", "08", "thermal.status.fault", "0052", 2),
+            ("1e:8a", "09", "thermal.status.heat_generator_fault", "008b", 3),
+        ):
+            record, _ = self.record(point, 0, unit=unit)
+
+            def flag(value):
+                return {
+                    **record,
+                    "member": f"point.data.{unit}.1e.{flag_coordinate}.bit",
+                    "body": {**record["body"], "raw": [value << bit], "value": str(value)},
+                }
+
+            with self.subTest(point=point):
+                self.assertEqual(self.value(point, 1, unit=unit), f"{fact}.present")
+                self.assertIsNone(self.value(point, 0, unit=unit))
+                self.assertEqual(self.value(point, 0, {"non_halt_flag": flag(1)}, unit=unit), f"{fact}.present")
+                self.assertEqual(self.value(point, 0, {"non_halt_flag": flag(0)}, unit=unit), f"{fact}.clear")
+                stale = {**flag(0), "receive_generation": "1"}
+                self.assertIsNone(self.value(point, 0, {"non_halt_flag": stale}, unit=unit))
+                wrong = {**flag(0), "member": record["member"]}
+                self.assertIsNone(self.value(point, 0, {"non_halt_flag": wrong}, unit=unit))
+    def rejected(self, mapping, pattern=""):
+        with self.assertRaisesRegex(ValueError, pattern):
+            validate_mapping(mapping, self.thermal, self.catalog)
+
+    def test_every_part_of_each_point_key_is_checked(self):
+        for index, row in enumerate(self.mapping["rows"]):
+            for member, value in (
+                ("type", "7f"),
+                ("coordinate", "00fe"),
+                ("kind", "bit" if row["point"]["kind"] == "byte" else "byte"),
+            ):
+                with self.subTest(index=index, member=member):
+                    mapping = deepcopy(self.mapping)
+                    mapping["rows"][index]["point"][member] = value
+                    self.rejected(mapping)
+
+    def test_a_missing_extra_or_repeated_row_is_rejected(self):
+        for index in range(len(self.mapping["rows"])):
+            with self.subTest(index=index):
+                mapping = deepcopy(self.mapping)
+                del mapping["rows"][index]
+                self.rejected(mapping, "not one entry for each managed read row")
+        extra = deepcopy(self.mapping)
+        extra["rows"].append(deepcopy(extra["rows"][0]))
+        self.rejected(extra, "duplicate point")
+
+    def test_each_stated_part_of_a_new_row_is_checked(self):
+        for point, path, value in (
+            ("21:00", "point.device_class", "outdoor"),
+            ("21:00", "symbols", {"1": "thermal.mode.terminal_unit.heat"}),
+            ("21:00", "requires", []),
+            ("21:00", "power_off_symbol", "thermal.mode.terminal_unit.cool"),
+            ("21:51", "symbols.2", "thermal.mode.system.heat"),
+            ("21:51", "requires", []),
+            ("1e:51", "requires", ["master_outdoor_unit"]),
+            ("1e:8a", "point.bit", 3),
+            ("31:91", "conversion", "percent_to_ratio"),
+            ("31:91", "target.fact", "thermal.measurement.refrigerant_low_side_pressure"),
+            ("20:50", "target.resource", "resource.refrigerant_circuit"),
+            ("20:69", "requires", ["master_outdoor_unit"]),
+        ):
+            with self.subTest(point=point, path=path):
+                mapping = deepcopy(self.mapping)
+                index = mapping["rows"].index(self.row(point))
+                edit(mapping, f"rows.{index}.{path}", value)
+                self.rejected(mapping)
+
+    def test_points_without_a_fact_are_exact(self):
+        self.assertEqual(len(self.mapping["points_without_fact"]), 17)
+        for member, value in (("type", "7f"), ("coordinate", "00fe"), ("kind", "bit"), ("reason", "other")):
+            for index in range(len(self.mapping["points_without_fact"])):
+                with self.subTest(index=index, member=member):
+                    mapping = deepcopy(self.mapping)
+                    mapping["points_without_fact"][index][member] = value
+                    self.rejected(mapping, "points_without_fact")
+        mapping = deepcopy(self.mapping)
+        mapping["points_without_fact"].pop()
+        self.rejected(mapping, "points_without_fact")
+        mapping = deepcopy(self.mapping)
+        mapping["other_points_reason"] = "unsupported"
+        self.rejected(mapping, "other_points_reason")
+
+    def test_the_page_states_exactly_the_record_rows(self):
+        validate_page(self.mapping, self.page)
+        tables = page_rows(self.mapping)
+        self.assertEqual([len(tables["## Read rows"]), len(tables["## Points without a fact"])], [19, 17])
+        for heading, lines in tables.items():
+            for line in lines:
+                for name, page in (
+                    ("removed", self.page.replace(line + "\n", "", 1)),
+                    ("repeated", self.page.replace(line, line + "\n" + line, 1)),
+                    ("changed", self.page.replace(line, line.replace(" |", " x |", 1), 1)),
+                ):
+                    with self.subTest(heading=heading, line=line, change=name):
+                        with self.assertRaisesRegex(ValueError, "page: "):
+                            validate_page(self.mapping, page)
+            with self.subTest(heading=heading, change="heading"):
+                with self.assertRaisesRegex(ValueError, "page: "):
+                    validate_page(self.mapping, self.page.replace(heading, "## Other", 1))
 
 
 if __name__ == "__main__":

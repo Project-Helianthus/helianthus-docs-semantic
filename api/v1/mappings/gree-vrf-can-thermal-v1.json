@@ -126,6 +126,345 @@
           "statement": "Gree VRF module 31:85 above zero establishes module operation"
         }
       }
+    },
+    {
+      "point": {
+        "type": "21",
+        "coordinate": "0000",
+        "kind": "byte",
+        "width": 1,
+        "unit": null,
+        "device_class": "indoor"
+      },
+      "association": "equipment_anchor",
+      "target": {
+        "fact": "thermal.mode.terminal_unit",
+        "resource": "resource.terminal_unit",
+        "dimension": "thermal.dimension.terminal_unit"
+      },
+      "conversion": "enumeration_to_symbol",
+      "symbols": {
+        "1": "thermal.mode.terminal_unit.cool",
+        "2": "thermal.mode.terminal_unit.dry",
+        "3": "thermal.mode.terminal_unit.fan_only",
+        "4": "thermal.mode.terminal_unit.heat"
+      },
+      "power_off_symbol": "thermal.mode.terminal_unit.off",
+      "requires": [
+        "indoor_power_state"
+      ],
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
+    },
+    {
+      "point": {
+        "type": "1f",
+        "coordinate": "0004",
+        "kind": "bit",
+        "bit": 4,
+        "width": 1,
+        "unit": null,
+        "device_class": "indoor"
+      },
+      "association": "equipment_anchor",
+      "target": {
+        "fact": "thermal.status.terminal_unit_operation",
+        "resource": "resource.terminal_unit",
+        "dimension": "thermal.dimension.terminal_unit"
+      },
+      "conversion": "bit_to_symbol",
+      "symbols": {
+        "0": "thermal.status.terminal_unit_operation.idle",
+        "1": "thermal.status.terminal_unit_operation.active"
+      },
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
+    },
+    {
+      "point": {
+        "type": "21",
+        "coordinate": "0051",
+        "kind": "byte",
+        "width": 1,
+        "unit": null,
+        "device_class": "outdoor"
+      },
+      "association": "system",
+      "target": {
+        "fact": "thermal.mode.system",
+        "resource": "resource.thermal_system",
+        "dimension": "thermal.dimension.system"
+      },
+      "conversion": "enumeration_to_symbol",
+      "symbols": {
+        "1": "thermal.mode.system.off",
+        "2": "thermal.mode.system.cool",
+        "3": "thermal.mode.system.dry",
+        "4": "thermal.mode.system.fan_only",
+        "5": "thermal.mode.system.heat"
+      },
+      "requires": [
+        "master_outdoor_unit"
+      ],
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
+    },
+    {
+      "point": {
+        "type": "1f",
+        "coordinate": "0051",
+        "kind": "bit",
+        "bit": 1,
+        "width": 1,
+        "unit": null,
+        "device_class": "outdoor"
+      },
+      "association": "system",
+      "target": {
+        "fact": "thermal.status.operation",
+        "resource": "resource.thermal_system",
+        "dimension": "thermal.dimension.system"
+      },
+      "conversion": "bit_to_symbol",
+      "symbols": {
+        "0": "thermal.status.operation.idle",
+        "1": "thermal.status.operation.active"
+      },
+      "requires": [
+        "master_outdoor_unit"
+      ],
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
+    },
+    {
+      "point": {
+        "type": "1e",
+        "coordinate": "0051",
+        "kind": "bit",
+        "bit": 1,
+        "width": 1,
+        "unit": null,
+        "device_class": "outdoor"
+      },
+      "association": "system",
+      "target": {
+        "fact": "thermal.status.fault",
+        "resource": "resource.thermal_system",
+        "dimension": "thermal.dimension.system"
+      },
+      "conversion": "bit_to_symbol",
+      "symbols": {
+        "0": "thermal.status.fault.clear",
+        "1": "thermal.status.fault.present"
+      },
+      "requires": [
+        "master_outdoor_unit",
+        "non_halt_flag"
+      ],
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
+    },
+    {
+      "point": {
+        "type": "1e",
+        "coordinate": "008a",
+        "kind": "bit",
+        "bit": 2,
+        "width": 1,
+        "unit": null,
+        "device_class": "outdoor"
+      },
+      "association": "module_anchor",
+      "target": {
+        "fact": "thermal.status.heat_generator_fault",
+        "resource": "resource.heat_generator",
+        "dimension": "thermal.dimension.heat_generator"
+      },
+      "conversion": "bit_to_symbol",
+      "symbols": {
+        "0": "thermal.status.heat_generator_fault.clear",
+        "1": "thermal.status.heat_generator_fault.present"
+      },
+      "requires": [
+        "non_halt_flag"
+      ],
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
+    },
+    {
+      "point": {
+        "type": "31",
+        "coordinate": "0091",
+        "kind": "byte",
+        "width": 2,
+        "unit": "kPa",
+        "device_class": "outdoor"
+      },
+      "association": "refrigerant_circuit",
+      "target": {
+        "fact": "thermal.measurement.refrigerant_high_side_pressure",
+        "resource": "resource.refrigerant_circuit",
+        "dimension": "thermal.dimension.refrigerant_circuit",
+        "unit": "unit.pascal"
+      },
+      "conversion": "kilopascal_to_pascal",
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
+    },
+    {
+      "point": {
+        "type": "31",
+        "coordinate": "0093",
+        "kind": "byte",
+        "width": 2,
+        "unit": "kPa",
+        "device_class": "outdoor"
+      },
+      "association": "refrigerant_circuit",
+      "target": {
+        "fact": "thermal.measurement.refrigerant_low_side_pressure",
+        "resource": "resource.refrigerant_circuit",
+        "dimension": "thermal.dimension.refrigerant_circuit",
+        "unit": "unit.pascal"
+      },
+      "conversion": "kilopascal_to_pascal",
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
+    },
+    {
+      "point": {
+        "type": "20",
+        "coordinate": "0050",
+        "kind": "byte",
+        "width": 1,
+        "unit": "℃",
+        "device_class": "outdoor"
+      },
+      "association": "system",
+      "target": {
+        "fact": "thermal.measurement.outdoor_air_temperature",
+        "resource": "resource.thermal_system",
+        "dimension": "thermal.dimension.system",
+        "unit": "unit.kelvin"
+      },
+      "conversion": "celsius_to_kelvin",
+      "requires": [
+        "master_outdoor_unit"
+      ],
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
+    },
+    {
+      "point": {
+        "type": "20",
+        "coordinate": "0051",
+        "kind": "byte",
+        "width": 1,
+        "unit": "℃",
+        "device_class": "outdoor"
+      },
+      "association": "refrigerant_circuit",
+      "target": {
+        "fact": "thermal.measurement.refrigerant_condensing_temperature",
+        "resource": "resource.refrigerant_circuit",
+        "dimension": "thermal.dimension.refrigerant_circuit",
+        "unit": "unit.kelvin"
+      },
+      "conversion": "celsius_to_kelvin",
+      "requires": [
+        "master_outdoor_unit"
+      ],
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
+    },
+    {
+      "point": {
+        "type": "20",
+        "coordinate": "0052",
+        "kind": "byte",
+        "width": 1,
+        "unit": "℃",
+        "device_class": "outdoor"
+      },
+      "association": "refrigerant_circuit",
+      "target": {
+        "fact": "thermal.measurement.refrigerant_evaporating_temperature",
+        "resource": "resource.refrigerant_circuit",
+        "dimension": "thermal.dimension.refrigerant_circuit",
+        "unit": "unit.kelvin"
+      },
+      "conversion": "celsius_to_kelvin",
+      "requires": [
+        "master_outdoor_unit"
+      ],
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
+    },
+    {
+      "point": {
+        "type": "20",
+        "coordinate": "0069",
+        "kind": "byte",
+        "width": 1,
+        "unit": "℃",
+        "device_class": "outdoor"
+      },
+      "association": "refrigerant_circuit",
+      "target": {
+        "fact": "thermal.measurement.refrigerant_condensing_temperature",
+        "resource": "resource.refrigerant_circuit",
+        "dimension": "thermal.dimension.refrigerant_circuit",
+        "unit": "unit.kelvin"
+      },
+      "conversion": "celsius_to_kelvin",
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
+    },
+    {
+      "point": {
+        "type": "20",
+        "coordinate": "006a",
+        "kind": "byte",
+        "width": 1,
+        "unit": "℃",
+        "device_class": "outdoor"
+      },
+      "association": "refrigerant_circuit",
+      "target": {
+        "fact": "thermal.measurement.refrigerant_evaporating_temperature",
+        "resource": "resource.refrigerant_circuit",
+        "dimension": "thermal.dimension.refrigerant_circuit",
+        "unit": "unit.kelvin"
+      },
+      "conversion": "celsius_to_kelvin",
+      "provenance": {
+        "origin": "OriginNativeObservation",
+        "assertion": "AssertionObserved"
+      }
     }
   ],
   "terminal_unit_fault": {
@@ -172,6 +511,111 @@
       "thermal.status.heat_generator_fault"
     ]
   },
+  "points_without_fact": [
+    {
+      "type": "20",
+      "coordinate": "000e",
+      "kind": "byte",
+      "reason": "exact water sensor to DHW subject association"
+    },
+    {
+      "type": "20",
+      "coordinate": "000f",
+      "kind": "byte",
+      "reason": "exact water sensor to DHW subject association"
+    },
+    {
+      "type": "20",
+      "coordinate": "0010",
+      "kind": "byte",
+      "reason": "exact water sensor to DHW subject association"
+    },
+    {
+      "type": "20",
+      "coordinate": "0011",
+      "kind": "byte",
+      "reason": "exact water sensor to DHW subject association"
+    },
+    {
+      "type": "78",
+      "coordinate": "0059",
+      "kind": "byte",
+      "reason": "terminal-unit valve subject and ratio scale"
+    },
+    {
+      "type": "78",
+      "coordinate": "005b",
+      "kind": "byte",
+      "reason": "terminal-unit valve subject and ratio scale"
+    },
+    {
+      "type": "78",
+      "coordinate": "005d",
+      "kind": "byte",
+      "reason": "terminal-unit valve subject and ratio scale"
+    },
+    {
+      "type": "28",
+      "coordinate": "0089",
+      "kind": "byte",
+      "reason": "compressor: statement that operating frequency in Hz is shaft rotation rate"
+    },
+    {
+      "type": "28",
+      "coordinate": "00b3",
+      "kind": "byte",
+      "reason": "compressor: statement that operating frequency in Hz is shaft rotation rate"
+    },
+    {
+      "type": "28",
+      "coordinate": "00c1",
+      "kind": "byte",
+      "reason": "compressor: statement that operating frequency in Hz is shaft rotation rate"
+    },
+    {
+      "type": "14",
+      "coordinate": "0004",
+      "kind": "byte",
+      "reason": "electrical power: exact measurement point and flow direction"
+    },
+    {
+      "type": "14",
+      "coordinate": "0014",
+      "kind": "byte",
+      "reason": "electrical power: exact measurement point and flow direction"
+    },
+    {
+      "type": "14",
+      "coordinate": "0006",
+      "kind": "byte",
+      "reason": "electrical energy: exact counter scope, period, and reset behavior"
+    },
+    {
+      "type": "14",
+      "coordinate": "0008",
+      "kind": "byte",
+      "reason": "electrical energy: exact counter scope, period, and reset behavior"
+    },
+    {
+      "type": "14",
+      "coordinate": "000a",
+      "kind": "byte",
+      "reason": "electrical energy: exact counter scope, period, and reset behavior"
+    },
+    {
+      "type": "14",
+      "coordinate": "000c",
+      "kind": "byte",
+      "reason": "electrical energy: exact counter scope, period, and reset behavior"
+    },
+    {
+      "type": "14",
+      "coordinate": "0010",
+      "kind": "byte",
+      "reason": "electrical energy: exact counter scope, period, and reset behavior"
+    }
+  ],
+  "other_points_reason": "no established semantic binding",
   "identity": {
     "allocator": "gateway",
     "native_observation_is_allocation": false,
@@ -192,6 +636,16 @@
       "resource.terminal_unit": {
         "associations": [
           "equipment_anchor"
+        ]
+      },
+      "resource.thermal_system": {
+        "associations": [
+          "system"
+        ]
+      },
+      "resource.refrigerant_circuit": {
+        "associations": [
+          "refrigerant_circuit"
         ]
       }
     },
@@ -273,6 +727,36 @@
           "native_owner_token_stability:unknown_until_the_native_owner_states_it",
           "identification_scheme:none_listed_for_family",
           "catalog_subject:thermal.dimension.terminal_unit",
+          "operator_configuration:slot_declared_by_the_installer"
+        ]
+      },
+      {
+        "kind": "resource.thermal_system",
+        "anchor_class": "function",
+        "anchor_basis": "operator_slot",
+        "anchor_source": "operator_label",
+        "identification_scheme": "none_listed",
+        "parent_kind": null,
+        "evidence": [
+          "native_contract:protocols/gree/vrf-canbus.md#what-one-interface-establishes",
+          "native_owner_token_stability:unknown_until_the_native_owner_states_it",
+          "identification_scheme:none_listed_for_family",
+          "catalog_subject:thermal.dimension.system",
+          "operator_configuration:slot_declared_by_the_installer"
+        ]
+      },
+      {
+        "kind": "resource.refrigerant_circuit",
+        "anchor_class": "function",
+        "anchor_basis": "operator_slot",
+        "anchor_source": "operator_label",
+        "identification_scheme": "none_listed",
+        "parent_kind": null,
+        "evidence": [
+          "native_contract:protocols/gree/vrf-canbus.md#what-one-interface-establishes",
+          "native_owner_token_stability:unknown_until_the_native_owner_states_it",
+          "identification_scheme:none_listed_for_family",
+          "catalog_subject:thermal.dimension.refrigerant_circuit",
           "operator_configuration:slot_declared_by_the_installer"
         ]
       }
@@ -366,10 +850,19 @@
       "reason": "native_owner_has_not_stated_the_relation_observable"
     },
     {
+      "definition": "relation.site_system",
+      "published_kinds": [
+        "resource.thermal_system"
+      ],
+      "outcome": "unknown_not_absent",
+      "reason": "native_owner_has_not_stated_the_relation_observable"
+    },
+    {
       "definition": "relation.thermal_control",
       "published_kinds": [
         "resource.heat_generator",
         "resource.terminal_unit",
+        "resource.thermal_system",
         "resource.zone"
       ],
       "outcome": "unknown_not_absent",
@@ -396,6 +889,7 @@
     {
       "definition": "thermal.relation.detector_member",
       "published_kinds": [
+        "resource.thermal_system",
         "resource.zone"
       ],
       "outcome": "unknown_not_absent",
@@ -448,6 +942,7 @@
       "definition": "thermal.relation.refrigerant_circuit_member",
       "published_kinds": [
         "resource.heat_generator",
+        "resource.refrigerant_circuit",
         "resource.terminal_unit"
       ],
       "outcome": "unknown_not_absent",
@@ -457,7 +952,9 @@
       "definition": "thermal.relation.system_member",
       "published_kinds": [
         "resource.heat_generator",
+        "resource.refrigerant_circuit",
         "resource.terminal_unit",
+        "resource.thermal_system",
         "resource.zone"
       ],
       "outcome": "unknown_not_absent",

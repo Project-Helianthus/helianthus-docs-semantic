@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the partial Gree correspondence against the local v1 contracts."""
+"""Check the partial Gree correspondence and its page against the local v1 contracts."""
 
 import hashlib
 import importlib.util
@@ -25,7 +25,12 @@ CONVERSIONS = {
     "celsius_to_kelvin": ("℃", "unit.kelvin"),
     "percent_to_ratio": ("%", "unit.ratio"),
     "positive_capacity": ("‰", None),
+    "kilopascal_to_pascal": ("kPa", "unit.pascal"),
+    "enumeration_to_symbol": (None, None),
+    "bit_to_symbol": (None, None),
 }
+# The outdoor unit coordinate that alone supplies system values.
+MASTER_OUTDOOR_UNIT = "08"
 
 
 NATIVE_SECTION = "native_contract:protocols/gree/vrf-canbus.md#what-one-interface-establishes"
@@ -34,6 +39,8 @@ NO_SCHEME = "identification_scheme:none_listed_for_family"
 ZONE = "resource.zone"
 GENERATOR = "resource.heat_generator"
 TERMINAL = "resource.terminal_unit"
+SYSTEM = "resource.thermal_system"
+CIRCUIT = "resource.refrigerant_circuit"
 AIR_SUPPLY = "thermal.relation.air_supply"
 ZONE_EVIDENCE = "evidence.configuration.gree_zone"
 # A unit coordinate is the seven-bit native address as two lowercase hex digits. It is
@@ -57,6 +64,8 @@ IDENTITY = {
         ZONE: {"associations": ["humidity_sensor_zone", "wired_remote_humidity_zone", "zones"]},
         GENERATOR: {"associations": ["module_anchor"]},
         TERMINAL: {"associations": ["equipment_anchor"]},
+        SYSTEM: {"associations": ["system"]},
+        CIRCUIT: {"associations": ["refrigerant_circuit"]},
     },
     "never_identity": NEVER_IDENTITY,
     "native_questions": [
@@ -103,6 +112,8 @@ GRAPH = {
         _resource(ZONE, "function", "thermal.dimension.zone"),
         _resource(GENERATOR, "equipment", "thermal.dimension.heat_generator"),
         _resource(TERMINAL, "equipment", "thermal.dimension.terminal_unit"),
+        _resource(SYSTEM, "function", "thermal.dimension.system"),
+        _resource(CIRCUIT, "function", "thermal.dimension.refrigerant_circuit"),
     ],
     "relations": [{
         "definition": AIR_SUPPLY,
@@ -166,6 +177,79 @@ REASONS = {
     "thermal.relation.refrigerant_circuit_member": "outdoor_module_to_refrigerant_circuit_not_established",
     "thermal.relation.system_member": "system_membership_not_established_by_one_interface",
 }
+
+
+def _read_row(point, device_class, subject, fact, conversion, symbols="", requires=()):
+    """One row of the managed read table; symbols are value=suffix pairs of the fact."""
+    kind = "bit" if point.endswith("b") else "byte"
+    return (
+        (point[:2], "00" + point[3:5], kind),
+        {
+            "device_class": device_class,
+            "resource": f"resource.{subject}",
+            "fact": fact,
+            "conversion": conversion,
+            "symbols": {value: f"{fact}.{suffix}" for value, suffix in (p.split("=") for p in symbols.split())},
+            "requires": list(requires),
+        },
+    )
+
+
+# Transcribed from ReadRows of the managed driver (driver/rows/gree/read.go), with the
+# conditions that its evaluation adds. A trailing "b" marks a bit point.
+AIR = "thermal.measurement.air_temperature"
+CONDENSING = "thermal.measurement.refrigerant_condensing_temperature"
+EVAPORATING = "thermal.measurement.refrigerant_evaporating_temperature"
+READ_ROWS = dict((
+    _read_row("21:00", "indoor", "terminal_unit", "thermal.mode.terminal_unit", "enumeration_to_symbol",
+              "1=cool 2=dry 3=fan_only 4=heat", ["indoor_power_state"]),
+    _read_row("1e:00b", "indoor", "terminal_unit", FAULT_FACT, "bit_to_fault_symbol", "0=clear 1=present"),
+    _read_row("1f:04b", "indoor", "terminal_unit", "thermal.status.terminal_unit_operation", "bit_to_symbol",
+              "0=idle 1=active"),
+    _read_row("20:00", "indoor", "zone", AIR, "celsius_to_kelvin"),
+    _read_row("73:00", "indoor", "zone", "thermal.setpoint.temperature_setpoint", "celsius_to_kelvin"),
+    _read_row("20:09", None, "zone", "thermal.measurement.humidity", "percent_to_ratio"),
+    _read_row("20:18", None, "zone", "thermal.measurement.humidity", "percent_to_ratio"),
+    _read_row("21:51", "outdoor", "thermal_system", "thermal.mode.system", "enumeration_to_symbol",
+              "1=off 2=cool 3=dry 4=fan_only 5=heat", ["master_outdoor_unit"]),
+    _read_row("1f:51b", "outdoor", "thermal_system", "thermal.status.operation", "bit_to_symbol",
+              "0=idle 1=active", ["master_outdoor_unit"]),
+    _read_row("1e:51b", "outdoor", "thermal_system", "thermal.status.fault", "bit_to_symbol",
+              "0=clear 1=present", ["master_outdoor_unit", "non_halt_flag"]),
+    _read_row("1e:8ab", "outdoor", "heat_generator", "thermal.status.heat_generator_fault", "bit_to_symbol",
+              "0=clear 1=present", ["non_halt_flag"]),
+    _read_row("31:85", "outdoor", "heat_generator", "thermal.status.heat_generator_operation", "positive_capacity"),
+    _read_row("31:91", "outdoor", "refrigerant_circuit", "thermal.measurement.refrigerant_high_side_pressure",
+              "kilopascal_to_pascal"),
+    _read_row("31:93", "outdoor", "refrigerant_circuit", "thermal.measurement.refrigerant_low_side_pressure",
+              "kilopascal_to_pascal"),
+    _read_row("20:50", "outdoor", "thermal_system", "thermal.measurement.outdoor_air_temperature",
+              "celsius_to_kelvin", requires=["master_outdoor_unit"]),
+    _read_row("20:51", "outdoor", "refrigerant_circuit", CONDENSING, "celsius_to_kelvin",
+              requires=["master_outdoor_unit"]),
+    _read_row("20:52", "outdoor", "refrigerant_circuit", EVAPORATING, "celsius_to_kelvin",
+              requires=["master_outdoor_unit"]),
+    _read_row("20:69", "outdoor", "refrigerant_circuit", CONDENSING, "celsius_to_kelvin"),
+    _read_row("20:6a", "outdoor", "refrigerant_circuit", EVAPORATING, "celsius_to_kelvin"),
+))
+_WATER = "exact water sensor to DHW subject association"
+_VALVE = "terminal-unit valve subject and ratio scale"
+_SHAFT = "compressor: statement that operating frequency in Hz is shaft rotation rate"
+_POWER = "electrical power: exact measurement point and flow direction"
+_ENERGY = "electrical energy: exact counter scope, period, and reset behavior"
+# The byte points for which the managed driver names why it derives no fact.
+POINTS_WITHOUT_FACT = [
+    {"type": point[:2], "coordinate": "00" + point[3:], "kind": "byte", "reason": reason}
+    for reason, points in (
+        (_WATER, "20:0e 20:0f 20:10 20:11"),
+        (_VALVE, "78:59 78:5b 78:5d"),
+        (_SHAFT, "28:89 28:b3 28:c1"),
+        (_POWER, "14:04 14:14"),
+        (_ENERGY, "14:06 14:08 14:0a 14:0c 14:10"),
+    )
+    for point in points.split()
+]
+OTHER_POINTS_REASON = "no established semantic binding"
 
 
 def load(path):
@@ -334,10 +418,18 @@ def validate_target(row, field, units, key):
     if field["kind"] == "quantity":
         if target.get("unit") != field["unit"] or "symbol" in target:
             raise ValueError(f"{key}: invalid quantity target")
-    elif (
-        field["kind"] != "symbol"
+        return
+    if "symbols" in row:
+        symbols = [*row["symbols"].values(), *([row["power_off_symbol"]] if "power_off_symbol" in row else [])]
+        valid = "symbol" not in target and bool(row["symbols"])
+    else:
+        symbols = [target.get("symbol")]
+        valid = True
+    if (
+        not valid
+        or field["kind"] != "symbol"
         or "unit" in target
-        or target.get("symbol") not in field["symbols"]
+        or any(symbol not in field["symbols"] for symbol in symbols)
     ):
         raise ValueError(f"{key}: invalid symbol target")
 
@@ -393,11 +485,91 @@ def validate_mapping(mapping, thermal, catalog):
             raise ValueError(f"{key}: target subject, dimension or kind mismatch")
 
         validate_target(row, field, CONVERSIONS.get(row["conversion"]), key)
-    if len(points) != 5:
-        raise ValueError("expected five distinct managed points")
     validate_graph(mapping, catalog)
     validate_terminal_unit_fault(mapping, fields, catalog)
+    validate_read_rows(mapping)
     return fields
+
+
+def _point_key(point):
+    return (point["type"], point["coordinate"], point["kind"])
+
+
+def _stated(entry):
+    """What one record entry states in the terms of the managed read table."""
+    point, target = entry["point"], entry["target"]
+    symbols = entry.get("symbols", {})
+    if entry["conversion"] == "bit_to_fault_symbol":
+        symbols = {"0": symbols.get("clear"), "1": symbols.get("set")}
+    return {
+        "device_class": point["device_class"],
+        "resource": target["resource"],
+        "fact": target["fact"],
+        "conversion": entry["conversion"],
+        "symbols": symbols,
+        "requires": entry.get("requires", []),
+    }
+
+
+def validate_read_rows(mapping):
+    """One record entry for each managed read row, and each named point without a fact."""
+    entries = [*mapping["rows"], mapping["terminal_unit_fault"]]
+    stated = {_point_key(entry["point"]): _stated(entry) for entry in entries}
+    if len(stated) != len(entries) or set(stated) != set(READ_ROWS):
+        differing = sorted(set(stated) ^ set(READ_ROWS))
+        raise ValueError(f"rows: not one entry for each managed read row: {differing}")
+    for key, expected in READ_ROWS.items():
+        if not same(stated[key], expected):
+            raise ValueError(f"{key}: differs from the managed read row")
+    for entry in mapping["rows"]:
+        point = entry["point"]
+        if point["kind"] == "bit" and point.get("bit") != int(point["coordinate"], 16) % 8:
+            raise ValueError(f"{_point_key(point)}: bit does not match the coordinate")
+        off = entry.get("power_off_symbol")
+        if off != ("thermal.mode.terminal_unit.off" if "indoor_power_state" in entry.get("requires", []) else None):
+            raise ValueError(f"{_point_key(point)}: power-off symbol differs from the managed read row")
+    if not same(mapping.get("points_without_fact"), POINTS_WITHOUT_FACT):
+        raise ValueError("points_without_fact: differs from the points the managed driver names")
+    if mapping.get("other_points_reason") != OTHER_POINTS_REASON:
+        raise ValueError("other_points_reason: differs from the managed driver")
+
+
+def _point_cell(point):
+    return f"`{point['type']}:{point['coordinate'][2:]}` {point['kind']}"
+
+
+def page_rows(mapping):
+    """The table rows that the page must state for the record."""
+    rows = []
+    for entry in [*mapping["rows"], mapping["terminal_unit_fault"]]:
+        stated = _stated(entry)
+        unit = entry["target"].get("unit")
+        if unit:
+            values = f"`{stated['conversion']}` to `{unit}`"
+        elif stated["symbols"]:
+            values = ", ".join(f"{value} `{symbol.rsplit('.', 1)[1]}`" for value, symbol in stated["symbols"].items())
+        else:
+            values = f"above zero `{entry['target']['symbol'].rsplit('.', 1)[1]}`"
+        cells = (
+            _point_cell(entry["point"]),
+            stated["device_class"] or "any decoded",
+            f"`{stated['resource']}`",
+            f"`{stated['fact']}`",
+            values,
+            ", ".join(f"`{name}`" for name in stated["requires"]) or "none",
+        )
+        rows.append("| " + " | ".join(cells) + " |")
+    absent = [f"| {_point_cell(point)} | {point['reason']} |" for point in mapping["points_without_fact"]]
+    return {"## Read rows": rows, "## Points without a fact": absent}
+
+
+def validate_page(mapping, page):
+    """Require the page's two tables to hold exactly the record's rows."""
+    for heading, expected in page_rows(mapping).items():
+        _, found, section = page.partition(f"\n{heading}\n")
+        stated = [line for line in section.partition("\n## ")[0].splitlines() if line.startswith("| `")]
+        if not found or sorted(stated) != sorted(expected):
+            raise ValueError(f"page: {heading[3:]} differ from the record")
 
 
 def _fault_members(catalog, target):
@@ -465,22 +637,23 @@ def bound(field, side):
     return Fraction(int(limit["coefficient"])) * Fraction(10) ** limit["exponent10"]
 
 
-def project(row, record, scope, placement, field):
-    """Evaluate one synthetic record with an already resolved placement."""
-    point = row["point"]
-    member = "point.{}.{}.{}.{}.{}".format(
+def _member(scope, point):
+    return "point.{}.{}.{}.{}.{}".format(
         scope["family"], scope["unit"], point["type"], point["coordinate"], point["kind"]
     )
+
+
+def _current_body(record, scope, point):
+    """The body of a complete, good record of this point in the current scope, else None."""
     if (
         record is None
         or scope["family"] not in {"data", "addressed_data"}
         or not scope["receive_generation"]
         or record.get("interface_instance") != scope["interface_instance"]
-        or record.get("member") != member
+        or record.get("member") != _member(scope, point)
         or record.get("receive_generation") != scope["receive_generation"]
     ):
         return None
-
     body = record.get("body") or {}
     raw = body.get("raw")
     device_class = body.get("device_class")
@@ -491,7 +664,7 @@ def project(row, record, scope, placement, field):
         or body.get("conflict")
         or device_class not in CLASSES
         or point["device_class"] not in (None, device_class)
-        or body.get("unit") != point["unit"]
+        or (body.get("unit") or None) != point["unit"]
         or not body.get("received_at")
         or not isinstance(raw, list)
         or len(raw) != point["width"]
@@ -500,24 +673,80 @@ def project(row, record, scope, placement, field):
         or not re.fullmatch(r"-?[0-9]+(?:/[1-9][0-9]*)?", value)
     ):
         return None
+    if point["kind"] == "bit" and (value not in ("0", "1") or (raw[0] >> point["bit"]) & 1 != int(value)):
+        return None
+    return body
+
+
+POWER_POINT = {
+    "type": "1f", "coordinate": "0000", "kind": "bit", "bit": 0, "width": 1,
+    "unit": None, "device_class": "indoor",
+}
+
+
+def _symbol(row, body, scope, companions):
+    """The symbol of an enumeration or flag row with its conditions, else None."""
+    requires = row.get("requires", [])
+    value = body["value"]
+    if "indoor_power_state" in requires:
+        power = _current_body(companions.get("indoor_power_state"), scope, POWER_POINT)
+        if power is None:
+            return None
+        if power["value"] == "0":
+            return row["power_off_symbol"]
+    if "non_halt_flag" in requires and value == "0":
+        point = row["point"]
+        coordinate = int(point["coordinate"], 16) + 1
+        flag = {**point, "coordinate": f"{coordinate:04x}", "bit": coordinate % 8}
+        other = _current_body(companions.get("non_halt_flag"), scope, flag)
+        if other is None:
+            return None
+        value = other["value"]
+    if not body.get("enumeration"):
+        return None
+    return row["symbols"].get(value)
+
+
+def _value(row, body, scope, companions, field):
+    """The semantic value of a current record: a symbol or a quantity inside the field bounds."""
+    if "symbols" in row:
+        return _symbol(row, body, scope, companions)
+    number = Fraction(body["value"])
+    conversion = row["conversion"]
+    if conversion == "positive_capacity":
+        return row["target"]["symbol"] if number > 0 else None
+    if conversion == "celsius_to_kelvin":
+        result = number + Fraction("273.15")
+    elif conversion == "kilopascal_to_pascal":
+        result = number * 1000
+    else:
+        result = number / 100
+    if not bound(field, "minimum") <= result <= bound(field, "maximum"):
+        return None
+    return result
+
+
+def project(row, record, scope, placement, field, companions=None):
+    """Evaluate one synthetic record with an already resolved placement.
+
+    companions holds the second record a condition names: the indoor power state
+    or the non-halt fault flag, from the same unit and receive generation.
+    """
+    body = _current_body(record, scope, row["point"])
+    if body is None:
+        return None
+    if "master_outdoor_unit" in row.get("requires", []) and scope["unit"] != MASTER_OUTDOOR_UNIT:
+        return None
     association = placement.get(row["association"], {})
     if not association.get("subject") or not association.get("basis") or association.get("priority") is None:
         return None
 
-    number = Fraction(value)
-    target = row["target"]
-    conversion = row["conversion"]
-    if conversion == "positive_capacity":
-        if number <= 0:
-            return None
-        result = target["symbol"]
-    else:
-        if conversion == "celsius_to_kelvin":
-            result = number + Fraction("273.15")
-        else:
-            result = number / 100
-        if not bound(field, "minimum") <= result <= bound(field, "maximum"):
-            return None
+    target = dict(row["target"])
+    result = _value(row, body, scope, companions or {}, field)
+    if result is None:
+        return None
+    if "symbols" in row:
+        target["symbol"] = result
 
     provenance = deepcopy(row["provenance"])
     certificate = provenance.get("certification")
@@ -525,7 +754,7 @@ def project(row, record, scope, placement, field):
         digest = hashlib.sha256(certificate["statement"].encode("utf-8")).hexdigest()
         certificate["digest"] = f"sha256:{digest}"
     return {
-        "target": dict(target),
+        "target": target,
         "subject": association["subject"],
         "value": result,
         "provenance": provenance,
@@ -629,8 +858,10 @@ def project_terminal_unit_fault(mapping, record, scope, equipment):
 def main():
     mapping = load(MAPPING)
     validate_mapping(mapping, load(THERMAL)["catalog"], load(CATALOG))
+    validate_page(mapping, MAPPING.with_suffix(".md").read_text(encoding="utf-8"))
     print(
-        "Gree VRF thermal correspondence: 5 managed point targets, the indoor fault target "
+        f"Gree VRF thermal correspondence: {len(READ_ROWS)} managed read rows, "
+        f"{len(POINTS_WITHOUT_FACT)} points without a fact, the page tables "
         "and configured air-supply graph checked"
     )
 

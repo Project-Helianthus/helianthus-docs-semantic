@@ -1,18 +1,19 @@
 ---
-status: "Partial read-only correspondence for five managed Gree VRF CAN points, the indoor-unit fault bit and configured indoor air supply."
+status: "Partial read-only correspondence for the managed read rows of the Gree VRF CAN driver and configured indoor air supply."
 ---
 
 # Gree VRF CAN thermal correspondence
 
-`thermal.mapping.gree.vrf` describes five read-only correspondences and
-configured indoor air supply using `helianthus.pack.thermal` 1.0.0.
+`thermal.mapping.gree.vrf` describes the read rows of the managed Gree VRF CAN
+driver, one for each row of its `ReadRows`, and configured indoor air supply
+using `helianthus.pack.thermal` 1.0.0.
 The [mapping record](gree-vrf-can-thermal-v1.json)
 and its offline checks use the existing [thermal pack](../packs/thermal-hvac-v1.md)
 and [element catalog](../element-catalog-v1.json). This document adds no pack
 definition, write operation, plane assignment, runtime or acceptance vector.
-It leaves existing MCP and GraphQL contracts in place. The
-[terminal-unit fault](#terminal-unit-fault) is a sixth, separate member of the
-record and leaves the five correspondences unchanged.
+It leaves existing MCP and GraphQL contracts in place. The record holds the rows
+in `rows`, with the [terminal-unit fault](#terminal-unit-fault) in a member of
+its own.
 The [resource identity section](#resource-identity-and-relationships) states
 the graph hand-off for the observation subjects and the configured relation.
 
@@ -23,8 +24,8 @@ snapshot cited below. Scope each member to its exact interface instance and
 local name
 `point.<family>.<unit>.<type>.<coordinate>.<kind>`. Keep `data` and
 `addressed_data` distinct. Unit is the native register address, type is the
-register type, and coordinate is the zero-padded byte offset for these
-`byte` members. Keep the receive generation with the observation. Unit
+register type, and coordinate is the zero-padded byte offset for `byte`
+members and the zero-padded bit offset for `bit` members. Keep the receive generation with the observation. Unit
 address, class and member coordinates supply native evidence. Resolving
 equipment, zones and their relationships is tracked in [#69](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/69).
 
@@ -35,30 +36,104 @@ thermal conversion to 23 °C in each case. The presentation value is a
 separate member. The candidate `can.v1.read` wrapper is specified separately
 from the managed member and its deployment is outside this correspondence.
 
-## Correspondences
+## Read rows
 
-| Native point | Semantic target | Required placement | Exact example |
-| --- | --- | --- | --- |
-| `20:00` indoor ambient air temperature | `thermal.measurement.air_temperature` in `unit.kelvin` | Configured indoor unit and its declared zone | 23 °C + 273.15 = 296.15 K |
-| `73:00` temperature setpoint observation | `thermal.setpoint.temperature_setpoint` in `unit.kelvin` | Configured indoor unit and its declared zone | 23 °C + 273.15 = 296.15 K |
-| `20:09` relative humidity | `thermal.measurement.humidity` in `unit.ratio` | `humidity_sensor_zone` for this unit and point | 56 % / 100 = 0.56 |
-| `20:18` wired-remote humidity | `thermal.measurement.humidity` in `unit.ratio` | `wired_remote_humidity_zone` for this unit and point | 42 % / 100 = 0.42 |
-| `31:85` own-module running capacity in per mille | `thermal.status.heat_generator_operation` symbol `thermal.status.heat_generator_operation.active` | Configured outdoor module | 1 ‰ establishes active module operation |
+Each row is one managed read binding. `00` in front of the two coordinate digits
+gives the member coordinate. The values column states the conversion of a
+quantity, or the native values and the last part of the symbol each selects.
 
-The zone fields have subject kind `resource.zone` and dimension
-`thermal.dimension.zone`. The module status has subject kind
-`resource.heat_generator` and dimension `thermal.dimension.heat_generator`.
-Each dimension names the resolved resource for that fact. The driver admits
-humidity with decoded device class and exact measurement placement. A
+| Native point | Unit class | Subject | Semantic target | Conversion or values | Condition |
+| --- | --- | --- | --- | --- | --- |
+| `21:00` byte | indoor | `resource.terminal_unit` | `thermal.mode.terminal_unit` | 1 `cool`, 2 `dry`, 3 `fan_only`, 4 `heat` | `indoor_power_state` |
+| `1e:00` bit | indoor | `resource.terminal_unit` | `thermal.status.terminal_unit_fault` | 0 `clear`, 1 `present` | none |
+| `1f:04` bit | indoor | `resource.terminal_unit` | `thermal.status.terminal_unit_operation` | 0 `idle`, 1 `active` | none |
+| `20:00` byte | indoor | `resource.zone` | `thermal.measurement.air_temperature` | `celsius_to_kelvin` to `unit.kelvin` | none |
+| `73:00` byte | indoor | `resource.zone` | `thermal.setpoint.temperature_setpoint` | `celsius_to_kelvin` to `unit.kelvin` | none |
+| `20:09` byte | any decoded | `resource.zone` | `thermal.measurement.humidity` | `percent_to_ratio` to `unit.ratio` | none |
+| `20:18` byte | any decoded | `resource.zone` | `thermal.measurement.humidity` | `percent_to_ratio` to `unit.ratio` | none |
+| `21:51` byte | outdoor | `resource.thermal_system` | `thermal.mode.system` | 1 `off`, 2 `cool`, 3 `dry`, 4 `fan_only`, 5 `heat` | `master_outdoor_unit` |
+| `1f:51` bit | outdoor | `resource.thermal_system` | `thermal.status.operation` | 0 `idle`, 1 `active` | `master_outdoor_unit` |
+| `1e:51` bit | outdoor | `resource.thermal_system` | `thermal.status.fault` | 0 `clear`, 1 `present` | `master_outdoor_unit`, `non_halt_flag` |
+| `1e:8a` bit | outdoor | `resource.heat_generator` | `thermal.status.heat_generator_fault` | 0 `clear`, 1 `present` | `non_halt_flag` |
+| `31:85` byte | outdoor | `resource.heat_generator` | `thermal.status.heat_generator_operation` | above zero `active` | none |
+| `31:91` byte | outdoor | `resource.refrigerant_circuit` | `thermal.measurement.refrigerant_high_side_pressure` | `kilopascal_to_pascal` to `unit.pascal` | none |
+| `31:93` byte | outdoor | `resource.refrigerant_circuit` | `thermal.measurement.refrigerant_low_side_pressure` | `kilopascal_to_pascal` to `unit.pascal` | none |
+| `20:50` byte | outdoor | `resource.thermal_system` | `thermal.measurement.outdoor_air_temperature` | `celsius_to_kelvin` to `unit.kelvin` | `master_outdoor_unit` |
+| `20:51` byte | outdoor | `resource.refrigerant_circuit` | `thermal.measurement.refrigerant_condensing_temperature` | `celsius_to_kelvin` to `unit.kelvin` | `master_outdoor_unit` |
+| `20:52` byte | outdoor | `resource.refrigerant_circuit` | `thermal.measurement.refrigerant_evaporating_temperature` | `celsius_to_kelvin` to `unit.kelvin` | `master_outdoor_unit` |
+| `20:69` byte | outdoor | `resource.refrigerant_circuit` | `thermal.measurement.refrigerant_condensing_temperature` | `celsius_to_kelvin` to `unit.kelvin` | none |
+| `20:6a` byte | outdoor | `resource.refrigerant_circuit` | `thermal.measurement.refrigerant_evaporating_temperature` | `celsius_to_kelvin` to `unit.kelvin` | none |
+
+Exact examples with synthetic values: 23 °C + 273.15 = 296.15 K for `20:00` and
+`73:00`; 56 % / 100 = 0.56 for `20:09`; 42 % / 100 = 0.42 for `20:18`; and
+2467 kPa × 1000 = 2467000 Pa for `31:91`.
+
+The dimension of a fact is the one of its subject: `thermal.dimension.zone`,
+`thermal.dimension.terminal_unit`, `thermal.dimension.system`,
+`thermal.dimension.refrigerant_circuit` or `thermal.dimension.heat_generator`.
+Each dimension names the resolved resource for that fact.
+
+The zone rows need a zone that the installer declares for the unit. The driver
+admits humidity with decoded device class and exact measurement placement. A
 generic `zones` air-supply association alone supplies neither humidity
 placement. One humidity declaration supplies only its own point. If both
 sources measure the same zone, keep their observations and evidence
-independent.
+independent. The system rows need a `system` declaration of the outdoor unit,
+and the refrigerant-circuit rows need its `refrigerant_circuit` declaration.
+The heat-generator rows use the configured outdoor unit itself.
+
+A zone row takes the priority declared for that zone, a system or circuit row the
+priority of its declaration, and a terminal-unit row the one priority declared
+for every zone of the unit. A missing priority supplies no value. The
+heat-generator rows need no declared priority.
+
+The conditions are:
+
+- `master_outdoor_unit`: only the master outdoor module, unit coordinate `08`,
+  supplies the point. Another module that reports it supplies no value.
+- `indoor_power_state`: the mode needs the power bit `1f:00` of the same unit and
+  receive generation. A clear bit selects `thermal.mode.terminal_unit.off`,
+  whatever the mode byte holds. Without the bit there is no mode.
+- `non_halt_flag`: a set fault bit selects `present`. A clear fault bit needs the
+  non-halt flag at the next coordinate (`1e:52` for `1e:51`, `1e:8b` for
+  `1e:8a`): a set flag selects `present`, a clear flag selects `clear`, and
+  without the flag there is no value.
+
+An enumeration or flag value outside the values of its row, or without a
+documented enumeration label, is withheld.
 
 A strictly positive capacity is the basis for the module's `active` symbol.
 Zero supplies no operation fact, including `idle`. Keep the original value
 in per mille. The reference capacity remains unknown, so the value supplies
 no thermal power, duty cycle, demand ratio or system-wide operation status.
+
+## Points without a fact
+
+The driver names these points and derives no semantic fact from them. Their
+native values stay available.
+
+| Native point | Reason |
+| --- | --- |
+| `20:0e` byte | exact water sensor to DHW subject association |
+| `20:0f` byte | exact water sensor to DHW subject association |
+| `20:10` byte | exact water sensor to DHW subject association |
+| `20:11` byte | exact water sensor to DHW subject association |
+| `78:59` byte | terminal-unit valve subject and ratio scale |
+| `78:5b` byte | terminal-unit valve subject and ratio scale |
+| `78:5d` byte | terminal-unit valve subject and ratio scale |
+| `28:89` byte | compressor: statement that operating frequency in Hz is shaft rotation rate |
+| `28:b3` byte | compressor: statement that operating frequency in Hz is shaft rotation rate |
+| `28:c1` byte | compressor: statement that operating frequency in Hz is shaft rotation rate |
+| `14:04` byte | electrical power: exact measurement point and flow direction |
+| `14:14` byte | electrical power: exact measurement point and flow direction |
+| `14:06` byte | electrical energy: exact counter scope, period, and reset behavior |
+| `14:08` byte | electrical energy: exact counter scope, period, and reset behavior |
+| `14:0a` byte | electrical energy: exact counter scope, period, and reset behavior |
+| `14:0c` byte | electrical energy: exact counter scope, period, and reset behavior |
+| `14:10` byte | electrical energy: exact counter scope, period, and reset behavior |
+
+Every other native point has no established semantic binding. The record also
+states no zone mode and no action state.
 
 ## Provenance and withholding
 
@@ -66,8 +141,8 @@ Retain the native member, generation, raw bytes, decode, unit, validity and
 receipt evidence. Keep the receipt in its original time domain and retain
 the evidence for the chosen subject and source priority. Both humidity
 observations carry their own configured zone association evidence
-(`evidence.configuration.gree_humidity_zone`). The temperature and
-`20:09` correspondences use `OriginNativeObservation` and
+(`evidence.configuration.gree_humidity_zone`). Every row other than `20:18` and
+`31:85` uses `OriginNativeObservation` and
 `AssertionObserved`. Only `20:18` and `31:85` add the specific public
 `native.can/v1` certification from `driver.canbusreg`. For `20:18` the
 declaration locates the wired remote in the installer-declared zone. For
@@ -80,7 +155,8 @@ receive generation. Withhold semantic output for absent, incomplete,
 ambiguous, stale or invalid evidence, unresolved placement, or values
 outside the thermal field's bounds. The setpoint range is 223.15 through
 423.15 K, inclusive. Keep native evidence when available. An absent input
-supplies no default value. Partial updates preserve unrelated good evidence
+supplies no default value. The setpoint, temperature and pressure bounds are
+those of the thermal pack fields. Partial updates preserve unrelated good evidence
 and the native provider's last complete point and receipt, subject to its
 existing validity and generation fences. A fenced point supplies no fresh
 semantic observation.
@@ -101,12 +177,18 @@ The shared checker reports a missing member only as `graph_not_stated`.
 | `resource.zone` | `function` | `operator_slot`, source `operator_label` | none listed | none stated |
 | `resource.heat_generator` | `equipment` | `operator_slot`, source `operator_label` | none listed | none stated |
 | `resource.terminal_unit` | `equipment` | `operator_slot`, source `operator_label` | none listed | none stated |
+| `resource.thermal_system` | `function` | `operator_slot`, source `operator_label` | none listed | none stated |
+| `resource.refrigerant_circuit` | `function` | `operator_slot`, source `operator_label` | none listed | none stated |
 
 The `zones`, `humidity_sensor_zone` and `wired_remote_humidity_zone`
 associations resolve to `resource.zone`. `module_anchor` resolves to
 `resource.heat_generator`. For a decoded indoor unit, the configured
 `GreeUnit.Anchor` is the equipment slot for `resource.terminal_unit`
-(`equipment_anchor` in the mapping record). The gateway allocates each
+(`equipment_anchor` in the mapping record). The `system` and
+`refrigerant_circuit` associations resolve to `resource.thermal_system` and
+`resource.refrigerant_circuit`, keyed by the declared system or circuit name.
+The driver publishes each once a configured unit with that declaration and a
+declared priority has decoded as outdoor. The gateway allocates each
 `ResourceID` from the anchor key, as
 [graph contract section 6.3](../graph.md#63-allocation-identification-schemes-and-what-can-be-detected)
 states. The key is the kind, the absent parent and the slot text that the
@@ -183,15 +265,18 @@ relation stays unknown.
   relationships remain `unknown_not_absent`. The validator derives the list
   from the catalog, so a later relation naming a published kind needs a
   disposition.
-- Module state stays module state. The `31:85` status describes the one
-  configured module and states nothing about a system, a circuit or another
-  module.
+- A `system` or `refrigerant_circuit` declaration names the subject of that
+  unit's system or circuit values. It publishes no membership relation.
+- Module state stays module state. The `31:85` status and the `1e:8a` fault
+  describe the one configured module and state nothing about a system, a circuit
+  or another module.
 
 ## Terminal-unit fault
 
 The managed read table maps one further native point to the terminal unit. The
-mapping record keeps it in its own `terminal_unit_fault` member, apart from the
-five `rows`, because it names a configured equipment anchor and no zone.
+mapping record keeps it in its own `terminal_unit_fault` member, apart from
+`rows`, because it also states the signal and what the fault is never derived
+from.
 
 | Native point name | Native point | Signal | Semantic target |
 | --- | --- | --- | --- |
@@ -332,3 +417,12 @@ paths from the repository root.
   open under [#66](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/66).
   This correspondence adds no pack definition, no admission or release policy,
   no operation, no runtime change and no live qualification.
+- System, refrigerant-circuit, module-fault, terminal-unit mode and terminal-unit
+  operation rows: the read table `driver/rows/gree/read.go`, the factory
+  `driver/can_factory_gree_instance.go` and its configuration
+  `driver/can_factory_gree.go`, in the tree produced by the 2026-12-23 merge at
+  06:16:14 UTC. [Managed driver PR #322](https://github.com/Project-Helianthus/helianthus-canbusreg/pull/322).
+- Those rows are part of this record. Where an item above names the system
+  source, the remaining fault flags or the remaining native points as open under
+  [#66](https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/66),
+  it describes the record before them.

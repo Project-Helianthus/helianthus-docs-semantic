@@ -119,9 +119,11 @@ gateway, logger or inverter that relays a meter value is not its subject. The
 catalog places direction-separated power on the grid connection and the energy
 counters on the meter. The
 [gateway-meter gate of the hybrid inverter family](../../api/v1/mappings/huawei-gateway-meter-infrastructure-v1.md)
-states these rules in its graph, names a subject kind and a measurement point on
-every prospective row, and publishes nothing until a meter is decoded. This
-assessment still maps no runtime state to either relation.
+points to the record in `helianthus-modbusreg`, which states these rules in its
+graph, names a subject kind and a measurement point on every prospective row,
+publishes no meter value until a meter is decoded, and states the plant grid
+exchange apart from any meter. This assessment still maps no runtime state to
+either relation.
 
 ## State separation, retention, and admission
 
