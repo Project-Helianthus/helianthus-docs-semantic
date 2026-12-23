@@ -261,8 +261,10 @@ without a proved sequence continuation, or a new process/runtime assumes the
 source. Profile identity and version are native evidence, not semantic
 capability proof. A profile/version change creates a new source epoch. Revision
 is greater than zero and orders metadata changes within one epoch. One snapshot
-contains at most one `current` epoch for a given `source_id`; retired descriptors
-remain resolvable and non-current.
+contains at most one `current` epoch for a given `source_id`; a retired
+descriptor remains resolvable and non-current while the snapshot holds its
+epoch, which ends under
+[removal of ended records](#removal-of-ended-records).
 
 ### Type: SourceState
 
@@ -319,7 +321,8 @@ different source, source epoch, asset, or native resource is
 `identity_not_qualified`. `current` resolves through a current source epoch and
 an unfenced generation. `fenced` resolves through its retained generation fence;
 `retired` resolves through its retained retired source descriptor. Neither
-tombstone is a route or live handle.
+tombstone is a route or live handle. Both leave the snapshot under
+[removal of ended records](#removal-of-ended-records).
 
 ### Type: BindingState
 
@@ -847,13 +850,17 @@ its reservation for its lifetime and passes it to detached forks. A driver or
 publication batch has no authority to alter it.
 
 The managed host replays trusted accepted journal entries under the same
-structural and ownership checks as direct kernel restore. A reduced reservation
-preserves the accepted journal and reconstructed facts. New publication uses
+structural and ownership checks as direct kernel restore. The replay starts at
+the first entry or at [kept state](#kept-state-and-replay). A reduced reservation
+preserves the accepted journal, the kept state and reconstructed facts. New
+publication uses
 the current reservation and reports recovery blocked while accepted debt
 exceeds it. The host never admits new debt as part of replay.
 
 Publication admission is per asset. After applying the proposed batch in detached
-state and canonical expiry pruning, let H be the remaining retained-instance
+state, canonical expiry pruning and
+[removal of ended records](#removal-of-ended-records), let H be the remaining
+retained-instance
 count and C the count of all fence-eligible current observed instances in that
 proposed state. Require `H+C<=L`. Canonical pruning removes only history whose
 original deadline is provably expired under the trusted publication evaluation
@@ -1245,6 +1252,8 @@ candidate is copied to `RetainedObservation` with
 `removal=generation_fence`; the derived closure is removed and is never
 retained. Current envelope metadata is reconciled and empty envelopes are
 removed. Historical snapshots retain every pre-fence record.
+The fenced bindings and their withdrawn records leave the current snapshot under
+[removal of ended records](#removal-of-ended-records).
 
 Late batches, readbacks, and operation admission for that generation fail. The
 native owner must reject every guarded callback at the same boundary, including
@@ -1312,6 +1321,8 @@ Fields absent from the batch remain unchanged. Partial reads therefore upsert
 only evidenced candidates; they do not erase unrelated facts. Withdrawal is
 explicit except for the source-retirement, generation-fence, and
 derived-dependency cascades defined here.
+[Removal of ended records](#removal-of-ended-records) is no withdrawal: it takes
+records that had already ended out of the current snapshot.
 
 `FactWithdrawals` first resolves every matching current candidate ID. If no
 current candidate has that ID, it resolves every retained instance with that
@@ -1330,7 +1341,10 @@ atomically copying its observed candidates to retained observations with
 `removal=source_retirement` and removing them and their derived closure from
 current facts. Every changed
 object revision and affected component revision increments once. A retired epoch
-cannot be reactivated. Historical immutable snapshots retain its earlier active
+cannot be reactivated. The retired descriptor and its tombstones stay until the
+epoch leaves under
+[removal of ended records](#removal-of-ended-records). Historical immutable
+snapshots retain its earlier active
 state. Replacing an active epoch requires its retirement and the new current
 descriptor in the same batch.
 
@@ -1433,6 +1447,100 @@ generation strictly increases within one source epoch and never resets.
 `fenced=true` is irreversible. A new source epoch starts a new sequence and
 generation domain; the prior epoch remains stale even if its numbers are larger.
 
+### Removal of ended records
+
+A source epoch ends when it is retired. A binding of a current epoch ends when a
+fence takes its generation or its identity link is withdrawn, for example
+because a child was lost. One rule removes both: an ended record leaves the
+snapshot when nothing current and no observation within its retention refers to
+it.
+
+A record refers to a binding when one of its members names that binding. It
+refers to a source epoch when one of its members names that epoch or one of its
+bindings. An origin, a causal origin and a derivation source path count. Only
+these records hold an ended record:
+
+- a current fact candidate;
+- an identity link whose state is not `withdrawn`;
+- a service or capability whose availability is not `withdrawn`;
+- a resource whose state is `current`;
+- a relation instance or absence statement in the snapshot; and
+- a retained observation whose original deadline is not provably expired. One
+  whose expiry is unknown still holds.
+
+A withdrawn link, service or capability and a withdrawn or retired resource hold
+nothing. Such a resource keeps its recorded origin ([graph.md](graph.md) PUB-3).
+
+What leaves:
+
+- An ended epoch leaves as a whole: its source descriptor, its bindings with
+  their identity links, services and capabilities, and its publication cursors
+  and generation fences. While one record holds the epoch or one of its
+  bindings, all of it stays.
+- In a current epoch, an ended binding leaves with its identity link and its
+  withdrawn services and capabilities. The epoch keeps its descriptor, cursors
+  and generation fences. A child that is lost and admitted again inside one
+  epoch therefore leaves no binding behind once nothing refers to the lost one.
+
+Removal is part of applying an accepted batch. After the batch's changes, its
+cascades and canonical expiry pruning, the kernel removes every ended record of
+the asset that nothing holds, and then checks the limits and the reservation. A
+batch never removes a record that the same batch ended. Each tombstone is thus in
+at least one snapshot, and the cursor of the batch stays with it: an identical
+replay returns its result until a later accepted batch removes that cursor. A
+later accepted batch of the asset removes the record once nothing holds it.
+Passage of time and evaluation remove nothing, and a rejected batch removes
+nothing. Removal has no revision of its own: `semantic` increments once for the
+batch, and each component revision that loses a record increments once, together
+with the batch's other changes to that component.
+
+The kernel holds no record of a removed epoch or binding. A removed cursor
+recognizes no replay. A later upsert of a removed binding, service or capability
+identifier is a new record, and the `identity_not_qualified` check on a reused
+binding ID covers the bindings that the snapshot holds. A native adapter still
+MUST NOT reuse a binding ID or a source epoch ID for anything else.
+
+The limits keep their numbers and apply to the state after removal. A retired
+epoch that something holds counts against the source limit and its bindings
+against the binding limit. A source whose restarts each leave an unexpired
+retained observation therefore keeps one epoch for each such restart until those
+observations expire. A batch that would exceed a limit is rejected with
+`bounds_exceeded`, and one applied after enough expiry is admitted. A current
+resource holds the epoch that its origin names. A publisher that upserts its
+resources with an origin on a current binding holds no earlier epoch through
+them. Historical immutable snapshots keep every removed record.
+
+#### Late batches of a removed epoch
+
+The host refuses a late batch of a removed epoch with `stale_source_epoch`. It
+has ended the session of that epoch, an ended session publishes nothing, and a
+new host process opens no session of an earlier process. For this the host keeps
+one number for each source: the host generation of the session it has open, which
+it gives to no second session of that source while it runs. It keeps no list of
+ended or removed epochs, and the batch gains no member.
+
+The kernel keeps no list either. From the state it holds, it rejects a batch
+whose header names an epoch that is not the current one of its source and that
+carries no descriptor for that epoch (`stale_source_epoch`). It rejects a batch
+that was composed before the epoch ended, because its
+`expected_semantic_revision` is older than the asset's (`revision_conflict` when
+no earlier error applies). A batch that declares a removed epoch again under the
+current revision looks like a new epoch to the kernel. Only the host can refuse
+it.
+
+#### Kept state and replay
+
+A managed host may keep the accepted state and the entries after it, in place of
+every entry since the first start. The accepted state is the current snapshot
+with its canonical bytes and the accepted current-tuple replay results. The
+entries after it are the accepted journal entries that follow it, in order. Each
+entry is applied with the publication evaluation context under which it was
+accepted. Expiry pruning and removal are decided from the state before the entry,
+the entry and that context, never from a clock read at replay. The state after a
+restart from kept state therefore equals the state after a replay of all entries:
+the same snapshot bytes, revisions, cursors and replay results. Loading kept
+state is restore, not publication: it removes nothing and admits no new debt.
+
 ### Type: Snapshot
 
 ```go
@@ -1465,7 +1573,9 @@ bounded retained store. `Facts` contains current candidates only;
 `RetainedObservations` contains no current candidate and is never an envelope.
 Every reference resolves inside the snapshot or to an `EvidenceRef`, except the
 `to` endpoint of a relation instance homed in another asset, which resolves in a
-graph cut. Current
+graph cut. The one further exception is the recorded origin of a withdrawn or
+retired resource, which may name a binding that has left under
+[removal of ended records](#removal-of-ended-records). Current
 facts and actionable identity/service/capability records resolve only through
 current source/binding paths. Withdrawn identity/service/capability records
 remain non-actionable and resolve through a retained binding; a non-current
@@ -1478,9 +1588,10 @@ retained fences per asset. The 128 identity links are those without `resource`;
 [graph.md](graph.md) section 11.5 adds 4096 resources, 8192 relation instances,
 1024 absence statements and 1024 identity links that carry `resource` per asset.
 Exceeding a limit rejects the batch; it never truncates a snapshot. Conservative
-legacy import preserves debt as specified above and is not new batch admission. Up to 128
-publication cursors are retained while their source epochs remain relevant to
-replay/fence validation.
+legacy import preserves debt as specified above and is not new batch admission. A
+publication cursor stays as long as its source epoch and leaves with it under
+[removal of ended records](#removal-of-ended-records);
+up to 128 cursors are held.
 
 The snapshot ID is `sha256:` over canonical `Snapshot` JSON with `snapshot_id`
 omitted, and is therefore unique for the exact canonical bytes. A reader either

@@ -118,11 +118,9 @@ expectation.
   `JitterRatio` of 0 becomes 0.2, a negative one becomes 0, and one above 0.5
   becomes 0.5. When `Persistent.Enabled`, its delays are normalized with the same
   initial and maximum rules; when it is not enabled they are left as given.
-- Proposed optional failure reporting in `semreg/v1/driver` covers start errors
-  and terminal failures. The API and host behavior below are pending acceptance
-  in SemReg. The companion change places the types in
-  `semreg/v1/driver/failure.go` and the host logic in
-  `semreg/runtime/life/supervisor.go` and
+- Optional failure reporting in `semreg/v1/driver` covers start errors and
+  terminal failures. The types are in `semreg/v1/driver/failure.go` and the host
+  logic is in `semreg/runtime/life/supervisor.go` and
   `semreg/runtime/life/provider_failure.go`.
   [SemReg pull request #306](https://github.com/Project-Helianthus/helianthus-semreg/pull/306/files)
 
@@ -175,7 +173,21 @@ expectation.
   and returns it promptly. The host attaches the detail to the retryable
   `DEPENDENCY_UNAVAILABLE` failure and carries it into the retry status, whose
   reason is `RETRY_SCHEDULED`. With neither retry option, the host reports
-  `PROVIDER_UNAVAILABLE` without reading the detail.
+  `PROVIDER_UNAVAILABLE`.
+
+  The host keeps the class and cause of the last failure when it schedules no
+  retry. A start or a running instance that ends in `FAILED` states them in the
+  instance's status, beside the reason of that state. This includes a rejected
+  configuration (`CONFIG_INVALID`), a start error that the retry rules do not
+  retry, a used-up retry budget (`RETRY_EXHAUSTED`), and a terminal failure with
+  neither retry option (`PROVIDER_UNAVAILABLE`). For a start error the host takes
+  them as it does for a scheduled retry, including the precedence of its own
+  lifecycle failure detail. For a terminal failure with neither retry option it
+  also looks for `TerminalFailureDetailSource` after the channel closes and calls
+  `TerminalFailureDetail()` once if available. The class and cause are those of
+  the last failure only: when that failure supplies no detail, both are empty and
+  no earlier detail stands in. They stay readable while the instance reports that
+  `FAILED` state. SemReg implementation of this paragraph is pending.
 
   A detail with empty `Class` and `Cause` stays empty. For any other detail,
   the host reports a class outside the closed set as `OTHER`, including an
