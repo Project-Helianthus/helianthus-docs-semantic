@@ -82,10 +82,6 @@ def symbols_field(dimension, names):
     return ("symbols", None, dimension, True, tuple(names), None, None)
 
 
-def unitless_quantity(dimension):
-    return ("quantity", None, dimension, True, None, None, None)
-
-
 MEASUREMENT_SYMBOLS = (
     "active_current", "active_power", "apparent_current", "apparent_energy", "apparent_power",
     "electrical_energy", "frequency", "neutral_current", "power_factor", "reactive_current",
@@ -155,8 +151,8 @@ FIELD_CONTRACTS = {
     "infrastructure.ac.reactive_current": empty_quantity("unit.ampere", "infrastructure.dimension.phase"),
     "infrastructure.ac.apparent_current": empty_quantity("unit.ampere", "infrastructure.dimension.phase"),
     "infrastructure.ac.neutral_current": empty_quantity("unit.ampere", "infrastructure.dimension.circuit"),
-    "infrastructure.ac.harmonic_current": unitless_quantity("infrastructure.dimension.phase"),
-    "infrastructure.ac.harmonic_phase": unitless_quantity("infrastructure.dimension.phase"),
+    "infrastructure.ac.harmonic_current": quantity("unit.ampere", "infrastructure.dimension.phase", None, None),
+    "infrastructure.ac.harmonic_phase": quantity("unit.radian", "infrastructure.dimension.phase", None, None),
     "infrastructure.limit.pv_curtailment_factor": quantity("unit.ratio", "infrastructure.dimension.grid_connection", ("0", 0), ("1", 0)),
     "infrastructure.meter.kind": symbol("infrastructure.dimension.meter", ["utility", "private", "generic"]),
     "infrastructure.meter.point_of_delivery": text_field("infrastructure.dimension.meter"),

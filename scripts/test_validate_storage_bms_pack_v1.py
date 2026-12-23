@@ -154,8 +154,8 @@ def check_current_limits(table):
     interface field list: inserting the current limit fails the interface capability check.
     """
     specs = table['field_specs']
-    if len(specs) != 105:
-        raise AssertionError('field_specs is not 105')
+    if len(specs) != 107:
+        raise AssertionError('field_specs is not 107')
     for ident in ('storage.limit.charge_current', 'storage.limit.discharge_current'):
         field = next(item for item in specs if item['id'] == ident)
         if field['unit'] != 'unit.ampere' or field['dimension'] != 'storage.dimension.pack':

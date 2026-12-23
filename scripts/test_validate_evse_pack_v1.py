@@ -63,8 +63,8 @@ def check_si_units(document):
         if field["kind"] == "quantity" and unit is not None and unit not in SI_UNITS:
             raise AssertionError(f"{field['id']} declares {unit}")
     efficiency = fields["evse.vehicle.approximate_efficiency"]
-    if "unit" in efficiency or efficiency.get("bounds") != {"minimum": None, "maximum": None}:
-        raise AssertionError("approximate efficiency declares a unit or a bound")
+    if efficiency.get("unit") != "unit.metre_per_joule" or efficiency.get("bounds") != {"minimum": None, "maximum": None}:
+        raise AssertionError("approximate efficiency is not in metre per joule without a bound")
     for identifier, (unit, minimum, maximum, factor, offset) in CONVERTED.items():
         expected = {"minimum": converted(minimum, factor, offset), "maximum": converted(maximum, factor, offset)}
         if fields[identifier]["unit"] != unit or fields[identifier]["bounds"] != expected:

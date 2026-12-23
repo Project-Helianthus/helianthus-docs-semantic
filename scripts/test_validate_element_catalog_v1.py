@@ -336,7 +336,7 @@ class CommittedCatalog(unittest.TestCase):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             self.assertEqual(validator.main(), 0)
-        self.assertTrue(output.getvalue().startswith("PASS: element catalog CAT-1..CAT-9: 2087 entries"))
+        self.assertTrue(output.getvalue().startswith("PASS: element catalog CAT-1..CAT-9: 2089 entries"))
 
     def test_same_repository_pages_are_relative_paths(self):
         relative = []
@@ -600,8 +600,8 @@ class CommittedCatalog(unittest.TestCase):
 
     def test_qu11_generator_and_ventilation(self):
         power = entry_of(CATALOG, "thermal.measurement.electrical_power")
-        self.assertEqual(power["attributes"]["direction"], "not_applicable")
-        self.assertNotIn("sign_reference", power["attributes"])
+        self.assertEqual(power["attributes"]["direction"], "signed")
+        self.assertEqual(power["attributes"]["sign_reference"]["id"], "infrastructure.relation.feeder_circuit")
         self.assertEqual(power["attributes"]["aggregation"], "member")
         event = entry_of(CATALOG, "thermal.event.maintenance_due")
         self.assertEqual(event["attributes"]["condition"], "entered")
@@ -624,7 +624,7 @@ class CommittedCatalog(unittest.TestCase):
 
     def test_reference_set_counts(self):
         kinds = list(INPUTS.pack_kinds.values())
-        self.assertEqual(len(kinds), 2004)
+        self.assertEqual(len(kinds), 2006)
         self.assertEqual(kinds.count("relation"), 41)
         self.assertEqual(kinds.count("presentation"), 56)
         self.assertEqual(kinds.count("dimension"), 101)
@@ -1019,6 +1019,8 @@ class Mutations(unittest.TestCase):
             "storage": {"storage.relation.interface_supply"},
             "infrastructure": {"infrastructure.relation.grid_connection_feeder",
                                "infrastructure.relation.feeder_circuit"},
+            "energy": {"infrastructure.relation.feeder_circuit"},
+            "thermal": {"thermal.relation.fluid_supply", "infrastructure.relation.feeder_circuit"},
         }
         found = {}
         for entry in CATALOG["elements"]:
@@ -1026,8 +1028,19 @@ class Mutations(unittest.TestCase):
             if entry["element_kind"] == "fact" and attributes["direction"] == "signed":
                 reference = attributes["sign_reference"]["id"]
                 found.setdefault(entry["ref"]["id"].split(".")[0], set()).add(reference)
-        found.pop("thermal")
         self.assertEqual(found, expected)
+        consumed = ["energy.esa." + name for name in (
+            "minimum_power", "maximum_power", "adjustment_minimum_power", "adjustment_maximum_power",
+            "requested_power")]
+        consumed += ["energy.series.slot_" + name for name in (
+            "power_nominal", "power_minimum", "power_maximum", "adjustment_minimum_power",
+            "adjustment_maximum_power")]
+        consumed += ["energy.direct_control.power", "thermal.measurement.electrical_power"]
+        for identifier in consumed:
+            with self.subTest(consumed=identifier):
+                attributes = entry_of(CATALOG, identifier)["attributes"]
+                self.assertEqual(attributes["direction"], "signed")
+                self.assertEqual(attributes["sign_reference"]["id"], "infrastructure.relation.feeder_circuit")
         self.assertEqual(entry_of(CATALOG, "evse.ac.total_active_power")["attributes"]["direction"], "signed")
 
     # CAT-8

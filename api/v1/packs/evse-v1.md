@@ -165,10 +165,12 @@ verification level recorded beside an element blocks nothing. No element is
 marked sensitive or hidden.
 
 New quantities use `unit.ampere`, `unit.watt`, `unit.joule`, `unit.second`,
-`unit.one`, `unit.ratio`, `unit.metre` or `unit.currency`. A new quantity bound
-is empty. `evse.vehicle.approximate_efficiency` is a quantity with no unit:
-ApproximateEvEfficiency is a uint16 with no unit name and no scale, so a
-metres-per-joule qualification is withheld.
+`unit.one`, `unit.ratio`, `unit.metre`, `unit.metre_per_joule` or
+`unit.currency`. A new quantity bound is empty.
+`evse.vehicle.approximate_efficiency` is a quantity in `unit.metre_per_joule`:
+the distance that the vehicle travels for each joule. The Matter Energy EVSE
+attribute ApproximateEVEfficiency is a uint16 in kilometres for each
+kilowatt-hour times 1000, so the attribute holds 3600000 times the SI value.
 
 `evse.ac.active_power`, `evse.ac.total_active_power` and
 `evse.vehicle.ac_power` are signed. Power that enters the vehicle is positive,

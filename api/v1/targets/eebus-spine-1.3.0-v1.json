@@ -1535,7 +1535,19 @@
             ]
           }
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.feeder_circuit",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted",
+          "description_direction_factors": {
+            "consume": 1,
+            "produce": -1
+          },
+          "description_direction": "energy.direct_control.positive_energy_direction",
+          "description_direction_omitted": "unstated"
+        }
       }
     },
     {
@@ -2194,7 +2206,18 @@
           "MOI-063b",
           "MOI-065b"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.feeder_circuit",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted",
+          "scenario_factors": {
+            "MOI-063b": 1,
+            "MOI-065b": -1
+          },
+          "bound_assignment": "unknown"
+        }
       }
     },
     {
@@ -2264,7 +2287,18 @@
           "MOI-063a",
           "MOI-065a"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.feeder_circuit",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted",
+          "scenario_factors": {
+            "MOI-063a": 1,
+            "MOI-065a": -1
+          },
+          "bound_assignment": "unknown"
+        }
       }
     },
     {
@@ -14003,7 +14037,14 @@
             "feature": "TimeSeries"
           }
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.feeder_circuit",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted",
+          "factor": 1
+        }
       }
     },
     {
@@ -14209,7 +14250,14 @@
             "feature": "TimeSeries"
           }
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.feeder_circuit",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted",
+          "factor": 1
+        }
       }
     },
     {
@@ -15239,7 +15287,14 @@
             "feature": "TimeSeries"
           }
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.feeder_circuit",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted",
+          "factor": 1
+        }
       }
     },
     {
@@ -15342,7 +15397,14 @@
             "feature": "TimeSeries"
           }
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.feeder_circuit",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted",
+          "factor": 1
+        }
       }
     },
     {
@@ -15445,7 +15507,14 @@
             "feature": "TimeSeries"
           }
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.feeder_circuit",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted",
+          "factor": 1
+        }
       }
     },
     {
@@ -71970,6 +72039,112 @@
           "id": "helianthus.pack.storage",
           "version": "1.1.0"
         },
+        "id": "storage.state.time_remaining",
+        "version": "1.1.0"
+      },
+      "kind": "fact",
+      "disposition": "unknown",
+      "reason": "eebus.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "storage.state.time_remaining"
+          ],
+          "description": "no SPINE feature, function, entity, scenario or datagram is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "fact",
+          "item_id": "storage.state.time_remaining",
+          "item_version": "1.1.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": [
+          {
+            "pack_id": "helianthus.pack.storage",
+            "pack_version": "1.1.0",
+            "fact_id": "storage.state.time_remaining",
+            "dimensions": {
+              "mode": "exact_runtime_fact_key",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.storage",
+                  "version": "1.1.0"
+                },
+                "id": "storage.dimension.pack",
+                "version": "1.1.0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.storage",
+          "version": "1.1.0"
+        },
+        "id": "storage.state.time_to_full",
+        "version": "1.1.0"
+      },
+      "kind": "fact",
+      "disposition": "unknown",
+      "reason": "eebus.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "storage.state.time_to_full"
+          ],
+          "description": "no SPINE feature, function, entity, scenario or datagram is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "fact",
+          "item_id": "storage.state.time_to_full",
+          "item_version": "1.1.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": [
+          {
+            "pack_id": "helianthus.pack.storage",
+            "pack_version": "1.1.0",
+            "fact_id": "storage.state.time_to_full",
+            "dimensions": {
+              "mode": "exact_runtime_fact_key",
+              "definition": {
+                "pack": {
+                  "id": "helianthus.pack.storage",
+                  "version": "1.1.0"
+                },
+                "id": "storage.dimension.pack",
+                "version": "1.1.0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.storage",
+          "version": "1.1.0"
+        },
         "id": "storage.status.alarm",
         "version": "1.1.0"
       },
@@ -83285,7 +83460,14 @@
         "scenarios": [
           "MPC-011"
         ],
-        "equivalence": "Hypothesis"
+        "equivalence": "Hypothesis",
+        "direction": {
+          "sign_reference": "infrastructure.relation.feeder_circuit",
+          "positive_energy_direction": "consume",
+          "unstated_reason": "quality.reason.direction_unstated",
+          "unstated": "not_emitted",
+          "factor": 1
+        }
       }
     },
     {
