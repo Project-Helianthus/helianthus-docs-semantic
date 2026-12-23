@@ -247,6 +247,10 @@ Bit 3 is not a feature (`:123-134`).
 
 `Definition.Attributes` does not list ClusterRevision, FeatureMap, AttributeList, or the other global attributes. Cluster revision is the constant `Revision` = 11 (`:25`).
 
+### Expiration of a suggestion
+
+`thermal.operation.set_suggestion` takes an absolute expiration and `AddThermostatSuggestion` takes `ExpirationInMinutes`, 30 to 1440. `ExpirationInMinutes` is the minutes from the effective time, or from the time of sending when the effective time is null, rounded to whole minutes. A result outside 30 to 1440 is refused and never changed. This rule decides no mapping: the operation has no mapped Matter row.
+
 ## Cluster ThermostatUserInterfaceConfiguration
 
 Id `0x0204`, revision 2 (`definition_gen.go:6-7`, `:19-22`). Package `thermostatuserinterfaceconfiguration`. No features, commands, or events in `Definition` (`:103-126`).

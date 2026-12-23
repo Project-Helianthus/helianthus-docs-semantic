@@ -193,12 +193,19 @@ does not supply a minimum charge current. `evse.operation.set_supply` keeps
 enable, disable and diagnostics. Pause below the minimum current is supply
 disabled, never a 0 A write of the allocated current.
 
-`evse.event.fault` and `evse.event.rfid` are emitted with an empty payload.
-`evse.event.ev_connected`, `evse.event.ev_not_detected`,
-`evse.event.energy_transfer_started` and `evse.event.energy_transfer_stopped`
-are not catalog entries. An entered or left event must name symbols stored on
-its trigger fact, and a fact has no symbols attribute. The specification level
-on these rows blocks nothing.
+`evse.event.fault` and `evse.event.rfid` are `changed` events, emitted with an
+empty payload. Four more events are emitted on `evse.service.connector`:
+
+| Event | Trigger | Condition | Symbols | Payload |
+| --- | --- | --- | --- | --- |
+| `evse.event.ev_connected` | `evse.status.connection` | entered | `connected` | `evse.session.identifier` |
+| `evse.event.ev_not_detected` | `evse.status.connection` | entered | `disconnected` | `evse.session.identifier`, `evse.session.duration`, `evse.energy.session` |
+| `evse.event.energy_transfer_started` | `evse.status.state` | entered | `plugged_in_charging`, `plugged_in_discharging` | `evse.session.identifier`, `evse.limit.allocated_current` |
+| `evse.event.energy_transfer_stopped` | `evse.status.state` | left | `plugged_in_charging`, `plugged_in_discharging` | `evse.session.identifier`, `evse.energy.session` |
+
+A change between the two named symbols of `evse.status.state` neither starts nor
+stops an energy transfer ([kernel event record](../kernel.md#event-record)). The
+specification level on these rows blocks nothing.
 
 Public citations are Matter 1.6.1 Energy EVSE, Energy EVSE Mode, Electrical
 Power Measurement and Electrical Energy Measurement; EV Commissioning and
@@ -263,7 +270,9 @@ The additional catalog IDs are `evse.status.state`, `evse.status.supply`,
 `evse.effect.clear_targets`, `evse.effect.set_evse_mode`,
 `evse.effect.set_allocated_current_phase`,
 `evse.effect.set_recommended_current_phase`, `evse.effect.set_failsafe_current`,
-`evse.portal.read.vehicle`, `evse.event.fault` and `evse.event.rfid`.
+`evse.portal.read.vehicle`, `evse.event.fault`, `evse.event.rfid`,
+`evse.event.ev_connected`, `evse.event.ev_not_detected`,
+`evse.event.energy_transfer_started` and `evse.event.energy_transfer_stopped`.
 
 ## Use-case, actor, and scenario facts
 

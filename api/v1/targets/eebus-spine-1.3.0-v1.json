@@ -2731,6 +2731,71 @@
           "id": "helianthus.pack.energy_management",
           "version": "1.0.0"
         },
+        "id": "energy.event.failsafe_entered",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "disposition": "cited",
+      "reason": "eebus.cited.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "energy.event.failsafe_entered"
+          ],
+          "description": "the citation records the fact-table cells and does not emit a SPINE datagram or allocate an entity",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      },
+      "event": {
+        "service": "energy.service.subject",
+        "trigger": "energy.limit.state",
+        "condition": "entered",
+        "symbols": [
+          "energy.limit.state.failsafe"
+        ],
+        "payload": [],
+        "origin": "derived"
+      },
+      "target": {
+        "use_cases": [
+          {
+            "name": "Limitation of Power Consumption",
+            "revision": "1.0.0",
+            "scenarios": [
+              "LPC-021"
+            ]
+          },
+          {
+            "name": "Limitation of Power Production",
+            "revision": "1.0.0",
+            "scenarios": [
+              "LPP-021"
+            ]
+          }
+        ],
+        "scenarios": [
+          "LPC-021",
+          "LPP-021"
+        ],
+        "equivalence": "Hypothesis"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.energy_management",
+          "version": "1.0.0"
+        },
         "id": "energy.event.grid_conditions_changed",
         "version": "1.0.0"
       },
@@ -2755,6 +2820,206 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "energy.service.subject",
+        "trigger": "energy.grid.carbon_level",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.energy_management",
+          "version": "1.0.0"
+        },
+        "id": "energy.event.heartbeat_lost",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "disposition": "cited",
+      "reason": "eebus.cited.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "energy.event.heartbeat_lost"
+          ],
+          "description": "the citation records the fact-table cells and does not emit a SPINE datagram or allocate an entity",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      },
+      "event": {
+        "service": "energy.service.subject",
+        "trigger": "energy.heartbeat.status",
+        "condition": "entered",
+        "symbols": [
+          "energy.heartbeat.status.timeout"
+        ],
+        "payload": [],
+        "origin": "derived"
+      },
+      "target": {
+        "use_cases": [
+          {
+            "name": "Limitation of Power Consumption",
+            "revision": "1.0.0",
+            "scenarios": [
+              "LPC-031"
+            ]
+          },
+          {
+            "name": "Limitation of Power Production",
+            "revision": "1.0.0",
+            "scenarios": [
+              "LPP-031"
+            ]
+          }
+        ],
+        "scenarios": [
+          "LPC-031",
+          "LPP-031"
+        ],
+        "equivalence": "Hypothesis"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.energy_management",
+          "version": "1.0.0"
+        },
+        "id": "energy.event.paused",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "disposition": "unknown",
+      "reason": "eebus.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "energy.event.paused"
+          ],
+          "description": "no SPINE feature, function, entity, scenario or datagram is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      },
+      "event": {
+        "service": "energy.service.subject",
+        "trigger": "energy.esa.state",
+        "condition": "entered",
+        "symbols": [
+          "energy.esa.state.paused"
+        ],
+        "payload": [],
+        "origin": "emitted"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.energy_management",
+          "version": "1.0.0"
+        },
+        "id": "energy.event.power_adjust_end",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "disposition": "unknown",
+      "reason": "eebus.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "energy.event.power_adjust_end"
+          ],
+          "description": "no SPINE feature, function, entity, scenario or datagram is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      },
+      "event": {
+        "service": "energy.service.subject",
+        "trigger": "energy.esa.state",
+        "condition": "left",
+        "symbols": [
+          "energy.esa.state.power_adjust_active"
+        ],
+        "payload": [
+          "energy.esa.adjustment_end_cause"
+        ],
+        "origin": "emitted"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.energy_management",
+          "version": "1.0.0"
+        },
+        "id": "energy.event.power_adjust_start",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "disposition": "unknown",
+      "reason": "eebus.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "energy.event.power_adjust_start"
+          ],
+          "description": "no SPINE feature, function, entity, scenario or datagram is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      },
+      "event": {
+        "service": "energy.service.subject",
+        "trigger": "energy.esa.state",
+        "condition": "entered",
+        "symbols": [
+          "energy.esa.state.power_adjust_active"
+        ],
+        "payload": [],
+        "origin": "emitted"
       }
     },
     {
@@ -2787,6 +3052,57 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "energy.service.tariff",
+        "trigger": "energy.price.current",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.energy_management",
+          "version": "1.0.0"
+        },
+        "id": "energy.event.resumed",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "disposition": "unknown",
+      "reason": "eebus.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "energy.event.resumed"
+          ],
+          "description": "no SPINE feature, function, entity, scenario or datagram is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      },
+      "event": {
+        "service": "energy.service.subject",
+        "trigger": "energy.esa.state",
+        "condition": "left",
+        "symbols": [
+          "energy.esa.state.paused"
+        ],
+        "payload": [
+          "energy.esa.adjustment_end_cause"
+        ],
+        "origin": "emitted"
       }
     },
     {
@@ -20657,6 +20973,15 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "equipment.service.unit",
+        "trigger": "equipment.power.battery_charge_faults",
+        "condition": "changed",
+        "payload": [
+          "equipment.power.battery_charge_faults"
+        ],
+        "origin": "emitted"
       }
     },
     {
@@ -20689,6 +21014,15 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "equipment.service.unit",
+        "trigger": "equipment.power.battery_faults",
+        "condition": "changed",
+        "payload": [
+          "equipment.power.battery_faults"
+        ],
+        "origin": "emitted"
       }
     },
     {
@@ -20733,6 +21067,15 @@
           }
         ],
         "equivalence": "Hypothesis"
+      },
+      "event": {
+        "service": "equipment.service.unit",
+        "trigger": "equipment.message.text",
+        "condition": "changed",
+        "payload": [
+          "equipment.message.text"
+        ],
+        "origin": "emitted"
       }
     },
     {
@@ -20765,6 +21108,15 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "equipment.service.unit",
+        "trigger": "equipment.status.reachable",
+        "condition": "changed",
+        "payload": [
+          "equipment.status.reachable"
+        ],
+        "origin": "emitted"
       }
     },
     {
@@ -20797,6 +21149,15 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "equipment.service.unit",
+        "trigger": "equipment.power.wired_faults",
+        "condition": "changed",
+        "payload": [
+          "equipment.power.wired_faults"
+        ],
+        "origin": "emitted"
       }
     },
     {
@@ -39479,6 +39840,218 @@
           "id": "helianthus.pack.evse",
           "version": "1.0.0"
         },
+        "id": "evse.event.energy_transfer_started",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "disposition": "unknown",
+      "reason": "eebus.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "evse.event.energy_transfer_started"
+          ],
+          "description": "no SPINE feature, function, entity, scenario or datagram is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      },
+      "event": {
+        "service": "evse.service.connector",
+        "trigger": "evse.status.state",
+        "condition": "entered",
+        "symbols": [
+          "evse.status.state.plugged_in_charging",
+          "evse.status.state.plugged_in_discharging"
+        ],
+        "payload": [
+          "evse.limit.allocated_current",
+          "evse.session.identifier"
+        ],
+        "origin": "emitted"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.evse",
+          "version": "1.0.0"
+        },
+        "id": "evse.event.energy_transfer_stopped",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "disposition": "unknown",
+      "reason": "eebus.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "evse.event.energy_transfer_stopped"
+          ],
+          "description": "no SPINE feature, function, entity, scenario or datagram is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      },
+      "event": {
+        "service": "evse.service.connector",
+        "trigger": "evse.status.state",
+        "condition": "left",
+        "symbols": [
+          "evse.status.state.plugged_in_charging",
+          "evse.status.state.plugged_in_discharging"
+        ],
+        "payload": [
+          "evse.energy.session",
+          "evse.session.identifier"
+        ],
+        "origin": "emitted"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.evse",
+          "version": "1.0.0"
+        },
+        "id": "evse.event.ev_connected",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "disposition": "cited",
+      "reason": "eebus.cited.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "evse.event.ev_connected"
+          ],
+          "description": "the citation records the fact-table cells and does not emit a SPINE datagram or allocate an entity",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      },
+      "event": {
+        "service": "evse.service.connector",
+        "trigger": "evse.status.connection",
+        "condition": "entered",
+        "symbols": [
+          "evse.status.connection.connected"
+        ],
+        "payload": [
+          "evse.session.identifier"
+        ],
+        "origin": "emitted"
+      },
+      "target": {
+        "use_cases": [
+          {
+            "name": "EV Commissioning and Configuration",
+            "revision": "1.0.1",
+            "scenarios": [
+              "EVCC-sc1"
+            ]
+          }
+        ],
+        "scenarios": [
+          "EVCC-sc1"
+        ],
+        "equivalence": "Hypothesis"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.evse",
+          "version": "1.0.0"
+        },
+        "id": "evse.event.ev_not_detected",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "disposition": "cited",
+      "reason": "eebus.cited.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "evse.event.ev_not_detected"
+          ],
+          "description": "the citation records the fact-table cells and does not emit a SPINE datagram or allocate an entity",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      },
+      "event": {
+        "service": "evse.service.connector",
+        "trigger": "evse.status.connection",
+        "condition": "entered",
+        "symbols": [
+          "evse.status.connection.disconnected"
+        ],
+        "payload": [
+          "evse.energy.session",
+          "evse.session.duration",
+          "evse.session.identifier"
+        ],
+        "origin": "emitted"
+      },
+      "target": {
+        "use_cases": [
+          {
+            "name": "EV Commissioning and Configuration",
+            "revision": "1.0.1",
+            "scenarios": [
+              "EVCC-sc8"
+            ]
+          }
+        ],
+        "scenarios": [
+          "EVCC-sc8"
+        ],
+        "equivalence": "Hypothesis"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.evse",
+          "version": "1.0.0"
+        },
         "id": "evse.event.fault",
         "version": "1.0.0"
       },
@@ -39503,6 +40076,13 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "evse.service.evse",
+        "trigger": "evse.status.fault_cause",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
       }
     },
     {
@@ -39546,6 +40126,13 @@
           }
         ],
         "equivalence": "Hypothesis"
+      },
+      "event": {
+        "service": "evse.service.session",
+        "trigger": "evse.session.rfid_token",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
       }
     },
     {
@@ -49275,15 +49862,15 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "eebus.unmapped.v1",
+      "disposition": "cited",
+      "reason": "eebus.cited.v1",
       "loss": [
         {
           "kind": "policy",
           "source_items": [
             "evse.status.state"
           ],
-          "description": "no SPINE feature, function, entity, scenario or datagram is created",
+          "description": "the citation records the fact-table cells and does not emit a SPINE datagram or allocate an entity",
           "reversible": false
         }
       ],
@@ -49316,6 +49903,23 @@
             }
           }
         ]
+      },
+      "target": {
+        "use_cases": [
+          {
+            "name": "EV Commissioning and Configuration",
+            "revision": "1.0.1",
+            "scenarios": [
+              "EVCC-sc1",
+              "EVCC-sc7"
+            ]
+          }
+        ],
+        "scenarios": [
+          "EVCC-sc1",
+          "EVCC-sc7"
+        ],
+        "equivalence": "Hypothesis"
       }
     },
     {
@@ -53264,6 +53868,15 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "infrastructure.service.meter",
+        "trigger": "infrastructure.energy.import",
+        "condition": "changed",
+        "payload": [
+          "infrastructure.energy.export"
+        ],
+        "origin": "emitted"
       }
     },
     {
@@ -53304,6 +53917,13 @@
           }
         ],
         "equivalence": "Hypothesis"
+      },
+      "event": {
+        "service": "infrastructure.service.grid_connection",
+        "trigger": "infrastructure.status.supply_condition",
+        "condition": "changed",
+        "payload": [],
+        "origin": "derived"
       }
     },
     {
@@ -62331,6 +62951,45 @@
           "id": "helianthus.pack.pv",
           "version": "1.0.0"
         },
+        "id": "pv.relation.inverter_string",
+        "version": "1.0.0"
+      },
+      "kind": "relation",
+      "disposition": "unknown",
+      "reason": "eebus.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "pv.relation.inverter_string"
+          ],
+          "description": "no SPINE feature, function, entity, scenario or datagram is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "relation",
+          "item_id": "pv.relation.inverter_string",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      },
+      "relation": {
+        "core_type": "contains"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.pv",
+          "version": "1.0.0"
+        },
         "id": "pv.relation.system_inverter",
         "version": "1.0.0"
       },
@@ -67440,6 +68099,13 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "storage.service.pack",
+        "trigger": "storage.status.charge_faults",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
       }
     },
     {
@@ -67472,6 +68138,13 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "storage.service.pack",
+        "trigger": "storage.status.faults",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
       }
     },
     {
@@ -74269,6 +74942,42 @@
           "id": "helianthus.pack.thermal",
           "version": "1.0.0"
         },
+        "id": "thermal.capability.read.pump",
+        "version": "1.0.0"
+      },
+      "kind": "capability",
+      "disposition": "unknown",
+      "reason": "eebus.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "thermal.capability.read.pump"
+          ],
+          "description": "no SPINE feature, function, entity, scenario or datagram is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "capability",
+          "item_id": "thermal.capability.read.pump",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
         "id": "thermal.capability.read.refrigerant_circuit",
         "version": "1.0.0"
       },
@@ -80097,6 +80806,13 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.zone",
+        "trigger": "thermal.preset.active_handle",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
       }
     },
     {
@@ -80129,6 +80845,13 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.function",
+        "trigger": "thermal.program.active_handle",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
       }
     },
     {
@@ -80161,6 +80884,15 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.detector",
+        "trigger": "thermal.detector.alarms_active",
+        "condition": "changed",
+        "payload": [
+          "thermal.detector.alarms_suppressed"
+        ],
+        "origin": "emitted"
       }
     },
     {
@@ -80193,6 +80925,100 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.detector",
+        "trigger": "thermal.detector.sensor_fault",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
+        "id": "thermal.event.dhw_boost_ended",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "disposition": "unknown",
+      "reason": "eebus.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "thermal.event.dhw_boost_ended"
+          ],
+          "description": "no SPINE feature, function, entity, scenario or datagram is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.dhw",
+        "trigger": "thermal.dhw.boost_state",
+        "condition": "left",
+        "symbols": [
+          "thermal.dhw.boost_state.active"
+        ],
+        "payload": [],
+        "origin": "emitted"
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
+        "id": "thermal.event.dhw_boost_started",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "disposition": "unknown",
+      "reason": "eebus.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "thermal.event.dhw_boost_started"
+          ],
+          "description": "no SPINE feature, function, entity, scenario or datagram is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.dhw",
+        "trigger": "thermal.dhw.boost_state",
+        "condition": "entered",
+        "symbols": [
+          "thermal.dhw.boost_state.active"
+        ],
+        "payload": [
+          "thermal.dhw.boost_duration",
+          "thermal.dhw.boost_temporary_setpoint"
+        ],
+        "origin": "emitted"
       }
     },
     {
@@ -80225,6 +81051,13 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.detector",
+        "trigger": "thermal.status.freeze",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
       }
     },
     {
@@ -80257,6 +81090,13 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.detector",
+        "trigger": "thermal.status.leak",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
       }
     },
     {
@@ -80289,6 +81129,13 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.zone",
+        "trigger": "thermal.measurement.air_temperature",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
       }
     },
     {
@@ -80346,6 +81193,16 @@
           }
         ],
         "equivalence": "Hypothesis"
+      },
+      "event": {
+        "service": "thermal.service.system",
+        "trigger": "thermal.status.maintenance",
+        "condition": "entered",
+        "symbols": [
+          "thermal.status.maintenance.due"
+        ],
+        "payload": [],
+        "origin": "derived"
       }
     },
     {
@@ -80378,6 +81235,13 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.zone",
+        "trigger": "thermal.status.occupancy",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
       }
     },
     {
@@ -80410,6 +81274,13 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.zone",
+        "trigger": "thermal.action.zone_state",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
       }
     },
     {
@@ -80442,6 +81313,13 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.zone",
+        "trigger": "thermal.status.zone_running_state",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
       }
     },
     {
@@ -80474,6 +81352,16 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.zone",
+        "trigger": "thermal.setpoint.occupied_heating",
+        "condition": "changed",
+        "payload": [
+          "thermal.setpoint.change_amount",
+          "thermal.setpoint.change_source"
+        ],
+        "origin": "emitted"
       }
     },
     {
@@ -80506,6 +81394,13 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.system",
+        "trigger": "thermal.mode.system",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
       }
     },
     {
@@ -80538,6 +81433,13 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.valve",
+        "trigger": "thermal.status.valve_faults",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
       }
     },
     {
@@ -80570,6 +81472,15 @@
           "revisions": "exact_input_revisions"
         },
         "fact_keys": []
+      },
+      "event": {
+        "service": "thermal.service.valve",
+        "trigger": "thermal.status.valve_state",
+        "condition": "changed",
+        "payload": [
+          "thermal.measurement.valve_level"
+        ],
+        "origin": "emitted"
       }
     },
     {

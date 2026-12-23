@@ -184,7 +184,8 @@
         "fields",
         "services",
         "capabilities",
-        "operations"
+        "operations",
+        "events"
       ],
       "properties": {
         "pack": {
@@ -222,6 +223,12 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/capability"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/definitionRef"
           }
         },
         "operations": {

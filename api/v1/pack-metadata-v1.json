@@ -641,6 +641,70 @@
             "id": "helianthus.pack.energy_management",
             "version": "1.0.0"
           },
+          "id": "energy.event.failsafe_entered",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
+          "id": "energy.event.grid_conditions_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
+          "id": "energy.event.heartbeat_lost",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
+          "id": "energy.event.paused",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
+          "id": "energy.event.power_adjust_end",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
+          "id": "energy.event.power_adjust_start",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
+          "id": "energy.event.price_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
+          "id": "energy.event.resumed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
           "id": "energy.grid.carbon_intensity",
           "version": "1.0.0"
         },
@@ -9648,6 +9712,72 @@
             }
           ]
         }
+      ],
+      "events": [
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
+          "id": "energy.event.failsafe_entered",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
+          "id": "energy.event.grid_conditions_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
+          "id": "energy.event.heartbeat_lost",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
+          "id": "energy.event.paused",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
+          "id": "energy.event.power_adjust_end",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
+          "id": "energy.event.power_adjust_start",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
+          "id": "energy.event.price_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.energy_management",
+            "version": "1.0.0"
+          },
+          "id": "energy.event.resumed",
+          "version": "1.0.0"
+        }
       ]
     },
     {
@@ -9777,6 +9907,46 @@
             "version": "1.0.0"
           },
           "id": "equipment.effect.set_label",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.equipment",
+            "version": "1.0.0"
+          },
+          "id": "equipment.event.battery_charge_fault_change",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.equipment",
+            "version": "1.0.0"
+          },
+          "id": "equipment.event.battery_fault_change",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.equipment",
+            "version": "1.0.0"
+          },
+          "id": "equipment.event.message_queued",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.equipment",
+            "version": "1.0.0"
+          },
+          "id": "equipment.event.reachable_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.equipment",
+            "version": "1.0.0"
+          },
+          "id": "equipment.event.wired_fault_change",
           "version": "1.0.0"
         },
         {
@@ -11681,6 +11851,48 @@
               "version": "1.0.0"
             }
           ]
+        }
+      ],
+      "events": [
+        {
+          "pack": {
+            "id": "helianthus.pack.equipment",
+            "version": "1.0.0"
+          },
+          "id": "equipment.event.battery_charge_fault_change",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.equipment",
+            "version": "1.0.0"
+          },
+          "id": "equipment.event.battery_fault_change",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.equipment",
+            "version": "1.0.0"
+          },
+          "id": "equipment.event.message_queued",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.equipment",
+            "version": "1.0.0"
+          },
+          "id": "equipment.event.reachable_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.equipment",
+            "version": "1.0.0"
+          },
+          "id": "equipment.event.wired_fault_change",
+          "version": "1.0.0"
         }
       ]
     },
@@ -13915,6 +14127,54 @@
             "version": "1.0.0"
           },
           "id": "evse.evcs.vendor_name",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.event.energy_transfer_started",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.event.energy_transfer_stopped",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.event.ev_connected",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.event.ev_not_detected",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.event.fault",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.event.rfid",
           "version": "1.0.0"
         },
         {
@@ -25010,6 +25270,56 @@
             "version": "1.0.0"
           }
         }
+      ],
+      "events": [
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.event.energy_transfer_started",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.event.energy_transfer_stopped",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.event.ev_connected",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.event.ev_not_detected",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.event.fault",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.evse",
+            "version": "1.0.0"
+          },
+          "id": "evse.event.rfid",
+          "version": "1.0.0"
+        }
       ]
     },
     {
@@ -25419,6 +25729,22 @@
             "version": "1.0.0"
           },
           "id": "infrastructure.energy.self_consumption",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.infrastructure",
+            "version": "1.0.0"
+          },
+          "id": "infrastructure.event.energy_measured",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.infrastructure",
+            "version": "1.0.0"
+          },
+          "id": "infrastructure.event.supply_condition_changed",
           "version": "1.0.0"
         },
         {
@@ -27922,7 +28248,25 @@
           }
         }
       ],
-      "operations": []
+      "operations": [],
+      "events": [
+        {
+          "pack": {
+            "id": "helianthus.pack.infrastructure",
+            "version": "1.0.0"
+          },
+          "id": "infrastructure.event.energy_measured",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.infrastructure",
+            "version": "1.0.0"
+          },
+          "id": "infrastructure.event.supply_condition_changed",
+          "version": "1.0.0"
+        }
+      ]
     },
     {
       "pack": {
@@ -31892,7 +32236,8 @@
             "version": "1.0.0"
           }
         }
-      ]
+      ],
+      "events": []
     },
     {
       "pack": {
@@ -32573,6 +32918,22 @@
             "version": "1.1.0"
           },
           "id": "storage.energy.usable_capacity",
+          "version": "1.1.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.storage",
+            "version": "1.1.0"
+          },
+          "id": "storage.event.charge_fault_change",
+          "version": "1.1.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.storage",
+            "version": "1.1.0"
+          },
+          "id": "storage.event.fault_change",
           "version": "1.1.0"
         },
         {
@@ -37148,6 +37509,24 @@
             }
           ]
         }
+      ],
+      "events": [
+        {
+          "pack": {
+            "id": "helianthus.pack.storage",
+            "version": "1.1.0"
+          },
+          "id": "storage.event.charge_fault_change",
+          "version": "1.1.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.storage",
+            "version": "1.1.0"
+          },
+          "id": "storage.event.fault_change",
+          "version": "1.1.0"
+        }
       ]
     },
     {
@@ -37381,6 +37760,14 @@
             "version": "1.0.0"
           },
           "id": "thermal.capability.read.heat_generator",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.capability.read.pump",
           "version": "1.0.0"
         },
         {
@@ -39013,6 +39400,142 @@
             "version": "1.0.0"
           },
           "id": "thermal.energy.solar_yield",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.active_preset_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.active_program_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.detector_alarms_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.detector_sensor_fault",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.dhw_boost_ended",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.dhw_boost_started",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.freeze_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.leak_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.local_temperature_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.maintenance_due",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.occupancy_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.running_mode_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.running_state_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.setpoint_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.system_mode_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.valve_fault",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.valve_state_changed",
           "version": "1.0.0"
         },
         {
@@ -49255,6 +49778,24 @@
               "id": "helianthus.pack.thermal",
               "version": "1.0.0"
             },
+            "id": "thermal.capability.read.pump",
+            "version": "1.0.0"
+          },
+          "service": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
+            "id": "thermal.service.pump",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "ref": {
+            "pack": {
+              "id": "helianthus.pack.thermal",
+              "version": "1.0.0"
+            },
             "id": "thermal.capability.read.refrigerant_circuit",
             "version": "1.0.0"
           },
@@ -54462,6 +55003,144 @@
             "id": "thermal.room.effect_set_zone_mode",
             "version": "1.0.0"
           }
+        }
+      ],
+      "events": [
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.active_preset_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.active_program_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.detector_alarms_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.detector_sensor_fault",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.dhw_boost_ended",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.dhw_boost_started",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.freeze_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.leak_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.local_temperature_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.maintenance_due",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.occupancy_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.running_mode_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.running_state_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.setpoint_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.system_mode_changed",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.valve_fault",
+          "version": "1.0.0"
+        },
+        {
+          "pack": {
+            "id": "helianthus.pack.thermal",
+            "version": "1.0.0"
+          },
+          "id": "thermal.event.valve_state_changed",
+          "version": "1.0.0"
         }
       ]
     }

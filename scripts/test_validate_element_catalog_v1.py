@@ -29,7 +29,7 @@ SIGNED_FIELD = "evse.ac.active_power"
 SERVICE = "evse.service.connector"
 OTHER_DIMENSION = "evse.dimension.evse"
 CONTAINS_RELATION = "evse.relation.connector_phase"
-PHYSICAL_ONLY_RELATION = "pv.relation.array_string"
+PHYSICAL_ONLY_RELATION = "storage.relation.pack_string"
 REQUIRED_PLANE_RELATION = "evse.relation.asset_evse"
 CROSSING_RELATION = "pv.relation.inverter_array"
 FOREIGN_DIMENSION = "storage.dimension.battery"
@@ -144,6 +144,7 @@ ELECTRICAL_REQUIRED = (
     "pv.relation.inverter_array",
     "pv.relation.inverter_input",
     "pv.relation.inverter_phase",
+    "pv.relation.inverter_string",
     "relation.electrical_supply",
     "relation.meter_measures",
     "relation.storage_coupling",
@@ -159,7 +160,7 @@ OUTSIDE_LENS_PLANE = {
     "lens.equipment_composition": "resource.feeder",
     "lens.provenance": "resource.zone",
     "lens.hydraulic": "resource.site",
-    "lens.thermal": "resource.pv_string",
+    "lens.thermal": "resource.battery_string",
     "lens.electrical": "resource.compressor",
     "lens.control_hierarchy": "resource.meter",
     "lens.diagnostic": "resource.feeder",
@@ -336,7 +337,7 @@ class CommittedCatalog(unittest.TestCase):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             self.assertEqual(validator.main(), 0)
-        self.assertTrue(output.getvalue().startswith("PASS: element catalog CAT-1..CAT-9: 2089 entries"))
+        self.assertTrue(output.getvalue().startswith("PASS: element catalog CAT-1..CAT-9: 2103 entries"))
 
     def test_same_repository_pages_are_relative_paths(self):
         relative = []
@@ -624,8 +625,8 @@ class CommittedCatalog(unittest.TestCase):
 
     def test_reference_set_counts(self):
         kinds = list(INPUTS.pack_kinds.values())
-        self.assertEqual(len(kinds), 2006)
-        self.assertEqual(kinds.count("relation"), 41)
+        self.assertEqual(len(kinds), 2020)
+        self.assertEqual(kinds.count("relation"), 42)
         self.assertEqual(kinds.count("presentation"), 56)
         self.assertEqual(kinds.count("dimension"), 101)
         self.assertEqual(len(INPUTS.kernel_types), 28)

@@ -40,6 +40,11 @@ HVAC_SOURCE = re.compile(
     r'(?: \(([A-Z]{2,12}-\d+)\))?')
 USE_CASE_PATH = re.compile(rf'^(.+?) V({VERSION}) (.+)$')
 CLAUSE = re.compile(r'§(\d+(?:\.\d+)*)')
+ADDED_EVENTS = (
+    'evse.event.ev_connected', 'evse.event.ev_not_detected', 'evse.event.energy_transfer_started',
+    'evse.event.energy_transfer_stopped', 'energy.event.power_adjust_start', 'energy.event.power_adjust_end',
+    'energy.event.paused', 'energy.event.resumed', 'energy.event.heartbeat_lost',
+    'energy.event.failsafe_entered', 'thermal.event.dhw_boost_started', 'thermal.event.dhw_boost_ended')
 SCOPE = {
     'projection_items': KINDS,
     'derived_from': 'api/v1/element-catalog-v1.json',
@@ -614,6 +619,17 @@ def relation_member(element):
     return member
 
 
+def event_member(element):
+    attributes = element['attributes']
+    member = {'service': attributes['service']['id'], 'trigger': attributes['trigger']['id'],
+              'condition': attributes['condition']}
+    if 'symbols' in attributes:
+        member['symbols'] = attributes['symbols']
+    member['payload'] = [item['id'] for item in attributes['payload']]
+    member['origin'] = attributes['origin']
+    return member
+
+
 def expected_row(element, kind, records):
     ref = pack_ref(element['ref'])
     record = records.get(ref['id'])
@@ -630,6 +646,8 @@ def expected_row(element, kind, records):
     }
     if kind == 'relation':
         row['relation'] = relation_member(element)
+    if kind == 'event':
+        row['event'] = event_member(element)
     if target:
         if signed_electrical(element, kind):
             target = dict(target, direction=direction_member(element))
@@ -902,6 +920,32 @@ class EebusTargetTests(unittest.TestCase):
                 with self.subTest(row=ident, member=name, value='absent'):
                     self.reject(check_rows,
                                 lambda c, n=n, name=name: c['rows'][n]['target']['direction'].pop(name))
+
+    def test_event_rows_carry_the_catalog_event(self):
+        """service, trigger, condition, symbols, payload and origin of every added event
+        row, each changed on its own, and the citations of the two energy and two charger
+        events and of the card event."""
+        rows = {row['ref']['id']: (n, row) for n, row in enumerate(self.document['rows'])}
+        cited = {
+            'evse.event.ev_connected': ['EVCC-sc1'],
+            'evse.event.ev_not_detected': ['EVCC-sc8'],
+            'energy.event.heartbeat_lost': ['LPC-031', 'LPP-031'],
+            'energy.event.failsafe_entered': ['LPC-021', 'LPP-021'],
+            'evse.status.state': ['EVCC-sc1', 'EVCC-sc7'],
+        }
+        for ident, scenarios in cited.items():
+            self.assertEqual(rows[ident][1]['target']['scenarios'], scenarios, ident)
+        self.assertEqual(rows['evse.event.rfid'][1]['target']['spine'],
+                         [{'feature': 'Identification', 'functions': ['userRfidTag']}])
+        for ident in ADDED_EVENTS:
+            n, row = rows[ident]
+            for name, wrong in [('service', 'evse.service.phase'), ('trigger', 'evse.status.supply'),
+                                ('condition', 'changed'), ('symbols', ['evse.status.supply.disabled']),
+                                ('payload', ['evse.status.supply']), ('origin', 'declared')]:
+                def mutate(candidate, n=n, name=name, wrong=wrong):
+                    candidate['rows'][n]['event'][name] = wrong
+                with self.subTest(row=ident, member=name):
+                    self.reject(check_rows, mutate)
 
     def test_function_name_rejects_a_note(self):
         index = next(

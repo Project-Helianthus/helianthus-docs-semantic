@@ -216,3 +216,9 @@ instead of one resource kind. The classes are a non-empty sorted unique
 subset of `component`, `equipment`, `episode` and `function`. A fact on that
 dimension is about any current resource whose kind has one of those classes.
 See the [kernel contract](../api/v1/kernel.md#class-level-subject).
+
+## Qualified
+
+**Qualified** describes a candidate whose mapping is declared by the pinned
+specification or public documentation and bound at runtime. A hardware test is a
+level beside it. See the [kernel contract](../api/v1/kernel.md#type-quality).

@@ -68,15 +68,22 @@ are `transformed` with reason `matter.cited_conversion.v1`. Every other
 reviewed column still lacks one of the four parts, so its row stays `unknown`
 with no target.
 
-Each catalog event has one projection row, `unknown`, reason
-`matter.unmapped.v1`, and no target, until a table gives that four-part
-mapping. An event the catalog does not admit has no roster row. Dimensions,
+Each catalog event has one projection row. Its `event` member repeats the
+service, trigger, condition, symbols, payload and origin of the catalog. The row
+is `transformed` where a table names its device type, cluster, event and fields:
+[Water Heater and Device Energy Management events](#water-heater-and-device-energy-management-events)
+and [Energy EVSE events](#energy-evse-events). It is `withheld`, with a
+`target_construct` and no target, where those tables name a Matter event that no
+endpoint emits. Every other event row is `unknown`, reason `matter.unmapped.v1`,
+with no target. An event the catalog does not admit has no roster row. Dimensions,
 effect rules and read portals have no roster row.
 
 `helianthus.pack.energy_management` 1.0.0 adds one unknown row, reason
 `matter.unmapped.v1`, for each of its facts, capabilities, operations and events,
-except the eleven facts under [Heat Pump](#heat-pump) and the operation
-`energy.operation.adjust_power`. `energy.service.subject` is unsupported, reason
+except the eleven facts under [Heat Pump](#heat-pump), the operation
+`energy.operation.adjust_power` and the events `energy.event.power_adjust_start`,
+`energy.event.power_adjust_end`, `energy.event.paused` and
+`energy.event.resumed`. `energy.service.subject` is unsupported, reason
 `matter.service_not_requested_item.v1`.
 
 `helianthus.pack.equipment` 1.0.0 adds one unknown row, reason
@@ -264,8 +271,8 @@ Kernel-v1 `ItemKind` names facts, relations, capabilities and operations only,
 so a service is never a requested item, and neither is an event. Each service is
 `unsupported` with `matter.service_not_requested_item.v1`, a null `requested`
 member and no FactKey. Its subject has no allocated endpoint in this target.
-Each catalog event is `unknown` with `matter.unmapped.v1`, a null `requested`
-member, no FactKey and no target.
+Each catalog event has a null `requested` member and no FactKey, whether its row
+is `transformed`, `withheld` or `unknown`.
 
 Every fact, capability and operation that is not `transformed` remains kernel-v1 `unknown` with
 `matter.unmapped.v1` and irreversible policy loss. They create no target lookup,
@@ -820,6 +827,32 @@ rounding rule, the mode numbers, the duration 0 of `CancelPowerAdjustRequest`,
 the choice between the two heating setpoints, the record that gives the hot
 water limits, and the rule for a limit that would exclude the setpoint.
 
+### Water Heater and Device Energy Management events
+
+An event row names the Matter event that stands for one record of the catalog
+event. The event is emitted once for each record.
+
+| Catalog event | Device type | Cluster / event id | Matter event | Fields | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- | --- |
+| `thermal.event.dhw_boost_started` | Water Heater `0x050F` | `0x0094` / `0x00` | `BoostStarted` | `BoostInfo.Duration` from `thermal.dhw.boost_duration`, × 1, 1 to 4294967295; `BoostInfo.TemporarySetpoint` from `thermal.dhw.boost_temporary_setpoint`, × 100 - 27315, -27315 to 32767 | Application Cluster, 9.5.9 Events |
+| `thermal.event.dhw_boost_ended` | Water Heater `0x050F` | `0x0094` / `0x01` | `BoostEnded` | none | Application Cluster, 9.5.9 Events |
+| `energy.event.power_adjust_start` | Device Energy Management `0x050D` | `0x0098` / `0x00` | `PowerAdjustStart` | none | Application Cluster, 9.2.10 Events |
+
+A `BoostStarted` is not emitted while the duration is not published or does not
+fit. `BoostInfo.TemporarySetpoint` is left out while the setpoint is not
+published. `OneShot` and `EmergencyBoost` are left out, because the payload of
+the catalog event does not carry them, and `TargetPercentage` and `TargetReheat`
+because feature TankPercent is not set.
+
+The next events have a Matter event that no endpoint of this target emits. Their
+rows are `withheld`.
+
+| Catalog event | Device type | Cluster / event id | Matter event | Fields | Why no endpoint emits it | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- | --- | --- |
+| `energy.event.power_adjust_end` | Device Energy Management `0x050D` | `0x0098` / `0x01` | `PowerAdjustEnd` | `Cause` from `energy.esa.adjustment_end_cause`; `Duration` and `EnergyUse` have no source | no element states the mandatory fields `Duration` and `EnergyUse` | Application Cluster, 9.2.10 Events |
+| `energy.event.paused` | Device Energy Management `0x050D` | `0x0098` / `0x02` | `Paused` | none | feature Pausable is not set | Application Cluster, 9.2.10 Events |
+| `energy.event.resumed` | Device Energy Management `0x050D` | `0x0098` / `0x03` | `Resumed` | `Cause` from `energy.esa.adjustment_end_cause` | feature Pausable is not set | Application Cluster, 9.2.10 Events |
+
 ### Requirements that are not met
 
 The specification asks for the following, and this target has no source or rule
@@ -838,8 +871,6 @@ target does not claim that it does.
   (Application Cluster, 9.6.6.1 SupportedModes Attribute), and one with tag Timed
   (Device Library, 14.2.6 Element Requirements). A circuit need not report such
   modes.
-- Water Heater: the events `BoostStarted` and `BoostEnded` (Application Cluster,
-  9.5.9 Events) have no catalog event.
 - Heat Pump: the device type requires a Device Energy Management part (Device
   Library, 14.5.6 Device Type Requirements). A heat pump that does not publish
   every mandatory `energy.esa.*` value of the cluster has none.
@@ -854,9 +885,12 @@ target does not claim that it does.
 - Heat Pump: a sensor on polyphase wiring has feature PolyphasePower (Device
   Library, 14.5.6.2 Element Requirements on Component Device Types). No element
   states the wiring of a heat generator, so the feature is not set.
-- Heat Pump: the events `PowerAdjustStart` and `PowerAdjustEnd` (Application
-  Cluster, 9.2.10 Events) and `PeriodicEnergyMeasured` (Application Cluster,
-  2.12.7 Events) have no catalog event.
+- Heat Pump: the event `PeriodicEnergyMeasured` (Application Cluster, 2.12.7
+  Events) has no catalog event.
+- Device Energy Management: feature PowerAdjustment is set and `PowerAdjustEnd`
+  is not emitted, because no element states its `Duration` and `EnergyUse`
+  (Application Cluster, 9.2.10 Events). This holds for every endpoint with the
+  cluster.
 
 ### Optional attributes that stay unmapped
 
@@ -1305,6 +1339,42 @@ null `ChargingEnabledUntil` says that no end is published.
 EVSE Mode 2, Power Source 3, Power Topology 1, Electrical Power Measurement 3,
 Electrical Energy Measurement 2, Device Energy Management 4.
 
+### Energy EVSE events
+
+| Catalog event | Device type | Cluster / event id | Matter event | Fields | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- | --- |
+| `evse.event.ev_connected` | Energy EVSE `0x050C` | `0x0099` / `0x00` | `EVConnected` | `SessionID` null | Application Cluster, Energy EVSE Cluster: EVConnected Event |
+| `evse.event.ev_not_detected` | Energy EVSE `0x050C` | `0x0099` / `0x01` | `EVNotDetected` | `SessionID` null; `State` from `evse.status.state`; `SessionDuration` from `evse.session.duration`, × 1; `SessionEnergyCharged` from `evse.energy.session`, × 5 / 18 | Application Cluster, Energy EVSE Cluster: EVNotDetected Event |
+| `evse.event.energy_transfer_started` | Energy EVSE `0x050C` | `0x0099` / `0x02` | `EnergyTransferStarted` | `SessionID` null; `State` from `evse.status.state`; `MaximumCurrent` from `evse.limit.allocated_current`, × 1000 | Application Cluster, Energy EVSE Cluster: EnergyTransferStarted Event |
+| `evse.event.energy_transfer_stopped` | Energy EVSE `0x050C` | `0x0099` / `0x03` | `EnergyTransferStopped` | `SessionID` null; `State` from `evse.status.state`; `Reason` Other (2); `EnergyTransferred` from `evse.energy.session`, × 5 / 18 | Application Cluster, Energy EVSE Cluster: EnergyTransferStopped Event |
+| `evse.event.fault` | Energy EVSE `0x050C` | `0x0099` / `0x04` | `Fault` | `SessionID` null; `State` from `evse.status.state`; `FaultStatePreviousState` and `FaultStateCurrentState` from `evse.status.fault_cause` | Application Cluster, Energy EVSE Cluster: Fault Event |
+
+The charger values come from the same connector and session as the attributes of
+[Energy EVSE](#energy-evse), at the revision that raises the event.
+`FaultStatePreviousState` is the fault cause of the revision before it. `State`
+and the two fault states use the codes of the attribute rows. Feature V2X is not
+set, so `MaximumDischargeCurrent`, `EnergyDischarged` and
+`SessionEnergyDischarged` are left out, and no event with `State` is emitted while
+the state is `plugged_in_discharging`, which has no code without that feature. An
+event is also not emitted while a mandatory field has no published source value or
+a value does not fit.
+
+No source states why a transfer stopped, so `Reason` is Other. A declared field of
+an event row carries that sentence:
+
+- No source states why a transfer stopped, so Reason is Other.
+
+`SessionID` is null for the reason that the attribute is: the session identifier
+is a text and `SessionID` is a number. The declaration of `Fault` names a nullable
+`SessionID`; a nullable `SessionID` is not recorded for the other four events.
+
+| Catalog event | Device type | Cluster / event id | Matter event | Fields | Why no endpoint emits it | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- | --- | --- |
+| `evse.event.rfid` | Energy EVSE `0x050C` | `0x0099` / `0x05` | `RFID` | `UID` from `evse.session.rfid_token` | feature RFID is not set, and no octet encoding of the text token is stated | Application Cluster, Energy EVSE Cluster: RFID Event |
+
+`evse.event.rfid` also has the eeBUS citation `SPINE:Identification.userRfidTag`
+in the [eeBUS target](eebus-spine-1.3.0-v1.md).
+
 ### Electrical Sensor
 
 This is the sensor of a grid connection: endpoint 0 is the whole connection, and
@@ -1389,9 +1459,9 @@ Electrical Power Measurement 3, Electrical Energy Measurement 2.
   modes are declared.
 - Energy EVSE: feature ChargingPreferences also asks for the commands
   `SetTargets`, `GetTargets` and `ClearTargets`, which are not mapped here.
-- Energy EVSE: the events `EVConnected`, `EVNotDetected`,
-  `EnergyTransferStarted`, `EnergyTransferStopped` and `Fault` have no mapped
-  catalog event.
+- Energy EVSE: a null `SessionID` may not be representable in `EVConnected`,
+  `EVNotDetected`, `EnergyTransferStarted` and `EnergyTransferStopped`, for which
+  a nullable field is not recorded.
 - Energy EVSE: the device type requires a Device Energy Management part (Device
   Library, Energy EVSE Device Type: Device Type Requirements). A charger that
   does not publish every mandatory `energy.esa.*` value of the cluster has none,
@@ -1473,7 +1543,9 @@ type, the cluster, the element, the factor, the offset, the rounding or the
 representation bounds, a missing requested item of any pack and kind, a
 requested service, a requested event, weakened phase admission, rounding
 permission on the `evse.ac.current` row, a dropped or wrong relation citation, a
-promoted relation or service, or erased loss must independently fail. A mandatory
+promoted relation or service, an event row whose trigger, condition, symbols or
+payload differ from the catalog, another event or event field, or erased loss
+must independently fail. A mandatory
 attribute of the eight device types without a source, an attribute with two
 sources, a protocol declaration without its specification, version and clause, a
 pump limit without the feature that asks for it, a Descriptor or global list

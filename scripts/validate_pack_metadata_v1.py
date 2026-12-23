@@ -27,8 +27,11 @@ def source_metadata(path, releases):
     if pack["id"] == "helianthus.pack.storage":
         tables = load(STORAGE_TABLES)
         fields, services, capabilities, operations = tables["field_specs"], tables["services"], tables["capabilities"], tables["operations"]
+        events = tables["events"]
     else:
         fields, services, capabilities, operations = definitions["fields"], definitions["services"], definitions["capabilities"], definitions["operations"]
+        events = definitions.get("events", [])
+    events = sorted((ref(pack, item["id"]) for item in events), key=key)
     capability_by_id = {item["id"]: item for item in capabilities}
     fields = [{"ref": ref(pack, item["id"]), "canonical_unit": ref(pack, item["unit"]) if item.get("unit") else None, "dimension": ref(pack, item["dimension"])} for item in fields]
     services = [{"ref": ref(pack, item["id"]), "fact_key_dimension": ref(pack, item.get("fact_key_dimension", item.get("dimension")))} for item in services]
@@ -44,8 +47,8 @@ def source_metadata(path, releases):
             record["release"] = releases[release_key]
         operations_out.append(record)
     units = sorted({item["canonical_unit"]["id"] for item in fields if item["canonical_unit"]})
-    known = [item["ref"] for item in fields + services + capabilities + operations_out] + [item["effect"] for item in operations_out] + [ref(pack, unit) for unit in units]
-    return {"pack": pack, "source": path, "units": [ref(pack, unit) for unit in units], "definitions": sorted(known, key=key), "fields": sorted(fields, key=lambda item: key(item["ref"])), "services": sorted(services, key=lambda item: key(item["ref"])), "capabilities": sorted(capabilities, key=lambda item: key(item["ref"])), "operations": sorted(operations_out, key=lambda item: key(item["ref"]))}
+    known = [item["ref"] for item in fields + services + capabilities + operations_out] + [item["effect"] for item in operations_out] + events + [ref(pack, unit) for unit in units]
+    return {"pack": pack, "source": path, "units": [ref(pack, unit) for unit in units], "definitions": sorted(known, key=key), "fields": sorted(fields, key=lambda item: key(item["ref"])), "services": sorted(services, key=lambda item: key(item["ref"])), "capabilities": sorted(capabilities, key=lambda item: key(item["ref"])), "operations": sorted(operations_out, key=lambda item: key(item["ref"])), "events": events}
 def expected():
     releases = {
         key({**entry["ref"], "pack": entry["ref"]["owner"]["pack"]}): entry["attributes"]["release"]
@@ -91,6 +94,8 @@ def validate(document):
         for item in pack["operations"]:
             if key(item["capability"]) not in capabilities or item["service"] != capabilities[key(item["capability"])]["service"]: raise ValueError("malformed operation shape")
             if any(key(item[name]) not in known for name in ("ref", "argument", "effect")): raise ValueError("missing operation definition")
+        ordered(pack["events"], key)
+        if any(key(item) not in known for item in pack["events"]): raise ValueError("missing event definition")
 
 class Registry:
     """Reference query model for vectors; every public collection is copied."""
