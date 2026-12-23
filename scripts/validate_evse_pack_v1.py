@@ -9,6 +9,7 @@ import unicodedata
 from pathlib import Path
 
 import evse_tariff_records as tariff_records
+from event_transition_vectors import check_event_vectors
 
 ROOT = Path(__file__).resolve().parents[1]
 VECTORS = ROOT / "api/v1/packs/evse-acceptance-vectors.json"
@@ -473,6 +474,10 @@ PHASE_SERVICE = {"pack": PACK, "id": "evse.service.phase", "version": "1.0.0"}
 EVENTS = {
     'evse.event.fault': {'service': 'evse.service.evse', 'trigger': 'evse.status.fault_cause', 'condition': 'changed', 'payload': (), 'origin': 'emitted'},
     'evse.event.rfid': {'service': 'evse.service.session', 'trigger': 'evse.session.rfid_token', 'condition': 'changed', 'payload': (), 'origin': 'emitted'},
+    'evse.event.ev_connected': {'service': 'evse.service.connector', 'trigger': 'evse.status.connection', 'condition': 'entered', 'symbols': ('evse.status.connection.connected',), 'payload': ('evse.session.identifier',), 'origin': 'emitted'},
+    'evse.event.ev_not_detected': {'service': 'evse.service.connector', 'trigger': 'evse.status.connection', 'condition': 'entered', 'symbols': ('evse.status.connection.disconnected',), 'payload': ('evse.session.identifier', 'evse.session.duration', 'evse.energy.session'), 'origin': 'emitted'},
+    'evse.event.energy_transfer_started': {'service': 'evse.service.connector', 'trigger': 'evse.status.state', 'condition': 'entered', 'symbols': ('evse.status.state.plugged_in_charging', 'evse.status.state.plugged_in_discharging'), 'payload': ('evse.session.identifier', 'evse.limit.allocated_current'), 'origin': 'emitted'},
+    'evse.event.energy_transfer_stopped': {'service': 'evse.service.connector', 'trigger': 'evse.status.state', 'condition': 'left', 'symbols': ('evse.status.state.plugged_in_charging', 'evse.status.state.plugged_in_discharging'), 'payload': ('evse.session.identifier', 'evse.energy.session'), 'origin': 'emitted'},
 }
 
 MAPPINGS = {
@@ -802,7 +807,8 @@ def check_events(definitions):
     events = refs(definitions.get("events"), "events", EVENTS)
     for ident, item in events.items():
         spec = EVENTS[ident]
-        if set(item) != {"id", "ref", "service", "trigger", "condition", "payload", "origin", "order"} or item.get("service") != spec["service"] or item.get("trigger") != spec["trigger"] or item.get("condition") != spec["condition"] or tuple(item.get("payload", ())) != tuple(spec["payload"]) or item.get("origin") != spec["origin"]:
+        keys = {"id", "ref", "service", "trigger", "condition", "payload", "origin", "order"} | ({"symbols"} if "symbols" in spec else set())
+        if set(item) != keys or tuple(item.get("symbols", ())) != spec.get("symbols", ()) or item.get("service") != spec["service"] or item.get("trigger") != spec["trigger"] or item.get("condition") != spec["condition"] or tuple(item.get("payload", ())) != tuple(spec["payload"]) or item.get("origin") != spec["origin"]:
             raise ValueError("event association")
 
 
@@ -1454,6 +1460,8 @@ def validate_document(document):
     if document.get("contract") != "helianthus.semantic.pack.evse.acceptance/v1" or document.get("pack_contract") != "helianthus.pack.evse/v1":
         raise ValueError("contract ID")
     validate_catalog(document.get("catalog"))
+    definitions = document["catalog"]["definitions"]
+    check_event_vectors(document.get("event_vectors"), definitions["events"], definitions["fields"])
     vectors = document.get("vectors", [])
     if not any(vector.get("polarity") == "positive" for vector in vectors) or not any(vector.get("polarity") == "negative" for vector in vectors):
         raise ValueError("positive and negative vectors")

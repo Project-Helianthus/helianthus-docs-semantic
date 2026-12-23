@@ -62,12 +62,22 @@ these values is added only by a row that names that source.
 
 The corresponding services and explicit relation
 definitions preserve system-to-inverter, inverter-to-array, array-to-string,
-inverter-to-input, and inverter-to-phase records. Each of the five relation
-definitions declares the cardinality `one_to_many` of
+inverter-to-string, inverter-to-input, and inverter-to-phase records. Each of the
+six relation definitions declares the cardinality `one_to_many` of
 [graph section 7.2](../graph.md#72-relation-definitions), with `from`, `to`,
 `cardinality` and `order` as in the other packs. A publisher MUST NOT flatten
 per-string, per-input, per-phase, or richer native topology into an aggregate
 record. Missing topology is unavailable evidence, not guessed membership.
+
+`pv.relation.inverter_string` is a `contains` relation from an inverter
+(`resource.inverter`) to its strings (`resource.pv_string`), one to many, in the
+physical and energy planes, with basis class `gate_rule`
+([graph section 7](../graph.md#7-relations)). A string belongs to its inverter
+without an array: `pv.relation.array_string` still needs an array that the
+operator declares, and neither relation implies the other. `resource.pv_string`
+and `pv.dimension.string` are members of the physical and energy planes. The
+relation is admitted on eeBUS, where Monitoring of PV String V1.0.0 RC4 has the
+actor PVString.
 
 The accepted catalog IDs are:
 
@@ -102,8 +112,8 @@ pv.service.system                 pv.service.inverter
 pv.service.array                  pv.service.string
 pv.service.input                  pv.service.phase
 pv.relation.system_inverter       pv.relation.inverter_array
-pv.relation.array_string          pv.relation.inverter_input
-pv.relation.inverter_phase
+pv.relation.array_string          pv.relation.inverter_string
+pv.relation.inverter_input        pv.relation.inverter_phase
 pv.capability.read.system         pv.capability.read.inverter
 pv.capability.read.array          pv.capability.read.string
 pv.capability.read.input          pv.capability.read.phase

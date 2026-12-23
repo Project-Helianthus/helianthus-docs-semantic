@@ -861,8 +861,10 @@ def assert_admitted_pump_actuation(services: dict, capabilities: set, document: 
     if service.get("fact_key_dimension") != PUMP:
         raise AssertionError("pump service is not keyed on the pump dimension")
     operations = {item["id"] for item in definitions(document)["operations"]}
-    actuation = {item for item in capabilities | operations if "pump" in item}
-    if actuation != ADMITTED_PUMP_ACTUATION or "thermal.capability.read.pump" in capabilities:
+    if "thermal.capability.read.pump" not in capabilities:
+        raise AssertionError("pump service has no read capability")
+    actuation = {item for item in capabilities | operations if "pump" in item} - {"thermal.capability.read.pump"}
+    if actuation != ADMITTED_PUMP_ACTUATION:
         raise AssertionError("pump actuation is not the admitted set")
     text = validator.DOCUMENT.read_text(encoding="utf-8")
     if "pump speed is not compressor speed" not in text:
@@ -1595,7 +1597,7 @@ PE05_EVENTS = {'thermal.event.valve_state_changed': ('thermal.service.valve', 't
 PE05_EXCLUDED = ('thermal.status.legionella_protection', 'thermal.configuration.legionella_days', 'thermal.configuration.legionella_time', 'thermal.setpoint.store_charge_temperature', 'thermal.configuration.store_charge_hysteresis', 'thermal.configuration.dew_point_offset', 'thermal.measurement.pump_start_count', 'thermal.valve.role', 'thermal.status.frost_protection')
 PE05_ADMITTED_RELATIONS = ('thermal.relation.valve_member', 'thermal.relation.pump_member', 'thermal.relation.solar_circuit_collector', 'thermal.relation.detector_member', 'thermal.relation.water_tank_member')
 PE05_WITHHELD_RELATIONS = ('thermal.relation.solar_supply',)
-PE05_WITHHELD_EVENTS = ('thermal.event.dhw_boost_started', 'thermal.event.dhw_boost_ended', 'thermal.event.pump_supply_voltage_low', 'thermal.event.pump_supply_voltage_high', 'thermal.event.pump_power_missing_phase', 'thermal.event.pump_system_pressure_low', 'thermal.event.pump_system_pressure_high', 'thermal.event.pump_dry_running', 'thermal.event.pump_motor_temperature_high', 'thermal.event.pump_motor_fatal_failure', 'thermal.event.pump_electronic_temperature_high', 'thermal.event.pump_pump_blocked', 'thermal.event.pump_sensor_failure', 'thermal.event.pump_electronic_non_fatal_failure', 'thermal.event.pump_electronic_fatal_failure', 'thermal.event.pump_general_fault', 'thermal.event.pump_leakage', 'thermal.event.pump_air_detection', 'thermal.event.pump_turbine_operation')
+PE05_WITHHELD_EVENTS = ('thermal.event.pump_supply_voltage_low', 'thermal.event.pump_supply_voltage_high', 'thermal.event.pump_power_missing_phase', 'thermal.event.pump_system_pressure_low', 'thermal.event.pump_system_pressure_high', 'thermal.event.pump_dry_running', 'thermal.event.pump_motor_temperature_high', 'thermal.event.pump_motor_fatal_failure', 'thermal.event.pump_electronic_temperature_high', 'thermal.event.pump_pump_blocked', 'thermal.event.pump_sensor_failure', 'thermal.event.pump_electronic_non_fatal_failure', 'thermal.event.pump_electronic_fatal_failure', 'thermal.event.pump_general_fault', 'thermal.event.pump_leakage', 'thermal.event.pump_air_detection', 'thermal.event.pump_turbine_operation')
 PE05_DIMENSIONS = ('thermal.dimension.valve', 'thermal.dimension.solar_circuit', 'thermal.dimension.solar_collector', 'thermal.dimension.detector', 'thermal.dimension.water_tank')
 PE05_SERVICES = ('thermal.service.valve', 'thermal.service.solar_circuit', 'thermal.service.solar_collector', 'thermal.service.detector', 'thermal.service.water_tank')
 PE05_PORTALS = (

@@ -199,14 +199,14 @@ without a guessed canonical face.
 | terminal unit | equipment | `thermal.dimension.terminal_unit` | `thermal.service.terminal_unit` | `thermal.capability.read.terminal_unit` |
 | refrigerant circuit | function | `thermal.dimension.refrigerant_circuit` | `thermal.service.refrigerant_circuit` | `thermal.capability.read.refrigerant_circuit` |
 | compressor | component | `thermal.dimension.compressor` | `thermal.service.compressor` | `thermal.capability.read.compressor` |
-| pump | component | `thermal.dimension.pump` | `thermal.service.pump` | none |
+| pump | component | `thermal.dimension.pump` | `thermal.service.pump` | `thermal.capability.read.pump` |
 | valve | component | `thermal.dimension.valve` | `thermal.service.valve` | none |
 | solar thermal circuit | function | `thermal.dimension.solar_circuit` | `thermal.service.solar_circuit` | none |
 | solar collector | equipment | `thermal.dimension.solar_collector` | `thermal.service.solar_collector` | none |
 | detector | equipment | `thermal.dimension.detector` | `thermal.service.detector` | none |
 | water tank | component | `thermal.dimension.water_tank` | `thermal.service.water_tank` | none |
 
-The pump service has a read descriptor and no read capability. `resource.pump`, `thermal.dimension.pump` and `thermal.service.pump` keep physical, hydraulic and diagnostic and also carry energy and control. `thermal.measurement.pump_speed` stays hydraulic and diagnostic. The valve, solar-circuit, solar-collector, detector and water-tank services have a read descriptor and no read capability. `thermal.service.function` binds `thermal.dimension.function` and `thermal.capability.read.function` reads it. Each service
+`thermal.capability.read.pump` reads the pump service, and `thermal.portal.read.pump` is its read contribution. `resource.pump`, `thermal.dimension.pump` and `thermal.service.pump` keep physical, hydraulic and diagnostic and also carry energy and control. `thermal.measurement.pump_speed` stays hydraulic and diagnostic. The valve, solar-circuit, solar-collector, detector and water-tank services have a read descriptor and no read capability. `thermal.service.function` binds `thermal.dimension.function` and `thermal.capability.read.function` reads it. Each service
 binds the matching dimension. Operations require qualified
 current binding: `thermal.capability.set_temperature` on the zone service and
 `thermal.capability.set_mode` on the system service. Indoor and outdoor units
@@ -248,9 +248,9 @@ made. `thermal.relation.fluid_supply` admits configuration and gate rule. The
 reviewed row names no public path for the controller assignment.
 `thermal.relation.fluid_supply` is a separate
 supplies relation and is not a physical parent. Refrigerant pressures are
-published only when the native owner proves the pressure reference; compressor
-speed only when
-it proves the mechanical meaning and the unit.
+published only where the native documentation states their pressure reference
+and unit; compressor speed only where it states the mechanical meaning and the
+unit.
 
 Through the fluid facts, the fluid kinds and `thermal.relation.fluid_supply`
 the hydraulic plane is no longer empty.
@@ -373,6 +373,16 @@ circuit-to-zone-to-room containment of CRHSF/MRHSF 1.0.0 section 3.2.2.1
 Figure 5 option 2. `thermal.relation.circuit_room` is Figure 5 option 1.
 Each containment row is `contains`, one to many, basis class configuration,
 and the physical plane only.
+
+### Thermostat suggestion expiration
+
+`thermal.operation.set_suggestion` takes the absolute time
+`thermal.suggestion.expiration`, and the Matter command
+`AddThermostatSuggestion` takes `ExpirationInMinutes`, 30 to 1440. That number is
+the minutes from the effective time (`thermal.suggestion.effective_time`), or
+from the time of sending when the effective time is null, rounded to whole
+minutes. A result outside 30 to 1440 is refused and never changed. The Matter
+target keeps this operation unmapped.
 
 ### Room heating setpoint identity
 
@@ -829,6 +839,7 @@ version stays 1.0.0.
 - `thermal.action.zone_state`
 - `thermal.calibration.temperature_offset`
 - `thermal.capability.read.function`
+- `thermal.capability.read.pump`
 - `thermal.capability.read.sensor`
 - `thermal.capability.set_active_preset`
 - `thermal.capability.set_active_program`
@@ -892,6 +903,8 @@ version stays 1.0.0.
 - `thermal.effect.set_zone_mode`
 - `thermal.event.active_preset_changed`
 - `thermal.event.active_program_changed`
+- `thermal.event.dhw_boost_ended`
+- `thermal.event.dhw_boost_started`
 - `thermal.event.local_temperature_changed`
 - `thermal.event.occupancy_changed`
 - `thermal.event.running_mode_changed`
@@ -983,7 +996,7 @@ version stays 1.0.0.
 
 ## Hydraulic, circuit and store rows
 
-`resource.valve` is a component. `resource.solar_thermal_circuit` is a function. `resource.solar_collector` and `resource.detector` are equipment. `resource.water_tank` is a component. `thermal.dimension.replacement_product` qualifies `thermal.water_tank.replacement_product_identifier` and is `unit.one` on the physical plane. Empty bounds stay empty. Two-vendor-only rows stay out: `thermal.status.legionella_protection`, `thermal.configuration.legionella_days`, `thermal.configuration.legionella_time`, `thermal.setpoint.store_charge_temperature`, `thermal.configuration.store_charge_hysteresis`, `thermal.configuration.dew_point_offset`, `thermal.measurement.pump_start_count`, `thermal.valve.role`, `thermal.status.frost_protection`. `thermal.relation.valve_member`, `thermal.relation.pump_member`, `thermal.relation.solar_circuit_collector`, `thermal.relation.detector_member` and `thermal.relation.water_tank_member` are members. `thermal.relation.solar_supply` is not added. These events stay out: `thermal.event.dhw_boost_started`, `thermal.event.dhw_boost_ended`, `thermal.event.pump_supply_voltage_low`, `thermal.event.pump_supply_voltage_high`, `thermal.event.pump_power_missing_phase`, `thermal.event.pump_system_pressure_low`, `thermal.event.pump_system_pressure_high`, `thermal.event.pump_dry_running`, `thermal.event.pump_motor_temperature_high`, `thermal.event.pump_motor_fatal_failure`, `thermal.event.pump_electronic_temperature_high`, `thermal.event.pump_pump_blocked`, `thermal.event.pump_sensor_failure`, `thermal.event.pump_electronic_non_fatal_failure`, `thermal.event.pump_electronic_fatal_failure`, `thermal.event.pump_general_fault`, `thermal.event.pump_leakage`, `thermal.event.pump_air_detection`, `thermal.event.pump_turbine_operation`. `thermal.relation.zone_room`, `thermal.relation.circuit_room` and `thermal.operation.set_zone_mode` stay.
+`resource.valve` is a component. `resource.solar_thermal_circuit` is a function. `resource.solar_collector` and `resource.detector` are equipment. `resource.water_tank` is a component. `thermal.dimension.replacement_product` qualifies `thermal.water_tank.replacement_product_identifier` and is `unit.one` on the physical plane. Empty bounds stay empty. Two-vendor-only rows stay out: `thermal.status.legionella_protection`, `thermal.configuration.legionella_days`, `thermal.configuration.legionella_time`, `thermal.setpoint.store_charge_temperature`, `thermal.configuration.store_charge_hysteresis`, `thermal.configuration.dew_point_offset`, `thermal.measurement.pump_start_count`, `thermal.valve.role`, `thermal.status.frost_protection`. `thermal.relation.valve_member`, `thermal.relation.pump_member`, `thermal.relation.solar_circuit_collector`, `thermal.relation.detector_member` and `thermal.relation.water_tank_member` are members. `thermal.relation.solar_supply` is not added. `thermal.event.dhw_boost_started` and `thermal.event.dhw_boost_ended` are emitted on `thermal.service.dhw`: the first is entered and the second left on the symbol `active` of `thermal.dhw.boost_state`. The first carries `thermal.dhw.boost_duration` and `thermal.dhw.boost_temporary_setpoint`; the second has an empty payload. These events stay out, because no condition is named for them: `thermal.event.pump_supply_voltage_low`, `thermal.event.pump_supply_voltage_high`, `thermal.event.pump_power_missing_phase`, `thermal.event.pump_system_pressure_low`, `thermal.event.pump_system_pressure_high`, `thermal.event.pump_dry_running`, `thermal.event.pump_motor_temperature_high`, `thermal.event.pump_motor_fatal_failure`, `thermal.event.pump_electronic_temperature_high`, `thermal.event.pump_pump_blocked`, `thermal.event.pump_sensor_failure`, `thermal.event.pump_electronic_non_fatal_failure`, `thermal.event.pump_electronic_fatal_failure`, `thermal.event.pump_general_fault`, `thermal.event.pump_leakage`, `thermal.event.pump_air_detection`, `thermal.event.pump_turbine_operation`. `thermal.relation.zone_room`, `thermal.relation.circuit_room` and `thermal.operation.set_zone_mode` stay.
 
 - `resource.valve`
 - `resource.solar_thermal_circuit`

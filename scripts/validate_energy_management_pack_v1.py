@@ -6,6 +6,8 @@ import json
 import re
 from pathlib import Path
 
+from event_transition_vectors import check_event_vectors
+
 ROOT = Path(__file__).resolve().parents[1]
 VECTORS = ROOT / "api/v1/packs/energy-management-acceptance-vectors.json"
 PAGE = ROOT / "api/v1/packs/energy-management-v1.md"
@@ -429,6 +431,12 @@ TARIFF_PORTAL_FIELDS = ('energy.incentive.boundary_lower', 'energy.incentive.bou
 EVENT_CONTRACTS = {
     'energy.event.price_changed': {"service": 'energy.service.tariff', "trigger": 'energy.price.current', "condition": 'changed', "origin": 'emitted'},
     'energy.event.grid_conditions_changed': {"service": 'energy.service.subject', "trigger": 'energy.grid.carbon_level', "condition": 'changed', "origin": 'emitted'},
+    'energy.event.power_adjust_start': {"service": 'energy.service.subject', "trigger": 'energy.esa.state', "condition": 'entered', "symbols": ['energy.esa.state.power_adjust_active'], "payload": [], "origin": 'emitted'},
+    'energy.event.power_adjust_end': {"service": 'energy.service.subject', "trigger": 'energy.esa.state', "condition": 'left', "symbols": ['energy.esa.state.power_adjust_active'], "payload": ['energy.esa.adjustment_end_cause'], "origin": 'emitted'},
+    'energy.event.paused': {"service": 'energy.service.subject', "trigger": 'energy.esa.state', "condition": 'entered', "symbols": ['energy.esa.state.paused'], "payload": [], "origin": 'emitted'},
+    'energy.event.resumed': {"service": 'energy.service.subject', "trigger": 'energy.esa.state', "condition": 'left', "symbols": ['energy.esa.state.paused'], "payload": ['energy.esa.adjustment_end_cause'], "origin": 'emitted'},
+    'energy.event.heartbeat_lost': {"service": 'energy.service.subject', "trigger": 'energy.heartbeat.status', "condition": 'entered', "symbols": ['energy.heartbeat.status.timeout'], "payload": [], "origin": 'derived'},
+    'energy.event.failsafe_entered': {"service": 'energy.service.subject', "trigger": 'energy.limit.state', "condition": 'entered', "symbols": ['energy.limit.state.failsafe'], "payload": [], "origin": 'derived'},
 }
 
 
@@ -536,8 +544,8 @@ def check_events(items):
         require(item.get("trigger") == contract["trigger"], f"{ident} trigger")
         require(item.get("condition") == contract["condition"], f"{ident} condition")
         require(item.get("origin") == contract["origin"], f"{ident} origin")
-        require(item.get("payload") == [], f"{ident} payload")
-        require("symbols" not in item, f"{ident} symbols")
+        require(item.get("payload") == contract.get("payload", []), f"{ident} payload")
+        require(item.get("symbols") == contract.get("symbols"), f"{ident} symbols")
 
 
 def check_page(text):
@@ -567,6 +575,7 @@ def validate(document, page):
     check_effects(definitions["effect_rules"], definitions["operations"])
     check_portal(definitions["portal_contributions"], list(FIELD_CONTRACTS))
     check_events(definitions["events"])
+    check_event_vectors(document.get("event_vectors"), definitions["events"], definitions["fields"])
     check_page(page)
 
 

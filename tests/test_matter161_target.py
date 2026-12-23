@@ -418,8 +418,81 @@ ENERGY_OPERATIONS = {
     'evse.operation.set_vehicle_efficiency': (
         0x0027, 'evse.vehicle.approximate_efficiency', [(None, None, None, None, {})]),
 }
+# Events. A sourced field names its catalog fact: an affine field also its factor,
+# divisor, offset and bounds, a symbol field the fact row whose codes it repeats.
+# A field is (field id, struct member id, name, kind, detail).
+_SESSION_ID = (0, None, 'SessionID', 'null', 'evse.session.identifier')
+_STATE = (1, None, 'State', 'codes', 'evse.status.state')
+_V2X = 'feature V2X is not set'
+_NOT_CARRIED = "the catalog event's payload does not carry it"
+_TANK = 'feature TankPercent is not set'
+
+
+def _energy(number, name):
+    return (number, None, name, 'affine', ('evse.energy.session', 5, 18, 0, 0, 2**63 - 1))
+
+
+MATTER_EVENTS = {
+    'evse.event.ev_connected': (0x050C, 0x0099, 0x00, 'Energy EVSE', 'EVConnected', [_SESSION_ID]),
+    'evse.event.ev_not_detected': (0x050C, 0x0099, 0x01, 'Energy EVSE', 'EVNotDetected', [
+        _SESSION_ID, _STATE,
+        (2, None, 'SessionDuration', 'affine', ('evse.session.duration', 1, 1, 0, 0, 2**32 - 1)),
+        _energy(3, 'SessionEnergyCharged'),
+        (4, None, 'SessionEnergyDischarged', 'left_out', _V2X)]),
+    'evse.event.energy_transfer_started': (0x050C, 0x0099, 0x02, 'Energy EVSE', 'EnergyTransferStarted', [
+        _SESSION_ID, _STATE,
+        (2, None, 'MaximumCurrent', 'affine', ('evse.limit.allocated_current', 1000, 1, 0, 0, 2**63 - 1)),
+        (3, None, 'MaximumDischargeCurrent', 'left_out', _V2X)]),
+    'evse.event.energy_transfer_stopped': (0x050C, 0x0099, 0x03, 'Energy EVSE', 'EnergyTransferStopped', [
+        _SESSION_ID, _STATE, (2, None, 'Reason', 'value', 2), _energy(4, 'EnergyTransferred'),
+        (5, None, 'EnergyDischarged', 'left_out', _V2X)]),
+    'evse.event.fault': (0x050C, 0x0099, 0x04, 'Energy EVSE', 'Fault', [
+        _SESSION_ID, _STATE,
+        (2, None, 'FaultStatePreviousState', 'codes', 'evse.status.fault_cause'),
+        (4, None, 'FaultStateCurrentState', 'codes', 'evse.status.fault_cause')]),
+    'energy.event.power_adjust_start': (
+        0x050D, 0x0098, 0x00, 'Device Energy Management', 'PowerAdjustStart', []),
+    'thermal.event.dhw_boost_started': (0x050F, 0x0094, 0x00, 'Water Heater Management', 'BoostStarted', [
+        (0, 0, 'BoostInfo.Duration', 'affine', ('thermal.dhw.boost_duration', 1, 1, 0, 1, 2**32 - 1)),
+        (0, 1, 'BoostInfo.OneShot', 'left_out', _NOT_CARRIED),
+        (0, 2, 'BoostInfo.EmergencyBoost', 'left_out', _NOT_CARRIED),
+        (0, 3, 'BoostInfo.TemporarySetpoint', 'affine',
+         ('thermal.dhw.boost_temporary_setpoint', 100, 1, -27315, -27315, 32767)),
+        (0, 4, 'BoostInfo.TargetPercentage', 'left_out', _TANK),
+        (0, 5, 'BoostInfo.TargetReheat', 'left_out', _TANK)]),
+    'thermal.event.dhw_boost_ended': (
+        0x050F, 0x0094, 0x01, 'Water Heater Management', 'BoostEnded', []),
+}
+# Events the target names and does not emit: reason, device type, cluster, event, name,
+# what is missing, and each field with its catalog source.
+WITHHELD_EVENTS = {
+    'evse.event.rfid': ('matter.event_feature_not_set.v1', 0x050C, 0x0099, 0x05, 'RFID',
+                        {'feature': 'RFID'}, [('UID', 'evse.session.rfid_token')]),
+    'energy.event.power_adjust_end': (
+        'matter.event_field_unsourced.v1', 0x050D, 0x0098, 0x01, 'PowerAdjustEnd',
+        {'unsourced_fields': ['Duration', 'EnergyUse']},
+        [('Cause', 'energy.esa.adjustment_end_cause'), ('Duration', None), ('EnergyUse', None)]),
+    'energy.event.paused': ('matter.event_feature_not_set.v1', 0x050D, 0x0098, 0x02, 'Paused',
+                            {'feature': 'Pausable'}, []),
+    'energy.event.resumed': ('matter.event_feature_not_set.v1', 0x050D, 0x0098, 0x03, 'Resumed',
+                             {'feature': 'Pausable'}, [('Cause', 'energy.esa.adjustment_end_cause')]),
+}
+# Clusters whose event clause has a recorded number; the others are named by title.
+EVENT_CLAUSES = {0x0094: '9.5.9 Events', 0x0098: '9.2.10 Events'}
+WITHHELD_TEXT = {
+    'evse.event.rfid': 'the event needs feature RFID, which is not set, and no octet encoding of the text token is stated',
+    'energy.event.power_adjust_end': 'no source states the mandatory fields Duration and EnergyUse, so no event is emitted',
+    'energy.event.paused': 'the event needs feature Pausable, which is not set, so no event is emitted',
+    'energy.event.resumed': 'the event needs feature Pausable, which is not set, so no event is emitted',
+}
+
+ADDED_EVENTS = (
+    'evse.event.ev_connected', 'evse.event.ev_not_detected', 'evse.event.energy_transfer_started',
+    'evse.event.energy_transfer_stopped', 'energy.event.power_adjust_start', 'energy.event.power_adjust_end',
+    'energy.event.paused', 'energy.event.resumed', 'energy.event.heartbeat_lost',
+    'energy.event.failsafe_entered', 'thermal.event.dhw_boost_started', 'thermal.event.dhw_boost_ended')
 TRANSFORMED = ({'evse.ac.current'} | set(QUANTITIES) | set(CODES) | set(BOOLEANS) | set(OPERATIONS)
-               | ENERGY_FACTS | set(ENERGY_OPERATIONS))
+               | ENERGY_FACTS | set(ENERGY_OPERATIONS) | set(MATTER_EVENTS))
 # The rows whose target names a member of a list entry or of a struct.
 FIELDS = {'thermal.mode.dhw_supported': 'SupportedModes.Mode',
           'thermal.energy.electrical_consumed': 'PeriodicEnergyImported.Energy',
@@ -853,6 +926,9 @@ def rule(element, kind):
                       (attributes['core_type'] == 'supplies' and
                        attributes.get('medium') == 'electrical'))
         return TOPOLOGY if electrical else NOT_ADOPTED
+    ident = element['ref']['id']
+    if ident in WITHHELD_EVENTS:
+        return 'withheld', WITHHELD_EVENTS[ident][0], 'policy', WITHHELD_TEXT[ident]
     return UNMAPPED
 
 
@@ -962,6 +1038,105 @@ def cites_conversion(row):
             cited_number(representation, 'maximum'))
 
 
+def target_construct(element, kind):
+    ident = element['ref']['id']
+    if kind == 'event' and ident in WITHHELD_EVENTS:
+        _, device, cluster, number, name, missing, fields = WITHHELD_EVENTS[ident]
+        return {'device_type_id': device, 'cluster_id': cluster, 'event_id': number, 'event': name,
+                **missing, 'fields': [{'field_id': i, 'field': n, 'source': source}
+                                      for i, (n, source) in enumerate(fields)]}
+    return TOPOLOGY_CONSTRUCT if rule(element, kind)[0] == 'withheld' else None
+
+
+def cites_event(row):
+    # A transformed event row names one device type, one cluster, one event, its
+    # fields and the clause that declares the event.
+    target = row.get('target')
+    value = target.get('value') if isinstance(target, dict) else None
+    return (isinstance(value, dict) and
+            all(cited_number(target, key) for key in ('device_type_id', 'cluster_id', 'event_id')) and
+            isinstance(value.get('fields'), list) and bool(value.get('event')) and
+            bool(TITLED.fullmatch(value.get('citation', '')) or SOURCE.fullmatch(value.get('citation', ''))))
+
+
+def event_mirror(element):
+    attributes = element['attributes']
+    result = {'service': attributes['service']['id'], 'trigger': attributes['trigger']['id'],
+              'condition': attributes['condition']}
+    if 'symbols' in attributes:
+        result['symbols'] = attributes['symbols']
+    result['payload'] = [item['id'] for item in attributes['payload']]
+    result['origin'] = attributes['origin']
+    return result
+
+
+def check_event_field(rows, field, expected):
+    number, member, name, kind, detail = expected
+    require((field['field_id'], field.get('member_id'), field['field']) == (number, member, name), 'field identity')
+    if kind == 'left_out':
+        require(set(field) - {'member_id'} == {'field_id', 'field', 'left_out'} and
+                field['left_out'] == detail, 'field left out for its reason')
+    elif kind == 'null':
+        require(field['source'] == detail and field['value'] is None and field['basis'] == 'design'
+                and field['declared'].endswith('.'), 'a text identifier is a null number')
+    elif kind == 'value':
+        require('source' not in field and field['value'] == detail and field['basis'] == 'design'
+                and field['declared'].endswith('.'), 'a declared field carries its sentence')
+    elif kind == 'codes':
+        conversion = dict(rows[detail]['target']['value']['conversion'])
+        withheld = conversion.pop('null_symbols', None)
+        if withheld:
+            conversion['withheld_symbols'] = withheld
+        require(field['source'] == detail and field['conversion'] == conversion, 'codes of the fact')
+        require(field['representation'] == dict(rows[detail]['target']['value']['representation'],
+                                                nullable=False), 'representation of the fact')
+        require(field['absent'] == 'event_withheld', 'a mandatory field without a source value')
+    else:
+        source, factor, divisor, offset, minimum, maximum = detail
+        conversion = field['conversion']
+        require(field['source'] == source and conversion == {
+            'algorithm': 'affine', 'factor': factor, 'divisor': divisor, 'offset': offset,
+            'rounding': 'nearest_ties_to_even'}, 'field conversion')
+        representation = field['representation']
+        require((representation['minimum'], representation['maximum'], representation['nullable'])
+                == (minimum, maximum, False), 'field bounds')
+        require(field['absent'] == ('field_left_out' if name == 'BoostInfo.TemporarySetpoint'
+                                    else 'event_withheld'), 'absent source value')
+
+
+def check_events(d):
+    rows = rows_by_id(d)
+    for row, (element, kind) in zip(d['rows'], items()):
+        if kind != 'event':
+            require('event' not in row, 'event attributes only on events')
+            continue
+        ident = element['ref']['id']
+        require(row['event'] == event_mirror(element), 'trigger, condition, symbols and payload from catalog')
+        if ident in MATTER_EVENTS:
+            device, cluster, number, cluster_name, name, fields = MATTER_EVENTS[ident]
+            target, value = row['target'], row['target']['value']
+            require(set(target) == {'device_type_id', 'cluster_id', 'event_id', 'value'} and
+                    (target['device_type_id'], target['cluster_id'], target['event_id']) ==
+                    (device, cluster, number), 'event tuple')
+            require(value['event'] == name and value['citation'] == APP + EVENT_CLAUSES.get(
+                cluster, '%s Cluster: %s Event' % (cluster_name, name)), 'event name and clause')
+            require(len(value['fields']) == len(fields), 'every field of the event')
+            for field, expected in zip(value['fields'], fields):
+                check_event_field(rows, field, expected)
+            trigger = catalog_attributes()[row['event']['trigger']]
+            require(value['emission'] == {
+                'eligible_source_keys': 1, 'required_dimension': trigger['subject']['dimension']['id'],
+                'absent': 'event_withheld'} and value['on_nonrepresentable'] == 'event_withheld', 'emission')
+            sources = {field.get('source') for field in value['fields']}
+        elif ident in WITHHELD_EVENTS:
+            require(row.get('target_construct') == target_construct(element, kind), 'named event')
+            sources = {field['source'] for field in row['target_construct']['fields']}
+        else:
+            require('target' not in row and 'target_construct' not in row, 'no event without a table')
+            continue
+        require(set(row['event']['payload']) <= sources, 'each payload element feeds a field')
+
+
 def check_dispositions(d):
     positives = [r['ref'] for r in d['rows']
                  if r['disposition'] in ('exact', 'transformed')]
@@ -973,7 +1148,7 @@ def check_dispositions(d):
         if row['disposition'] in ('exact', 'transformed'):
             require(kind in ('fact', 'capability', 'operation', 'event'),
                     'service and relation are not transformed')
-            require(cites_conversion(row),
+            require(cites_event(row) if kind == 'event' else cites_conversion(row),
                     'transformed row cites device type, cluster, element, factor, offset, rounding and bounds')
             if row['ref'] == POSITIVE_REF:
                 require(row['kind'] == 'fact' and row['disposition'] == 'transformed'
@@ -982,8 +1157,7 @@ def check_dispositions(d):
         outcome, reason = rule(element, kind)[:2]
         require(row['disposition'] == outcome and row['reason'] == reason and
                 'target' not in row, 'no target payload or inferred mapping')
-        construct = TOPOLOGY_CONSTRUCT if outcome == 'withheld' else None
-        require(row.get('target_construct') == construct, 'target construct')
+        require(row.get('target_construct') == target_construct(element, kind), 'target construct')
 
 
 def check_relations(d):
@@ -1063,6 +1237,7 @@ def check_loss(d):
             for loss in row['loss']:
                 require(set(loss) == {'kind', 'source_items', 'description', 'reversible'}
                         and loss['kind'] in ('precision', 'symbol', 'time', 'operation', 'provenance')
+                        + (('identity',) if kind == 'event' else ())
                         and loss['source_items'] == [item] and loss['description'] != ''
                         and loss['reversible'] is False, 'explicit irreversible loss')
             continue
@@ -2064,7 +2239,7 @@ CHECKS = [check_attribute_rules, check_managed_parts, check_unit_conversions, ch
           check_required_qualifiers, check_pump_features, check_control_sequence_writes,
           check_shared_hot_water_mode, check_power_adjustment, check_required_features,
           check_energy_devices, check_power_modes, check_accuracy, check_accuracy_entries, check_signs,
-          check_energy_facts, check_energy_operations]
+          check_energy_facts, check_energy_operations, check_events]
 
 
 class Matter161TargetTests(unittest.TestCase):
@@ -3569,6 +3744,7 @@ class Matter161TargetTests(unittest.TestCase):
                 "thermal.room.setpoint_cooling_relation_complete",
                 "thermal.room.setpoint_cooling_step",
                 "thermal.room.setpoint_cooling_value",
+                "thermal.capability.read.pump",
             }
         )
         self.assertEqual({row['ref']['id'] for row in extra}, expected_extra)
@@ -3683,13 +3859,15 @@ class Matter161TargetTests(unittest.TestCase):
         rows = {(r['ref']['id'], r['kind']): r for r in self.document['rows']}
         seen = 0
         for element, kind in items():
-            if kind != 'event':
+            ident = element['ref']['id']
+            if kind != 'event' or ident in MATTER_EVENTS or ident in WITHHELD_EVENTS:
                 continue
             seen += 1
-            row = rows[(element['ref']['id'], 'event')]
+            row = rows[(ident, 'event')]
             self.assertEqual(row['disposition'], 'unknown')
             self.assertEqual(row['reason'], 'matter.unmapped.v1')
             self.assertNotIn('target', row)
+            self.assertNotIn('target_construct', row)
         self.assertGreater(seen, 0)
 
     def test_transformed_rows_are_exactly_the_expected_ones(self):
@@ -6095,6 +6273,71 @@ class Matter161ProjectionPageTests(unittest.TestCase):
         contract = (ROOT / 'api/v1/driver-contract.md').read_text()
         self.assertEqual(contract.count('SS01'), 1)
         self.assertIn('SS01 removes\n  that northbound effect', contract)
+
+
+class Matter161EventTests(Matter161Refusals, unittest.TestCase):
+    def test_the_twelve_added_events_are_in_the_roster(self):
+        rows = {row['ref']['id']: row for row in self.document['rows'] if row['kind'] == 'event'}
+        for ident in ADDED_EVENTS:
+            with self.subTest(event=ident):
+                self.assertIn(ident, rows)
+        self.assertEqual({rows[i]['disposition'] for i in ('energy.event.heartbeat_lost',
+                                                           'energy.event.failsafe_entered')}, {'unknown'})
+
+    def test_mirrored_catalog_members_cannot_change(self):
+        """service, trigger, condition, symbols, payload and origin, each changed on every row."""
+        for ident in ADDED_EVENTS:
+            row = ('rows', self.index(ident), 'event')
+            with self.subTest(event=ident):
+                self.refuse(check_events, row + ('service',), 'evse.service.phase')
+                self.refuse(check_events, row + ('trigger',), 'evse.status.supply')
+                self.refuse(check_events, row + ('condition',), 'changed')
+                self.refuse(check_events, row + ('symbols',), ['evse.status.supply.disabled'])
+                self.refuse(check_events, row + ('payload',), ['evse.status.supply'])
+                self.refuse(check_events, row + ('origin',), 'declared')
+
+    def test_event_tuple_and_field_mutants(self):
+        """device type, cluster, event id, event name, and each field's id, name, source and value."""
+        for ident in MATTER_EVENTS:
+            target = ('rows', self.index(ident), 'target')
+            with self.subTest(event=ident):
+                for key in ('device_type_id', 'cluster_id', 'event_id'):
+                    self.refuse(check_events, target + (key,), 0x0999)
+                self.refuse(check_events, target + ('value', 'event'), 'Other')
+                self.refuse(check_events, target + ('value', 'citation'), APP + 'Energy EVSE Cluster: Other Event')
+                self.refuse(check_events, target + ('value', 'emission', 'required_dimension'), 'evse.dimension.meter')
+            fields = self.document['rows'][self.index(ident)]['target']['value']['fields']
+            for number, field in enumerate(fields):
+                path = target + ('value', 'fields', number)
+                with self.subTest(event=ident, field=field['field']):
+                    self.refuse(check_events, path + ('field_id',), 99)
+                    self.refuse(check_events, path + ('field',), 'Other')
+                    if 'source' in field:
+                        self.refuse(check_events, path + ('source',), 'evse.status.supply')
+                    if 'value' in field:
+                        self.refuse(check_events, path + ('value',), 1)
+                    if 'conversion' in field:
+                        self.refuse(check_events, path + ('conversion', 'factor'), 7)
+                    if 'left_out' in field:
+                        self.refuse(check_events, path + ('left_out',), 'no reason')
+
+    def test_withheld_event_mutants(self):
+        """device type, cluster, event id, name, missing feature or field, and each field source."""
+        for ident in WITHHELD_EVENTS:
+            row = ('rows', self.index(ident))
+            construct = self.document['rows'][self.index(ident)]['target_construct']
+            with self.subTest(event=ident):
+                for key in ('device_type_id', 'cluster_id', 'event_id'):
+                    self.refuse(check_events, row + ('target_construct', key), 0x0999)
+                self.refuse(check_events, row + ('target_construct', 'event'), 'Other')
+                for key in ('feature', 'unsourced_fields'):
+                    if key in construct:
+                        self.refuse(check_events, row + ('target_construct', key))
+                for number in range(len(construct['fields'])):
+                    self.refuse(check_events, row + ('target_construct', 'fields', number, 'source'),
+                                'evse.status.supply')
+                self.refuse(check_dispositions, row + ('disposition',), 'unknown')
+                self.refuse(check_loss, row + ('loss', 0, 'description'), 'other')
 
 
 if __name__ == '__main__':

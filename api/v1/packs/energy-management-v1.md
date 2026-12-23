@@ -123,12 +123,9 @@ and vector direction are `not_applicable`: `energy.tariff.component_threshold`,
 Every other
 quantity bound is empty on both sides.
 
-The six events below are admitted table rows and are not catalog entries. An entered or
-left event must name symbols stored on its trigger fact, and a fact has no symbols
-attribute.
-
-`energy.event.price_changed` and `energy.event.grid_conditions_changed` are `changed`
-events. A changed event stores no symbols, so both are catalog entries.
+The six events of the [Events](#events) section are entered or left events and name
+symbols of their trigger facts. `energy.event.price_changed` and
+`energy.event.grid_conditions_changed` are `changed` events and store no symbols.
 
 Capability activation in the vectors is `qualified_current_binding`, the
 token used by the other packs. A verification level of specification is recorded on
@@ -201,6 +198,11 @@ tariff subject and currency-per-joule argument. Vehicle series and tariff
 settings use their own effect rules and match the vehicle's exact readback.
 
 ## Events
+
+The six events below are on `energy.service.subject`. A symbol is written without
+the identifier of its trigger fact, and an entered or left transition is the one of
+the [kernel event record](../kernel.md#event-record). An event with no named
+payload has an empty payload.
 
 `energy.event.power_adjust_start` is `entered` on `energy.esa.state` for symbol
 `power_adjust_active`, origin `emitted`.

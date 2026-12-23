@@ -102,9 +102,10 @@ dimension. The history fields are not listed.
 The five events are `changed` events, origin `emitted`, on `equipment.service.unit`.
 Each payload is its trigger fact. A changed event stores no symbols.
 
-Where the admitted table names a cluster element, the Matter 1.6.1 row stays `unknown`
-with reason `matter.unmapped.v1`. The table does not state the factor, offset, rounding
-and representation bounds, so no row of this pack is transformed.
+The [Matter 1.6.1 target](../targets/matter-1.6.1-v1.md) states the conversion of
+twelve rows of this pack, which are `transformed`. Every other row for which the
+admitted table names a cluster element stays `unknown` with reason
+`matter.unmapped.v1`.
 `equipment.service.unit` and `equipment.service.resource` are `unsupported` with reason `matter.service_not_requested_item.v1`. Dimensions, the effect
 rule, events and the read portals have no roster row.
 

@@ -694,6 +694,11 @@ type Quality struct {
 }
 ```
 
+A candidate is `qualified` when its mapping is declared by the pinned
+specification or public documentation and bound at runtime
+([driver contract section 3](driver-contract.md#3-qualification)). A hardware
+test is a level beside it: it neither raises nor lowers qualification.
+
 The axes are independent and are never collapsed into one status:
 
 - `AssertionKind`: `observed` or `inferred`;
@@ -1098,10 +1103,12 @@ type DefinitionIndex struct {
     Capabilities []DefinitionRef `json:"capabilities"`
     Operations   []DefinitionRef `json:"operations"`
     EffectRules  []DefinitionRef `json:"effect_rules"`
+    Events       []DefinitionRef `json:"events,omitempty"`
 }
 ```
 
-Each collection is sorted by `(id,version)`, has no duplicate, and every member's
+`Events` lists every event that the pack declares and is omitted for a pack
+without one. Each collection is sorted by `(id,version)`, has no duplicate, and every member's
 `pack` equals `DefinitionIndex.pack`. Across the complete registry, the tuple
 `(definition kind,id,version)` has exactly one owner. A duplicate tuple, a
 validator whose `Pack()` differs from its index, or a definition listed under the
@@ -1137,8 +1144,12 @@ the trigger subject or one relation of that pack away. The event's planes
 equal the trigger's planes. Origin `emitted` means the kernel keeps an event
 record of an occurrence the source protocol emits. Origin `derived` means the
 record is derived from consecutive retained revisions of the trigger fact and
-is marked derived. No pack in this contract declares an event, so
-`DefinitionIndex` stays the six collections above.
+is marked derived. `entered` is the change of the trigger from a value outside
+the named symbols to one of them, and `left` the change from one of them to a
+value outside them; a change between two named symbols is neither. The packs of
+this contract declare events. [`DefinitionIndex.events`](#type-definitionindex)
+lists those of one pack, and the [pack metadata](pack-metadata-v1.md) exports the
+same references.
 
 ### Type: TypedField
 

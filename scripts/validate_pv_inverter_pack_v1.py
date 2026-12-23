@@ -275,6 +275,7 @@ RELATIONS = {"pv.relation.system_inverter": ("pv.dimension.system", "pv.dimensio
              "pv.relation.inverter_array": ("pv.dimension.inverter", "pv.dimension.array", "one_to_many"),
              "pv.relation.array_string": ("pv.dimension.array", "pv.dimension.string", "one_to_many"),
              "pv.relation.inverter_input": ("pv.dimension.inverter", "pv.dimension.input", "one_to_many"),
+             "pv.relation.inverter_string": ("pv.dimension.inverter", "pv.dimension.string", "one_to_many"),
              "pv.relation.inverter_phase": ("pv.dimension.inverter", "pv.dimension.phase", "one_to_many")}
 DEFINITION_GROUPS = {"fields", "fact_dimensions", "qualifier_dimensions", "services", "relations", "capabilities",
                      "operations", "effect_rules", "portal_contributions"}

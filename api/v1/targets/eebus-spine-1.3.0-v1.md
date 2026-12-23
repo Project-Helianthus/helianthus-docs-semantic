@@ -70,6 +70,34 @@ states a whole number of joules per watt-hour and the canonical unit is
 `unit.joule`. A source that leaves the conversion or the scale undeclared
 omits the conversion. No factor, offset or rounding is invented.
 
+## Events
+
+Each event row has an `event` member with the service, trigger, condition,
+symbols, payload and origin of the catalog event. A symbol is one of its
+trigger fact. An event row is cited, or unknown, by the same rule as a fact row.
+
+| Catalog event | Condition and symbols of the trigger | Citation |
+| --- | --- | --- |
+| `evse.event.ev_connected` | `evse.status.connection` entered `connected` | EV Commissioning and Configuration V1.0.1, EVCC-sc1 |
+| `evse.event.ev_not_detected` | `evse.status.connection` entered `disconnected` | EV Commissioning and Configuration V1.0.1, EVCC-sc8 |
+| `evse.event.rfid` | `evse.session.rfid_token` changed | `Identification.userRfidTag` |
+| `energy.event.heartbeat_lost` | `energy.heartbeat.status` entered `timeout` | LPC-031, LPP-031 |
+| `energy.event.failsafe_entered` | `energy.limit.state` entered `failsafe` | LPC-021, LPP-021 |
+
+The LPC scenarios are those of Limitation of Power Consumption V1.0.0 and the
+LPP scenarios those of Limitation of Power Production V1.0.0. The two energy
+events have origin `derived`. `evse.event.energy_transfer_started`,
+`evse.event.energy_transfer_stopped`, `evse.event.fault`, the events
+`energy.event.power_adjust_start`, `energy.event.power_adjust_end`,
+`energy.event.paused` and `energy.event.resumed`, and the events
+`thermal.event.dhw_boost_started` and `thermal.event.dhw_boost_ended` have no
+eeBUS citation. Their Matter events are in the
+[Matter 1.6.1 target](matter-1.6.1-v1.md).
+
+The trigger of the two transfer events, `evse.status.state`, is cited from
+EV Commissioning and Configuration V1.0.1: the connection from scenario 1
+(EVCC-sc1) and the operating state from scenario 7 (EVCC-sc7).
+
 ## Direction of signed values
 
 A signed electrical power, current or power factor is taken with the sign of

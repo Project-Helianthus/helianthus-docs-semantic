@@ -122,8 +122,54 @@ def check_coordination_metadata(baseline):
     print("vehicle coordination metadata: 12 root-selector reference mutations rejected")
 
 
+def check_event_metadata(baseline):
+    """Each pack lists the events that the catalog gives it, by exact reference.
+
+    Identity fields and the production mutation each case catches: pack id and
+    pack version, an event attributed to another pack or pack version;
+    definition id, an event under another name; definition version, an event
+    under another version. A dropped, repeated or reordered event is caught too.
+    """
+    catalog = module.load(module.element_catalog.CATALOG)["elements"]
+    expected = sorted(
+        (entry["ref"]["owner"]["pack"]["id"], entry["ref"]["owner"]["pack"]["version"],
+         entry["ref"]["id"], entry["ref"]["version"])
+        for entry in catalog if entry["element_kind"] == "event"
+    )
+    exported = sorted(module.key(item) for pack in baseline["packs"] for item in pack["events"])
+    assert exported == expected
+    registry = module.Registry(baseline["packs"])
+    assert all(registry.has_definition(item) for pack in baseline["packs"] for item in pack["events"])
+    index = next(i for i, pack in enumerate(baseline["packs"]) if len(pack["events"]) > 1)
+    for path, value in (
+        (("pack", "id"), "helianthus.pack.other"),
+        (("pack", "version"), "0.0.0"),
+        (("id",), "wrong.event"),
+        (("version",), "0.0.0"),
+    ):
+        candidate = copy.deepcopy(baseline)
+        target = candidate["packs"][index]["events"][0]
+        for segment in path[:-1]:
+            target = target[segment]
+        target[path[-1]] = value
+        rejects(candidate)
+    for mutate in (
+        lambda events: events.pop(),
+        lambda events: events.append(copy.deepcopy(events[-1])),
+        lambda events: events.reverse(),
+    ):
+        candidate = copy.deepcopy(baseline)
+        mutate(candidate["packs"][index]["events"])
+        rejects(candidate)
+    candidate = copy.deepcopy(baseline)
+    candidate["packs"][index].pop("events")
+    schema_rejects(candidate)
+    print(f"event metadata: {len(expected)} events, 8 mutations REJECTED")
+
+
 def main():
     baseline = module.load(module.FIXTURE); module.validate(baseline); registry = module.Registry(baseline["packs"])
+    check_event_metadata(baseline)
     check_release_metadata(baseline)
     check_phase_current_metadata(baseline)
     check_coordination_metadata(baseline)
@@ -154,7 +200,7 @@ def main():
             assert registry.operation_matches(operation["ref"], operation["capability"], operation["service"], operation["argument"], operation["effect"])
             wrong = copy.deepcopy(operation["effect"]); wrong["id"] += ".wrong"
             assert not registry.operation_matches(operation["ref"], operation["capability"], operation["service"], operation["argument"], wrong)
-    assert typed_relation_probes == 704
+    assert typed_relation_probes == 708
     print(f"FieldMatches typed-reference probes: {typed_relation_probes} REJECTED")
     unknown = copy.deepcopy(baseline["packs"][0]["definitions"][0]); unknown["version"] = "0.0.0"
     assert not registry.has_definition(unknown) and registry.canonical_unit(unknown) is None

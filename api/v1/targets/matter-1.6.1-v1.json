@@ -2794,10 +2794,59 @@
           "id": "helianthus.pack.energy_management",
           "version": "1.0.0"
         },
+        "id": "energy.event.failsafe_entered",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "event": {
+        "service": "energy.service.subject",
+        "trigger": "energy.limit.state",
+        "condition": "entered",
+        "symbols": [
+          "energy.limit.state.failsafe"
+        ],
+        "payload": [],
+        "origin": "derived"
+      },
+      "disposition": "unknown",
+      "reason": "matter.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "energy.event.failsafe_entered"
+          ],
+          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.energy_management",
+          "version": "1.0.0"
+        },
         "id": "energy.event.grid_conditions_changed",
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "energy.service.subject",
+        "trigger": "energy.grid.carbon_level",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -2826,10 +2875,238 @@
           "id": "helianthus.pack.energy_management",
           "version": "1.0.0"
         },
+        "id": "energy.event.heartbeat_lost",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "event": {
+        "service": "energy.service.subject",
+        "trigger": "energy.heartbeat.status",
+        "condition": "entered",
+        "symbols": [
+          "energy.heartbeat.status.timeout"
+        ],
+        "payload": [],
+        "origin": "derived"
+      },
+      "disposition": "unknown",
+      "reason": "matter.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "energy.event.heartbeat_lost"
+          ],
+          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.energy_management",
+          "version": "1.0.0"
+        },
+        "id": "energy.event.paused",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "event": {
+        "service": "energy.service.subject",
+        "trigger": "energy.esa.state",
+        "condition": "entered",
+        "symbols": [
+          "energy.esa.state.paused"
+        ],
+        "payload": [],
+        "origin": "emitted"
+      },
+      "disposition": "withheld",
+      "reason": "matter.event_feature_not_set.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "energy.event.paused"
+          ],
+          "description": "the event needs feature Pausable, which is not set, so no event is emitted",
+          "reversible": false
+        }
+      ],
+      "target_construct": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "event_id": 2,
+        "event": "Paused",
+        "feature": "Pausable",
+        "fields": []
+      },
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.energy_management",
+          "version": "1.0.0"
+        },
+        "id": "energy.event.power_adjust_end",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "event": {
+        "service": "energy.service.subject",
+        "trigger": "energy.esa.state",
+        "condition": "left",
+        "symbols": [
+          "energy.esa.state.power_adjust_active"
+        ],
+        "payload": [
+          "energy.esa.adjustment_end_cause"
+        ],
+        "origin": "emitted"
+      },
+      "disposition": "withheld",
+      "reason": "matter.event_field_unsourced.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "energy.event.power_adjust_end"
+          ],
+          "description": "no source states the mandatory fields Duration and EnergyUse, so no event is emitted",
+          "reversible": false
+        }
+      ],
+      "target_construct": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "event_id": 1,
+        "event": "PowerAdjustEnd",
+        "unsourced_fields": [
+          "Duration",
+          "EnergyUse"
+        ],
+        "fields": [
+          {
+            "field_id": 0,
+            "field": "Cause",
+            "source": "energy.esa.adjustment_end_cause"
+          },
+          {
+            "field_id": 1,
+            "field": "Duration",
+            "source": null
+          },
+          {
+            "field_id": 2,
+            "field": "EnergyUse",
+            "source": null
+          }
+        ]
+      },
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.energy_management",
+          "version": "1.0.0"
+        },
+        "id": "energy.event.power_adjust_start",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "event": {
+        "service": "energy.service.subject",
+        "trigger": "energy.esa.state",
+        "condition": "entered",
+        "symbols": [
+          "energy.esa.state.power_adjust_active"
+        ],
+        "payload": [],
+        "origin": "emitted"
+      },
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
+      "loss": [
+        {
+          "kind": "provenance",
+          "source_items": [
+            "energy.event.power_adjust_start"
+          ],
+          "description": "the identity, origin and source revisions of the event record are not carried",
+          "reversible": false
+        }
+      ],
+      "target": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "event_id": 0,
+        "value": {
+          "event": "PowerAdjustStart",
+          "fields": [],
+          "emission": {
+            "eligible_source_keys": 1,
+            "required_dimension": "energy.dimension.subject",
+            "absent": "event_withheld"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.2.10 Events",
+          "on_nonrepresentable": "event_withheld"
+        }
+      },
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.energy_management",
+          "version": "1.0.0"
+        },
         "id": "energy.event.price_changed",
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "energy.service.tariff",
+        "trigger": "energy.price.current",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -2842,6 +3119,64 @@
           "reversible": false
         }
       ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.energy_management",
+          "version": "1.0.0"
+        },
+        "id": "energy.event.resumed",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "event": {
+        "service": "energy.service.subject",
+        "trigger": "energy.esa.state",
+        "condition": "left",
+        "symbols": [
+          "energy.esa.state.paused"
+        ],
+        "payload": [
+          "energy.esa.adjustment_end_cause"
+        ],
+        "origin": "emitted"
+      },
+      "disposition": "withheld",
+      "reason": "matter.event_feature_not_set.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "energy.event.resumed"
+          ],
+          "description": "the event needs feature Pausable, which is not set, so no event is emitted",
+          "reversible": false
+        }
+      ],
+      "target_construct": {
+        "device_type_id": 1293,
+        "cluster_id": 152,
+        "event_id": 3,
+        "event": "Resumed",
+        "feature": "Pausable",
+        "fields": [
+          {
+            "field_id": 0,
+            "field": "Cause",
+            "source": "energy.esa.adjustment_end_cause"
+          }
+        ]
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": null,
@@ -16309,6 +16644,15 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "equipment.service.unit",
+        "trigger": "equipment.power.battery_charge_faults",
+        "condition": "changed",
+        "payload": [
+          "equipment.power.battery_charge_faults"
+        ],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -16341,6 +16685,15 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "equipment.service.unit",
+        "trigger": "equipment.power.battery_faults",
+        "condition": "changed",
+        "payload": [
+          "equipment.power.battery_faults"
+        ],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -16373,6 +16726,15 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "equipment.service.unit",
+        "trigger": "equipment.message.text",
+        "condition": "changed",
+        "payload": [
+          "equipment.message.text"
+        ],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -16405,6 +16767,15 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "equipment.service.unit",
+        "trigger": "equipment.status.reachable",
+        "condition": "changed",
+        "payload": [
+          "equipment.status.reachable"
+        ],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -16437,6 +16808,15 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "equipment.service.unit",
+        "trigger": "equipment.power.wired_faults",
+        "condition": "changed",
+        "payload": [
+          "equipment.power.wired_faults"
+        ],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -33294,22 +33674,773 @@
           "id": "helianthus.pack.evse",
           "version": "1.0.0"
         },
+        "id": "evse.event.energy_transfer_started",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "event": {
+        "service": "evse.service.connector",
+        "trigger": "evse.status.state",
+        "condition": "entered",
+        "symbols": [
+          "evse.status.state.plugged_in_charging",
+          "evse.status.state.plugged_in_discharging"
+        ],
+        "payload": [
+          "evse.limit.allocated_current",
+          "evse.session.identifier"
+        ],
+        "origin": "emitted"
+      },
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
+      "loss": [
+        {
+          "kind": "provenance",
+          "source_items": [
+            "evse.event.energy_transfer_started"
+          ],
+          "description": "the identity, origin and source revisions of the event record are not carried",
+          "reversible": false
+        },
+        {
+          "kind": "identity",
+          "source_items": [
+            "evse.event.energy_transfer_started"
+          ],
+          "description": "SessionID is null, because the session identifier is a text and SessionID is a number",
+          "reversible": false
+        },
+        {
+          "kind": "precision",
+          "source_items": [
+            "evse.event.energy_transfer_started"
+          ],
+          "description": "a quantity is rounded to the nearest step of the target type",
+          "reversible": false
+        },
+        {
+          "kind": "operation",
+          "source_items": [
+            "evse.event.energy_transfer_started"
+          ],
+          "description": "no event is emitted while the state is plugged_in_discharging, which has no code without feature V2X",
+          "reversible": false
+        }
+      ],
+      "target": {
+        "device_type_id": 1292,
+        "cluster_id": 153,
+        "event_id": 2,
+        "value": {
+          "event": "EnergyTransferStarted",
+          "fields": [
+            {
+              "field_id": 0,
+              "field": "SessionID",
+              "source": "evse.session.identifier",
+              "value": null,
+              "basis": "design",
+              "declared": "The session identifier of a charger is a text and SessionID is a number, so SessionID is null."
+            },
+            {
+              "field_id": 1,
+              "field": "State",
+              "source": "evse.status.state",
+              "conversion": {
+                "algorithm": "symbol_code",
+                "factor": 1,
+                "divisor": 1,
+                "offset": 0,
+                "rounding": "exact",
+                "codes": {
+                  "evse.status.state.not_plugged_in": 0,
+                  "evse.status.state.plugged_in_no_demand": 1,
+                  "evse.status.state.plugged_in_demand": 2,
+                  "evse.status.state.plugged_in_charging": 3,
+                  "evse.status.state.session_ending": 5,
+                  "evse.status.state.fault": 6
+                },
+                "withheld_symbols": [
+                  "evse.status.state.plugged_in_discharging"
+                ]
+              },
+              "representation": {
+                "kind": "enum8",
+                "minimum": 0,
+                "maximum": 6,
+                "nullable": false
+              },
+              "required_dimension": "evse.dimension.connector",
+              "related_by": [
+                "evse.relation.evse_connector"
+              ],
+              "absent": "event_withheld"
+            },
+            {
+              "field_id": 2,
+              "field": "MaximumCurrent",
+              "source": "evse.limit.allocated_current",
+              "from_unit": "unit.ampere",
+              "to_unit": "amperage-mA",
+              "conversion": {
+                "algorithm": "affine",
+                "factor": 1000,
+                "divisor": 1,
+                "offset": 0,
+                "rounding": "nearest_ties_to_even"
+              },
+              "representation": {
+                "kind": "signed_integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807,
+                "nullable": false
+              },
+              "required_dimension": "evse.dimension.connector",
+              "related_by": [
+                "evse.relation.evse_connector"
+              ],
+              "absent": "event_withheld"
+            },
+            {
+              "field_id": 3,
+              "field": "MaximumDischargeCurrent",
+              "left_out": "feature V2X is not set"
+            }
+          ],
+          "emission": {
+            "eligible_source_keys": 1,
+            "required_dimension": "evse.dimension.connector",
+            "absent": "event_withheld"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: EnergyTransferStarted Event",
+          "on_nonrepresentable": "event_withheld"
+        }
+      },
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.evse",
+          "version": "1.0.0"
+        },
+        "id": "evse.event.energy_transfer_stopped",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "event": {
+        "service": "evse.service.connector",
+        "trigger": "evse.status.state",
+        "condition": "left",
+        "symbols": [
+          "evse.status.state.plugged_in_charging",
+          "evse.status.state.plugged_in_discharging"
+        ],
+        "payload": [
+          "evse.energy.session",
+          "evse.session.identifier"
+        ],
+        "origin": "emitted"
+      },
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
+      "loss": [
+        {
+          "kind": "provenance",
+          "source_items": [
+            "evse.event.energy_transfer_stopped"
+          ],
+          "description": "the identity, origin and source revisions of the event record are not carried",
+          "reversible": false
+        },
+        {
+          "kind": "identity",
+          "source_items": [
+            "evse.event.energy_transfer_stopped"
+          ],
+          "description": "SessionID is null, because the session identifier is a text and SessionID is a number",
+          "reversible": false
+        },
+        {
+          "kind": "precision",
+          "source_items": [
+            "evse.event.energy_transfer_stopped"
+          ],
+          "description": "a quantity is rounded to the nearest step of the target type",
+          "reversible": false
+        },
+        {
+          "kind": "symbol",
+          "source_items": [
+            "evse.event.energy_transfer_stopped"
+          ],
+          "description": "Reason is Other, because no source states why the transfer stopped",
+          "reversible": false
+        }
+      ],
+      "target": {
+        "device_type_id": 1292,
+        "cluster_id": 153,
+        "event_id": 3,
+        "value": {
+          "event": "EnergyTransferStopped",
+          "fields": [
+            {
+              "field_id": 0,
+              "field": "SessionID",
+              "source": "evse.session.identifier",
+              "value": null,
+              "basis": "design",
+              "declared": "The session identifier of a charger is a text and SessionID is a number, so SessionID is null."
+            },
+            {
+              "field_id": 1,
+              "field": "State",
+              "source": "evse.status.state",
+              "conversion": {
+                "algorithm": "symbol_code",
+                "factor": 1,
+                "divisor": 1,
+                "offset": 0,
+                "rounding": "exact",
+                "codes": {
+                  "evse.status.state.not_plugged_in": 0,
+                  "evse.status.state.plugged_in_no_demand": 1,
+                  "evse.status.state.plugged_in_demand": 2,
+                  "evse.status.state.plugged_in_charging": 3,
+                  "evse.status.state.session_ending": 5,
+                  "evse.status.state.fault": 6
+                },
+                "withheld_symbols": [
+                  "evse.status.state.plugged_in_discharging"
+                ]
+              },
+              "representation": {
+                "kind": "enum8",
+                "minimum": 0,
+                "maximum": 6,
+                "nullable": false
+              },
+              "required_dimension": "evse.dimension.connector",
+              "related_by": [
+                "evse.relation.evse_connector"
+              ],
+              "absent": "event_withheld"
+            },
+            {
+              "field_id": 2,
+              "field": "Reason",
+              "value": 2,
+              "basis": "design",
+              "declared": "No source states why a transfer stopped, so Reason is Other."
+            },
+            {
+              "field_id": 4,
+              "field": "EnergyTransferred",
+              "source": "evse.energy.session",
+              "from_unit": "unit.joule",
+              "to_unit": "energy-mWh",
+              "conversion": {
+                "algorithm": "affine",
+                "factor": 5,
+                "divisor": 18,
+                "offset": 0,
+                "rounding": "nearest_ties_to_even"
+              },
+              "representation": {
+                "kind": "signed_integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807,
+                "nullable": false
+              },
+              "required_dimension": "evse.dimension.session",
+              "related_by": [
+                "evse.relation.evse_connector",
+                "evse.relation.connector_session"
+              ],
+              "absent": "event_withheld"
+            },
+            {
+              "field_id": 5,
+              "field": "EnergyDischarged",
+              "left_out": "feature V2X is not set"
+            }
+          ],
+          "emission": {
+            "eligible_source_keys": 1,
+            "required_dimension": "evse.dimension.connector",
+            "absent": "event_withheld"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: EnergyTransferStopped Event",
+          "on_nonrepresentable": "event_withheld"
+        }
+      },
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.evse",
+          "version": "1.0.0"
+        },
+        "id": "evse.event.ev_connected",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "event": {
+        "service": "evse.service.connector",
+        "trigger": "evse.status.connection",
+        "condition": "entered",
+        "symbols": [
+          "evse.status.connection.connected"
+        ],
+        "payload": [
+          "evse.session.identifier"
+        ],
+        "origin": "emitted"
+      },
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
+      "loss": [
+        {
+          "kind": "provenance",
+          "source_items": [
+            "evse.event.ev_connected"
+          ],
+          "description": "the identity, origin and source revisions of the event record are not carried",
+          "reversible": false
+        },
+        {
+          "kind": "identity",
+          "source_items": [
+            "evse.event.ev_connected"
+          ],
+          "description": "SessionID is null, because the session identifier is a text and SessionID is a number",
+          "reversible": false
+        }
+      ],
+      "target": {
+        "device_type_id": 1292,
+        "cluster_id": 153,
+        "event_id": 0,
+        "value": {
+          "event": "EVConnected",
+          "fields": [
+            {
+              "field_id": 0,
+              "field": "SessionID",
+              "source": "evse.session.identifier",
+              "value": null,
+              "basis": "design",
+              "declared": "The session identifier of a charger is a text and SessionID is a number, so SessionID is null."
+            }
+          ],
+          "emission": {
+            "eligible_source_keys": 1,
+            "required_dimension": "evse.dimension.connector",
+            "absent": "event_withheld"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: EVConnected Event",
+          "on_nonrepresentable": "event_withheld"
+        }
+      },
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.evse",
+          "version": "1.0.0"
+        },
+        "id": "evse.event.ev_not_detected",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "event": {
+        "service": "evse.service.connector",
+        "trigger": "evse.status.connection",
+        "condition": "entered",
+        "symbols": [
+          "evse.status.connection.disconnected"
+        ],
+        "payload": [
+          "evse.energy.session",
+          "evse.session.duration",
+          "evse.session.identifier"
+        ],
+        "origin": "emitted"
+      },
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
+      "loss": [
+        {
+          "kind": "provenance",
+          "source_items": [
+            "evse.event.ev_not_detected"
+          ],
+          "description": "the identity, origin and source revisions of the event record are not carried",
+          "reversible": false
+        },
+        {
+          "kind": "identity",
+          "source_items": [
+            "evse.event.ev_not_detected"
+          ],
+          "description": "SessionID is null, because the session identifier is a text and SessionID is a number",
+          "reversible": false
+        },
+        {
+          "kind": "precision",
+          "source_items": [
+            "evse.event.ev_not_detected"
+          ],
+          "description": "a quantity is rounded to the nearest step of the target type",
+          "reversible": false
+        },
+        {
+          "kind": "operation",
+          "source_items": [
+            "evse.event.ev_not_detected"
+          ],
+          "description": "no discharged energy is carried, because feature V2X is not set",
+          "reversible": false
+        }
+      ],
+      "target": {
+        "device_type_id": 1292,
+        "cluster_id": 153,
+        "event_id": 1,
+        "value": {
+          "event": "EVNotDetected",
+          "fields": [
+            {
+              "field_id": 0,
+              "field": "SessionID",
+              "source": "evse.session.identifier",
+              "value": null,
+              "basis": "design",
+              "declared": "The session identifier of a charger is a text and SessionID is a number, so SessionID is null."
+            },
+            {
+              "field_id": 1,
+              "field": "State",
+              "source": "evse.status.state",
+              "conversion": {
+                "algorithm": "symbol_code",
+                "factor": 1,
+                "divisor": 1,
+                "offset": 0,
+                "rounding": "exact",
+                "codes": {
+                  "evse.status.state.not_plugged_in": 0,
+                  "evse.status.state.plugged_in_no_demand": 1,
+                  "evse.status.state.plugged_in_demand": 2,
+                  "evse.status.state.plugged_in_charging": 3,
+                  "evse.status.state.session_ending": 5,
+                  "evse.status.state.fault": 6
+                },
+                "withheld_symbols": [
+                  "evse.status.state.plugged_in_discharging"
+                ]
+              },
+              "representation": {
+                "kind": "enum8",
+                "minimum": 0,
+                "maximum": 6,
+                "nullable": false
+              },
+              "required_dimension": "evse.dimension.connector",
+              "related_by": [
+                "evse.relation.evse_connector"
+              ],
+              "absent": "event_withheld"
+            },
+            {
+              "field_id": 2,
+              "field": "SessionDuration",
+              "source": "evse.session.duration",
+              "from_unit": "unit.second",
+              "to_unit": "elapsed-s",
+              "conversion": {
+                "algorithm": "affine",
+                "factor": 1,
+                "divisor": 1,
+                "offset": 0,
+                "rounding": "nearest_ties_to_even"
+              },
+              "representation": {
+                "kind": "unsigned_integer",
+                "minimum": 0,
+                "maximum": 4294967295,
+                "nullable": false
+              },
+              "required_dimension": "evse.dimension.session",
+              "related_by": [
+                "evse.relation.evse_connector",
+                "evse.relation.connector_session"
+              ],
+              "absent": "event_withheld"
+            },
+            {
+              "field_id": 3,
+              "field": "SessionEnergyCharged",
+              "source": "evse.energy.session",
+              "from_unit": "unit.joule",
+              "to_unit": "energy-mWh",
+              "conversion": {
+                "algorithm": "affine",
+                "factor": 5,
+                "divisor": 18,
+                "offset": 0,
+                "rounding": "nearest_ties_to_even"
+              },
+              "representation": {
+                "kind": "signed_integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807,
+                "nullable": false
+              },
+              "required_dimension": "evse.dimension.session",
+              "related_by": [
+                "evse.relation.evse_connector",
+                "evse.relation.connector_session"
+              ],
+              "absent": "event_withheld"
+            },
+            {
+              "field_id": 4,
+              "field": "SessionEnergyDischarged",
+              "left_out": "feature V2X is not set"
+            }
+          ],
+          "emission": {
+            "eligible_source_keys": 1,
+            "required_dimension": "evse.dimension.connector",
+            "absent": "event_withheld"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: EVNotDetected Event",
+          "on_nonrepresentable": "event_withheld"
+        }
+      },
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.evse",
+          "version": "1.0.0"
+        },
         "id": "evse.event.fault",
         "version": "1.0.0"
       },
       "kind": "event",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "event": {
+        "service": "evse.service.evse",
+        "trigger": "evse.status.fault_cause",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "provenance",
           "source_items": [
             "evse.event.fault"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the identity, origin and source revisions of the event record are not carried",
+          "reversible": false
+        },
+        {
+          "kind": "identity",
+          "source_items": [
+            "evse.event.fault"
+          ],
+          "description": "SessionID is null, because the session identifier is a text and SessionID is a number",
+          "reversible": false
+        },
+        {
+          "kind": "operation",
+          "source_items": [
+            "evse.event.fault"
+          ],
+          "description": "no event is emitted while the state is plugged_in_discharging, which has no code without feature V2X",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 1292,
+        "cluster_id": 153,
+        "event_id": 4,
+        "value": {
+          "event": "Fault",
+          "fields": [
+            {
+              "field_id": 0,
+              "field": "SessionID",
+              "source": "evse.session.identifier",
+              "value": null,
+              "basis": "design",
+              "declared": "The session identifier of a charger is a text and SessionID is a number, so SessionID is null."
+            },
+            {
+              "field_id": 1,
+              "field": "State",
+              "source": "evse.status.state",
+              "conversion": {
+                "algorithm": "symbol_code",
+                "factor": 1,
+                "divisor": 1,
+                "offset": 0,
+                "rounding": "exact",
+                "codes": {
+                  "evse.status.state.not_plugged_in": 0,
+                  "evse.status.state.plugged_in_no_demand": 1,
+                  "evse.status.state.plugged_in_demand": 2,
+                  "evse.status.state.plugged_in_charging": 3,
+                  "evse.status.state.session_ending": 5,
+                  "evse.status.state.fault": 6
+                },
+                "withheld_symbols": [
+                  "evse.status.state.plugged_in_discharging"
+                ]
+              },
+              "representation": {
+                "kind": "enum8",
+                "minimum": 0,
+                "maximum": 6,
+                "nullable": false
+              },
+              "required_dimension": "evse.dimension.connector",
+              "related_by": [
+                "evse.relation.evse_connector"
+              ],
+              "absent": "event_withheld"
+            },
+            {
+              "field_id": 2,
+              "field": "FaultStatePreviousState",
+              "source": "evse.status.fault_cause",
+              "conversion": {
+                "algorithm": "symbol_code",
+                "factor": 1,
+                "divisor": 1,
+                "offset": 0,
+                "rounding": "exact",
+                "codes": {
+                  "evse.status.fault_cause.no_error": 0,
+                  "evse.status.fault_cause.meter_failure": 1,
+                  "evse.status.fault_cause.over_voltage": 2,
+                  "evse.status.fault_cause.under_voltage": 3,
+                  "evse.status.fault_cause.over_current": 4,
+                  "evse.status.fault_cause.contact_wet_failure": 5,
+                  "evse.status.fault_cause.contact_dry_failure": 6,
+                  "evse.status.fault_cause.ground_fault": 7,
+                  "evse.status.fault_cause.power_loss": 8,
+                  "evse.status.fault_cause.power_quality": 9,
+                  "evse.status.fault_cause.pilot_short_circuit": 10,
+                  "evse.status.fault_cause.emergency_stop": 11,
+                  "evse.status.fault_cause.ev_disconnected": 12,
+                  "evse.status.fault_cause.wrong_power_supply": 13,
+                  "evse.status.fault_cause.live_neutral_swap": 14,
+                  "evse.status.fault_cause.over_temperature": 15,
+                  "evse.status.fault_cause.other": 255
+                }
+              },
+              "representation": {
+                "kind": "enum8",
+                "minimum": 0,
+                "maximum": 255,
+                "nullable": false
+              },
+              "taken_from": "previous_revision",
+              "required_dimension": "evse.dimension.evse",
+              "absent": "event_withheld"
+            },
+            {
+              "field_id": 4,
+              "field": "FaultStateCurrentState",
+              "source": "evse.status.fault_cause",
+              "conversion": {
+                "algorithm": "symbol_code",
+                "factor": 1,
+                "divisor": 1,
+                "offset": 0,
+                "rounding": "exact",
+                "codes": {
+                  "evse.status.fault_cause.no_error": 0,
+                  "evse.status.fault_cause.meter_failure": 1,
+                  "evse.status.fault_cause.over_voltage": 2,
+                  "evse.status.fault_cause.under_voltage": 3,
+                  "evse.status.fault_cause.over_current": 4,
+                  "evse.status.fault_cause.contact_wet_failure": 5,
+                  "evse.status.fault_cause.contact_dry_failure": 6,
+                  "evse.status.fault_cause.ground_fault": 7,
+                  "evse.status.fault_cause.power_loss": 8,
+                  "evse.status.fault_cause.power_quality": 9,
+                  "evse.status.fault_cause.pilot_short_circuit": 10,
+                  "evse.status.fault_cause.emergency_stop": 11,
+                  "evse.status.fault_cause.ev_disconnected": 12,
+                  "evse.status.fault_cause.wrong_power_supply": 13,
+                  "evse.status.fault_cause.live_neutral_swap": 14,
+                  "evse.status.fault_cause.over_temperature": 15,
+                  "evse.status.fault_cause.other": 255
+                }
+              },
+              "representation": {
+                "kind": "enum8",
+                "minimum": 0,
+                "maximum": 255,
+                "nullable": false
+              },
+              "taken_from": "event_revision",
+              "required_dimension": "evse.dimension.evse",
+              "absent": "event_withheld"
+            }
+          ],
+          "emission": {
+            "eligible_source_keys": 1,
+            "required_dimension": "evse.dimension.evse",
+            "absent": "event_withheld"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, Energy EVSE Cluster: Fault Event",
+          "on_nonrepresentable": "event_withheld"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": null,
@@ -33330,18 +34461,39 @@
         "version": "1.0.0"
       },
       "kind": "event",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "event": {
+        "service": "evse.service.session",
+        "trigger": "evse.session.rfid_token",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
+      "disposition": "withheld",
+      "reason": "matter.event_feature_not_set.v1",
       "loss": [
         {
           "kind": "policy",
           "source_items": [
             "evse.event.rfid"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "the event needs feature RFID, which is not set, and no octet encoding of the text token is stated",
           "reversible": false
         }
       ],
+      "target_construct": {
+        "device_type_id": 1292,
+        "cluster_id": 153,
+        "event_id": 5,
+        "event": "RFID",
+        "feature": "RFID",
+        "fields": [
+          {
+            "field_id": 0,
+            "field": "UID",
+            "source": "evse.session.rfid_token"
+          }
+        ]
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": null,
@@ -45926,6 +47078,15 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "infrastructure.service.meter",
+        "trigger": "infrastructure.energy.import",
+        "condition": "changed",
+        "payload": [
+          "infrastructure.energy.export"
+        ],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -45958,6 +47119,13 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "infrastructure.service.grid_connection",
+        "trigger": "infrastructure.status.supply_condition",
+        "condition": "changed",
+        "payload": [],
+        "origin": "derived"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -54156,6 +55324,45 @@
           "id": "helianthus.pack.pv",
           "version": "1.0.0"
         },
+        "id": "pv.relation.inverter_string",
+        "version": "1.0.0"
+      },
+      "kind": "relation",
+      "relation": {
+        "core_type": "contains"
+      },
+      "disposition": "unknown",
+      "reason": "matter.relation_construct_not_adopted.v1",
+      "loss": [
+        {
+          "kind": "identity",
+          "source_items": [
+            "pv.relation.inverter_string"
+          ],
+          "description": "the target construct for this relation type is outside the adopted model identities; no association is emitted and no endpoint composition is inferred",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "relation",
+          "item_id": "pv.relation.inverter_string",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.pv",
+          "version": "1.0.0"
+        },
         "id": "pv.relation.system_inverter",
         "version": "1.0.0"
       },
@@ -58815,6 +60022,13 @@
         "version": "1.1.0"
       },
       "kind": "event",
+      "event": {
+        "service": "storage.service.pack",
+        "trigger": "storage.status.charge_faults",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -58847,6 +60061,13 @@
         "version": "1.1.0"
       },
       "kind": "event",
+      "event": {
+        "service": "storage.service.pack",
+        "trigger": "storage.status.faults",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -64786,6 +66007,42 @@
           "id": "helianthus.pack.thermal",
           "version": "1.0.0"
         },
+        "id": "thermal.capability.read.pump",
+        "version": "1.0.0"
+      },
+      "kind": "capability",
+      "disposition": "unknown",
+      "reason": "matter.unmapped.v1",
+      "loss": [
+        {
+          "kind": "policy",
+          "source_items": [
+            "thermal.capability.read.pump"
+          ],
+          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "reversible": false
+        }
+      ],
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": {
+          "kind": "capability",
+          "item_id": "thermal.capability.read.pump",
+          "item_version": "1.0.0"
+        },
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
         "id": "thermal.capability.read.refrigerant_circuit",
         "version": "1.0.0"
       },
@@ -70476,6 +71733,13 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "thermal.service.zone",
+        "trigger": "thermal.preset.active_handle",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -70508,6 +71772,13 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "thermal.service.function",
+        "trigger": "thermal.program.active_handle",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -70540,6 +71811,15 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "thermal.service.detector",
+        "trigger": "thermal.detector.alarms_active",
+        "condition": "changed",
+        "payload": [
+          "thermal.detector.alarms_suppressed"
+        ],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -70572,6 +71852,13 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "thermal.service.detector",
+        "trigger": "thermal.detector.sensor_fault",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -70600,10 +71887,215 @@
           "id": "helianthus.pack.thermal",
           "version": "1.0.0"
         },
+        "id": "thermal.event.dhw_boost_ended",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "event": {
+        "service": "thermal.service.dhw",
+        "trigger": "thermal.dhw.boost_state",
+        "condition": "left",
+        "symbols": [
+          "thermal.dhw.boost_state.active"
+        ],
+        "payload": [],
+        "origin": "emitted"
+      },
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
+      "loss": [
+        {
+          "kind": "provenance",
+          "source_items": [
+            "thermal.event.dhw_boost_ended"
+          ],
+          "description": "the identity, origin and source revisions of the event record are not carried",
+          "reversible": false
+        }
+      ],
+      "target": {
+        "device_type_id": 1295,
+        "cluster_id": 148,
+        "event_id": 1,
+        "value": {
+          "event": "BoostEnded",
+          "fields": [],
+          "emission": {
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.dhw",
+            "absent": "event_withheld"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.5.9 Events",
+          "on_nonrepresentable": "event_withheld"
+        }
+      },
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
+        "id": "thermal.event.dhw_boost_started",
+        "version": "1.0.0"
+      },
+      "kind": "event",
+      "event": {
+        "service": "thermal.service.dhw",
+        "trigger": "thermal.dhw.boost_state",
+        "condition": "entered",
+        "symbols": [
+          "thermal.dhw.boost_state.active"
+        ],
+        "payload": [
+          "thermal.dhw.boost_duration",
+          "thermal.dhw.boost_temporary_setpoint"
+        ],
+        "origin": "emitted"
+      },
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
+      "loss": [
+        {
+          "kind": "provenance",
+          "source_items": [
+            "thermal.event.dhw_boost_started"
+          ],
+          "description": "the identity, origin and source revisions of the event record are not carried",
+          "reversible": false
+        },
+        {
+          "kind": "precision",
+          "source_items": [
+            "thermal.event.dhw_boost_started"
+          ],
+          "description": "a quantity is rounded to the nearest step of the target type",
+          "reversible": false
+        }
+      ],
+      "target": {
+        "device_type_id": 1295,
+        "cluster_id": 148,
+        "event_id": 0,
+        "value": {
+          "event": "BoostStarted",
+          "fields": [
+            {
+              "field_id": 0,
+              "field": "BoostInfo.Duration",
+              "member_id": 0,
+              "source": "thermal.dhw.boost_duration",
+              "from_unit": "unit.second",
+              "to_unit": "elapsed-s",
+              "conversion": {
+                "algorithm": "affine",
+                "factor": 1,
+                "divisor": 1,
+                "offset": 0,
+                "rounding": "nearest_ties_to_even"
+              },
+              "representation": {
+                "kind": "unsigned_integer",
+                "minimum": 1,
+                "maximum": 4294967295,
+                "nullable": false
+              },
+              "required_dimension": "thermal.dimension.dhw",
+              "absent": "event_withheld"
+            },
+            {
+              "field_id": 0,
+              "field": "BoostInfo.OneShot",
+              "member_id": 1,
+              "left_out": "the catalog event's payload does not carry it"
+            },
+            {
+              "field_id": 0,
+              "field": "BoostInfo.EmergencyBoost",
+              "member_id": 2,
+              "left_out": "the catalog event's payload does not carry it"
+            },
+            {
+              "field_id": 0,
+              "field": "BoostInfo.TemporarySetpoint",
+              "member_id": 3,
+              "source": "thermal.dhw.boost_temporary_setpoint",
+              "from_unit": "unit.kelvin",
+              "to_unit": "temperature",
+              "conversion": {
+                "algorithm": "affine",
+                "factor": 100,
+                "divisor": 1,
+                "offset": -27315,
+                "rounding": "nearest_ties_to_even"
+              },
+              "representation": {
+                "kind": "signed_integer",
+                "minimum": -27315,
+                "maximum": 32767,
+                "nullable": false
+              },
+              "required_dimension": "thermal.dimension.dhw",
+              "absent": "field_left_out"
+            },
+            {
+              "field_id": 0,
+              "field": "BoostInfo.TargetPercentage",
+              "member_id": 4,
+              "left_out": "feature TankPercent is not set"
+            },
+            {
+              "field_id": 0,
+              "field": "BoostInfo.TargetReheat",
+              "member_id": 5,
+              "left_out": "feature TankPercent is not set"
+            }
+          ],
+          "emission": {
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.dhw",
+            "absent": "event_withheld"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 9.5.9 Events",
+          "on_nonrepresentable": "event_withheld"
+        }
+      },
+      "source": {
+        "kernel_contract": "helianthus.semantic.kernel/v1",
+        "requested": null,
+        "revision_binding": {
+          "snapshot_id": "exact_input_snapshot",
+          "revisions": "exact_input_revisions"
+        },
+        "fact_keys": []
+      }
+    },
+    {
+      "ref": {
+        "pack": {
+          "id": "helianthus.pack.thermal",
+          "version": "1.0.0"
+        },
         "id": "thermal.event.freeze_changed",
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "thermal.service.detector",
+        "trigger": "thermal.status.freeze",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -70636,6 +72128,13 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "thermal.service.detector",
+        "trigger": "thermal.status.leak",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -70668,6 +72167,13 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "thermal.service.zone",
+        "trigger": "thermal.measurement.air_temperature",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -70700,6 +72206,16 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "thermal.service.system",
+        "trigger": "thermal.status.maintenance",
+        "condition": "entered",
+        "symbols": [
+          "thermal.status.maintenance.due"
+        ],
+        "payload": [],
+        "origin": "derived"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -70732,6 +72248,13 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "thermal.service.zone",
+        "trigger": "thermal.status.occupancy",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -70764,6 +72287,13 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "thermal.service.zone",
+        "trigger": "thermal.action.zone_state",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -70796,6 +72326,13 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "thermal.service.zone",
+        "trigger": "thermal.status.zone_running_state",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -70828,6 +72365,16 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "thermal.service.zone",
+        "trigger": "thermal.setpoint.occupied_heating",
+        "condition": "changed",
+        "payload": [
+          "thermal.setpoint.change_amount",
+          "thermal.setpoint.change_source"
+        ],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -70860,6 +72407,13 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "thermal.service.system",
+        "trigger": "thermal.mode.system",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -70892,6 +72446,13 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "thermal.service.valve",
+        "trigger": "thermal.status.valve_faults",
+        "condition": "changed",
+        "payload": [],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
@@ -70924,6 +72485,15 @@
         "version": "1.0.0"
       },
       "kind": "event",
+      "event": {
+        "service": "thermal.service.valve",
+        "trigger": "thermal.status.valve_state",
+        "condition": "changed",
+        "payload": [
+          "thermal.measurement.valve_level"
+        ],
+        "origin": "emitted"
+      },
       "disposition": "unknown",
       "reason": "matter.unmapped.v1",
       "loss": [
