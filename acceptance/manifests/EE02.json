@@ -4214,5 +4214,40 @@
     }
   ],
   "expected_differences": [],
-  "receipts": []
+  "receipts": [
+    {
+      "repository": "ebusreg",
+      "kind": "row",
+      "case": "whole-tests",
+      "donor_sha": "37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa",
+      "destination_commit": "7db1f708853d60a1c944774e4a9a822450423acf",
+      "old_status": 0,
+      "new_status": 0,
+      "old_output": "cmd/gateway/b509_decode_test.go:TestDecodeDATA2b=pass\ncmd/gateway/b509_decode_test.go:TestDecodeDATA2c=pass\ncmd/gateway/b509_decode_test.go:TestDecodeHoursum2=pass\ncmd/gateway/b509_decode_test.go:TestDecodeOnOff=pass\ncmd/gateway/b509_decode_test.go:TestDecodePercent0=pass\ncmd/gateway/b509_decode_test.go:TestDecodeSIN=pass\ncmd/gateway/b509_decode_test.go:TestDecodeUCH=pass\ncmd/gateway/b509_decode_test.go:TestDecodeUIN=pass\ncmd/gateway/b509_decode_test.go:TestDecodeUIN100=pass\ncmd/gateway/semantic_vaillant_test.go:TestB524GroupDef_OpcodeGroupBindingIsCorrect=pass\ncmd/gateway/semantic_vaillant_test.go:TestBuildB524ReadSelector=pass\ncmd/gateway/semantic_vaillant_test.go:TestCircuitRegisterSelectors_PinCircuitStateAndPumpStatus=pass\ncmd/gateway/semantic_vaillant_test.go:TestDecodeB524DateSuppressSentinel=pass\ncmd/gateway/semantic_vaillant_test.go:TestDecodeB524FirmwareVersion=pass\ncmd/gateway/semantic_vaillant_test.go:TestDecodeB524Uint16=pass\ncmd/gateway/semantic_vaillant_test.go:TestIsB524ProbeCoherent=pass\ncmd/gateway/semantic_vaillant_test.go:TestMatchesB524ReplyInstance=pass\ncmd/gateway/semantic_vaillant_test.go:TestParseB509ReadPayload=pass\ncmd/gateway/semantic_vaillant_test.go:TestParseB524ReadPayload=pass\n",
+      "new_output": "cmd/gateway/b509_decode_test.go:TestDecodeDATA2b=pass\ncmd/gateway/b509_decode_test.go:TestDecodeDATA2c=pass\ncmd/gateway/b509_decode_test.go:TestDecodeHoursum2=pass\ncmd/gateway/b509_decode_test.go:TestDecodeOnOff=pass\ncmd/gateway/b509_decode_test.go:TestDecodePercent0=pass\ncmd/gateway/b509_decode_test.go:TestDecodeSIN=pass\ncmd/gateway/b509_decode_test.go:TestDecodeUCH=pass\ncmd/gateway/b509_decode_test.go:TestDecodeUIN=pass\ncmd/gateway/b509_decode_test.go:TestDecodeUIN100=pass\ncmd/gateway/semantic_vaillant_test.go:TestB524GroupDef_OpcodeGroupBindingIsCorrect=pass\ncmd/gateway/semantic_vaillant_test.go:TestBuildB524ReadSelector=pass\ncmd/gateway/semantic_vaillant_test.go:TestCircuitRegisterSelectors_PinCircuitStateAndPumpStatus=pass\ncmd/gateway/semantic_vaillant_test.go:TestDecodeB524DateSuppressSentinel=pass\ncmd/gateway/semantic_vaillant_test.go:TestDecodeB524FirmwareVersion=pass\ncmd/gateway/semantic_vaillant_test.go:TestDecodeB524Uint16=pass\ncmd/gateway/semantic_vaillant_test.go:TestIsB524ProbeCoherent=pass\ncmd/gateway/semantic_vaillant_test.go:TestMatchesB524ReplyInstance=pass\ncmd/gateway/semantic_vaillant_test.go:TestParseB509ReadPayload=pass\ncmd/gateway/semantic_vaillant_test.go:TestParseB524ReadPayload=pass\n",
+      "differences": [],
+      "compared": [
+        "cmd/gateway/b509_decode_test.go:TestDecodeDATA2b",
+        "cmd/gateway/b509_decode_test.go:TestDecodeDATA2c",
+        "cmd/gateway/b509_decode_test.go:TestDecodeHoursum2",
+        "cmd/gateway/b509_decode_test.go:TestDecodeOnOff",
+        "cmd/gateway/b509_decode_test.go:TestDecodePercent0",
+        "cmd/gateway/b509_decode_test.go:TestDecodeSIN",
+        "cmd/gateway/b509_decode_test.go:TestDecodeUCH",
+        "cmd/gateway/b509_decode_test.go:TestDecodeUIN",
+        "cmd/gateway/b509_decode_test.go:TestDecodeUIN100",
+        "cmd/gateway/semantic_vaillant_test.go:TestB524GroupDef_OpcodeGroupBindingIsCorrect",
+        "cmd/gateway/semantic_vaillant_test.go:TestBuildB524ReadSelector",
+        "cmd/gateway/semantic_vaillant_test.go:TestCircuitRegisterSelectors_PinCircuitStateAndPumpStatus",
+        "cmd/gateway/semantic_vaillant_test.go:TestDecodeB524DateSuppressSentinel",
+        "cmd/gateway/semantic_vaillant_test.go:TestDecodeB524FirmwareVersion",
+        "cmd/gateway/semantic_vaillant_test.go:TestDecodeB524Uint16",
+        "cmd/gateway/semantic_vaillant_test.go:TestIsB524ProbeCoherent",
+        "cmd/gateway/semantic_vaillant_test.go:TestMatchesB524ReplyInstance",
+        "cmd/gateway/semantic_vaillant_test.go:TestParseB509ReadPayload",
+        "cmd/gateway/semantic_vaillant_test.go:TestParseB524ReadPayload"
+      ],
+      "outcome": "equal"
+    }
+  ]
 }

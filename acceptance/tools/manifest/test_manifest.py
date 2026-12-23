@@ -859,20 +859,29 @@ class ManifestCLITest(unittest.TestCase):
         self.assertEqual(self.repo.manifest_path("closed-sample").read_bytes(), before)
         clone = self.repo.root.parent / "closed-clone"
         git(self.repo.root.parent, "clone", "--depth", "1", "--no-local", str(self.repo.root), str(clone))
-        git(clone, "commit", "--allow-empty", "-m", "later")
+        # A later HEAD without the donor files, as after the move left the donor.
+        git(clone, "rm", "-q", "closure/closed/moved.go", "closure/closed/shared.go")
+        git(clone, "commit", "-m", "later")
         cloned_lists = clone / "acceptance" / "manifests"
         cloned_lists.mkdir(parents=True, exist_ok=True)
         shutil.copy(self.repo.manifest_path("closed-sample"), cloned_lists / "closed-sample.json")
         for entry in manifest["paths"]:
             name = f"closed-sample.{entry['repository']}.lst"
             shutil.copy(self.repo.root / "acceptance" / "manifests" / name, cloned_lists / name)
-        completed = subprocess.run(
-            [sys.executable, str(clone / "acceptance" / "tools" / "manifest" / "main.py"), "check", "--manifest", str(clone / "acceptance" / "manifests" / "closed-sample.json"), "--donor", str(clone)],
-            env=tool_env(),
-            text=True,
-            capture_output=True,
-        )
-        self.assert_fail(completed, "donor-sha")
+        without_commit = self.repo.root.parent / "closed-without-donor-commit"
+        git(self.repo.root.parent, "init", "-q", str(without_commit))
+        git(without_commit, "commit", "--allow-empty", "-m", "unrelated")
+
+        def check_against(donor_checkout: Path) -> subprocess.CompletedProcess[str]:
+            return subprocess.run(
+                [sys.executable, str(clone / "acceptance" / "tools" / "manifest" / "main.py"), "check", "--manifest", str(clone / "acceptance" / "manifests" / "closed-sample.json"), "--donor", str(donor_checkout)],
+                env=tool_env(),
+                text=True,
+                capture_output=True,
+            )
+
+        self.assert_ok(check_against(clone))
+        self.assert_fail(check_against(without_commit), "donor-sha")
 
     def test_helper_outside_the_set_names_the_helper(self) -> None:
         spec = self.repo.base("outside-sample", moves=[self.repo.move("closure/outside/moved.go", "engine/outside.go")])

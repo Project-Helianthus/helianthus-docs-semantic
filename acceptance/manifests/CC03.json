@@ -150,6 +150,78 @@
         "sends"
       ],
       "outcome": "equal"
+    },
+    {
+      "repository": "canbusreg",
+      "kind": "row",
+      "case": "coordinator-extrema",
+      "donor_sha": "37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa",
+      "destination_commit": "05bcfcf9cb0f0830807e87cfc76eed7a53148b81",
+      "old_status": 0,
+      "new_status": 0,
+      "old_output": "migration-result={\"data\":\"0102030405060708\",\"fields\":{\"additional_limit\":[\"2055\",\"\",\"raw\"],\"extremum_2\":[\"1027\",\"\",\"raw\"],\"extremum_4\":[\"1541\",\"\",\"raw\"],\"index_0\":[\"1\",\"\",\"raw\"],\"index_1\":[\"2\",\"\",\"raw\"]},\"identifier\":403633652,\"status\":\"raw\"}",
+      "new_output": "migration-result={\"data\":\"0102030405060708\",\"fields\":{\"additional_limit\":[\"2055\",\"\",\"raw\"],\"extremum_2\":[\"1027\",\"\",\"raw\"],\"extremum_4\":[\"1541\",\"\",\"raw\"],\"index_0\":[\"1\",\"\",\"raw\"],\"index_1\":[\"2\",\"\",\"raw\"]},\"identifier\":403633652,\"status\":\"raw\"}",
+      "differences": [],
+      "compared": [
+        "link-row-status",
+        "native-fields",
+        "raw-frame"
+      ],
+      "outcome": "equal"
+    },
+    {
+      "repository": "canbusreg",
+      "kind": "row",
+      "case": "legacy-member-telemetry",
+      "donor_sha": "37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa",
+      "destination_commit": "05bcfcf9cb0f0830807e87cfc76eed7a53148b81",
+      "old_status": 0,
+      "new_status": 0,
+      "old_output": "migration-result={\"data\":\"1282e59b1082620f\",\"fields\":{\"charge_limit\":[\"123\",\"\",\"raw\"],\"current\":[\"3990\",\"\",\"raw\"],\"discharge_limit\":[\"321\",\"\",\"raw\"],\"pack_voltage\":[\"530\",\"\",\"raw\"],\"port_voltage\":[\"531\",\"\",\"raw\"]},\"identifier\":403043329,\"status\":\"accepted\"}",
+      "new_output": "migration-result={\"data\":\"1282e59b1082620f\",\"fields\":{\"charge_limit\":[\"123\",\"\",\"raw\"],\"current\":[\"3990\",\"\",\"raw\"],\"discharge_limit\":[\"321\",\"\",\"raw\"],\"pack_voltage\":[\"530\",\"\",\"raw\"],\"port_voltage\":[\"531\",\"\",\"raw\"]},\"identifier\":403043329,\"status\":\"accepted\"}",
+      "differences": [],
+      "compared": [
+        "link-row-status",
+        "native-fields",
+        "raw-frame"
+      ],
+      "outcome": "equal"
+    },
+    {
+      "repository": "canbusreg",
+      "kind": "row",
+      "case": "release-eleven-member-telemetry",
+      "donor_sha": "37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa",
+      "destination_commit": "05bcfcf9cb0f0830807e87cfc76eed7a53148b81",
+      "old_status": 0,
+      "new_status": 0,
+      "old_output": "migration-result={\"data\":\"1382eaa31084820f\",\"fields\":{\"charge_limit\":[\"124\",\"\",\"raw\"],\"current\":[\"1\",\"A\",\"accepted\"],\"discharge_limit\":[\"322\",\"\",\"raw\"],\"pack_voltage\":[\"531/10\",\"V\",\"accepted\"],\"port_voltage\":[\"266/5\",\"V\",\"accepted\"]},\"identifier\":403043330,\"status\":\"accepted\"}",
+      "new_output": "migration-result={\"data\":\"1382eaa31084820f\",\"fields\":{\"charge_limit\":[\"124\",\"\",\"raw\"],\"current\":[\"1\",\"A\",\"accepted\"],\"discharge_limit\":[\"322\",\"\",\"raw\"],\"pack_voltage\":[\"531/10\",\"V\",\"accepted\"],\"port_voltage\":[\"266/5\",\"V\",\"accepted\"]},\"identifier\":403043330,\"status\":\"accepted\"}",
+      "differences": [],
+      "compared": [
+        "link-row-status",
+        "native-fields",
+        "raw-frame"
+      ],
+      "outcome": "equal"
+    },
+    {
+      "repository": "canbusreg",
+      "kind": "row",
+      "case": "truncated-member-frame",
+      "donor_sha": "37f18bbaf5d2a8ce583e299bfa77c15b8eb131fa",
+      "destination_commit": "05bcfcf9cb0f0830807e87cfc76eed7a53148b81",
+      "old_status": 0,
+      "new_status": 0,
+      "old_output": "migration-result={\"data\":\"1282e59b108262\",\"fields\":{},\"identifier\":403043329,\"status\":\"invalid\"}",
+      "new_output": "migration-result={\"data\":\"1282e59b108262\",\"fields\":{},\"identifier\":403043329,\"status\":\"invalid\"}",
+      "differences": [],
+      "compared": [
+        "link-row-status",
+        "native-fields",
+        "raw-frame"
+      ],
+      "outcome": "equal"
     }
   ]
 }
