@@ -330,16 +330,27 @@ func (v late) EncodeTLV(enc *tlv.Encoder, tag tlv.Tag) {
 	v.Encodable.EncodeTLV(enc, tag)
 }
 
+// The same timed write is sent within its timeout and after it, so the status
+// Timeout comes from the timeout. Neither write has a way to the heat pump: no
+// driver offers an operation on the zone. That nothing is sent after a timeout
+// is therefore not shown here, and the receipt keeps it open.
 func TestMatterTimedWriteThatTimesOut(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), testLimit)
 	defer cancel()
 	house, _, node, zone := servedHouse(t, ctx)
 	before := house.pump.Writes()
+	write := func(timeout, delay time.Duration) (client.WriteStatuses, error) {
+		return node.Write(ctx, []client.WriteRequest{{
+			Path:  client.AttributeAt(zone, thermostat.ClusterID, thermostat.AttrOccupiedHeatingSetpoint),
+			Value: late{spec.Int16(centi(eebuspeers.RoomSetpointTenths + 10)), delay},
+		}}, client.WriteOptions{TimedTimeout: timeout})
+	}
+	inTime, err := write(30*time.Second, 0)
+	if err != nil || len(inTime) != 1 || inTime[0].Status != im.StatusFailure {
+		t.Fatalf("the write within its timeout ended with %+v and %v, want the status Failure", inTime, err)
+	}
 	const timeout = 200 * time.Millisecond
-	_, err := node.Write(ctx, []client.WriteRequest{{
-		Path:  client.AttributeAt(zone, thermostat.ClusterID, thermostat.AttrOccupiedHeatingSetpoint),
-		Value: late{spec.Int16(centi(eebuspeers.RoomSetpointTenths + 10)), 3 * timeout},
-	}}, client.WriteOptions{TimedTimeout: timeout})
+	_, err = write(timeout, 3*timeout)
 	var status *client.StatusError
 	if !errors.As(err, &status) || status.Status != im.StatusTimeout {
 		t.Fatalf("the late write ended with %v, want the status Timeout", err)
@@ -350,7 +361,7 @@ func TestMatterTimedWriteThatTimesOut(t *testing.T) {
 		t.Errorf("the heat pump received %d writes", after-before)
 	}
 	if state := thermostatOf(t, ctx, node, zone); state.OccupiedHeatingSetpoint != centi(eebuspeers.RoomSetpointTenths) {
-		t.Errorf("the setpoint is %d after the late write", state.OccupiedHeatingSetpoint)
+		t.Errorf("the setpoint is %d after the refused writes", state.OccupiedHeatingSetpoint)
 	}
 }
 

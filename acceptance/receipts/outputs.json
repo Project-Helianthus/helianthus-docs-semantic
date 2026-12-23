@@ -211,7 +211,7 @@
     "reason": "No driver offers an operation on a resource that Matter serves. The bridge serves the zone of a paired eeBUS device, the eeBUS driver takes a new setpoint or mode for the room of that zone only, and Matter has no profile for a room"
   },
   {
-    "name": "3h: a timed interaction that times out sends nothing",
+    "name": "3h: a timed interaction that times out ends with the status Timeout and sends nothing",
     "drivers": [
       {
         "module": "github.com/Project-Helianthus/helianthus-matterreg",
@@ -223,9 +223,10 @@
       }
     ],
     "transport": "simulated",
-    "result": "pass",
+    "result": "open",
     "test": "TestMatterTimedWriteThatTimesOut",
-    "verification_level": "simulated"
+    "verification_level": "simulated",
+    "reason": "The test passes and shows the status: the late write ends with Timeout, and the same timed write within its timeout ends with Failure. That a timeout sends nothing is not shown. No driver offers an operation on a resource that Matter serves, as in 3g, so a write has no way to a device with or without a timeout"
   },
   {
     "name": "4a: SHIP pairing with a simulated energy manager",
