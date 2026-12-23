@@ -314,7 +314,7 @@
     "reason": "No value of these registers is published"
   },
   {
-    "name": "4d: charge limit (MM09), requested by the peer",
+    "name": "4d: dongle-family charge limit (MM09)",
     "drivers": [
       {
         "module": "github.com/Project-Helianthus/helianthus-eebusreg",
@@ -326,12 +326,13 @@
       }
     ],
     "transport": "simulated",
-    "result": "pass",
-    "test": "TestEEBUSBatteryLimits/charge",
-    "verification_level": "simulated"
+    "result": "open",
+    "test": "",
+    "verification_level": "simulated",
+    "reason": "The executor of the dongle family did not run. The host has no simulated device of that family, and no value of its charge limit register is published, so there is no independent expectation. TestEEBUSBatteryLimits/charge and TestStorageLimits/charge pass for a battery behind a SunSpec inverter, which has a separate executor, and prove nothing about this one"
   },
   {
-    "name": "4d: discharge limit (MM09), requested by the peer",
+    "name": "4d: dongle-family discharge limit (MM09)",
     "drivers": [
       {
         "module": "github.com/Project-Helianthus/helianthus-eebusreg",
@@ -343,9 +344,10 @@
       }
     ],
     "transport": "simulated",
-    "result": "pass",
-    "test": "TestEEBUSBatteryLimits/discharge",
-    "verification_level": "simulated"
+    "result": "open",
+    "test": "",
+    "verification_level": "simulated",
+    "reason": "The executor of the dongle family did not run. The host has no simulated device of that family, and no value of its discharge limit register is published, so there is no independent expectation. TestEEBUSBatteryLimits/discharge and TestStorageLimits/discharge pass for a battery behind a SunSpec inverter, which has a separate executor, and prove nothing about this one"
   },
   {
     "name": "4d: export limit (MM10)",
@@ -403,9 +405,10 @@
       }
     ],
     "transport": "simulated",
-    "result": "pass",
+    "result": "open",
     "test": "TestTwoLifecyclesGiveTheSameGraph",
-    "verification_level": "simulated"
+    "verification_level": "simulated",
+    "reason": "The test passes for a host with a SunSpec inverter with storage, an eBUS regulator, the eeBUS node and the Matter bridge. It leaves out a paired eeBUS device, a charger and a CAN device. A paired eeBUS device breaks the equality: with the kept SemReg state its resources stay in the graph, but its values do not come back after a restart, because SemReg refuses what the driver publishes, as in 3c"
   },
   {
     "name": "Heating values of a paired eeBUS device: hot water, zone and outdoor",
