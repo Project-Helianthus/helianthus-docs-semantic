@@ -1224,7 +1224,9 @@ requires.
   [approved runtime design 3; item 6]
 
   The optional [retained observation port](#82-retained-native-observations)
-  supplies metadata alongside that retained value.
+  supplies metadata alongside that retained value. The proposed
+  [typed call binding](#85-typed-and-manual-calls-on-one-native-method) lets the
+  owner of a native method supply a binding for an existing typed entry point.
 - A driver opens a `driver.PublicationTransaction` through
   `Session.Publisher().Begin(ctx)`. To publish the source and candidate together
   as in section 5, it uses `DeclareSource(driver.Source) error` for the
@@ -1877,6 +1879,144 @@ A callback that waits for a subscriber, an event changed or reordered between
 `emit` and `deliver`, an event dropped because a subscriber is slow, an open
 subscription that calls a replacement of another schema, or a `tree_subscribe`
 name violates this contract.
+
+### 8.5 Typed and manual calls on one native method
+
+This proposed v1 addition preserves an established typed operation and a
+manual native call when both use one member key. In the eBUS consumer case,
+the typed `set_ext_register` invocation has its own arguments. Sending it to
+the manual handler makes it fail on required manual fields.
+[Driver issue #849](https://github.com/Project-Helianthus/helianthus-ebusreg/issues/849)
+and [Gateway issue #1276](https://github.com/Project-Helianthus/helianthus-gateway/issues/1276)
+record the consumer case.
+
+The SemReg baseline registers one `MethodSpec` and one `NativeMethod` per key.
+`Tree.Prepare` resolves the native method in the cut and holds a copy of the
+encoded input. `Tree.Call` reopens the cut, checks the live registration and
+generation, claims the prepared call once, and invokes that callback with the
+caller context. `Tree.Outcome` serves a detached native result and any recorded
+callback error. The baseline has no alternate typed binding for one native
+method. Semantic methods already have a separate dispatcher and retain their
+finite-deadline rule.
+[SemReg native registry](https://github.com/Project-Helianthus/helianthus-semreg/blob/main/semreg/v1/driver/namespace.go)
+and [tree dispatch](https://github.com/Project-Helianthus/helianthus-semreg/blob/main/semreg/runtime/tree/tree.go).
+
+#### Declaration and composition
+
+An optional instance registry port supplies both bindings in one declaration.
+The following Go shape specifies the proposed port for `semreg/v1/driver`.
+
+```go
+type TypedCallBinding struct {
+    Schema SchemaRef
+    Call   NativeMethod
+}
+
+type TypedNativeRegistry interface {
+    NativeRegistry
+    MethodWithTypedBinding(NodeRef, MethodSpec, NativeMethod, TypedCallBinding) error
+}
+```
+
+- The driver registers the method once through its `Session.Native()` port.
+  `MethodSpec` and the ordinary callback declare the manual method. The typed
+  binding declares a schema for its encoded input and result and a separate
+  callback. Both callbacks belong to the same method key, owner namespace,
+  instance, scope and generation. Registration applies the ordinary node,
+  ownership, duplicate and generation checks and requires both callbacks and
+  schema references. An invalid pair publishes neither binding.
+- At composition, the host binds each established entry point to its one
+  declared contract and its driver-owned registration. The ordinary native
+  `prepare` and `call` entry points use the manual declaration. An existing
+  typed entry point that needs the alternate binding uses the typed declaration
+  supplied by that registration. The runtime keeps that selection inside the
+  host binding. A request can address a member within the entry point's scope.
+  Payload shape, client flags, context values and member key spelling cannot
+  select a different contract.
+- The entry point validates its declared public arguments and returns its
+  declared public result and errors. The driver owns the encoding and meaning
+  of the arguments and results of each callback and validates them against
+  that callback's schema. Typed entry points preserve their typed validation
+  and result, including readback and partial outcomes where already required.
+  Manual entry points preserve their native input, intent, confirmation,
+  replay and outcome rules. Omission of manual fields in a typed request is
+  ordinary. Their omission in a manual request is handled by the manual
+  contract. A failed validation or callback never triggers the other binding.
+- `NativeRegistry.Method` still registers one binding. Ordinary methods that
+  need no alternative use that binding with their existing contract. If a
+  typed entry point requires the alternate binding and its registry lacks the
+  optional port or the instance lacks the binding, that typed entry is
+  unavailable. A missing, withdrawn or replaced registration cannot supply a
+  callable binding. The ordinary method remains usable under its own checks
+  wherever its registration is current.
+
+#### Admission and lifetime
+
+- Prepare resolves the selected contract against the original cut and saves
+  it with the key, admitted scope, instance, generation and detached input.
+  Preparation sends nothing. A prepared call is usable once, under the same
+  contract, scope and cut. On dispatch recheck the caller's authority, the
+  open cut and the exact live registration and generation. A different
+  instance or replacement under the same key cannot satisfy those checks.
+  A missing method on the cut is `dangling_reference`. A withdrawn or replaced
+  registration is unavailable. An already claimed prepare handle keeps the
+  existing used-handle error. Existing cut errors and semantic-operation
+  checks apply. A synchronous typed entry point makes the same checks without
+  exposing a new prepare or call verb.
+- The binding uses only the native sources and executors of its registering
+  instance within the admitted scope. The host resolves owner, instance and
+  generation from composition and admission. Arguments with native meaning
+  stay subject to the owner's validation and cannot grant use of another
+  instance's source. If the operation uses the setting-owner router, the
+  checks in [section 7](#7-consumers-that-are-also-drivers) still apply.
+- Pass caller cancellation and deadlines through to the callback. A canceled
+  call before dispatch sends nothing. The driver checks cancellation and
+  generation at the native send. Fencing a generation ends its eligibility
+  for new sends and cancels in-flight typed work for that generation. If a send
+  already happened, return the outcome supported by its evidence under the
+  original invocation. Cancellation cannot establish that the effect was
+  absent or authorize a retry through another callback or generation.
+
+The manual member remains one method in discovery, with its existing schema,
+key and verbs. Existing GraphQL and MCP calls retain parity for the same
+manual contract, principal and cut. There is no new MCP tool, alternate public
+raw method or protocol resolver in the host. A manual read that requests a
+device exchange is a call. A [retained view read](#81-typed-inputs-for-retained-view-fields)
+only projects detached state. Capture and retained reads never invoke either
+call binding or trigger a side effect.
+
+#### Conformance examples
+
+The examples use a synthetic driver. Counts are dispatches of the requested
+operation after admission, excluding validation, replay lookups and any
+readback already required by that operation. The stale case uses an open cut
+with an unused prepare handle from the outgoing generation. The repeat uses
+the same caller, member and generation for both requests.
+
+| Case | Typed dispatches | Manual dispatches | Expected outcome |
+| --- | ---: | ---: | --- |
+| Typed call with valid typed arguments and no manual fields | 1 | 0 | Typed result and any required typed readback. |
+| Manual read through the ordinary entry point | 0 | 1 | Encoded manual read result. |
+| Manual mutation without required confirmation | 0 | 0 | Manual confirmation denial. |
+| Confirmed manual mutation followed by the same request with the same idempotency key and scope, using a fresh prepare handle | 0 | 1 | First call has its ordinary manual outcome. The second follows the manual replay response with no second send. |
+| Call of the old prepare handle after replacement under the same member key | 0 | 0 | Unavailable. Neither generation runs the call. |
+
+#### Alternatives and implementation status
+
+One handler selected by input shape makes malformed manual requests candidates
+for the typed path and ties dispatch to field names that can change. One
+handler selected through a context switch puts contract selection outside the
+declared interface and gives the host no binding to check at composition. A
+separate binding on the existing registration follows the ownership pattern of
+the retained view input contract while preserving the method's own dispatch
+and result. Both callbacks can share driver code behind their respective checks.
+
+The proposed port and host selection still need SemReg and consumer adoption.
+The manual owner's exact replay representation is outside this contract. The
+companion tests should verify dispatch counts and the existing result shapes on
+both interfaces. Selection by request data, a second send on a repeated manual
+key, a send from a stale prepare handle or a send during a retained read would
+violate this contract.
 
 ## 9. Host hooks
 
