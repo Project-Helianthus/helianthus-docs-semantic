@@ -14,6 +14,16 @@ The versioned kernel contract consists of:
 - [positive and negative acceptance vectors](v1/acceptance-vectors.json); and
 - [detached PublicationKernel fork falsifiers](v1/kernel-fork-acceptance.json).
 
+## Driver contract v1
+
+The [driver contract](v1/driver-contract.md) defines driver composition and
+diagnostic namespaces. Its proposed
+[typed call binding](v1/driver-contract.md#85-typed-and-manual-calls-on-one-native-method)
+lets a host compose an existing typed operation and a manual call on one
+native method. The
+[retained view input contract](v1/driver-contract.md#81-typed-inputs-for-retained-view-fields)
+covers pure projections of captured values.
+
 ## Thermal/HVAC pack v1
 
 The first accepted INT-04 capability pack is
