@@ -483,6 +483,31 @@ def test_membership_relations():
     print("membership relations: REJECTED")
 
 
+def test_membership_statement():
+    """Only the explicit statement of the relation carries its edge; a declared label does not."""
+    statement = "operator_configuration:explicit_system_battery_statement"
+    label = "operator_configuration:slot_declared_by_the_operator"
+    reason = "evidence_is_not_an_operator_statement"
+    refused = (
+        [label],
+        [statement, label],
+        ["operator_configuration:explicit_battery_pack_statement"],
+        ["operator_configuration:"],
+        [],
+    )
+    for evidence in refused:
+        found = decide("one_system_and_one_battery", lambda item: item["statement"].update(evidence=evidence))
+        if found != reason:
+            raise AssertionError(f"{evidence}: {found}")
+        reject_inventory("membership_example", MEMBERSHIP_EXAMPLES=changed_example(
+            "one_system_and_one_battery", lambda item: item["statement"].update(evidence=evidence)))
+        if evidence:
+            changed = copy.deepcopy(gate.GRAPH)
+            changed["relations"][0]["evidence"] = evidence
+            reject_inventory(reason, GRAPH=changed)
+    print("membership statement: REJECTED")
+
+
 def test_membership_scopes():
     """Each profile and scope gives its own missing premise, and no basis gives a pack edge."""
     scopes = gate.load()["membership"]["scopes"]
@@ -800,6 +825,7 @@ def main():
     test_standby_states_no_direction()
     test_cells()
     test_membership_relations()
+    test_membership_statement()
     test_membership_scopes()
     test_membership_examples()
     test_upstream_change()

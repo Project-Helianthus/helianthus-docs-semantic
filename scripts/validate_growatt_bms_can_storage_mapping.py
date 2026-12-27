@@ -381,6 +381,8 @@ BASIS_ORIGIN = {
     "native_observation": "native_observation",
 }
 OPERATOR_STATEMENT = "operator_configuration:"
+# The one evidence item that states each configured relation. A declared label is operator configuration, not a statement.
+RELATION_STATEMENT = {SYSTEM_BATTERY: OPERATOR_STATEMENT + "explicit_system_battery_statement"}
 STATEMENT_REASONS = {
     "relation_not_member": "The catalog has no such relation.",
     "basis_class_not_admitted": "The catalog does not admit the basis for the relation.",
@@ -1267,7 +1269,7 @@ def basis_reason(statement, got, index):
         return premises.get(statement["native_scope"], "native_scope_not_of_this_contract")
     if statement["definition"] not in {relation["definition"] for relation in got["graph"]["relations"]}:
         return "relation_not_stated_by_this_gate"
-    if not statement["evidence"] or not all(item.startswith(OPERATOR_STATEMENT) for item in statement["evidence"]):
+    if statement["evidence"] != [RELATION_STATEMENT.get(statement["definition"])]:
         return "evidence_is_not_an_operator_statement"
     return "statement_withdrawn" if statement["withdrawn"] else None
 
@@ -1288,6 +1290,13 @@ def statement_reason(statement, resources, got, index):
     return None if home == statement["publisher"] else "system_homed_in_another_asset"
 
 
+def check_relation_evidence(got):
+    """Each stated edge rests on the explicit statement of its own relation."""
+    for item in got["graph"]["relations"]:
+        if item["evidence"] != [RELATION_STATEMENT.get(item["definition"])]:
+            fail("evidence_is_not_an_operator_statement")
+
+
 def check_membership(got, index):
     """Only an operator statement gives a membership edge, and each other scope has its missing premise."""
     decided = got["membership"]
@@ -1300,6 +1309,7 @@ def check_membership(got, index):
     }
     if edges != configured:
         fail("fabricated_edge")
+    check_relation_evidence(got)
     if {item["profile"] for item in decided["scopes"]} != set(SELECTORS):
         fail("membership_scope")
     for item in decided["scopes"]:
