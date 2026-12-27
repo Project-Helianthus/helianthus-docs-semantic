@@ -1,0 +1,9 @@
+{
+  "case": "vaillant-poller-full-site",
+  "field": "public_outputs.step.refresh_radio_devices.0.provider.Zones.1.ResourceID",
+  "old_present": false,
+  "old": null,
+  "new": "\"thermal.zone.6d0951ccd7d219e18c4f208c33cc25a2f9dcea10c85f0a9ff5ba63de97e260a9\"",
+  "source": "https://github.com/Project-Helianthus/helianthus-ebusreg/pull/787 and helianthus-ebusreg #854",
+  "approval": "orchestrator, delegated decision of 2026-12-27"
+}

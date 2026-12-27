@@ -1,0 +1,9 @@
+{
+  "case": "vaillant-poller-full-site",
+  "field": "public_outputs.step.refresh_boiler_slow.0.provider.Circuits.1.ResourceID",
+  "old_present": false,
+  "old": null,
+  "new": "\"thermal.circuit.cc4c7afaabaa78005daac0f1c3703ef8e5fcd98233f3b8e44118a46b2f3c3f92\"",
+  "source": "https://github.com/Project-Helianthus/helianthus-ebusreg/pull/787 and helianthus-ebusreg #854",
+  "approval": "orchestrator, delegated decision of 2026-12-27"
+}

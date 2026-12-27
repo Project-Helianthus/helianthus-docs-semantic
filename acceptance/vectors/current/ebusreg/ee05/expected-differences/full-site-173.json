@@ -1,0 +1,9 @@
+{
+  "case": "vaillant-poller-full-site",
+  "field": "public_outputs.step.refresh_config.0.provider.Cylinders.0.ResourceID",
+  "old_present": false,
+  "old": null,
+  "new": "\"thermal.store.2a76bf31d9b85a1567215cc89645c88686670e85fb3bcc5f3c798be5d67f85a6\"",
+  "source": "https://github.com/Project-Helianthus/helianthus-ebusreg/pull/787 and helianthus-ebusreg #854",
+  "approval": "orchestrator, delegated decision of 2026-12-27"
+}

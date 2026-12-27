@@ -6,6 +6,16 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- The [comparison records](acceptance/vectors/current/ebusreg/ee05/expected-differences/)
+  of the eBUS driver move cover every difference that the replay of the
+  complete heating session shows. 311 records are new: 308 give the resource
+  identity of a boiler, hot-water, system, zone, circuit or cylinder row, of
+  which 68 are an explicit null where the earlier output has no such member;
+  one is the startup query for the hot-water setpoint limits; two are the
+  boiler flow temperature that is published and saved after a boiler setting
+  is written. The 110 earlier records are unchanged. The move manifest has no
+  result for this session yet.
+
 - The [Matter 1.6.1 target](api/v1/targets/matter-1.6.1-v1.md#thermostat) exposes
   the cooling of a zone. Heating, with a heating setpoint and
   `thermal.mode.zone`, and Cooling, with a cooling setpoint and
