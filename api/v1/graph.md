@@ -1391,7 +1391,7 @@ Negative vectors and cut outcomes, as testable statements:
 | False join | G-NEG-REL-1 | `apply` a relation instance with basis class `configuration` and a native-observation origin | reject `relation_not_qualified` |
 | False join | G-NEG-REL-2 | `apply` a relation instance whose basis class the definition does not admit | reject `relation_not_qualified` |
 | Missing membership | G-NEG-CAT-1 | `register_catalog` with one pack field absent | reject `membership_missing` |
-| Missing membership | G-NEG-CAT-2 | `register_catalog` with a relation definition in a plane one endpoint kind does not admit | reject `membership_missing` |
+| Missing membership | G-NEG-CAT-2 | `register_catalog` after adding the energy plane to `storage.relation.pack_string`. The battery string kind admits only the physical plane. | reject `membership_missing` |
 | Missing membership | G-NEG-RES-1 | `apply` a resource whose kind has disposition `unknown` | reject `membership_missing` |
 | Missing membership | G-POS-CUT-5 | `assemble_cut` with a member that holds facts of member definitions but no graph record | accept; finding `ungraphed` |
 | Missing membership | G-POS-CUT-10 | `assemble_cut` with an enforced member that publishes only facts of `unknown` definitions | accept; no `ungraphed` finding |
