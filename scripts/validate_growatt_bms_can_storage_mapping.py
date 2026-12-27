@@ -392,8 +392,8 @@ STATEMENT_REASONS = {
     "evidence_is_not_an_operator_statement": "A parent anchor, a count, an address or a shared bus is not a statement of the operator.",
     "statement_withdrawn": "The operator withdrew the statement.",
     "endpoint_kind_mismatch": "The relation does not admit the kind of an endpoint.",
-    "endpoint_absent": "No declared resource of that kind has the label.",
-    "ambiguous_identity": "Two resources of that kind have the label.",
+    "endpoint_absent": "The named asset has no declared resource of that kind with the label.",
+    "ambiguous_identity": "Two resources of that kind have the label in the named asset.",
     "identity_not_supported": "The endpoint is not anchored by an operator label.",
     "system_homed_in_another_asset": "Another asset publishes the system, and only that asset publishes its relations.",
 }
@@ -401,6 +401,11 @@ STATEMENT_REASONS = {
 
 def example_resource(kind, slot, home="asset-a", anchor_basis="operator_slot"):
     return {"kind": "resource." + kind, "slot": slot, "anchor_basis": anchor_basis, "home": home}
+
+
+def example_endpoint(kind, slot, home="asset-a"):
+    """An endpoint as the operator names it: the home asset, the kind and the label."""
+    return {"kind": "resource." + kind, "slot": slot, "home": home}
 
 
 SYSTEM_A = example_resource("storage_system", "system-a")
@@ -419,8 +424,8 @@ def example(name, resources, reason=None, **changes):
         "evidence": [OPERATOR_STATEMENT + "explicit_system_battery_statement"],
         "withdrawn": False,
         "publisher": "asset-a",
-        "from": {"kind": "resource.storage_system", "slot": "system-a"},
-        "to": {"kind": "resource.battery", "slot": "battery-a"},
+        "from": example_endpoint("storage_system", "system-a"),
+        "to": example_endpoint("battery", "battery-a"),
     }
     statement.update(changes)
     return {
@@ -439,8 +444,8 @@ def pack_example(name, reason, **changes):
         "basis_class": "gate_rule",
         "origin": "native_observation",
         "evidence": ["native_contract:reported_structure"],
-        "from": {"kind": "resource.battery", "slot": "battery-a"},
-        "to": {"kind": "resource.battery_pack", "slot": "pack-a"},
+        "from": example_endpoint("battery", "battery-a"),
+        "to": example_endpoint("battery_pack", "pack-a"),
     }
     values.update(changes)
     return example(name, (BATTERY_A, PACK_A), reason, **values)
@@ -449,21 +454,23 @@ def pack_example(name, reason, **changes):
 MEMBERSHIP_EXAMPLES = (
     example("one_system_and_one_battery", (SYSTEM_A, BATTERY_A)),
     example("second_battery_of_the_system", (SYSTEM_A, BATTERY_A, BATTERY_B),
-            to={"kind": "resource.battery", "slot": "battery-b"}),
+            to=example_endpoint("battery", "battery-b")),
     example("system_and_battery_with_equal_labels", (SYSTEM_A, example_resource("battery", "system-a")),
-            to={"kind": "resource.battery", "slot": "system-a"}),
-    example("battery_homed_in_another_asset", (SYSTEM_A, example_resource("battery", "battery-a", "asset-b"))),
+            to=example_endpoint("battery", "system-a")),
+    example("battery_homed_in_another_asset", (SYSTEM_A, example_resource("battery", "battery-a", "asset-b")),
+            to=example_endpoint("battery", "battery-a", "asset-b")),
+    example("equal_label_in_an_asset_not_named", (SYSTEM_A, example_resource("battery", "battery-a", "asset-b")),
+            "endpoint_absent"),
     example("system_from_a_foreign_source", (example_resource("storage_system", "system-a", "asset-b"), BATTERY_A),
-            "system_homed_in_another_asset"),
-    example("two_batteries_with_one_label", (SYSTEM_A, BATTERY_A, example_resource("battery", "battery-a", "asset-b")),
-            "ambiguous_identity"),
+            "system_homed_in_another_asset", **{"from": example_endpoint("storage_system", "system-a", "asset-b")}),
+    example("two_batteries_with_one_label", (SYSTEM_A, BATTERY_A, BATTERY_A), "ambiguous_identity"),
     example("battery_not_declared", (SYSTEM_A,), "endpoint_absent"),
     example("system_not_declared", (BATTERY_A,), "endpoint_absent"),
     example("battery_named_by_a_native_position",
             (SYSTEM_A, example_resource("battery", "battery-a", anchor_basis="native_slot")),
             "identity_not_supported"),
     example("pack_in_place_of_the_battery", (SYSTEM_A, PACK_A), "endpoint_kind_mismatch",
-            to={"kind": "resource.battery_pack", "slot": "pack-a"}),
+            to=example_endpoint("battery_pack", "pack-a")),
     example("parent_anchor_alone", (SYSTEM_A, BATTERY_A), "evidence_is_not_an_operator_statement",
             evidence=["anchor_parent:system-a"]),
     example("equal_bus_and_count", (SYSTEM_A, BATTERY_A), "evidence_is_not_an_operator_statement",
@@ -474,7 +481,7 @@ MEMBERSHIP_EXAMPLES = (
     example("configuration_with_a_native_origin", (SYSTEM_A, BATTERY_A), "origin_disagrees_with_basis",
             origin="native_observation"),
     example("invented_relation", (SYSTEM_A, PACK_A), "relation_not_member",
-            definition="storage.relation.system_pack", to={"kind": "resource.battery_pack", "slot": "pack-a"}),
+            definition="storage.relation.system_pack", to=example_endpoint("battery_pack", "pack-a")),
     pack_example("pack_membership_by_the_operator", "basis_class_not_admitted", basis_class="configuration",
                  origin="operator", evidence=[OPERATOR_STATEMENT + "explicit_battery_pack_statement"]),
     pack_example("pack_membership_as_a_native_observation", "basis_class_not_admitted",
@@ -1244,7 +1251,8 @@ def endpoint_reason(endpoint, kinds, resources, anchors):
     """Why an endpoint of a statement names no single supported resource, or None."""
     if endpoint["kind"] not in kinds:
         return "endpoint_kind_mismatch"
-    found = [item for item in resources if (item["kind"], item["slot"]) == (endpoint["kind"], endpoint["slot"])]
+    named = (endpoint["home"], endpoint["kind"], endpoint["slot"])
+    found = [item for item in resources if (item["home"], item["kind"], item["slot"]) == named]
     if not found:
         return "endpoint_absent"
     if len(found) > 1:
@@ -1285,9 +1293,7 @@ def statement_reason(statement, resources, got, index):
         reason = endpoint_reason(statement[side], definition[f"{side}_kinds"], resources, anchors)
         if reason is not None:
             return reason
-    start = statement["from"]
-    home = next(item["home"] for item in resources if (item["kind"], item["slot"]) == (start["kind"], start["slot"]))
-    return None if home == statement["publisher"] else "system_homed_in_another_asset"
+    return None if statement["from"]["home"] == statement["publisher"] else "system_homed_in_another_asset"
 
 
 def check_relation_evidence(got):

@@ -564,12 +564,37 @@ def test_membership_examples():
         (lambda item: item["resources"].append(item["resources"][1]), "ambiguous_identity"),
         (lambda item: item["resources"][0].update(anchor_basis="native_slot"), "identity_not_supported"),
         (lambda item: item["resources"][1].update(anchor_basis="native_identity"), "identity_not_supported"),
-        (lambda item: item["resources"][0].update(home="asset-b"), "system_homed_in_another_asset"),
+        (lambda item: (item["resources"][0].update(home="asset-b"), item["statement"]["from"].update(home="asset-b")),
+         "system_homed_in_another_asset"),
+        (lambda item: item["resources"][0].update(home="asset-b"), "endpoint_absent"),
+        (lambda item: item["resources"][1].update(home="asset-b"), "endpoint_absent"),
     )
     for change, reason in changes:
         if decide(accepted, change) != reason:
             raise AssertionError(f"{reason}: {decide(accepted, change)}")
     print(f"membership examples: all {len(decided)} examples and {len(changes)} changes checked")
+
+
+def test_membership_names_the_home_asset():
+    """An equal label in an asset that the statement does not name never takes the place of the endpoint."""
+    accepted = "one_system_and_one_battery"
+    for position, side in enumerate(("from", "to")):
+        def add_twin(item):
+            item["resources"].append({**item["resources"][position], "home": "asset-b"})
+
+        def only_twin(item):
+            add_twin(item)
+            del item["resources"][position]
+
+        if decide(accepted, add_twin) is not None:
+            raise AssertionError(f"{side}: the named endpoint is not found beside its twin")
+        if decide(accepted, only_twin) != "endpoint_absent":
+            raise AssertionError(f"{side}: another asset's resource takes the place of the endpoint")
+    examples = {item["id"]: item for item in gate.load()["membership"]["examples"]}
+    named, other = examples["battery_homed_in_another_asset"], examples["equal_label_in_an_asset_not_named"]
+    if named["resources"] != other["resources"] or (named["outcome"], other["outcome"]) != ("stated", "unknown_not_absent"):
+        raise AssertionError("the named asset does not decide the edge")
+    print("membership home asset: REJECTED")
 
 
 def test_upstream_change():
@@ -828,6 +853,7 @@ def main():
     test_membership_statement()
     test_membership_scopes()
     test_membership_examples()
+    test_membership_names_the_home_asset()
     test_upstream_change()
     test_module_source()
     test_second_source_is_stated()

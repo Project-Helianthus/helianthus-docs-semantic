@@ -8,7 +8,8 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 - The [low-voltage BMS CAN storage mapping gate](api/v1/mappings/growatt-bms-can-storage-v1.md#system-battery-and-pack-membership)
   states `storage.relation.system_battery` when the operator names a storage
-  system and a battery; both are resources with an operator label. For each
+  system and a battery, each by home asset and label; both are resources with
+  an operator label. For each
   native scope it gives the premise that is missing before packs form one
   battery. `storage.relation.battery_pack` stays unknown: no scope has a native
   ground, and the catalog does not admit an operator statement for it. The

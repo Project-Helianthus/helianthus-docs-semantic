@@ -222,7 +222,9 @@ relation admits.
 
 - `storage.relation.system_battery`, from `resource.storage_system` to
   `resource.battery`, admits only `configuration`. The gate states it when the
-  operator names one system and one battery. The origin is `operator`. No
+  operator names one system and one battery, each by its home asset, kind and
+  label. A resource with an equal label in another asset never takes the place
+  of a named one: the statement then gives no edge. The origin is `operator`. No
   native profile is involved, so the end of a session or of a source epoch does
   not end it. It ends by explicit withdrawal. Without the statement it is
   unknown, not absent.
@@ -288,6 +290,7 @@ that it can name, and the validator decides each one again.
 | `second_battery_of_the_system` | `storage.relation.system_battery` | `configuration` | `stated` | none |
 | `system_and_battery_with_equal_labels` | `storage.relation.system_battery` | `configuration` | `stated` | none |
 | `battery_homed_in_another_asset` | `storage.relation.system_battery` | `configuration` | `stated` | none |
+| `equal_label_in_an_asset_not_named` | `storage.relation.system_battery` | `configuration` | `unknown_not_absent` | `endpoint_absent` |
 | `system_from_a_foreign_source` | `storage.relation.system_battery` | `configuration` | `unknown_not_absent` | `system_homed_in_another_asset` |
 | `two_batteries_with_one_label` | `storage.relation.system_battery` | `configuration` | `unknown_not_absent` | `ambiguous_identity` |
 | `battery_not_declared` | `storage.relation.system_battery` | `configuration` | `unknown_not_absent` | `endpoint_absent` |
@@ -323,8 +326,8 @@ that scope as its reason. The other reasons are:
 | `evidence_is_not_an_operator_statement` | A parent anchor, a count, an address or a shared bus is not a statement of the operator. |
 | `statement_withdrawn` | The operator withdrew the statement. |
 | `endpoint_kind_mismatch` | The relation does not admit the kind of an endpoint. |
-| `endpoint_absent` | No declared resource of that kind has the label. |
-| `ambiguous_identity` | Two resources of that kind have the label. |
+| `endpoint_absent` | The named asset has no declared resource of that kind with the label. |
+| `ambiguous_identity` | Two resources of that kind have the label in the named asset. |
 | `identity_not_supported` | The endpoint is not anchored by an operator label. |
 | `system_homed_in_another_asset` | Another asset publishes the system, and only that asset publishes its relations. |
 

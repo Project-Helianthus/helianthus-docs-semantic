@@ -367,11 +367,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -405,11 +407,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery",
-            "slot": "battery-b"
+            "slot": "battery-b",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -449,11 +453,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -487,11 +493,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-b"
           }
         },
         "resources": [
@@ -512,6 +520,46 @@
         "reason": null
       },
       {
+        "id": "equal_label_in_an_asset_not_named",
+        "statement": {
+          "definition": "storage.relation.system_battery",
+          "basis_class": "configuration",
+          "origin": "operator",
+          "native_scope": null,
+          "evidence": [
+            "operator_configuration:explicit_system_battery_statement"
+          ],
+          "withdrawn": false,
+          "publisher": "asset-a",
+          "from": {
+            "kind": "resource.storage_system",
+            "slot": "system-a",
+            "home": "asset-a"
+          },
+          "to": {
+            "kind": "resource.battery",
+            "slot": "battery-a",
+            "home": "asset-a"
+          }
+        },
+        "resources": [
+          {
+            "kind": "resource.storage_system",
+            "slot": "system-a",
+            "anchor_basis": "operator_slot",
+            "home": "asset-a"
+          },
+          {
+            "kind": "resource.battery",
+            "slot": "battery-a",
+            "anchor_basis": "operator_slot",
+            "home": "asset-b"
+          }
+        ],
+        "outcome": "unknown_not_absent",
+        "reason": "endpoint_absent"
+      },
+      {
         "id": "system_from_a_foreign_source",
         "statement": {
           "definition": "storage.relation.system_battery",
@@ -525,11 +573,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-b"
           },
           "to": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -563,11 +613,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -587,7 +639,7 @@
             "kind": "resource.battery",
             "slot": "battery-a",
             "anchor_basis": "operator_slot",
-            "home": "asset-b"
+            "home": "asset-a"
           }
         ],
         "outcome": "unknown_not_absent",
@@ -607,11 +659,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -639,11 +693,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -671,11 +727,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -709,11 +767,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery_pack",
-            "slot": "pack-a"
+            "slot": "pack-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -747,11 +807,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -786,11 +848,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -824,11 +888,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -862,11 +928,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -900,11 +968,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -938,11 +1008,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.storage_system",
-            "slot": "system-a"
+            "slot": "system-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery_pack",
-            "slot": "pack-a"
+            "slot": "pack-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -976,11 +1048,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery_pack",
-            "slot": "pack-a"
+            "slot": "pack-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -1014,11 +1088,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery_pack",
-            "slot": "pack-a"
+            "slot": "pack-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -1052,11 +1128,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery_pack",
-            "slot": "pack-a"
+            "slot": "pack-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -1090,11 +1168,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery_pack",
-            "slot": "pack-a"
+            "slot": "pack-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -1128,11 +1208,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery_pack",
-            "slot": "pack-a"
+            "slot": "pack-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -1166,11 +1248,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery_pack",
-            "slot": "pack-a"
+            "slot": "pack-a",
+            "home": "asset-a"
           }
         },
         "resources": [
@@ -1204,11 +1288,13 @@
           "publisher": "asset-a",
           "from": {
             "kind": "resource.battery",
-            "slot": "battery-a"
+            "slot": "battery-a",
+            "home": "asset-a"
           },
           "to": {
             "kind": "resource.battery_pack",
-            "slot": "pack-a"
+            "slot": "pack-a",
+            "home": "asset-a"
           }
         },
         "resources": [
