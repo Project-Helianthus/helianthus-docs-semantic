@@ -831,10 +831,13 @@ refuses the whole commit. Two states are used:
   successor can therefore publish its first binding and qualified link in the
   restoration commit.
 
-1. **The earlier source is withdrawn in this home.** The accepted snapshot has
-   the resource as `withdrawn`, and the recorded owner has no current source
-   epoch in the home. `Withdraw` produces both in one commit for each home. A
-   closed or fenced handle, a stopped process, a removed grant, a stale value
+1. **The earlier source is withdrawn in this home.** The recorded owner's
+   `Withdraw` was accepted for the home. The accepted snapshot then has the
+   resource as `withdrawn`, and the owner has no current source epoch there.
+   Only `Withdraw` ends the source epoch of a host-owned source. The host refuses
+   a host-owned `PublicationBatch` that carries a source retirement, published
+   directly or staged, with `stale_driver_generation`. The owner then keeps its
+   epoch and its subject. A closed or fenced handle, a stopped process, a removed grant, a stale value
    or an unresolved commit outcome is not a withdrawal.
 2. **The subject is the same.** The upsert has the same `ResourceID`, kind and
    anchor. Only the anchor's evidence can differ. The recorded `supersedes`
@@ -968,7 +971,10 @@ commit, and that commit succeeds. Run each refused attempt with one additional v
 batch. Compare snapshots, ownership, cursors and replay before and after each
 refusal, and again after a reopen. Include an owner that withdrew only the
 circuit: after the reopen the circuit is still `withdrawn` and the successor is
-still refused. Run the restoration once with the qualified link on the circuit
+still refused. Let that owner then publish a batch that retires its own epoch:
+the batch is refused and so is the successor, until the owner's `Withdraw` is
+accepted. In a separate run, let that owner restore the circuit while its epoch
+is current: the commit succeeds. Run the restoration once with the qualified link on the circuit
 and once with it only on an eligible anchor parent. Both succeed. Repeat with a
 withdrawn `native_identity` child and its recorded anchor: a link only to its
 parent, a link without a key and a link with another key are each refused, and a

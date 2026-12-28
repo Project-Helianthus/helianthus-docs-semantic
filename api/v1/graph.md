@@ -468,8 +468,9 @@ with its anchor key. A link to its parent is not enough. The restored record has
 the successor's origin. Earlier snapshots keep the earlier one.
 
 `withdrawn` alone does not make a resource available to every publisher. A
-source that presents a resource whose owner is active is attempting a takeover,
-and the host refuses it. No source, the owner included, restores a `retired`
+source that presents a resource of another, active owner is attempting a
+takeover, and the host refuses it. An active owner can restore its own withdrawn
+resource, which is not a takeover. No source, the owner included, restores a `retired`
 resource (RES-4). A replaced unit has another anchor key and is a new resource
 (section 6.3), so it never succeeds the withdrawn one.
 

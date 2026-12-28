@@ -43,9 +43,21 @@ SUCCESSION_RULES = (
     ),
     (
         "owner withdrawn",
-        "The accepted snapshot has the resource as `withdrawn`, and the recorded owner "
-        "has no current source epoch in the home.",
-        "The accepted snapshot has the resource as `withdrawn`.",
+        "The accepted snapshot then has the resource as `withdrawn`, and the owner has no "
+        "current source epoch there.",
+        "The accepted snapshot then has the resource as `withdrawn`.",
+    ),
+    (
+        "accepted Withdraw required",
+        "The recorded owner's `Withdraw` was accepted for the home.",
+        "The recorded owner's records ended in the home.",
+    ),
+    (
+        "only Withdraw ends the epoch",
+        "Only `Withdraw` ends the source epoch of a host-owned source. The host refuses a "
+        "host-owned `PublicationBatch` that carries a source retirement, published directly "
+        "or staged, with `stale_driver_generation`.",
+        "An ordinary `PublicationBatch` can also end the source epoch of a host-owned source.",
     ),
     (
         "not a withdrawal",
@@ -150,6 +162,20 @@ SUCCESSION_RULES = (
         "The successor has a binding and link in the home before its restoration commit.",
     ),
     (
+        "epoch retirement conformance",
+        "Let that owner then publish a batch that retires its own epoch: the batch is "
+        "refused and so is the successor, until the owner's `Withdraw` is accepted.",
+        "Let that owner then publish a batch that retires its own epoch: the successor is "
+        "admitted.",
+    ),
+    (
+        "owner restoration conformance",
+        "In a separate run, let that owner restore the circuit while its epoch is current: "
+        "the commit succeeds.",
+        "In a separate run, let that owner restore the circuit while its epoch is current: "
+        "the commit is refused.",
+    ),
+    (
         "competing successors conformance",
         "commit one, refuse the other and reopen: the circuit is still `current` at revision "
         "6 under the accepted source.",
@@ -171,9 +197,15 @@ LIFECYCLE_RULES = (
     ),
     (
         "takeover refused",
+        "A source that presents a resource of another, active owner is attempting a "
+        "takeover, and the host refuses it.",
         "A source that presents a resource whose owner is active is attempting a takeover, "
         "and the host refuses it.",
-        "A source can present a resource whose owner is active.",
+    ),
+    (
+        "active owner restores its own resource",
+        "An active owner can restore its own withdrawn resource, which is not a takeover.",
+        "The rule also applies to the owner.",
     ),
     (
         "retirement final",
