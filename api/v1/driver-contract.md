@@ -2425,6 +2425,14 @@ scope of the capture that returned it. The identifier alone does not state a
 scope, because captures of different scopes can have the same members. The tree's
 own capture handle is not a graph cut identifier.
 
+The condition also names that capture. At capture, the runtime records the graph
+cut identifier together with the effective scope. At admission, it checks the
+stated identifier and scope against its record of the named capture. The caller
+cannot establish the scope by stating it. If either value differs from the
+record, or the runtime has no record of the capture, the cut is unverifiable and
+the call is refused, also when the stated scope has the same members now. The
+record does not keep a cut open or retained.
+
 The condition holds when the current committed state of the same scope has the
 same graph cut identifier. That means the same member assets, each with the same
 snapshot identifier.
@@ -2495,7 +2503,7 @@ action.
 | --- | --- | --- |
 | Unchanged | The identifiers are equal for the same scope. | The condition holds. The other checks decide. |
 | Changed | The identifiers differ for the same scope. | Refused with `revision_conflict`, stated as a changed cut. |
-| Unverifiable | The runtime cannot establish the comparison: the condition states no scope, or the current committed state of the scope cannot be determined, for example while the durable outcome of a commit in it is uncertain. | Refused with `revision_conflict`, stated as a cut that could not be verified. It is not reported as changed. |
+| Unverifiable | The runtime cannot establish the comparison: the condition states no scope, its identifier and scope are not the ones recorded for the capture it names, or the current committed state of the scope cannot be determined, for example while the durable outcome of a commit in it is uncertain. | Refused with `revision_conflict`, stated as a cut that could not be verified. It is not reported as changed. |
 
 A refusal comes before any effect of the call. The prepared call stays unused.
 There is no receipt, no outcome, no recorded dispatch and no stored replay
@@ -2548,6 +2556,7 @@ only, and its row counts the invocations for the second request.
 | Neither the session nor the capture selects assets, and `asset:garage` joined after the capture | Refused: changed | Unused | 0 |
 | The durable outcome of a commit in `asset:heating` is uncertain | Refused: could not be verified | Unused | 0 |
 | The condition gives an identifier without a scope | Refused: could not be verified | Unused | 0 |
+| The capture covered the whole installation and returned only `asset:heating`, the condition states its identifier with the scope `asset:heating`, and `asset:garage` joined after the capture | Refused: could not be verified | Unused | 0 |
 | The method registration was replaced, and `S4` is still current | Unavailable, as in section 8.5 | Unused | 0 |
 | `S5` is committed after admission, while the callback runs | The call continues, and the commit does not wait | Used | 1 |
 | The callback returns an error, also one named `revision_conflict` | Outcome of an admitted call, with the error | Used | 1 |
@@ -2556,8 +2565,9 @@ only, and its row counts the invocations for the second request.
 
 Check these cases in SemReg through each entry point they apply to. Hold a
 publication and a registration replacement on each side of the admission
-decision. The contract is falsified if a conditional call is admitted against a changed or unverifiable
-cut, if a refusal uses the prepared call or leaves a receipt, if a change is
+decision. The contract is falsified if a conditional call is admitted against a
+changed or unverifiable cut, if it is admitted with a scope that its capture did
+not have, if a refusal uses the prepared call or leaves a receipt, if a change is
 missed because nobody captured it, if a commit outside the effective scope causes
 a refusal, if a repeat with a replay response is refused for its cut or sent
 again, or if a commit waits for a running callback.

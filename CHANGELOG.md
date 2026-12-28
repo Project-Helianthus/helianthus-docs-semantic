@@ -11,7 +11,8 @@ status: "unreleased change record; implementation and consumer adoption remain p
   call can carry the expected cut as a condition. The runtime compares it with
   the committed state of the capture's effective scope at admission, together
   with the live method registration, and refuses a changed or unverifiable cut
-  before dispatch. A repeated manual request still gets its replay response.
+  before dispatch. The scope comes from the runtime's record of the capture, so a
+  caller cannot pair the cut with another scope. A repeated manual request still gets its replay response.
   Calls without the condition are unchanged. The
   [graph contract](api/v1/graph.md#25-coherence-unit) separates pinned reads from
   new actions. SemReg implementation is pending.

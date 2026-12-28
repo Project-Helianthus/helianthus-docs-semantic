@@ -36,6 +36,15 @@ RULES = {
         "This is the session scope of `SemanticInput(scope)`, narrowed by the "
         "asset filter of the capture.",
         "This is the asset filter of the capture."),
+    "scope is checked against the capture": (
+        "At admission, it checks the stated identifier and scope against its "
+        "record of the named capture. The caller cannot establish the scope by "
+        "stating it.",
+        "At admission, it uses the scope that the caller states."),
+    "pair that the capture did not return": (
+        "If either value differs from the record, or the runtime has no record "
+        "of the capture, the cut is unverifiable and the call is refused",
+        "If either value differs from the record, the stated values are used"),
     "capture without a filter": (
         "A capture without an asset filter has the whole session scope, and an "
         "asset outside that scope is not part of the comparison.",
@@ -123,6 +132,10 @@ EXPECTED_EXAMPLES = [
     ("The durable outcome of a commit in `asset:heating` is uncertain",
      "Refused: could not be verified", "Unused", "0"),
     ("The condition gives an identifier without a scope",
+     "Refused: could not be verified", "Unused", "0"),
+    ("The capture covered the whole installation and returned only "
+     "`asset:heating`, the condition states its identifier with the scope "
+     "`asset:heating`, and `asset:garage` joined after the capture",
      "Refused: could not be verified", "Unused", "0"),
     ("The method registration was replaced, and `S4` is still current",
      "Unavailable, as in section 8.5", "Unused", "0"),
