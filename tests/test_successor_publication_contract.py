@@ -106,9 +106,27 @@ SUCCESSION_RULES = (
         "The resource is `current` in no other home.",
     ),
     (
+        "last home only",
+        "This home is the resource's last home: the one where the accepted state most "
+        "recently had it `current`.",
+        "Another home can hold the resource as `withdrawn`.",
+    ),
+    (
+        "former home not restorable",
+        "A `withdrawn` record that a move left in a former home cannot be restored by a "
+        "successor, whether or not the owner in the last home has withdrawn.",
+        "A `withdrawn` record that a move left in a former home can be restored by a "
+        "successor.",
+    ),
+    (
         "resource record only",
         "The guarantee covers the resource record and its change to `current`, nothing else.",
         "The guarantee covers every record of the earlier source.",
+    ),
+    (
+        "move back is a move",
+        "A move to another home, a former home included, keeps the rules of",
+        "A move to another home keeps the rules of",
     ),
     (
         "refusal invisible",
@@ -131,6 +149,12 @@ SUCCESSION_RULES = (
         "revision continues",
         "The resource takes the revision after the withdrawn one.",
         "The resource restarts at revision 1.",
+    ),
+    (
+        "last home recovers",
+        "The host restores the state of each resource, its recorded owner and its last home "
+        "together.",
+        "The host restores the state of each resource and its recorded owner together.",
     ),
     (
         "unwithdrawn owner after restart",
@@ -176,6 +200,13 @@ SUCCESSION_RULES = (
         "the commit is refused.",
     ),
     (
+        "former home conformance",
+        "a successor granted only the first home is refused, before and after a reopen. It is "
+        "still refused there after `Withdraw` completes in the second home, and a successor "
+        "granted the second home then succeeds in the second home.",
+        "a successor granted only the first home succeeds.",
+    ),
+    (
         "competing successors conformance",
         "commit one, refuse the other and reopen: the circuit is still `current` at revision "
         "6 under the accepted source.",
@@ -189,6 +220,12 @@ SUCCESSION_RULES = (
     ),
 )
 LIFECYCLE_RULES = (
+    (
+        "last home only",
+        "the home is granted to the successor and is the last one where the resource was "
+        "`current`,",
+        "the home is granted to the successor,",
+    ),
     (
         "native identity basis",
         "For a `native_identity` anchor that basis is a qualified link to the resource "
@@ -219,6 +256,7 @@ REFUSALS = (
     ("A replaced or withdrawn handle", "`stale_driver_generation`"),
     ("`source:plant.b` presents the circuit while", "`duplicate_identity`"),
     ("`source:plant.a` withdrew only the circuit", "`duplicate_identity`"),
+    ("The circuit moved from `asset:heating` to another home", "`duplicate_identity`"),
     ("The circuit is `retired`", "`duplicate_identity`"),
     ("The kind or the anchor differs", "`identity_drift`"),
     ("The successor's native binding has no qualified link", "`identity_not_qualified`"),

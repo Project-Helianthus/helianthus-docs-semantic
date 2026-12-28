@@ -859,7 +859,11 @@ refuses the whole commit. Two states are used:
    A matching name, address or value establishes nothing.
 4. **The subject is free.** The resource is `current` in no other home and
    `retired` in none, and no other current resource of the home has its anchor
-   key. The usual catalog, reference and revision checks also pass.
+   key. This home is the resource's last home: the one where the accepted state
+   most recently had it `current`. A `withdrawn` record that a move left in a
+   former home cannot be restored by a successor, whether or not the owner in
+   the last home has withdrawn. The usual catalog, reference and revision checks
+   also pass.
 
 The grant is the installation's decision that the source may publish in the
 home. The withdrawal is the earlier owner's release of the subject. Succession
@@ -872,8 +876,9 @@ Bindings, identity links, services, capabilities and candidates of the earlier
 source stay reserved while the snapshot holds them, retained observations
 included. The successor uses its own identifiers for these records. Resources
 that a managed driver published are outside this guarantee, and a managed driver
-gains no claim to a host-owned resource. A move to another home keeps the rules
-of [section 2.4](#24-staging-and-committing-related-host-publications).
+gains no claim to a host-owned resource. A move to another home, a former home
+included, keeps the rules of
+[section 2.4](#24-staging-and-committing-related-host-publications).
 
 #### Example: a new source identity after a restart
 
@@ -898,6 +903,7 @@ Each leaves the accepted state as it was.
 | A replaced or withdrawn handle of a granted source presents it | The handle is fenced. | `stale_driver_generation` |
 | `source:plant.b` presents the circuit while `source:plant.a` has it `current` | This is a takeover from an active owner. A grant for the same home does not permit it. | `duplicate_identity` |
 | `source:plant.a` withdrew only the circuit and still has a current epoch in the home | The owner is active and can restore its own subject. | `duplicate_identity` |
+| The circuit moved from `asset:heating` to another home, its owner there withdrew only the circuit, and `source:plant.b` presents it in `asset:heating` after `source:plant.a` completed `Withdraw` there | `asset:heating` is a former home. This is a move, and the active owner in the last home did not release the circuit. | `duplicate_identity` |
 | The circuit is `retired` | Retirement is final for every source, the owner included. | `duplicate_identity` |
 | The kind or the anchor differs | It is another subject, for example a replaced unit. | `identity_drift` |
 | The successor's native binding has no qualified link that condition 3 accepts for the circuit | The successor has not shown that it observes this subject. | `identity_not_qualified` |
@@ -939,7 +945,8 @@ withdraws.
 
 #### Recovery after a restart
 
-The host restores the state of each resource and its recorded owner together.
+The host restores the state of each resource, its recorded owner and its last
+home together.
 
 - **The earlier source was withdrawn before the restart.** Its `Withdraw` was
   accepted for this home. The successor needs no grant, handle or process of the
@@ -974,7 +981,12 @@ circuit: after the reopen the circuit is still `withdrawn` and the successor is
 still refused. Let that owner then publish a batch that retires its own epoch:
 the batch is refused and so is the successor, until the owner's `Withdraw` is
 accepted. In a separate run, let that owner restore the circuit while its epoch
-is current: the commit succeeds. Run the restoration once with the qualified link on the circuit
+is current: the commit succeeds. Move the circuit to a second home, withdraw only
+the circuit there, and complete `Withdraw` in the first home but not in the
+second: a successor granted only the first home is refused, before and after a
+reopen. It is still refused there after `Withdraw` completes in the second home,
+and a successor granted the second home then succeeds in the second home. Run the
+restoration once with the qualified link on the circuit
 and once with it only on an eligible anchor parent. Both succeed. Repeat with a
 withdrawn `native_identity` child and its recorded anchor: a link only to its
 parent, a link without a key and a link with another key are each refused, and a

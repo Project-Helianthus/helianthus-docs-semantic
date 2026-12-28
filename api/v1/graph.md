@@ -461,8 +461,9 @@ restore it. When a different source publishes the same subject in the same home,
 the kernel checks the record and the embedding host decides ownership. The
 [succession contract](driver-contract.md#25-restoring-a-withdrawn-subject-under-a-successor-source)
 states what the host requires from a host-owned successor: the earlier source is
-withdrawn in that home, the home is granted to the successor, the kind and anchor
-are unchanged, and the successor has its own identity basis. For a
+withdrawn in that home, the home is granted to the successor and is the last one
+where the resource was `current`, the kind and anchor are unchanged, and the
+successor has its own identity basis. For a
 `native_identity` anchor that basis is a qualified link to the resource itself
 with its anchor key. A link to its parent is not enough. The restored record has
 the successor's origin. Earlier snapshots keep the earlier one.
