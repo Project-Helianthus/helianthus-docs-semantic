@@ -90,6 +90,30 @@ SUCCESSION_RULES = (
         "A closed or fenced handle is a withdrawal.",
     ),
     (
+        "Withdraw removes only its own records",
+        "`Withdraw` removes only the records of its own source.",
+        "`Withdraw` also removes the records of other sources.",
+    ),
+    (
+        "peer record blocks the withdrawal",
+        "While such a record of another source remains in the home, the commit for that home "
+        "is refused with `dangling_reference` ([RES-8](graph.md#68-rules)).",
+        "The commit is accepted while such a record of another source remains in the home.",
+    ),
+    (
+        "blocked withdrawal changes nothing",
+        "The refusal changes nothing: the earlier source keeps its epoch and its resources, "
+        "the other source keeps its record, and the successor is still refused.",
+        "The refusal still retires the epoch of the earlier source.",
+    ),
+    (
+        "peer withdraws its own record",
+        "The source that published the record withdraws it explicitly, or ends through its "
+        "own `Withdraw`. The earlier source then resumes `Withdraw`. Neither the host nor "
+        "the successor removes the record for that source.",
+        "The host removes the record for that source.",
+    ),
+    (
         "same subject",
         "The upsert has the same `ResourceID`, kind and anchor.",
         "The upsert has the same `ResourceID`.",
@@ -203,6 +227,12 @@ SUCCESSION_RULES = (
         "That commit retires the source epoch. The host then publishes the successor.",
     ),
     (
+        "blocked withdrawal recovers",
+        "That record and the owner are restored as they were. If the other source no longer "
+        "runs, the host grants it the home again, opens it and withdraws the record.",
+        "The restart drops that record.",
+    ),
+    (
         "accepted restoration recovers",
         "Recovery restores the whole commit with the successor as owner.",
         "Recovery restores the earlier source as owner.",
@@ -246,6 +276,13 @@ SUCCESSION_RULES = (
         "owner's `Withdraw`: the circuit is `withdrawn` at its next revision, and the "
         "successor then succeeds.",
         "reopen while the circuit is still `current` under its owner: the successor succeeds.",
+    ),
+    (
+        "peer record conformance",
+        "The owner's `Withdraw` is refused, the relation and the circuit stay current, and "
+        "the successor is refused, before and after a reopen. After the second source "
+        "withdraws the relation, the owner's `Withdraw` and the successor succeed.",
+        "The owner's `Withdraw` succeeds and removes the relation.",
     ),
     (
         "former home conformance",
