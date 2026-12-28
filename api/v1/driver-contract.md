@@ -820,8 +820,16 @@ has the regression for this case.
 **Required owner guarantee (implementation pending).** An active publishing
 handle whose source is granted the home can publish a resource there as
 `current` when another host-owned source is its recorded owner and all the
-conditions below hold. The host evaluates them against the accepted state at
-commit. If one fails, it refuses the whole commit.
+conditions below hold. The host evaluates them at commit. If one fails, it
+refuses the whole commit. Two states are used:
+
+- **The accepted state** decides condition 1, the recorded values in condition 2
+  and the state of the resource in every home in condition 4. The commit cannot
+  supply these itself.
+- **The prospective state** decides condition 3 and the anchor-key check in
+  condition 4. It is the accepted state with the complete commit applied. The
+  successor can therefore publish its first binding and qualified link in the
+  restoration commit.
 
 1. **The earlier source is withdrawn in this home.** The accepted snapshot has
    the resource as `withdrawn`, and the recorded owner has no current source
@@ -945,15 +953,18 @@ The host restores the state of each resource and its recorded owner together.
 - **The restoration was accepted before the restart.** Recovery restores the
   whole commit with the successor as owner. It does not decide the succession
   again, and a returned grant of the earlier source changes nothing.
-- **The restoration was refused or not accepted.** Recovery restores the
-  withdrawn state, without any record of the attempt. The successor can publish
-  again.
+- **The restoration was refused or not accepted.** Recovery restores the last
+  accepted state, without any record of the attempt. If the resource is
+  `withdrawn` there, the successor can publish again. If another successor's
+  restoration was accepted first, the resource stays `current` at its accepted
+  revision under that source, and the refused source meets an active owner.
 
 #### Conformance cases
 
 Check in SemReg with synthetic grants and one shared home, through both the
 direct publication and the staged commit. Run the example with and without the
-restart, and run each refused attempt with one additional valid record in the
+restart. The successor has no binding or link in the home before its restoration
+commit, and that commit succeeds. Run each refused attempt with one additional valid record in the
 batch. Compare snapshots, ownership, cursors and replay before and after each
 refusal, and again after a reopen. Include an owner that withdrew only the
 circuit: after the reopen the circuit is still `withdrawn` and the successor is
@@ -962,8 +973,10 @@ and once with it only on an eligible anchor parent. Both succeed. Repeat with a
 withdrawn `native_identity` child and its recorded anchor: a link only to its
 parent, a link without a key and a link with another key are each refused, and a
 link to the child with its anchor key succeeds. For a `native_slot` resource
-below that child, a link only to a resource above the child is refused. Reopen
-after the restoration, then let the earlier source present the subject. The
+below that child, a link only to a resource above the child is refused. Stage the
+restoration from two granted successors, commit one, refuse the other and
+reopen: the circuit is still `current` at revision 6 under the accepted source.
+Reopen after the restoration, then let the earlier source present the subject. The
 contract is falsified if a refused record becomes visible, if a sample of the
 earlier source is served as current after its withdrawal, if a restoration
 changes the `ResourceID`, if a replaced unit's resource is restored through its

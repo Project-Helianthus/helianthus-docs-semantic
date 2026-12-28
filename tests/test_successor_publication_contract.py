@@ -23,6 +23,25 @@ SUCCESSION_RULES = (
         "If one fails, it skips that record.",
     ),
     (
+        "accepted state decides the release",
+        "**The accepted state** decides condition 1, the recorded values in condition 2 and "
+        "the state of the resource in every home in condition 4. The commit cannot supply "
+        "these itself.",
+        "The commit can supply the withdrawal itself.",
+    ),
+    (
+        "prospective state decides the identity basis",
+        "**The prospective state** decides condition 3 and the anchor-key check in condition "
+        "4. It is the accepted state with the complete commit applied.",
+        "The accepted state also decides condition 3.",
+    ),
+    (
+        "first binding in the restoration commit",
+        "The successor can therefore publish its first binding and qualified link in the "
+        "restoration commit.",
+        "The successor publishes its binding and qualified link in an earlier commit.",
+    ),
+    (
         "owner withdrawn",
         "The accepted snapshot has the resource as `withdrawn`, and the recorded owner "
         "has no current source epoch in the home.",
@@ -110,6 +129,31 @@ SUCCESSION_RULES = (
         "accepted restoration recovers",
         "Recovery restores the whole commit with the successor as owner.",
         "Recovery restores the earlier source as owner.",
+    ),
+    (
+        "refused restoration recovers the accepted state",
+        "Recovery restores the last accepted state, without any record of the attempt. If "
+        "the resource is `withdrawn` there, the successor can publish again.",
+        "Recovery restores the withdrawn state. The successor can publish again.",
+    ),
+    (
+        "accepted competitor survives a refusal",
+        "If another successor's restoration was accepted first, the resource stays `current` "
+        "at its accepted revision under that source, and the refused source meets an active "
+        "owner.",
+        "If another successor's restoration was accepted first, the resource is `withdrawn`.",
+    ),
+    (
+        "first binding conformance",
+        "The successor has no binding or link in the home before its restoration commit, and "
+        "that commit succeeds.",
+        "The successor has a binding and link in the home before its restoration commit.",
+    ),
+    (
+        "competing successors conformance",
+        "commit one, refuse the other and reopen: the circuit is still `current` at revision "
+        "6 under the accepted source.",
+        "commit one, refuse the other and reopen: the circuit is `withdrawn`.",
     ),
     (
         "native identity conformance",
