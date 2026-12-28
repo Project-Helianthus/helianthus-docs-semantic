@@ -9,9 +9,10 @@ status: "unreleased change record; implementation and consumer adoption remain p
 - The [driver contract](api/v1/driver-contract.md#86-native-calls-that-depend-on-a-captured-graph-cut)
   states when a native call can rely on a captured graph cut. A typed or manual
   call can carry the expected cut as a condition. The runtime compares it with
-  the committed state of the same scope at admission, together with the live
-  method registration, and refuses a changed or unverifiable cut before
-  dispatch. Calls without the condition are unchanged. The
+  the committed state of the capture's effective scope at admission, together
+  with the live method registration, and refuses a changed or unverifiable cut
+  before dispatch. A repeated manual request still gets its replay response.
+  Calls without the condition are unchanged. The
   [graph contract](api/v1/graph.md#25-coherence-unit) separates pinned reads from
   new actions. SemReg implementation is pending.
 

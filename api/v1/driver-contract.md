@@ -2420,20 +2420,23 @@ and [tree dispatch](https://github.com/Project-Helianthus/helianthus-semreg/blob
 #### The condition
 
 A conditional call states an expected cut: its graph cut identifier
-([graph section 11.3](graph.md#113-graph-cut-and-coherence)) and the scope of the
-capture that returned it. The identifier alone does not state a scope, because
-captures of different scopes can have the same members. The tree's own capture
-handle is not a graph cut identifier.
+([graph section 11.3](graph.md#113-graph-cut-and-coherence)) and the effective
+scope of the capture that returned it. The identifier alone does not state a
+scope, because captures of different scopes can have the same members. The tree's
+own capture handle is not a graph cut identifier.
 
 The condition holds when the current committed state of the same scope has the
 same graph cut identifier. That means the same member assets, each with the same
 snapshot identifier.
 
-- **The scope is the asset selection of the capture.** A capture without an asset
-  selection covers the whole installation, so an asset that joined later is part
-  of the comparison. The runtime does not narrow or widen the scope to obtain a
-  match. If the caller is no longer authorized for the scope, the existing
-  authorization refusal applies.
+- **The scope is the effective scope of the capture.** This is the session scope
+  of `SemanticInput(scope)`, narrowed by the asset filter of the capture. A
+  capture without an asset filter has the whole session scope, and an asset
+  outside that scope is not part of the comparison. Only when neither the session
+  nor the filter selects assets is the scope the whole installation. An asset
+  that joined later is then part of the comparison. The runtime does not narrow
+  or widen the effective scope to obtain a match. If the caller is no longer
+  authorized for the scope, the existing authorization refusal applies.
 - **The comparison uses the committed state.** It does not use the newest
   captured or retained cut, and it needs no capture of the new state. It creates
   no capture, extends no retention and calls no native reader.
@@ -2474,6 +2477,17 @@ The two parts are independent. A registration can be replaced without a graph
 commit, and a matching cut does not make a replaced registration valid. All other
 authorization, freshness, confirmation, cancellation, deadline and lifecycle
 checks also stay in force, with their existing errors.
+
+**A repeat is not a new action.** The manual contract decides, as in section 8.5,
+whether a request repeats an earlier one with the same idempotency key. The
+condition has no part in that. When the manual contract has a replay response for
+the request, the caller gets that response. The condition is not evaluated for
+the repeat, and nothing is dispatched again. No early check and no admission
+decision refuses a repeat because of its cut. The first call can itself have
+changed the cut, and the caller can have lost its response. The caller's authority
+and the other checks of section 8.5 still apply. A call that was refused before
+dispatch left no replay response, so the same request is then checked as a new
+action.
 
 #### Refusal before dispatch
 
@@ -2522,27 +2536,31 @@ on a capture. Semantic operations keep their own revision checks
 The identifiers are synthetic. The expected cut has the scope `asset:heating`
 with snapshot `S4`, unless the case states another scope. The last column counts
 callback invocations. The cases apply to typed and manual calls. A synchronous
-typed call has no prepared handle to keep.
+typed call has no prepared handle to keep. The repeat applies to manual calls
+only, and its row counts the invocations for the second request.
 
 | Case | Result | Prepared call | Invocations |
 | --- | --- | --- | ---: |
 | No commit since the capture | Admitted | Used | 1 |
 | Only `asset:garage` has a new commit, and the commit position advanced | Admitted | Used | 1 |
 | `asset:heating` is committed as `S5`, and nobody captured it | Refused: changed | Unused | 0 |
-| The scope is the whole installation, and `asset:garage` joined after the capture | Refused: changed | Unused | 0 |
+| The session scope is `asset:heating`, the capture has no asset filter, and `asset:garage` joined after the capture | Admitted | Used | 1 |
+| Neither the session nor the capture selects assets, and `asset:garage` joined after the capture | Refused: changed | Unused | 0 |
 | The durable outcome of a commit in `asset:heating` is uncertain | Refused: could not be verified | Unused | 0 |
 | The condition gives an identifier without a scope | Refused: could not be verified | Unused | 0 |
 | The method registration was replaced, and `S4` is still current | Unavailable, as in section 8.5 | Unused | 0 |
 | `S5` is committed after admission, while the callback runs | The call continues, and the commit does not wait | Used | 1 |
 | The callback returns an error, also one named `revision_conflict` | Outcome of an admitted call, with the error | Used | 1 |
+| A confirmed manual mutation was admitted and led to `S5`, its response was lost, and the same request is repeated with the same idempotency key and expected cut | The manual replay response of the first call | As in section 8.5 | 0 |
 | `S5` is committed before a call without the condition | Admitted | Used | 1 |
 
-Check these cases in SemReg through both entry points. Hold a publication and a
-registration replacement on each side of the admission decision. The contract is
-falsified if a conditional call is admitted against a changed or unverifiable
+Check these cases in SemReg through each entry point they apply to. Hold a
+publication and a registration replacement on each side of the admission
+decision. The contract is falsified if a conditional call is admitted against a changed or unverifiable
 cut, if a refusal uses the prepared call or leaves a receipt, if a change is
-missed because nobody captured it, if a commit outside the scope causes a
-refusal, or if a commit waits for a running callback.
+missed because nobody captured it, if a commit outside the effective scope causes
+a refusal, if a repeat with a replay response is refused for its cut or sent
+again, or if a commit waits for a running callback.
 
 **Open.** The Go signature that carries the condition and the type that carries
 the refusal are open. This section adds no stable error, no cut identifier and no
