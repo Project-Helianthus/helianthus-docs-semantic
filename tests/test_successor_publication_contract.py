@@ -90,28 +90,63 @@ SUCCESSION_RULES = (
         "A closed or fenced handle is a withdrawal.",
     ),
     (
-        "Withdraw removes only its own records",
-        "`Withdraw` removes only the records of its own source.",
-        "`Withdraw` also removes the records of other sources.",
+        "Withdraw names only its own records",
+        "`Withdraw` explicitly withdraws only the records of its own source.",
+        "`Withdraw` also explicitly withdraws the records of other sources.",
+    ),
+    (
+        "dependency closure crosses sources",
+        "The kernel then applies its existing dependency closure to the same prospective "
+        "commit. It withdraws each inferred candidate whose input no longer resolves, and "
+        "the candidates that depend on it, whichever source published them",
+        "The inferred candidates of other sources remain current.",
+    ),
+    (
+        "dependent peer fact does not block",
+        "An inferred fact that another source computed from an observation of the earlier "
+        "source therefore ends in that commit and does not block it.",
+        "An inferred fact that another source computed from an observation of the earlier "
+        "source blocks that commit.",
+    ),
+    (
+        "closure grants nothing",
+        "The closure gives no source a right to withdraw a record of another source.",
+        "The closure lets a source withdraw a record of another source.",
+    ),
+    (
+        "references checked after the closure",
+        "The host checks [RES-8](graph.md#68-rules) against the records that remain after "
+        "the closure.",
+        "The host checks [RES-8](graph.md#68-rules) before the closure.",
     ),
     (
         "peer record blocks the withdrawal",
-        "While such a record of another source remains in the home, the commit for that home "
-        "is refused with `dangling_reference` ([RES-8](graph.md#68-rules)).",
-        "The commit is accepted while such a record of another source remains in the home.",
+        "Another source of the home can hold a current record that does not depend on the "
+        "withdrawn records but names a resource of the earlier source, for example a relation "
+        "with a `configuration` basis. While such a record remains, the commit for that home "
+        "is refused with `dangling_reference`.",
+        "The commit is accepted while such a record remains.",
     ),
     (
         "blocked withdrawal changes nothing",
-        "The refusal changes nothing: the earlier source keeps its epoch and its resources, "
-        "the other source keeps its record, and the successor is still refused.",
-        "The refusal still retires the epoch of the earlier source.",
+        "The refusal changes nothing, and the closure is discarded with it: the earlier "
+        "source keeps its epoch and its resources, the other source keeps all its records, "
+        "inferred facts included, and the successor is still refused.",
+        "The refusal still withdraws the inferred facts of the other source.",
     ),
     (
         "peer withdraws its own record",
-        "The source that published the record withdraws it explicitly, or ends through its "
-        "own `Withdraw`. The earlier source then resumes `Withdraw`. Neither the host nor "
-        "the successor removes the record for that source.",
-        "The host removes the record for that source.",
+        "The source that published the remaining record withdraws it explicitly, or ends "
+        "through its own `Withdraw`. The earlier source then resumes `Withdraw`. Neither the "
+        "host nor the successor removes the remaining record for that source.",
+        "The host removes the remaining record for that source.",
+    ),
+    (
+        "relation in another home by cut",
+        "A cut that includes the resource's home reports the relation as `stale` while the "
+        "resource is `withdrawn` there. A `partial` cut without that home reports it as "
+        "`outside_cut`",
+        "Every cut reports the relation as `stale` while the resource is `withdrawn`",
     ),
     (
         "same subject",
@@ -278,10 +313,21 @@ SUCCESSION_RULES = (
         "reopen while the circuit is still `current` under its owner: the successor succeeds.",
     ),
     (
+        "dependent peer fact conformance",
+        "let a second granted source hold an inferred fact computed from an observation of "
+        "the owner. The owner's `Withdraw` succeeds, the snapshot that has the circuit "
+        "`withdrawn` does not have the inferred fact as current, and the successor then "
+        "succeeds.",
+        "let a second granted source hold an inferred fact computed from an observation of "
+        "the owner. The owner's `Withdraw` is refused.",
+    ),
+    (
         "peer record conformance",
-        "The owner's `Withdraw` is refused, the relation and the circuit stay current, and "
-        "the successor is refused, before and after a reopen. After the second source "
-        "withdraws the relation, the owner's `Withdraw` and the successor succeed.",
+        "Repeat with the inferred fact and a `configuration` relation of the second source to "
+        "the circuit. The owner's `Withdraw` is refused, the inferred fact, the relation and "
+        "the circuit stay current, and the successor is refused, before and after a reopen. "
+        "After the second source withdraws the relation, the owner's `Withdraw` and the "
+        "successor succeed.",
         "The owner's `Withdraw` succeeds and removes the relation.",
     ),
     (
