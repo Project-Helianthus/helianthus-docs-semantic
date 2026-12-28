@@ -1,0 +1,208 @@
+"""Guard the documented succession rules pending SemReg implementation."""
+
+import unittest
+from pathlib import Path
+
+API = Path(__file__).resolve().parents[1] / "api/v1"
+SUCCESSION = (
+    "\n### 2.5 Restoring a withdrawn subject under a successor source\n",
+    "\n## 3. Qualification\n",
+)
+LIFECYCLE = ("\n### 6.7 Resource lifecycle\n", "\n### 6.8 Rules\n")
+
+# Each rule pairs required contract text with a regression the guard must reject.
+SUCCESSION_RULES = (
+    (
+        "granted active handle",
+        "An active publishing handle whose source is granted the home can publish",
+        "Any publishing handle can publish",
+    ),
+    (
+        "whole commit refused",
+        "If one fails, it refuses the whole commit.",
+        "If one fails, it skips that record.",
+    ),
+    (
+        "owner withdrawn",
+        "The accepted snapshot has the resource as `withdrawn`, and the recorded owner "
+        "has no current source epoch in the home.",
+        "The accepted snapshot has the resource as `withdrawn`.",
+    ),
+    (
+        "not a withdrawal",
+        "A closed or fenced handle, a stopped process, a removed grant, a stale value or "
+        "an unresolved commit outcome is not a withdrawal.",
+        "A closed or fenced handle is a withdrawal.",
+    ),
+    (
+        "same subject",
+        "The upsert has the same `ResourceID`, kind and anchor.",
+        "The upsert has the same `ResourceID`.",
+    ),
+    (
+        "native identity names the resource",
+        "For a `native_identity` anchor, the link names the resource itself and carries "
+        "its anchor key (RES-7).",
+        "For a `native_identity` anchor, the link names the resource or its anchor parent "
+        "chain.",
+    ),
+    (
+        "parent does not identify the unit",
+        "A link to a parent does not identify the unit, even when the upsert repeats the "
+        "recorded anchor.",
+        "A link to a parent identifies the unit.",
+    ),
+    (
+        "slot chain stops at a native identity",
+        "up to and including the nearest `native_identity` resource.",
+        "up to its root.",
+    ),
+    (
+        "linked native identity has its key",
+        "A link that names a `native_identity` resource carries that resource's anchor key.",
+        "A link that names a `native_identity` resource can omit the key.",
+    ),
+    (
+        "operator basis",
+        "For an `operator_slot` anchor, the origin is an operator origin with its "
+        "authority and audit evidence.",
+        "For an `operator_slot` anchor, any origin is accepted.",
+    ),
+    (
+        "subject free",
+        "The resource is `current` in no other home and `retired` in none, and no other "
+        "current resource of the home has its anchor key.",
+        "The resource is `current` in no other home.",
+    ),
+    (
+        "resource record only",
+        "The guarantee covers the resource record and its change to `current`, nothing else.",
+        "The guarantee covers every record of the earlier source.",
+    ),
+    (
+        "refusal invisible",
+        "**After a refusal** no part of the refused commit is visible, including records "
+        "that were valid by themselves.",
+        "**After a refusal** the valid records of the commit are visible.",
+    ),
+    (
+        "old sample never current",
+        "It is never served as current.",
+        "It is served as current until its deadline.",
+    ),
+    (
+        "one current source",
+        "observations become visible in one step, and only the successor is their current "
+        "source.",
+        "observations become visible, and both sources are current.",
+    ),
+    (
+        "revision continues",
+        "The resource takes the revision after the withdrawn one.",
+        "The resource restarts at revision 1.",
+    ),
+    (
+        "unwithdrawn owner after restart",
+        "In both cases the source is still the active owner, and the successor is refused.",
+        "In both cases the successor is admitted after the restart.",
+    ),
+    (
+        "accepted restoration recovers",
+        "Recovery restores the whole commit with the successor as owner.",
+        "Recovery restores the earlier source as owner.",
+    ),
+    (
+        "native identity conformance",
+        "a link only to its parent, a link without a key and a link with another key are "
+        "each refused, and a link to the child with its anchor key succeeds.",
+        "a link only to its parent succeeds.",
+    ),
+)
+LIFECYCLE_RULES = (
+    (
+        "native identity basis",
+        "For a `native_identity` anchor that basis is a qualified link to the resource "
+        "itself with its anchor key. A link to its parent is not enough.",
+        "A qualified link to its parent is enough.",
+    ),
+    (
+        "takeover refused",
+        "A source that presents a resource whose owner is active is attempting a takeover, "
+        "and the host refuses it.",
+        "A source can present a resource whose owner is active.",
+    ),
+    (
+        "retirement final",
+        "No source, the owner included, restores a `retired` resource (RES-4).",
+        "The owner can restore a `retired` resource.",
+    ),
+)
+# The start of each refused attempt, in table order, with its error.
+REFUSALS = (
+    ("A source without a grant", "`invalid_value`"),
+    ("A replaced or withdrawn handle", "`stale_driver_generation`"),
+    ("`source:plant.b` presents the circuit while", "`duplicate_identity`"),
+    ("`source:plant.a` withdrew only the circuit", "`duplicate_identity`"),
+    ("The circuit is `retired`", "`duplicate_identity`"),
+    ("The kind or the anchor differs", "`identity_drift`"),
+    ("The successor's native binding has no qualified link", "`identity_not_qualified`"),
+    ("A withdrawn resource has a `native_identity` anchor", "`identity_not_qualified`"),
+)
+
+
+def section(text, bounds):
+    heading, next_heading = bounds
+    _, found, remainder = text.partition(heading)
+    body, end, _ = remainder.partition(next_heading)
+    return body if found and end else ""
+
+
+def missing_rules(body, rules):
+    joined = " ".join(body.split())
+    return [name for name, required, _ in rules if required not in joined]
+
+
+def refusal_rows(body):
+    _, _, table = body.partition("| Attempt | Why it is not a succession | Error |\n")
+    rows = []
+    for line in table.splitlines()[1:]:
+        if not line.startswith("|"):
+            break
+        attempt, _, error = (cell.strip() for cell in line.strip("|").split("|"))
+        rows.append((attempt, error))
+    return rows
+
+
+class SuccessorPublicationContract(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        driver = (API / "driver-contract.md").read_text(encoding="utf-8")
+        graph = (API / "graph.md").read_text(encoding="utf-8")
+        cls.succession = section(driver, SUCCESSION)
+        cls.contracts = (
+            (cls.succession, SUCCESSION_RULES),
+            (section(graph, LIFECYCLE), LIFECYCLE_RULES),
+        )
+
+    def test_rules_are_present(self):
+        for body, rules in self.contracts:
+            self.assertEqual(missing_rules(body, rules), [])
+
+    def test_reversed_rules_are_rejected(self):
+        for body, rules in self.contracts:
+            joined = " ".join(body.split())
+            for name, required, reversed_rule in rules:
+                with self.subTest(rule=name):
+                    self.assertIn(required, joined)
+                    mutated = joined.replace(required, reversed_rule)
+                    self.assertEqual(missing_rules(mutated, rules), [name])
+
+    def test_each_refused_attempt_has_its_error(self):
+        rows = refusal_rows(self.succession)
+        self.assertEqual([error for _, error in rows], [error for _, error in REFUSALS])
+        for (attempt, _), (start, _) in zip(rows, REFUSALS):
+            self.assertTrue(attempt.startswith(start), attempt)
+
+
+if __name__ == "__main__":
+    unittest.main()

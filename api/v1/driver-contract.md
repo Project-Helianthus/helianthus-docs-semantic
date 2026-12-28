@@ -834,11 +834,18 @@ commit. If one fails, it refuses the whole commit.
    when it is the owner.
 3. **The successor has its own identity basis.** For a `native_identity` or
    `native_slot` anchor, the resource's origin names a current binding of the
-   successor. That binding has a `qualified` identity link to the resource, or
-   to its anchor parent chain as in [RES-6](graph.md#68-rules). A key in the
-   link agrees with the anchor under RES-7. For an `operator_slot` anchor, the
-   origin is an operator origin with its authority and audit evidence. A
-   matching name, address or value establishes nothing.
+   successor, and that binding has a `qualified` identity link.
+   - For a `native_identity` anchor, the link names the resource itself and
+     carries its anchor key (RES-7). A link to a parent does not identify the
+     unit, even when the upsert repeats the recorded anchor.
+   - For a `native_slot` anchor, the link names the resource, or its anchor
+     parent chain as in [RES-6](graph.md#68-rules) up to and including the
+     nearest `native_identity` resource. A link that names a `native_identity`
+     resource carries that resource's anchor key.
+   - For an `operator_slot` anchor, the origin is an operator origin with its
+     authority and audit evidence.
+
+   A matching name, address or value establishes nothing.
 4. **The subject is free.** The resource is `current` in no other home and
    `retired` in none, and no other current resource of the home has its anchor
    key. The usual catalog, reference and revision checks also pass.
@@ -871,8 +878,8 @@ trusted configuration grants that source `asset:heating`.
 | The host restarts and restores the accepted state | `withdrawn`, revision 5, recorded owner `source:plant.a` | none |
 | `source:plant.b` commits the resource, its binding, qualified link and first observations | `current`, revision 6, same `ResourceID`, kind and anchor | `source:plant.b` |
 
-The following attempts on the same circuit are refused. Each leaves the accepted
-state as it was.
+The following attempts are refused. All but the last are on the same circuit.
+Each leaves the accepted state as it was.
 
 | Attempt | Why it is not a succession | Error |
 | --- | --- | --- |
@@ -882,7 +889,8 @@ state as it was.
 | `source:plant.a` withdrew only the circuit and still has a current epoch in the home | The owner is active and can restore its own subject. | `duplicate_identity` |
 | The circuit is `retired` | Retirement is final for every source, the owner included. | `duplicate_identity` |
 | The kind or the anchor differs | It is another subject, for example a replaced unit. | `identity_drift` |
-| The successor's native binding has no qualified link to the circuit or to its anchor parent chain as in RES-6 | The successor has not shown that it observes this subject. | `identity_not_qualified` |
+| The successor's native binding has no qualified link that condition 3 accepts for the circuit | The successor has not shown that it observes this subject. | `identity_not_qualified` |
+| A withdrawn resource has a `native_identity` anchor, and the successor's link names only its parent, has no key or has another key | The successor has not shown that this unit is still the one fitted. | `identity_not_qualified` |
 
 When two granted sources present the withdrawn circuit, the first accepted
 commit makes its source the owner. The other then meets an active owner. Its
@@ -950,11 +958,16 @@ batch. Compare snapshots, ownership, cursors and replay before and after each
 refusal, and again after a reopen. Include an owner that withdrew only the
 circuit: after the reopen the circuit is still `withdrawn` and the successor is
 still refused. Run the restoration once with the qualified link on the circuit
-and once with it only on an eligible anchor parent. Both succeed. Reopen after
-the restoration, then let the earlier source present the subject. The contract
-is falsified if a refused record becomes visible, if a sample of the earlier
-source is served as current after its withdrawal, if a restoration changes the
-`ResourceID`, or if a source replaces an owner that has not withdrawn.
+and once with it only on an eligible anchor parent. Both succeed. Repeat with a
+withdrawn `native_identity` child and its recorded anchor: a link only to its
+parent, a link without a key and a link with another key are each refused, and a
+link to the child with its anchor key succeeds. For a `native_slot` resource
+below that child, a link only to a resource above the child is refused. Reopen
+after the restoration, then let the earlier source present the subject. The
+contract is falsified if a refused record becomes visible, if a sample of the
+earlier source is served as current after its withdrawal, if a restoration
+changes the `ResourceID`, if a replaced unit's resource is restored through its
+parent, or if a source replaces an owner that has not withdrawn.
 
 ## 3. Qualification
 
