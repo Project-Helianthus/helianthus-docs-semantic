@@ -797,6 +797,159 @@ Go signature and durable representation remain open. The
 [grouped read contract](graph.md#251-grouped-capture) uses the same committed
 state without expanding read scope.
 
+### 2.5 Restoring a withdrawn subject under a successor source
+
+A host can start with a different source identity for equipment it already
+published. The `ResourceID` does not depend on the source, so the new source
+presents the subject that the earlier source withdrew. This section states when
+the host admits that publication in the same home.
+
+**Current behavior.** The baseline is the source tree produced by the merge of
+[SemReg pull request #374](https://github.com/Project-Helianthus/helianthus-semreg/pull/374).
+The graph lets a `withdrawn` resource become `current` again and keeps `retired`
+final ([graph section 6.7](graph.md#67-resource-lifecycle)). The host records
+which source owns each host-owned record and keeps that owner for a withdrawn
+resource. In the same home, `prepareOwnedMember` in
+`semreg/runtime/host_owned_commit.go` refuses every upsert of a held record by
+another source with `duplicate_identity`. The refusal continues after a
+confirmed withdrawal and after a restart, so the subject stays withdrawn until
+its earlier source returns.
+[Gateway #2057](https://github.com/Project-Helianthus/helianthus-gateway/pull/2057)
+has the regression for this case.
+
+**Required owner guarantee (implementation pending).** An active publishing
+handle whose source is granted the home can publish a resource there as
+`current` when another host-owned source is its recorded owner and all the
+conditions below hold. The host evaluates them against the accepted state at
+commit. If one fails, it refuses the whole commit.
+
+1. **The earlier source is withdrawn in this home.** The accepted snapshot has
+   the resource as `withdrawn`, and the recorded owner has no current source
+   epoch in the home. `Withdraw` produces both in one commit for each home. A
+   closed or fenced handle, a stopped process, a removed grant, a stale value
+   or an unresolved commit outcome is not a withdrawal.
+2. **The subject is the same.** The upsert has the same `ResourceID`, kind and
+   anchor. Only the anchor's evidence can differ. The recorded `supersedes`
+   stays as it is. The successor can make an anchor upgrade in a later commit,
+   when it is the owner.
+3. **The successor has its own identity basis.** For a `native_identity` or
+   `native_slot` anchor, the resource's origin names a current binding of the
+   successor. That binding has a `qualified` identity link to the resource, or
+   to its anchor parent chain as in [RES-6](graph.md#68-rules). A key in the
+   link agrees with the anchor under RES-7. For an `operator_slot` anchor, the
+   origin is an operator origin with its authority and audit evidence. A
+   matching name, address or value establishes nothing.
+4. **The subject is free.** The resource is `current` in no other home and
+   `retired` in none, and no other current resource of the home has its anchor
+   key. The usual catalog, reference and revision checks also pass.
+
+The grant is the installation's decision that the source may publish in the
+home. The withdrawal is the earlier owner's release of the subject. Succession
+needs both. The host does not infer it from a similar source name or from the
+order of starts, and the successor does not name its predecessor in the batch.
+
+The guarantee covers the resource record and its change to `current`, nothing
+else. The successor cannot withdraw or retire a resource it does not own yet.
+Bindings, identity links, services, capabilities and candidates of the earlier
+source stay reserved while the snapshot holds them, retained observations
+included. The successor uses its own identifiers for these records. Resources
+that a managed driver published are outside this guarantee, and a managed driver
+gains no claim to a host-owned resource. A move to another home keeps the rules
+of [section 2.4](#24-staging-and-committing-related-host-publications).
+
+#### Example: a new source identity after a restart
+
+All identifiers are synthetic. `source:plant.a` published
+`resource:circuit.1`, which has a `native_slot` anchor, in `asset:heating`.
+After a restart the host publishes the same circuit as `source:plant.b`, and the
+trusted configuration grants that source `asset:heating`.
+
+| Step | Resource record | Current source of the subject |
+| --- | --- | --- |
+| `source:plant.a` publishes | `current`, revision 4 | `source:plant.a` |
+| `source:plant.a` is withdrawn, and the commit is accepted | `withdrawn`, revision 5 | none |
+| The host restarts and restores the accepted state | `withdrawn`, revision 5, recorded owner `source:plant.a` | none |
+| `source:plant.b` commits the resource, its binding, qualified link and first observations | `current`, revision 6, same `ResourceID`, kind and anchor | `source:plant.b` |
+
+The following attempts on the same circuit are refused. Each leaves the accepted
+state as it was.
+
+| Attempt | Why it is not a succession | Error |
+| --- | --- | --- |
+| A source without a grant for `asset:heating` presents the withdrawn circuit | The installation did not authorize the claimant. | `invalid_value` |
+| A replaced or withdrawn handle of a granted source presents it | The handle is fenced. | `stale_driver_generation` |
+| `source:plant.b` presents the circuit while `source:plant.a` has it `current` | This is a takeover from an active owner. A grant for the same home does not permit it. | `duplicate_identity` |
+| `source:plant.a` withdrew only the circuit and still has a current epoch in the home | The owner is active and can restore its own subject. | `duplicate_identity` |
+| The circuit is `retired` | Retirement is final for every source, the owner included. | `duplicate_identity` |
+| The kind or the anchor differs | It is another subject, for example a replaced unit. | `identity_drift` |
+| The successor's native binding has no qualified link to the circuit | The successor has not shown that it observes this subject. | `identity_not_qualified` |
+
+When two granted sources present the withdrawn circuit, the first accepted
+commit makes its source the owner. The other then meets an active owner. Its
+proposal staged before that commit is refused with `revision_conflict`, and a
+new one with `duplicate_identity`. The earlier source has no priority: if it
+returns after the succession, it is refused in the same way until the new owner
+withdraws.
+
+#### What readers see
+
+- **After a refusal** no part of the refused commit is visible, including
+  records that were valid by themselves. Snapshots, ownership, revisions,
+  publication sequences and the cut cursor do not change, and there is no
+  notification. A withdrawn subject stays withdrawn with no current fact. The
+  last sample of the earlier source can remain only as a retained observation
+  with its original path, times and deadline. It is never served as current.
+  When the refused attempt was a takeover, the active owner's records remain
+  current.
+- **After a restoration** the resource, its origin, bindings, links and
+  observations become visible in one step, and only the successor is their
+  current source. The successor becomes the recorded owner. A retained
+  observation of the earlier source keeps its lineage, is not rebound, and does
+  not compete with the successor's facts.
+- **Revisions continue.** The resource takes the revision after the withdrawn
+  one. The home's `semantic` and `structure` revisions each increase once, and
+  each other component revision increases once if its records changed. The
+  successor publishes under its own source epoch, generation and sequence and
+  does not continue those of the earlier source.
+- **Provenance stays exact.** The current record names the successor's origin
+  and evidence. Earlier snapshots keep the earlier origin. No record states that
+  the two sources are the same.
+- **The withdrawal is visible** between the two commits. A capture in that
+  interval shows the subject as withdrawn. This contract defines no single
+  commit for two sources.
+
+#### Recovery after a restart
+
+The host restores the state of each resource and its recorded owner together.
+
+- **The withdrawal was accepted before the restart.** The successor needs no
+  grant, handle or process of the earlier source.
+- **The earlier source was not withdrawn.** Its resource is restored as
+  `current` and it is still the owner. The successor is refused. The host grants
+  the earlier source the home again, opens it, completes `Withdraw`, and then
+  publishes the successor.
+- **The withdrawal was interrupted or its outcome is uncertain.** Resolve the
+  durable outcome first, as in section 2.4. `Withdraw` commits each home
+  separately, so a home without an accepted withdrawal still has its owner.
+- **The restoration was accepted before the restart.** Recovery restores the
+  whole commit with the successor as owner. It does not decide the succession
+  again, and a returned grant of the earlier source changes nothing.
+- **The restoration was refused or not accepted.** Recovery restores the
+  withdrawn state, without any record of the attempt. The successor can publish
+  again.
+
+#### Conformance cases
+
+Check in SemReg with synthetic grants and one shared home, through both the
+direct publication and the staged commit. Run the example with and without the
+restart, and run each refused attempt with one additional valid record in the
+batch. Compare snapshots, ownership, cursors and replay before and after each
+refusal, and again after a reopen. Reopen after the restoration, then let the
+earlier source present the subject. The contract is falsified if a refused
+record becomes visible, if a sample of the earlier source is served as current
+after its withdrawal, if a restoration changes the `ResourceID`, or if a source
+replaces an owner that has not withdrawn.
+
 ## 3. Qualification
 
 - `qualified` means the native owner declares the mapping from the protocol

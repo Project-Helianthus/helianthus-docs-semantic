@@ -454,6 +454,23 @@ names, under the kernel's
 an origin on a current binding releases it. A withdrawn or retired resource
 holds nothing.
 
+The change from `withdrawn` to `current` restores the same identity. The
+resource keeps its `ResourceID` and kind, its anchor follows RES-3, and its
+revision continues from the withdrawn record. The source that withdrew it can
+restore it. When a different source publishes the same subject in the same home,
+the kernel checks the record and the embedding host decides ownership. The
+[succession contract](driver-contract.md#25-restoring-a-withdrawn-subject-under-a-successor-source)
+states what the host requires from a host-owned successor: the earlier source is
+withdrawn in that home, the home is granted to the successor, the kind and anchor
+are unchanged, and the successor has its own identity basis. The restored record
+has the successor's origin. Earlier snapshots keep the earlier one.
+
+`withdrawn` alone does not make a resource available to every publisher. A
+source that presents a resource whose owner is active is attempting a takeover,
+and the host refuses it. No source, the owner included, restores a `retired`
+resource (RES-4). A replaced unit has another anchor key and is a new resource
+(section 6.3), so it never succeeds the withdrawn one.
+
 ### 6.8 Rules
 
 - **RES-1** Every published resource has a kind whose catalog entry is a
