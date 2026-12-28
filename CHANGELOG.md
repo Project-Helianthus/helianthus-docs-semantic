@@ -6,6 +6,15 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- The [driver contract](api/v1/driver-contract.md#25-restoring-a-withdrawn-subject-under-a-successor-source)
+  states when a successor source can publish a withdrawn subject again in the
+  same home. The earlier source is withdrawn there, the installation grants the
+  home to the successor, and the successor presents the same resource with its
+  own identity basis. An active owner keeps its subject, and a retired resource
+  stays retired. The [graph contract](api/v1/graph.md#67-resource-lifecycle)
+  names the same rule in the resource lifecycle. SemReg implementation is
+  pending.
+
 - The [driver contract](api/v1/driver-contract.md#24-staging-and-committing-related-host-publications)
   specifies private staging and one durable visibility point for related
   host-owned publications. The [graph contract](api/v1/graph.md#251-grouped-capture)
