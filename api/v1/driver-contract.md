@@ -882,7 +882,7 @@ state as it was.
 | `source:plant.a` withdrew only the circuit and still has a current epoch in the home | The owner is active and can restore its own subject. | `duplicate_identity` |
 | The circuit is `retired` | Retirement is final for every source, the owner included. | `duplicate_identity` |
 | The kind or the anchor differs | It is another subject, for example a replaced unit. | `identity_drift` |
-| The successor's native binding has no qualified link to the circuit | The successor has not shown that it observes this subject. | `identity_not_qualified` |
+| The successor's native binding has no qualified link to the circuit or to its anchor parent chain as in RES-6 | The successor has not shown that it observes this subject. | `identity_not_qualified` |
 
 When two granted sources present the withdrawn circuit, the first accepted
 commit makes its source the owner. The other then meets an active owner. Its
@@ -922,12 +922,15 @@ withdraws.
 
 The host restores the state of each resource and its recorded owner together.
 
-- **The withdrawal was accepted before the restart.** The successor needs no
-  grant, handle or process of the earlier source.
-- **The earlier source was not withdrawn.** Its resource is restored as
-  `current` and it is still the owner. The successor is refused. The host grants
-  the earlier source the home again, opens it, completes `Withdraw`, and then
-  publishes the successor.
+- **The earlier source was withdrawn before the restart.** Its `Withdraw` was
+  accepted for this home. The successor needs no grant, handle or process of the
+  earlier source.
+- **The earlier source was not withdrawn.** Its resource is restored in its last
+  accepted state. A `current` resource stays `current`. If the source withdrew
+  only the resource, it stays `withdrawn`. In both cases the source is still the
+  active owner, and the successor is refused. The host grants the earlier source
+  the home again, opens it, completes `Withdraw`, and then publishes the
+  successor.
 - **The withdrawal was interrupted or its outcome is uncertain.** Resolve the
   durable outcome first, as in section 2.4. `Withdraw` commits each home
   separately, so a home without an accepted withdrawal still has its owner.
@@ -944,11 +947,14 @@ Check in SemReg with synthetic grants and one shared home, through both the
 direct publication and the staged commit. Run the example with and without the
 restart, and run each refused attempt with one additional valid record in the
 batch. Compare snapshots, ownership, cursors and replay before and after each
-refusal, and again after a reopen. Reopen after the restoration, then let the
-earlier source present the subject. The contract is falsified if a refused
-record becomes visible, if a sample of the earlier source is served as current
-after its withdrawal, if a restoration changes the `ResourceID`, or if a source
-replaces an owner that has not withdrawn.
+refusal, and again after a reopen. Include an owner that withdrew only the
+circuit: after the reopen the circuit is still `withdrawn` and the successor is
+still refused. Run the restoration once with the qualified link on the circuit
+and once with it only on an eligible anchor parent. Both succeed. Reopen after
+the restoration, then let the earlier source present the subject. The contract
+is falsified if a refused record becomes visible, if a sample of the earlier
+source is served as current after its withdrawal, if a restoration changes the
+`ResourceID`, or if a source replaces an owner that has not withdrawn.
 
 ## 3. Qualification
 
