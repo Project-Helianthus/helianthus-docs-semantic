@@ -713,6 +713,10 @@ the contract to address the startup failure in
 
 ### 2.4 Staging and committing related host publications
 
+The implementation baseline is the source tree produced by the merge of
+[SemReg pull request #367](https://github.com/Project-Helianthus/helianthus-semreg/pull/367).
+The source paths below refer to that tree.
+
 **Current behavior.** The embedding application configures
 `HostPublicationGrants`. Each grant names one persisted source and its
 explicit set of asset homes. `Site.OpenOwnedPublication(ctx, source)`
@@ -727,9 +731,9 @@ can validate prospective changes for one asset without touching its live
 state. Neither gives the host-owned handle a multi-home commit. The current
 recovery path can apply a batch before the accepted outcome is durably
 recorded. An error writing that outcome can therefore follow live visibility.
-[helianthus-semreg:README.md; helianthus-semreg:semreg/host/owned_publication.go;
-helianthus-semreg:semreg/runtime/host_owned_publication.go;
-helianthus-semreg:semreg/runtime/cut_recovery.go]
+
+See `README.md`, `semreg/host/owned_publication.go`,
+`semreg/runtime/host_owned_publication.go` and `semreg/runtime/cut_recovery.go`.
 
 **Required owner behavior (implementation pending).** The missing surface is
 private staging and one accept-or-discard decision for a related set of

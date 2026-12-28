@@ -1629,6 +1629,10 @@ anything changed compares cut identifiers.
 
 ### 25.1 Grouped capture
 
+The implementation baseline is the source tree produced by the merge of
+[SemReg pull request #367](https://github.com/Project-Helianthus/helianthus-semreg/pull/367).
+The source paths below refer to that tree.
+
 **Current behavior.** `Site.Cut(ctx)` captures the installation tree with its
 semantic cut. The scoped `Tree().SemanticInput(scope).Capture(ctx, filter)`
 reads one authorized selection. Its runtime path, `Service.CaptureView`,
@@ -1637,9 +1641,9 @@ filters and assembles one graph with `AssembleCut`. A joint graph can exclude
 both assets for a `duplicate_identity` finding (section 11.3). Filtering the
 served members of that graph later cannot recover either excluded snapshot.
 Separate calls can also sample different host states.
-[helianthus-semreg:semreg/host/owned_publication_test.go;
-helianthus-semreg:semreg/runtime/host_open.go;
-helianthus-semreg:semreg/runtime/cut.go]
+
+See `semreg/host/owned_publication_test.go`, `semreg/runtime/host_open.go`
+and `semreg/runtime/cut.go`.
 
 **Required owner behavior (implementation pending).** The missing read
 surface is one owner capture for multiple authorized selections. The owner
