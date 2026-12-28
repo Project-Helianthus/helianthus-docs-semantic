@@ -6,6 +6,12 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- The [driver contract](api/v1/driver-contract.md#24-staging-and-committing-related-host-publications)
+  specifies private staging and one durable visibility point for related
+  host-owned publications. The [graph contract](api/v1/graph.md#251-grouped-capture)
+  specifies separate authorized group projections from one capture and binds
+  each report to the selection it served. SemReg implementation is pending.
+
 - The [low-voltage BMS CAN storage mapping gate](api/v1/mappings/growatt-bms-can-storage-v1.md#system-battery-and-pack-membership)
   states `storage.relation.system_battery` when the operator names a storage
   system and a battery, each by home asset and label; both are resources with

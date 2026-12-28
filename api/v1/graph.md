@@ -970,9 +970,14 @@ published and marked validity suspect. It is not dropped and it is not clamped.
   starting end it is, and every absence statement about it are published only
   in its home asset. Check: RES-5 and REL-2 resolve inside the snapshot; cut
   assembly reports a resource current in two assets (section 11.3).
-- **PUB-2** The gateway chooses the home asset. Moving a resource to another
-  home is a withdrawal in the old home followed by an upsert in the new one.
-  Asset granularity is a publication decision, not a resource-model decision.
+- **PUB-2** The embedding host chooses the home asset. A move pairs a
+  withdrawal in the old home with an upsert in the new home. The current
+  per-home path publishes those changes in separate calls. The
+  [related host publication contract](driver-contract.md#24-staging-and-committing-related-host-publications)
+  requires both changes to become visible in one commit for a move under
+  an admitted host-owned source. The same rule applies to an exchange.
+  Home-asset granularity is a publication decision independent of resource
+  identity.
 - **PUB-3** A current resource's origin resolves in its home snapshot: a
   current or tombstoned binding of that asset, or an operator origin. A
   withdrawn or retired resource keeps its recorded origin, whose binding may
@@ -994,9 +999,10 @@ published and marked validity suspect. It is not dropped and it is not clamped.
   The contributor path in the gateway belongs to gateway#1539.
   Check: `dangling_reference`.
 
-The batch rule "one atomic change for one asset/source/epoch/generation" is
-unchanged. A relation instance whose `to` is homed elsewhere is a change of the
-holding asset only; it references `to` by `ResourceID`.
+Each batch still changes one asset/source/epoch/generation. The proposed
+host-owned commit applies related batches together while preserving the
+per-asset snapshot and revision model. A relation instance whose `to` is homed
+elsewhere changes its holding asset and references `to` by `ResourceID`.
 
 ### 11.2 Records in batches and snapshots
 
@@ -1492,7 +1498,7 @@ gateway's providers and the native registries.
 | One identity across views and targets | No: endpoints stay dimension text | Yes | Yes |
 | Navigation without consumer-invented joins | Within one asset only | Yes | Yes, across assets through cuts |
 | Coherent read across devices | Per asset only | One graph revision | A vector of per-asset snapshots with explicit coherence and findings |
-| Atomic change across devices | No | Yes | No |
+| Atomic change across devices | No | Yes | Proposed for related host-owned batches within their grant (section 11.1) |
 | Derived facts across devices | No | Yes | No in increment 1 |
 | One unit seen by two sources | Not expressible | One entry | One resource when one asset holds both sources; otherwise flagged `same_unit` when the two share an anchor key, and not detectable when they share none |
 | Bookkeeping | None | None | Home assets, moves between homes |
@@ -1504,10 +1510,10 @@ resource cannot keep one identity across views. The registry-entry direction
 meets the model and gives more: one graph revision, atomic and derived changes
 across devices, no home-asset bookkeeping. Its cost is replacing the unit of
 publication that every gateway publisher and every pinned kernel vector
-depends on. Per-plane attachment and publication above the asset could be
-separated; this contract takes neither for 0.7. It takes from the registry
-direction what integrators store (identity, typed relations, explicit
-lifecycle, planes over one graph). It keeps from the simplest one what the 0.7
+depends on. The related host publication in section 11.1 keeps that unit.
+The contract takes from the registry direction what integrators store
+(identity, typed relations, explicit lifecycle, planes over one graph). It
+keeps from the simplest one what the 0.7
 implementation depends on (per-asset publication and existing bytes). The
 price is the cross-device limits in the table. A later release can lift
 publication above the asset without changing any identifier a consumer
@@ -1525,13 +1531,13 @@ Left out of increment 1, with reasons:
   outdoor unit, indoor unit, cylinder): each needs the admission rule and
   native evidence;
 - a spatial plane: no public basis;
-- atomic and derived changes across assets: the registry-entry direction's
-  benefits, not taken for 0.7.
+- general cross-asset transactions and derived facts: section 11.1 covers
+  related host-owned batches, and section 11.4 defines derivation.
 
 Falsifiers. This contract is wrong if:
 
-- a 0.7 consumer requirement needs an atomic commit or a derived fact across
-  assets;
+- a 0.7 consumer requirement needs atomic publication beyond the host-owned
+  scope of section 11.1 or a derived fact across assets;
 - a native owner shows a stable identity that none of the four anchor classes
   can express;
 - a needed relation fits none of the seven core types;
@@ -1571,7 +1577,7 @@ surfaces and of the southbound hand-off.
 Out of part 2, unchanged from sections 1 to 22:
 
 - no fact is derived from facts of two assets (section 11.4);
-- publication stays per asset; nothing here needs publication above the asset;
+- publication batches remain per asset (section 11.1);
 - lenses work with whatever the catalog holds as `member`;
 - no write path: every operation still goes through the admission chain of the
   kernel, and nothing in a read result is an authority (section 13).
@@ -1620,6 +1626,62 @@ Out of part 2, unchanged from sections 1 to 22:
 
 There is still no global revision. A consumer that needs to know whether
 anything changed compares cut identifiers.
+
+### 25.1 Grouped capture
+
+The implementation baseline is the source tree produced by the merge of
+[SemReg pull request #367](https://github.com/Project-Helianthus/helianthus-semreg/pull/367).
+The source paths below refer to that tree.
+
+**Current behavior.** `Site.Cut(ctx)` captures the installation tree with its
+semantic cut. The scoped `Tree().SemanticInput(scope).Capture(ctx, filter)`
+reads one authorized selection. Its runtime path, `Service.CaptureView`,
+freezes the committed snapshots, catalog and evaluation inputs before it
+filters and assembles one graph with `AssembleCut`. A joint graph can exclude
+both assets for a `duplicate_identity` finding (section 11.3). Filtering the
+served members of that graph later cannot recover either excluded snapshot.
+Separate calls can also sample different host states.
+
+See `semreg/host/owned_publication_test.go`, `semreg/runtime/host_open.go`
+and `semreg/runtime/cut.go`.
+
+**Required owner behavior (implementation pending).** The missing read
+surface is one owner capture for multiple authorized selections. The owner
+applies the existing scope rules to each selection using the caller's
+existing authority. It freezes the committed per-asset inputs before any
+graph assembly can exclude a member. Every group
+in the call uses that same captured host state, including the publication
+position, catalog and evaluation context and the source and omission data
+needed for its read. The capture respects the visibility point in section
+11.1. Later publications can continue while the groups are evaluated.
+
+- Assemble each selection independently from the frozen inputs. Return its
+  detached snapshots and cut reference with the actual member vector,
+  completeness, findings and explicit omissions for known in-scope assets.
+  Keep the existing graph and scope rules inside each group. A group can
+  report missing or excluded members without disclosing out-of-scope assets.
+- If two authorized groups contain assets A and B respectively and both use
+  the same local `ResourceID`, return A's snapshot in the first group and B's
+  in the second, provided each passes its own graph checks. Keep both
+  identifiers in their actual asset and group contexts. A request to put A
+  and B in one graph still gets the existing collision finding and
+  exclusions. Grouping neither merges the subjects nor allocates a new ID.
+- Use the existing caller context for capture and group evaluation. A
+  cancellation or deadline before completion returns the context error
+  without claiming a completed grouped result. Continuous publication must
+  not force readers to recapture until independently acquired cuts agree.
+  The shared capture is an owner guarantee. Each group keeps its own cut
+  identity, and CUT-1 to CUT-5 apply to its reads.
+
+Check in SemReg with active publication between the two group evaluations.
+Verify that both selected snapshots come from the original capture and that
+the same selections assembled jointly still report the collision. Check an
+omitted in-scope member and cancellation during capture or group evaluation.
+A group from a later state, an omitted asset silently disappearing, or a
+collision between groups suppressing either valid group falsifies the
+contract. The caller binding and result shape for the grouped operation
+remain open. The public per-asset snapshot, cut, cursor and lens formats keep
+their existing meaning.
 
 ## 26. Entry points and listing
 
@@ -1974,6 +2036,16 @@ tests must consume an actual served result.
   availability per element comes from the lens result. Its page is amended in
   place to say so.
 
+For the grouped capture in section 25.1, bind each target report to its real
+group selection and the cut and member snapshots it used. Individual
+snapshot reports keep their own snapshot IDs and revisions. Use
+`ProjectionManifest.lens` only for an actual catalog lens applied inside
+that selection. An asset group by itself has no lens identifier, and reports
+from the shared capture do not imply a common lens. Carry the group's
+omissions and partial status with its report. Account for each requested item
+under the existing disposition rules, including a reason when the target
+cannot represent it or its input is unavailable.
+
 Check: projection vectors G-POS-TGT-1 (report over a lens citing two resources
 and one relation key), G-NEG-TGT-1 (a disposition citing a relation instance
 that is not `coherent` in the report's cut is `projection_incomplete`).
@@ -2088,9 +2160,9 @@ Vectors added to `graph-acceptance-vectors.json` (identifiers as used above):
 | G-POS-TGT-1 | `project` over a lens, citing two resources and one relation key | report accepted |
 | G-NEG-TGT-1 | disposition citing a relation instance not `coherent` in the cut | reject `projection_incomplete` |
 
-Falsifiers. Part 2 is wrong if a 0.7 consumer needs: a read that spans two
-cuts; a total across assets that `SumMembers` must refuse in the normal case;
-a stored path; or membership decided by a target.
+Falsifiers. Part 2 is wrong if a 0.7 consumer needs to read from different
+captured host states in one answer, sum across assets that `SumMembers` must
+refuse in the normal case, store a path, or let a target decide membership.
 
 Left out, with reasons: a subscription or change feed over cuts (a consumer
 polls and compares cut identifiers in 0.7); lens-level rollups declared in the
