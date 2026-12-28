@@ -839,10 +839,22 @@ refuses the whole commit. Two states are used:
    owner still has `current` there and retires its source epoch. The accepted
    snapshot then has the resource as `withdrawn`, and the owner has no current
    source epoch there. Retiring the epoch alone does not withdraw a resource.
-   Only `Withdraw` ends the source epoch of a host-owned source. The host refuses
-   a host-owned `PublicationBatch` that carries a source retirement, published
-   directly or staged, with `stale_driver_generation`. The owner then keeps its
-   epoch and its subject. A closed or fenced handle, a stopped process, a removed grant, a stale value
+   Only an accepted `Withdraw` can leave a host-owned source without a current
+   epoch.
+   - **Replacement by the same source is allowed.** One batch retires the old
+     epoch and supplies the source's new current descriptor
+     ([kernel batch rules](kernel.md#type-publicationbatch)). The normal
+     validation applies. The replacement alone leaves each resource and its
+     revision unchanged (vector G-POS-ID-1,
+     [graph section 6.3](graph.md#63-allocation-identification-schemes-and-what-can-be-detected)).
+     It does not release ownership or transfer the subject, and it is not a
+     withdrawal for another source.
+   - **Retirement without a replacement is refused.** The host refuses a
+     host-owned `PublicationBatch` that retires the current epoch and does not
+     supply the new current descriptor, published directly or staged, with
+     `stale_driver_generation`. The owner then keeps its epoch and its subject.
+
+   A closed or fenced handle, a stopped process, a removed grant, a stale value
    or an unresolved commit outcome is not a withdrawal. A remaining record of
    another source can block the withdrawal, as described below.
 2. **The subject is the same.** The upsert has the same `ResourceID`, kind and
@@ -902,10 +914,12 @@ earlier source then resumes `Withdraw`. Neither the host nor the successor
 removes the remaining record for that source. After the restoration, the other
 source can publish the record again.
 
-A relation held in another home does not block the withdrawal. A cut that
-includes the resource's home reports the relation as `stale` while the resource
-is `withdrawn` there. A `partial` cut without that home reports it as
-`outside_cut` ([graph section 11.3](graph.md#113-graph-cut-and-coherence)).
+A relation held in another home does not block the withdrawal. While the resource
+is `withdrawn`, the coherence of the relation depends on the members that the cut
+contains ([graph section 11.3](graph.md#113-graph-cut-and-coherence)). It is
+`stale` when a member has the `withdrawn` record, whether that member is the last
+home or a former one. It is `outside_cut` when no member has a record of the
+resource, the cut is `partial` and no member was excluded for holding it.
 
 The guarantee covers the resource record and its change to `current`, nothing
 else. The successor cannot withdraw or retire a resource it does not own yet.
@@ -1021,9 +1035,13 @@ commit, and that commit succeeds. Run each refused attempt with one additional v
 batch. Compare snapshots, ownership, cursors and replay before and after each
 refusal, and again after a reopen. Include an owner that withdrew only the
 circuit: after the reopen the circuit is still `withdrawn` and the successor is
-still refused. Let that owner then publish a batch that retires its own epoch:
-the batch is refused and so is the successor, until the owner's `Withdraw` is
-accepted. In a separate run, let that owner restore the circuit while its epoch
+still refused. Let that owner then publish a batch that retires its own epoch
+without a replacement: the batch is refused, the epoch stays current, and the
+successor is still refused. Let the owner then replace its epoch in one batch:
+the batch succeeds, the circuit is still `withdrawn` at the same revision, and
+the successor is still refused until the owner's `Withdraw` is accepted. Repeat
+the replacement while the circuit is `current`: the circuit stays `current` at
+the same revision under the same owner. In a separate run, let that owner restore the circuit while its epoch
 is current: the commit succeeds. In another run, reopen while the circuit is
 still `current` under its owner, and complete the owner's `Withdraw`: the circuit
 is `withdrawn` at its next revision, and the successor then succeeds. In another

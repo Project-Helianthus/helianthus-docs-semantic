@@ -77,11 +77,35 @@ SUCCESSION_RULES = (
         "Retiring the epoch also withdraws its resources.",
     ),
     (
-        "only Withdraw ends the epoch",
-        "Only `Withdraw` ends the source epoch of a host-owned source. The host refuses a "
-        "host-owned `PublicationBatch` that carries a source retirement, published directly "
-        "or staged, with `stale_driver_generation`.",
-        "An ordinary `PublicationBatch` can also end the source epoch of a host-owned source.",
+        "only Withdraw leaves no current epoch",
+        "Only an accepted `Withdraw` can leave a host-owned source without a current epoch.",
+        "An ordinary `PublicationBatch` can also leave a host-owned source without a current "
+        "epoch.",
+    ),
+    (
+        "same source replaces its epoch",
+        "**Replacement by the same source is allowed.** One batch retires the old epoch and "
+        "supplies the source's new current descriptor",
+        "The host refuses every host-owned `PublicationBatch` that carries a source retirement",
+    ),
+    (
+        "replacement keeps validation and revisions",
+        "The normal validation applies. The replacement alone leaves each resource and its "
+        "revision unchanged",
+        "The replacement withdraws each resource",
+    ),
+    (
+        "replacement releases nothing",
+        "It does not release ownership or transfer the subject, and it is not a withdrawal "
+        "for another source.",
+        "It releases the subject to another source.",
+    ),
+    (
+        "bare retirement refused",
+        "The host refuses a host-owned `PublicationBatch` that retires the current epoch and "
+        "does not supply the new current descriptor, published directly or staged, with "
+        "`stale_driver_generation`. The owner then keeps its epoch and its subject.",
+        "The host accepts a host-owned `PublicationBatch` that only retires the current epoch.",
     ),
     (
         "not a withdrawal",
@@ -143,10 +167,10 @@ SUCCESSION_RULES = (
     ),
     (
         "relation in another home by cut",
-        "A cut that includes the resource's home reports the relation as `stale` while the "
-        "resource is `withdrawn` there. A `partial` cut without that home reports it as "
-        "`outside_cut`",
-        "Every cut reports the relation as `stale` while the resource is `withdrawn`",
+        "It is `stale` when a member has the `withdrawn` record, whether that member is the "
+        "last home or a former one. It is `outside_cut` when no member has a record of the "
+        "resource, the cut is `partial` and no member was excluded for holding it.",
+        "It is `outside_cut` when the cut is `partial` and does not contain the last home.",
     ),
     (
         "same subject",
@@ -293,10 +317,19 @@ SUCCESSION_RULES = (
     ),
     (
         "epoch retirement conformance",
-        "Let that owner then publish a batch that retires its own epoch: the batch is "
-        "refused and so is the successor, until the owner's `Withdraw` is accepted.",
+        "Let that owner then publish a batch that retires its own epoch without a "
+        "replacement: the batch is refused, the epoch stays current, and the successor is "
+        "still refused.",
         "Let that owner then publish a batch that retires its own epoch: the successor is "
         "admitted.",
+    ),
+    (
+        "epoch replacement conformance",
+        "Let the owner then replace its epoch in one batch: the batch succeeds, the circuit "
+        "is still `withdrawn` at the same revision, and the successor is still refused until "
+        "the owner's `Withdraw` is accepted. Repeat the replacement while the circuit is "
+        "`current`: the circuit stays `current` at the same revision under the same owner.",
+        "Let the owner then replace its epoch in one batch: the batch is refused.",
     ),
     (
         "owner restoration conformance",
@@ -393,6 +426,11 @@ LIFECYCLE_RULES = (
         "The owner can restore a `retired` resource.",
     ),
 )
+# Statements that would forbid the kernel's epoch replacement by the same source.
+BLANKET_RETIREMENT_BANS = (
+    "Only `Withdraw` ends the source epoch",
+    "`PublicationBatch` that carries a source retirement",
+)
 # The start of each refused attempt, in table order, with its error.
 REFUSALS = (
     ("A source without a grant", "`invalid_value`"),
@@ -455,6 +493,12 @@ class SuccessorPublicationContract(unittest.TestCase):
                     self.assertIn(required, joined)
                     mutated = joined.replace(required, reversed_rule)
                     self.assertEqual(missing_rules(mutated, rules), [name])
+
+    def test_no_blanket_ban_on_epoch_retirement(self):
+        joined = " ".join(self.succession.split())
+        for ban in BLANKET_RETIREMENT_BANS:
+            with self.subTest(ban=ban):
+                self.assertNotIn(ban, joined)
 
     def test_each_refused_attempt_has_its_error(self):
         rows = refusal_rows(self.succession)
