@@ -8,9 +8,22 @@ SUCCESSION = (
     "\n### 2.5 Restoring a withdrawn subject under a successor source\n",
     "\n## 3. Qualification\n",
 )
+STAGING = (
+    "\n### 2.4 Staging and committing related host publications\n",
+    "\n### 2.5 Restoring a withdrawn subject under a successor source\n",
+)
 LIFECYCLE = ("\n### 6.7 Resource lifecycle\n", "\n### 6.8 Rules\n")
 
 # Each rule pairs required contract text with a regression the guard must reject.
+STAGING_RULES = (
+    (
+        "Withdraw withdraws each resource",
+        "One commit for the home explicitly changes each resource that the source owns there "
+        "from `current` to `withdrawn`, with a new revision "
+        "([graph section 6.7](graph.md#67-resource-lifecycle)), and retires the source epoch.",
+        "One commit for the home retires the source epoch.",
+    ),
+)
 SUCCESSION_RULES = (
     (
         "granted active handle",
@@ -53,6 +66,17 @@ SUCCESSION_RULES = (
         "The recorded owner's records ended in the home.",
     ),
     (
+        "Withdraw withdraws each resource",
+        "That commit withdraws each resource the owner still has `current` there and retires "
+        "its source epoch.",
+        "That commit retires its source epoch.",
+    ),
+    (
+        "epoch retirement withdraws nothing",
+        "Retiring the epoch alone does not withdraw a resource.",
+        "Retiring the epoch also withdraws its resources.",
+    ),
+    (
         "only Withdraw ends the epoch",
         "Only `Withdraw` ends the source epoch of a host-owned source. The host refuses a "
         "host-owned `PublicationBatch` that carries a source retirement, published directly "
@@ -92,6 +116,17 @@ SUCCESSION_RULES = (
         "linked native identity has its key",
         "A link that names a `native_identity` resource carries that resource's anchor key.",
         "A link that names a `native_identity` resource can omit the key.",
+    ),
+    (
+        "component link has the unit key",
+        "When the chain reaches a `native_identity` resource, a link that names a resource "
+        "below it, the component itself included, also carries that key.",
+        "A link that names the component itself needs no key.",
+    ),
+    (
+        "replaced unit has other components",
+        "The same position in a replaced unit is another component",
+        "The same position in a replaced unit is the same component",
     ),
     (
         "operator basis",
@@ -162,6 +197,12 @@ SUCCESSION_RULES = (
         "In both cases the successor is admitted after the restart.",
     ),
     (
+        "recovery withdraws a current resource",
+        "That commit changes a `current` resource to `withdrawn` and retires the source "
+        "epoch. After it is accepted, the host publishes the successor.",
+        "That commit retires the source epoch. The host then publishes the successor.",
+    ),
+    (
         "accepted restoration recovers",
         "Recovery restores the whole commit with the successor as owner.",
         "Recovery restores the earlier source as owner.",
@@ -200,6 +241,13 @@ SUCCESSION_RULES = (
         "the commit is refused.",
     ),
     (
+        "current resource recovery conformance",
+        "reopen while the circuit is still `current` under its owner, and complete the "
+        "owner's `Withdraw`: the circuit is `withdrawn` at its next revision, and the "
+        "successor then succeeds.",
+        "reopen while the circuit is still `current` under its owner: the successor succeeds.",
+    ),
+    (
         "former home conformance",
         "a successor granted only the first home is refused, before and after a reopen. It is "
         "still refused there after `Withdraw` completes in the second home, and a successor "
@@ -218,6 +266,12 @@ SUCCESSION_RULES = (
         "each refused, and a link to the child with its anchor key succeeds.",
         "a link only to its parent succeeds.",
     ),
+    (
+        "component position conformance",
+        "A link directly to that `native_slot` resource is refused without the child's anchor "
+        "key or with another key, and succeeds with the child's key.",
+        "A link directly to that `native_slot` resource succeeds.",
+    ),
 )
 LIFECYCLE_RULES = (
     (
@@ -231,6 +285,12 @@ LIFECYCLE_RULES = (
         "For a `native_identity` anchor that basis is a qualified link to the resource "
         "itself with its anchor key. A link to its parent is not enough.",
         "A qualified link to its parent is enough.",
+    ),
+    (
+        "component basis",
+        "For a `native_slot` component of a `native_identity` unit, the link carries the "
+        "anchor key of that unit, also when it names the component directly.",
+        "For a `native_slot` component, a link to the component is enough.",
     ),
     (
         "takeover refused",
@@ -261,6 +321,7 @@ REFUSALS = (
     ("The kind or the anchor differs", "`identity_drift`"),
     ("The successor's native binding has no qualified link", "`identity_not_qualified`"),
     ("A withdrawn resource has a `native_identity` anchor", "`identity_not_qualified`"),
+    ("A withdrawn component has a `native_slot` anchor", "`identity_not_qualified`"),
 )
 
 
@@ -294,6 +355,7 @@ class SuccessorPublicationContract(unittest.TestCase):
         graph = (API / "graph.md").read_text(encoding="utf-8")
         cls.succession = section(driver, SUCCESSION)
         cls.contracts = (
+            (section(driver, STAGING), STAGING_RULES),
             (cls.succession, SUCCESSION_RULES),
             (section(graph, LIFECYCLE), LIFECYCLE_RULES),
         )
