@@ -57,6 +57,37 @@ RULES = {
         "It does not use the newest captured or retained cut, and it needs no "
         "capture of the new state.",
         "It uses the newest captured cut."),
+    "members at admission": (
+        "The compared member vector has exactly the members that a capture of "
+        "the effective scope would have at the admission decision.",
+        "The compared member vector has every asset with a committed snapshot."),
+    "omitted asset with a committed snapshot": (
+        "An asset that such a capture would omit as `source_unavailable` or "
+        "`publication_withheld` is not a member, even if it has a committed "
+        "snapshot.",
+        "An omitted asset is a member when it has a committed snapshot."),
+    "findings keep a member": (
+        "An `excluded` or `ungraphed` asset stays a member.",
+        "An `excluded` or `ungraphed` asset is not a member."),
+    "omissions are not copied from the capture": (
+        "The runtime does not reuse the omission list of the named capture.",
+        "The runtime reuses the omission list of the named capture."),
+    "asset omitted both times": (
+        "An asset that is omitted both times does not change the cut.",
+        "An asset that is omitted both times changes the cut."),
+    "asset omitted once": (
+        "An asset with a committed snapshot that is omitted only at the capture "
+        "or only at admission changes the cut, also without a new commit.",
+        "An asset changes the cut only through a new commit."),
+    "omissions are part of the decision": (
+        "no change of them takes effect between the comparison and the claim",
+        "they can change between the comparison and the claim"),
+    "unknown omission": (
+        "If the runtime cannot establish whether an asset is omitted, the cut is "
+        "unverifiable. It is also unverifiable while the durable outcome of a "
+        "commit in an omitted in-scope asset is uncertain.",
+        "If the runtime cannot establish whether an asset is omitted, the asset "
+        "is left out."),
     "commit position": (
         "The commit position can advance while every member of the scope keeps "
         "its snapshot, for example after a commit in another asset. The cut is "
@@ -129,6 +160,15 @@ EXPECTED_EXAMPLES = [
      "`asset:garage` joined after the capture", "Admitted", "Used", "1"),
     ("Neither the session nor the capture selects assets, and `asset:garage` "
      "joined after the capture", "Refused: changed", "Unused", "0"),
+    ("The scope is `asset:heating` and `asset:garage`, the capture omitted "
+     "`asset:garage` as `source_unavailable` although it has a committed "
+     "snapshot, and it is still unavailable", "Admitted", "Used", "1"),
+    ("The scope and the capture are the same as in the previous case, and "
+     "`asset:garage` is available again without a new commit",
+     "Refused: changed", "Unused", "0"),
+    ("The scope is `asset:heating` and `asset:garage`, the capture returned both, "
+     "and `asset:garage` became unavailable without a new commit",
+     "Refused: changed", "Unused", "0"),
     ("The durable outcome of a commit in `asset:heating` is uncertain",
      "Refused: could not be verified", "Unused", "0"),
     ("The condition gives an identifier without a scope",

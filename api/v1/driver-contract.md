@@ -2456,6 +2456,20 @@ snapshot identifier.
   of the identifier. An excluded member stays in the member vector, so a change
   of its snapshot changes the identifier (vector G-POS-CUT-1). A match does not
   make an omitted asset known, a partial cut complete or a value fresh.
+- **Omissions are decided again at admission.** A capture can omit an in-scope
+  asset ([CUT-4](graph.md#25-coherence-unit)) that still has a committed
+  snapshot. The compared member vector has exactly the members that a capture of
+  the effective scope would have at the admission decision. An asset that such a
+  capture would omit as `source_unavailable` or `publication_withheld` is not a
+  member, even if it has a committed snapshot. An `excluded` or `ungraphed` asset
+  stays a member. The runtime does not reuse the omission list of the named
+  capture. An asset that is omitted both times does not change the cut. An asset
+  with a committed snapshot that is omitted only at the capture or only at
+  admission changes the cut, also without a new commit. The admission decision
+  covers the omissions too: no change of them takes effect between the comparison
+  and the claim. If the runtime cannot establish whether an asset is omitted, the
+  cut is unverifiable. It is also unverifiable while the durable outcome of a
+  commit in an omitted in-scope asset is uncertain.
 
 The condition belongs to one call and is fixed before admission. The driver's
 payload cannot set, change or remove it. Another call of the same operation, for
@@ -2554,6 +2568,9 @@ only, and its row counts the invocations for the second request.
 | `asset:heating` is committed as `S5`, and nobody captured it | Refused: changed | Unused | 0 |
 | The session scope is `asset:heating`, the capture has no asset filter, and `asset:garage` joined after the capture | Admitted | Used | 1 |
 | Neither the session nor the capture selects assets, and `asset:garage` joined after the capture | Refused: changed | Unused | 0 |
+| The scope is `asset:heating` and `asset:garage`, the capture omitted `asset:garage` as `source_unavailable` although it has a committed snapshot, and it is still unavailable | Admitted | Used | 1 |
+| The scope and the capture are the same as in the previous case, and `asset:garage` is available again without a new commit | Refused: changed | Unused | 0 |
+| The scope is `asset:heating` and `asset:garage`, the capture returned both, and `asset:garage` became unavailable without a new commit | Refused: changed | Unused | 0 |
 | The durable outcome of a commit in `asset:heating` is uncertain | Refused: could not be verified | Unused | 0 |
 | The condition gives an identifier without a scope | Refused: could not be verified | Unused | 0 |
 | The capture covered the whole installation and returned only `asset:heating`, the condition states its identifier with the scope `asset:heating`, and `asset:garage` joined after the capture | Refused: could not be verified | Unused | 0 |
@@ -2569,8 +2586,9 @@ decision. The contract is falsified if a conditional call is admitted against a
 changed or unverifiable cut, if it is admitted with a scope that its capture did
 not have, if a refusal uses the prepared call or leaves a receipt, if a change is
 missed because nobody captured it, if a commit outside the effective scope causes
-a refusal, if a repeat with a replay response is refused for its cut or sent
-again, or if a commit waits for a running callback.
+a refusal, if an asset omitted both at the capture and at admission causes a
+refusal as changed, if a repeat with a replay response is refused for its cut or
+sent again, or if a commit waits for a running callback.
 
 **Open.** The Go signature that carries the condition and the type that carries
 the refusal are open. This section adds no stable error, no cut identifier and no
