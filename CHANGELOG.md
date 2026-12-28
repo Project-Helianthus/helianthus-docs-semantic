@@ -6,6 +6,15 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- The [driver contract](api/v1/driver-contract.md#86-native-calls-that-depend-on-a-captured-graph-cut)
+  states when a native call can rely on a captured graph cut. A typed or manual
+  call can carry the expected cut as a condition. The runtime compares it with
+  the committed state of the same scope at admission, together with the live
+  method registration, and refuses a changed or unverifiable cut before
+  dispatch. Calls without the condition are unchanged. The
+  [graph contract](api/v1/graph.md#25-coherence-unit) separates pinned reads from
+  new actions. SemReg implementation is pending.
+
 - The [driver contract](api/v1/driver-contract.md#25-restoring-a-withdrawn-subject-under-a-successor-source)
   states when a successor source can publish a withdrawn subject again in the
   same home. The earlier source is withdrawn there, the installation grants the

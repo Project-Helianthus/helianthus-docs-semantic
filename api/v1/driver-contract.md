@@ -2330,7 +2330,9 @@ type TypedNativeRegistry interface {
   registration is unavailable. An already claimed prepare handle keeps the
   existing used-handle error. Existing cut errors and semantic-operation
   checks apply. A synchronous typed entry point makes the same checks without
-  exposing a new prepare or call verb.
+  exposing a new prepare or call verb. A call can also require that its
+  captured graph cut is still current
+  ([section 8.6](#86-native-calls-that-depend-on-a-captured-graph-cut)).
 - The binding uses only the native sources and executors of its registering
   instance within the admitted scope. The host resolves owner, instance and
   generation from composition and admission. Arguments with native meaning
@@ -2385,6 +2387,166 @@ companion tests should verify dispatch counts and the existing result shapes on
 both interfaces. Selection by request data, a second send on a repeated manual
 key, a send from a stale prepare handle or a send during a retained read would
 violate this contract.
+
+### 8.6 Native calls that depend on a captured graph cut
+
+A caller can decide on a native call from a graph cut it captured. A publication
+can replace that state after the caller's last read and before the dispatch.
+[Gateway #2074](https://github.com/Project-Helianthus/helianthus-gateway/issues/2074)
+is the consumer case. This section specifies an optional condition for such a
+call: the runtime admits it only while the captured cut still matches the
+committed graph. The SemReg implementation is pending.
+
+**Current behavior.** The baseline is the source tree produced by the merge of
+[SemReg pull request #374](https://github.com/Project-Helianthus/helianthus-semreg/pull/374).
+Manual calls (`Tree.Call`) and typed calls (`TypedMethod.Invoke`) use the same
+native call path. It checks that the prepared call is unused, that its capture is
+open and that the live registration is the one the capture held. It does not
+compare the graph. A capture stays open after a newer commit, so a call can be
+dispatched after the graph changed. A host that captures again just before the
+call makes the interval shorter but does not close it.
+[SemReg native call path](https://github.com/Project-Helianthus/helianthus-semreg/blob/main/semreg/runtime/tree/method_binding.go)
+and [tree dispatch](https://github.com/Project-Helianthus/helianthus-semreg/blob/main/semreg/runtime/tree/tree.go).
+
+#### Pinned reads and new actions
+
+- **A pinned read** is answered from exactly the cut it names, also after newer
+  commits ([CUT-2](graph.md#25-coherence-unit)). Its success says what that cut
+  contains. It does not say that the cut is still current.
+- **A new action** takes effect after the capture. An open or retained cut gives
+  it no evidence about the present graph. An action that depends on the cut uses
+  the condition below.
+
+#### The condition
+
+A conditional call states an expected cut: its graph cut identifier
+([graph section 11.3](graph.md#113-graph-cut-and-coherence)) and the scope of the
+capture that returned it. The identifier alone does not state a scope, because
+captures of different scopes can have the same members. The tree's own capture
+handle is not a graph cut identifier.
+
+The condition holds when the current committed state of the same scope has the
+same graph cut identifier. That means the same member assets, each with the same
+snapshot identifier.
+
+- **The scope is the asset selection of the capture.** A capture without an asset
+  selection covers the whole installation, so an asset that joined later is part
+  of the comparison. The runtime does not narrow or widen the scope to obtain a
+  match. If the caller is no longer authorized for the scope, the existing
+  authorization refusal applies.
+- **The comparison uses the committed state.** It does not use the newest
+  captured or retained cut, and it needs no capture of the new state. It creates
+  no capture, extends no retention and calls no native reader.
+- **Only the identity counts.** The commit position can advance while every
+  member of the scope keeps its snapshot, for example after a commit in another
+  asset. The cut is then unchanged. The comparison does not look at the commits
+  in between.
+- **The identity has limits.** Completeness, omissions and findings are not part
+  of the identifier. An excluded member stays in the member vector, so a change
+  of its snapshot changes the identifier (vector G-POS-CUT-1). A match does not
+  make an omitted asset known, a partial cut complete or a value fresh.
+
+The condition belongs to one call and is fixed before admission. The driver's
+payload cannot set, change or remove it. Another call of the same operation, for
+example a readback, does not inherit it: the first call can itself change the
+graph.
+
+#### Single admission point
+
+Typed and manual native calls have one admission point in the runtime,
+immediately before the callback is invoked. For a conditional call, one
+indivisible decision there establishes all of the following and then claims the
+call:
+
+1. The checks of [section 8.5](#85-typed-and-manual-calls-on-one-native-method)
+   pass: the caller's authority, the open capture, the unused prepared call, and
+   the exact live method registration and generation.
+2. The condition holds for the current committed state.
+
+No commit in the scope and no withdrawal or replacement of the registration takes
+effect between these checks and the claim. A commit whose
+[visibility point](#24-staging-and-committing-related-host-publications) comes
+before the decision is compared as a whole. A commit after it does not affect the
+decision. A check during `Prepare` or in the host can refuse early, but it never
+replaces this decision.
+
+The two parts are independent. A registration can be replaced without a graph
+commit, and a matching cut does not make a replaced registration valid. All other
+authorization, freshness, confirmation, cancellation, deadline and lifecycle
+checks also stay in force, with their existing errors.
+
+#### Refusal before dispatch
+
+| Expected cut | Meaning | Result |
+| --- | --- | --- |
+| Unchanged | The identifiers are equal for the same scope. | The condition holds. The other checks decide. |
+| Changed | The identifiers differ for the same scope. | Refused with `revision_conflict`, stated as a changed cut. |
+| Unverifiable | The runtime cannot establish the comparison: the condition states no scope, or the current committed state of the scope cannot be determined, for example while the durable outcome of a commit in it is uncertain. | Refused with `revision_conflict`, stated as a cut that could not be verified. It is not reported as changed. |
+
+A refusal comes before any effect of the call. The prepared call stays unused.
+There is no receipt, no outcome, no recorded dispatch and no stored replay
+result, and neither callback is invoked. A prepared call keeps its expected cut.
+A caller that wants to act on the new state captures it, decides again and
+prepares a new call. The runtime does not replace the expected cut or retry by
+itself.
+
+The call returns the refusal as not admitted, with nothing dispatched. An error
+from the callback belongs to the outcome of an admitted call. A driver can return
+an error with the same identifier, so the identifier alone does not separate the
+two cases. Each host surface that offers the condition keeps the distinction, in
+GraphQL and MCP alike.
+
+#### After admission
+
+- **A later publication does not retract the call.** It neither cancels an
+  admitted call nor changes its outcome to a refusal, also when the driver has
+  not sent anything yet.
+- **A publication does not wait for the driver.** The admission decision ends
+  before the callback is invoked. No commit waits for the callback or its I/O.
+- **Replacement and cancellation keep their guarantees.** Fencing the generation
+  ends its eligibility for new sends and cancels its in-flight typed work, and
+  the driver checks cancellation and generation at the native send, as in
+  section 8.5. This applies also when the fence arrives with a publication: the
+  fence has this effect, not the changed cut. If a send may have happened, the
+  outcome follows its evidence and is not reported as a refusal before dispatch.
+
+#### Calls without the condition
+
+A native call without the condition behaves as before. A newer commit alone does
+not refuse it. The runtime does not add the condition because a call was prepared
+on a capture. Semantic operations keep their own revision checks
+([section 7](#7-consumers-that-are-also-drivers)).
+
+#### Conditional call examples
+
+The identifiers are synthetic. The expected cut has the scope `asset:heating`
+with snapshot `S4`, unless the case states another scope. The last column counts
+callback invocations. The cases apply to typed and manual calls. A synchronous
+typed call has no prepared handle to keep.
+
+| Case | Result | Prepared call | Invocations |
+| --- | --- | --- | ---: |
+| No commit since the capture | Admitted | Used | 1 |
+| Only `asset:garage` has a new commit, and the commit position advanced | Admitted | Used | 1 |
+| `asset:heating` is committed as `S5`, and nobody captured it | Refused: changed | Unused | 0 |
+| The scope is the whole installation, and `asset:garage` joined after the capture | Refused: changed | Unused | 0 |
+| The durable outcome of a commit in `asset:heating` is uncertain | Refused: could not be verified | Unused | 0 |
+| The condition gives an identifier without a scope | Refused: could not be verified | Unused | 0 |
+| The method registration was replaced, and `S4` is still current | Unavailable, as in section 8.5 | Unused | 0 |
+| `S5` is committed after admission, while the callback runs | The call continues, and the commit does not wait | Used | 1 |
+| The callback returns an error, also one named `revision_conflict` | Outcome of an admitted call, with the error | Used | 1 |
+| `S5` is committed before a call without the condition | Admitted | Used | 1 |
+
+Check these cases in SemReg through both entry points. Hold a publication and a
+registration replacement on each side of the admission decision. The contract is
+falsified if a conditional call is admitted against a changed or unverifiable
+cut, if a refusal uses the prepared call or leaves a receipt, if a change is
+missed because nobody captured it, if a commit outside the scope causes a
+refusal, or if a commit waits for a running callback.
+
+**Open.** The Go signature that carries the condition and the type that carries
+the refusal are open. This section adds no stable error, no cut identifier and no
+tree verb. The SemReg version that first has the condition is unknown.
 
 ## 9. Host hooks
 

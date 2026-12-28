@@ -1651,6 +1651,12 @@ Out of part 2, unchanged from sections 1 to 22:
 There is still no global revision. A consumer that needs to know whether
 anything changed compares cut identifiers.
 
+These rules govern reads. A pinned read does not show that its cut is still
+current. A native call that depends on a captured cut states it as a condition,
+and the runtime compares it with the committed state of the same scope at
+admission
+([driver contract section 8.6](driver-contract.md#86-native-calls-that-depend-on-a-captured-graph-cut)).
+
 ### 25.1 Grouped capture
 
 The implementation baseline is the source tree produced by the merge of
