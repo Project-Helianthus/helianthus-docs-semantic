@@ -182,11 +182,23 @@ SUCCESSION_RULES = (
         "The host removes the remaining record for that source.",
     ),
     (
-        "relation in another home by cut",
-        "It is `stale` when a member has the `withdrawn` record, whether that member is the "
-        "last home or a former one. It is `outside_cut` when no member has a record of the "
-        "resource, the cut is `partial` and no member was excluded for holding it.",
-        "It is `outside_cut` when the cut is `partial` and does not contain the last home.",
+        "relation in another home does not block",
+        "A relation held in another home does not block the withdrawal.",
+        "A relation held in another home blocks the withdrawal.",
+    ),
+    (
+        "graph contract decides coherence",
+        "Its coherence in a cut follows the complete rules of "
+        "[graph section 11.3](graph.md#113-graph-cut-and-coherence), which this section does "
+        "not change.",
+        "While the resource is `withdrawn`, the relation is `stale`.",
+    ),
+    (
+        "conflict survives the withdrawal",
+        "The withdrawal alone does not decide it: a relation that those rules put in "
+        "`conflict` stays in `conflict`, even if its target is withdrawn or in no member of "
+        "the cut.",
+        "The withdrawal alone decides it, also for a relation in `conflict`.",
     ),
     (
         "same subject",
@@ -268,6 +280,13 @@ SUCCESSION_RULES = (
         "move back is a move",
         "A move to another home, a former home included, keeps the rules of",
         "A move to another home keeps the rules of",
+    ),
+    (
+        "losing staged proposal",
+        "Its proposal staged before that commit is refused with `revision_conflict`, and a "
+        "new one with `duplicate_identity`.",
+        "Its proposal staged before that commit is refused with `duplicate_identity`, and a "
+        "new one with `duplicate_identity`.",
     ),
     (
         "refusal invisible",
@@ -460,6 +479,9 @@ PUBLISHER_REPLACEMENT_PROMISES = (
     "Let the owner then replace its epoch",
     "does not supply the new current descriptor, published directly or staged",
 )
+# Coherence values that only graph section 11.3 assigns. A condition for one of them
+# in this section would be a second definition that can hide a conflict.
+GRAPH_COHERENCE_VALUES = ("`coherent`", "`stale`", "`dangling`", "`outside_cut`", "`excluded`")
 # The start of each refused attempt, in table order, with its error.
 REFUSALS = (
     ("A source without a grant", "`invalid_value`"),
@@ -534,6 +556,12 @@ class SuccessorPublicationContract(unittest.TestCase):
         for promise in PUBLISHER_REPLACEMENT_PROMISES:
             with self.subTest(promise=promise):
                 self.assertNotIn(promise, joined)
+
+    def test_no_second_definition_of_relation_coherence(self):
+        self.assertTrue(self.succession)
+        for value in GRAPH_COHERENCE_VALUES:
+            with self.subTest(value=value):
+                self.assertNotIn(value, self.succession)
 
     def test_each_refused_attempt_has_its_error(self):
         rows = refusal_rows(self.succession)

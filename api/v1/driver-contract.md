@@ -917,12 +917,12 @@ earlier source then resumes `Withdraw`. Neither the host nor the successor
 removes the remaining record for that source. After the restoration, the other
 source can publish the record again.
 
-A relation held in another home does not block the withdrawal. While the resource
-is `withdrawn`, the coherence of the relation depends on the members that the cut
-contains ([graph section 11.3](graph.md#113-graph-cut-and-coherence)). It is
-`stale` when a member has the `withdrawn` record, whether that member is the last
-home or a former one. It is `outside_cut` when no member has a record of the
-resource, the cut is `partial` and no member was excluded for holding it.
+A relation held in another home does not block the withdrawal. Its coherence in a
+cut follows the complete rules of
+[graph section 11.3](graph.md#113-graph-cut-and-coherence), which this section
+does not change. The withdrawal alone does not decide it: a relation that those
+rules put in `conflict` stays in `conflict`, even if its target is withdrawn or
+in no member of the cut.
 
 The guarantee covers the resource record and its change to `current`, nothing
 else. The successor cannot withdraw or retire a resource it does not own yet.
