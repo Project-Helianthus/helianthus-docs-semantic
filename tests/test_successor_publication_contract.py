@@ -83,10 +83,34 @@ SUCCESSION_RULES = (
         "epoch.",
     ),
     (
-        "same source replaces its epoch",
-        "**Replacement by the same source is allowed.** One batch retires the old epoch and "
-        "supplies the source's new current descriptor",
-        "The host refuses every host-owned `PublicationBatch` that carries a source retirement",
+        "SemReg owns the lifecycle",
+        "SemReg assigns the source epoch and the driver generation, and only SemReg forms a "
+        "source retirement or a generation fence.",
+        "The publisher can assign the source epoch and form a source retirement.",
+    ),
+    (
+        "publishing port refuses lifecycle fields",
+        "`Publish` and `Stage` refuse an input batch that sets any of these fields with "
+        "`stale_driver_generation`. This includes a retirement paired with a replacement "
+        "descriptor. The owner then keeps its epoch and its subject.",
+        "`Publish` and `Stage` accept a retirement paired with a replacement descriptor.",
+    ),
+    (
+        "no public replacement method",
+        "This section adds no method that replaces an epoch.",
+        "The publishing handle has a method that replaces an epoch.",
+    ),
+    (
+        "kernel admits a same-source replacement",
+        "**A kernel epoch replacement is not a withdrawal.** The kernel admits an internal "
+        "batch that retires a source's old epoch and supplies the same source's new current "
+        "descriptor",
+        "The kernel refuses every batch that retires a source epoch",
+    ),
+    (
+        "only SemReg forms the kernel batch",
+        "For a host-owned source, only SemReg can form that batch.",
+        "For a host-owned source, the publisher can submit that batch.",
     ),
     (
         "replacement keeps validation and revisions",
@@ -96,16 +120,8 @@ SUCCESSION_RULES = (
     ),
     (
         "replacement releases nothing",
-        "It does not release ownership or transfer the subject, and it is not a withdrawal "
-        "for another source.",
+        "It does not release ownership or transfer the subject to another source.",
         "It releases the subject to another source.",
-    ),
-    (
-        "bare retirement refused",
-        "The host refuses a host-owned `PublicationBatch` that retires the current epoch and "
-        "does not supply the new current descriptor, published directly or staged, with "
-        "`stale_driver_generation`. The owner then keeps its epoch and its subject.",
-        "The host accepts a host-owned `PublicationBatch` that only retires the current epoch.",
     ),
     (
         "not a withdrawal",
@@ -176,6 +192,13 @@ SUCCESSION_RULES = (
         "same subject",
         "The upsert has the same `ResourceID`, kind and anchor.",
         "The upsert has the same `ResourceID`.",
+    ),
+    (
+        "successor's own current binding",
+        "For a `native_identity` or `native_slot` anchor, the resource's origin names a "
+        "current binding of the successor, and that binding has a `qualified` identity link.",
+        "For a `native_identity` or `native_slot` anchor, the resource's origin names a "
+        "retired binding of the earlier source.",
     ),
     (
         "native identity names the resource",
@@ -316,20 +339,20 @@ SUCCESSION_RULES = (
         "The successor has a binding and link in the home before its restoration commit.",
     ),
     (
-        "epoch retirement conformance",
-        "Let that owner then publish a batch that retires its own epoch without a "
-        "replacement: the batch is refused, the epoch stays current, and the successor is "
-        "still refused.",
-        "Let that owner then publish a batch that retires its own epoch: the successor is "
-        "admitted.",
+        "publishing port lifecycle conformance",
+        "Let that owner then submit, through `Publish` and through `Stage`, a batch that "
+        "retires its own epoch, once without and once with a replacement descriptor. Each "
+        "batch is refused with `stale_driver_generation`, and the epoch stays current. The "
+        "successor is still refused until the owner's `Withdraw` is accepted.",
+        "Let that owner then replace its epoch in one published batch: the batch succeeds.",
     ),
     (
-        "epoch replacement conformance",
-        "Let the owner then replace its epoch in one batch: the batch succeeds, the circuit "
-        "is still `withdrawn` at the same revision, and the successor is still refused until "
-        "the owner's `Withdraw` is accepted. Repeat the replacement while the circuit is "
-        "`current`: the circuit stays `current` at the same revision under the same owner.",
-        "Let the owner then replace its epoch in one batch: the batch is refused.",
+        "kernel replacement conformance",
+        "Check the kernel rule separately, with an internal batch applied to the kernel and "
+        "not submitted through a publishing handle. The batch retires a source's epoch and "
+        "supplies the same source's new current descriptor. It succeeds, and a `current` and "
+        "a `withdrawn` resource each keep their state and revision.",
+        "The kernel refuses the replacement.",
     ),
     (
         "owner restoration conformance",
@@ -431,6 +454,12 @@ BLANKET_RETIREMENT_BANS = (
     "Only `Withdraw` ends the source epoch",
     "`PublicationBatch` that carries a source retirement",
 )
+# Statements that would let a publisher submit the kernel's epoch replacement.
+PUBLISHER_REPLACEMENT_PROMISES = (
+    "Replacement by the same source is allowed",
+    "Let the owner then replace its epoch",
+    "does not supply the new current descriptor, published directly or staged",
+)
 # The start of each refused attempt, in table order, with its error.
 REFUSALS = (
     ("A source without a grant", "`invalid_value`"),
@@ -499,6 +528,12 @@ class SuccessorPublicationContract(unittest.TestCase):
         for ban in BLANKET_RETIREMENT_BANS:
             with self.subTest(ban=ban):
                 self.assertNotIn(ban, joined)
+
+    def test_no_publisher_submitted_epoch_replacement(self):
+        joined = " ".join(self.succession.split())
+        for promise in PUBLISHER_REPLACEMENT_PROMISES:
+            with self.subTest(promise=promise):
+                self.assertNotIn(promise, joined)
 
     def test_each_refused_attempt_has_its_error(self):
         rows = refusal_rows(self.succession)

@@ -841,18 +841,21 @@ refuses the whole commit. Two states are used:
    source epoch there. Retiring the epoch alone does not withdraw a resource.
    Only an accepted `Withdraw` can leave a host-owned source without a current
    epoch.
-   - **Replacement by the same source is allowed.** One batch retires the old
-     epoch and supplies the source's new current descriptor
-     ([kernel batch rules](kernel.md#type-publicationbatch)). The normal
-     validation applies. The replacement alone leaves each resource and its
-     revision unchanged (vector G-POS-ID-1,
+   - **The publisher supplies no lifecycle fields.** SemReg assigns the source
+     epoch and the driver generation, and only SemReg forms a source retirement
+     or a generation fence. `Publish` and `Stage` refuse an input batch that sets
+     any of these fields with `stale_driver_generation`. This includes a
+     retirement paired with a replacement descriptor. The owner then keeps its
+     epoch and its subject. This section adds no method that replaces an epoch.
+   - **A kernel epoch replacement is not a withdrawal.** The kernel admits an
+     internal batch that retires a source's old epoch and supplies the same
+     source's new current descriptor
+     ([kernel batch rules](kernel.md#type-publicationbatch)). For a host-owned
+     source, only SemReg can form that batch. The normal validation applies. The
+     replacement alone leaves each resource and its revision unchanged (vector
+     G-POS-ID-1,
      [graph section 6.3](graph.md#63-allocation-identification-schemes-and-what-can-be-detected)).
-     It does not release ownership or transfer the subject, and it is not a
-     withdrawal for another source.
-   - **Retirement without a replacement is refused.** The host refuses a
-     host-owned `PublicationBatch` that retires the current epoch and does not
-     supply the new current descriptor, published directly or staged, with
-     `stale_driver_generation`. The owner then keeps its epoch and its subject.
+     It does not release ownership or transfer the subject to another source.
 
    A closed or fenced handle, a stopped process, a removed grant, a stale value
    or an unresolved commit outcome is not a withdrawal. A remaining record of
@@ -1035,13 +1038,15 @@ commit, and that commit succeeds. Run each refused attempt with one additional v
 batch. Compare snapshots, ownership, cursors and replay before and after each
 refusal, and again after a reopen. Include an owner that withdrew only the
 circuit: after the reopen the circuit is still `withdrawn` and the successor is
-still refused. Let that owner then publish a batch that retires its own epoch
-without a replacement: the batch is refused, the epoch stays current, and the
-successor is still refused. Let the owner then replace its epoch in one batch:
-the batch succeeds, the circuit is still `withdrawn` at the same revision, and
-the successor is still refused until the owner's `Withdraw` is accepted. Repeat
-the replacement while the circuit is `current`: the circuit stays `current` at
-the same revision under the same owner. In a separate run, let that owner restore the circuit while its epoch
+still refused. Let that owner then submit, through `Publish` and through `Stage`,
+a batch that retires its own epoch, once without and once with a replacement
+descriptor. Each batch is refused with `stale_driver_generation`, and the epoch
+stays current. The successor is still refused until the owner's `Withdraw` is
+accepted. Check the kernel rule separately, with an internal batch applied to the
+kernel and not submitted through a publishing handle. The batch retires a
+source's epoch and supplies the same source's new current descriptor. It
+succeeds, and a `current` and a `withdrawn` resource each keep their state and
+revision. In a separate run, let that owner restore the circuit while its epoch
 is current: the commit succeeds. In another run, reopen while the circuit is
 still `current` under its owner, and complete the owner's `Withdraw`: the circuit
 is `withdrawn` at its next revision, and the successor then succeeds. In another
