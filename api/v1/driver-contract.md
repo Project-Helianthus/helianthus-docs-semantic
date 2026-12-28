@@ -711,6 +711,88 @@ this baseline. The first SemReg release with the hook is unknown. ZS228 uses
 the contract to address the startup failure in
 [Gateway #1888](https://github.com/Project-Helianthus/helianthus-gateway/issues/1888#issuecomment-7737947673).
 
+### 2.4 Staging and committing related host publications
+
+**Current behavior.** The embedding application configures
+`HostPublicationGrants`. Each grant names one persisted source and its
+explicit set of asset homes. `Site.OpenOwnedPublication(ctx, source)`
+acquires that source on the started site and fences any previous handle for it.
+`OwnedPublication.Publish(ctx, batch)` validates, seals and applies one
+`PublicationBatch` for one granted home. SemReg owns the epoch, generation,
+sequence and expected semantic revision. `Withdraw` retires the source one
+home at a time. The driver's `Session.Publisher().Begin`, `Stage` and
+`Commit` already separate staging from visibility for a single ordinary
+batch. The kernel's [detached fork](kernel.md#publicationkernel-detached-fork)
+can validate prospective changes for one asset without touching its live
+state. Neither gives the host-owned handle a multi-home commit. The current
+recovery path can apply a batch before the accepted outcome is durably
+recorded. An error writing that outcome can therefore follow live visibility.
+[helianthus-semreg:README.md; helianthus-semreg:semreg/host/owned_publication.go;
+helianthus-semreg:semreg/runtime/host_owned_publication.go;
+helianthus-semreg:semreg/runtime/cut_recovery.go]
+
+**Required owner behavior (implementation pending).** The missing surface is
+private staging and one accept-or-discard decision for a related set of
+ordinary batches under an active host-owned handle. It covers one home when
+the application must decide whether to admit a new subject with its first
+observations, and several homes when a move or exchange must be seen together.
+It reuses the configured grant, record shapes and validation. The application
+can inspect the prospective result within the grant and decline it before
+commit. SemReg owns final admission, publication and recovery. The embedding
+application, including a gateway hub, uses the grant in its existing role.
+
+- **Stage privately.** Use the exact source and admitted homes. Stage the
+  subject, its binding and identity link where required, its first
+  observations and any other required records together. Validate references
+  against the prospective state, so a first observation can refer to its
+  staged subject. Staging and inspection do not change current snapshots,
+  ownership, revisions, publication sequences, cut cursors, replay, or
+  notifications. Recovery never replays staged intent as an accepted change.
+- **Admit the final placement.** Check the active handle and grant, current
+  ownership, identity, revisions, dependencies and catalog rules at commit.
+  Evaluate the complete proposed placement, including departures and
+  arrivals. A move keeps the record's public identity with exactly one
+  current home after commit. An exchange keeps each moved identity with
+  exactly one current home. Candidate identities, source lineage and evidence
+  keep their existing meanings. Home-bound references must resolve under
+  the resulting placement. Preserve required non-current evidence under its
+  existing lifecycle rules without causing a cut identity conflict. Refuse a
+  collision, dangling dependency, fenced handle, ungranted home or change
+  that would override another publisher. If a concurrent change invalidates
+  the inspected result, refuse it and preserve the intervening commit.
+- **Make one durable decision visible.** A successful commit has one
+  visibility point in the host's ordered publication stream, backed by an
+  accepted outcome for the whole set. A reader before it sees the prior
+  placement. A reader after it sees every affected home at its new state.
+  Capture and cursor replay agree on the transition, with no intermediate
+  withdrawal, duplicate current identity, or subject-only first snapshot
+  when its observations were included. Per-asset snapshots and their
+  revision rules still apply. Previously captured views stay immutable.
+- **Preserve the accepted state on refusal or failure.** Discard and
+  cancellation before acceptance, validation refusal, or a failed commit
+  with no accepted outcome leave all affected snapshots, including any
+  partial last-known-good state, and their ownership at the prior accepted
+  state. They publish no cursor step or notification.
+  On restart, recover the whole last accepted state, ignoring incomplete or
+  refused staging. If the commit was durably accepted before interruption,
+  recover every member even if the caller missed the response. A lost
+  response or an uncertain store outcome is not a refusal: resolve it from
+  the owner's durable outcome before treating the operation as rejected or
+  repeating it. A failure cannot expose or recover a subset of the set.
+  Unrelated publishers' records and commits, including those sharing a
+  touched home, keep their ordinary publication and recovery behavior.
+
+Check in SemReg with a move and a two-way exchange, a new subject with its
+first observations, and a peer publication in a touched home. Observe both
+sides of each accepted commit in captures and replay. Refuse the new subject
+after staging and verify the prior snapshots, cursors and restart result.
+Interrupt at the durable outcome boundary and verify recovery on both sides
+of it. A visible intermediate state, a duplicate or missing moved record, or
+replay of a refused observation falsifies the contract. The staged operation's
+Go signature and durable representation remain open. The
+[grouped read contract](graph.md#251-grouped-capture) uses the same committed
+state without expanding read scope.
+
 ## 3. Qualification
 
 - `qualified` means the native owner declares the mapping from the protocol
