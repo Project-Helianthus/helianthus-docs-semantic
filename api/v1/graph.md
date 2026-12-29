@@ -684,6 +684,14 @@ type RelationAbsence struct {
 no relation of this definition on this side". When neither an instance nor an
 absence statement exists, the relation is unknown, never "none".
 
+A driver can use the [scoped committed relation read](driver-contract.md#71-scoped-reads-of-committed-relations)
+to select stored instances and absence statements by these exact ends. The
+read preserves their committed state and holding asset. A complete read with
+no matching record leaves the relationship unknown. An explicit absence uses
+the qualification and coherence rules below and in
+[section 11.3](#113-graph-cut-and-coherence). Unavailable coverage yields an
+error, and even a successful read grants no authority to publish.
+
 ### 7.3 Rules
 
 - **REL-1** Resolve the exact `ElementRef` of each upsert in the registered
