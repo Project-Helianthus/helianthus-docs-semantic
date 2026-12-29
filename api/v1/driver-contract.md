@@ -1689,6 +1689,126 @@ requires.
   halves of a two-way driver may share one transport session, trust store and
   library. [items 17, 50]
 
+### 7.1 Scoped reads of committed relations
+
+A publishing driver can look up committed assignments at selected relation
+ends through its session's `SemanticInput()`. The optional interface below is
+the proposed v1 contract reviewed in
+[SemReg pull request #386](https://github.com/Project-Helianthus/helianthus-semreg/pull/386/files).
+Drivers obtain it by type assertion. The base `SemanticInput` interface and
+the behavior of its existing methods stay the same.
+
+```go
+type RelationSemanticInput interface {
+    SemanticInput
+    ReadRelations(context.Context, RelationQuery) (RelationRead, error)
+}
+
+type RelationQuery struct {
+    Ends []v1.RelationAbsenceKey
+}
+
+type RelationRead struct {
+    Cursor    Cursor
+    Relations []HeldRelation
+    Absences  []HeldRelationAbsence
+}
+
+type HeldRelation struct {
+    AssetID  v1.AssetID
+    Relation v1.RelationInstance
+}
+
+type HeldRelationAbsence struct {
+    AssetID v1.AssetID
+    Absence v1.RelationAbsence
+}
+```
+
+#### Selection and result
+
+Each end is a distinct `(definition, resource, side)` triple. The definition
+is the full catalog [relation `ElementRef`](graph.md#relation-definition-identity),
+including its owner and version, and must be a graph member. The resource is a
+typed `ResourceID`. The side is `from` or `to` in the definition's declared
+direction. An end may name a valid ID before the resource's first publication.
+The read does not require either endpoint to be present in a snapshot.
+
+The query selects the union of its ends. A committed
+[`RelationInstance`](graph.md#type-relationinstance) matches on its `from` or
+`to` triple. An instance matching both appears once. A committed
+[`RelationAbsence`](graph.md#type-relationabsence) matches on its own full key.
+Each row names the asset whose snapshot holds it, which can differ from the
+queried resource's home. The two collections are each ordered by holding asset
+ID, then by order within the snapshot. The rows retain their committed state,
+basis class, evidence, origin and revision. The results are detached, including
+nested evidence. Caller edits leave committed records intact, and later commits
+leave earlier results intact.
+
+#### Visibility and consistency
+
+The existing input scope must cover every host publication home at the read
+position, even if an omitted home has no matching rows. In the SemReg host an
+empty scope asset list covers the host. An explicit scope must include every
+registered kernel home and any home hidden during recovery. A kernel that has
+never committed contributes no rows. A hidden home or incomplete publisher
+recovery prevents a successful read even with sufficient scope.
+
+The host selects records from committed snapshots at a single position. The
+returned `Cursor` carries that host incarnation and commit position. Staged
+changes are invisible. A commit racing with a read can precede or follow that
+position. Every result describes one position even if another commit becomes
+visible before the caller receives it. This read uses no graph capture or
+capture member limit. It returns stored records without computing cross-home
+[coherence](graph.md#113-graph-cut-and-coherence) or selecting an authority.
+
+A successful empty result establishes that no matching record was committed at
+that position. The graph relationship stays unknown. An explicit absence is a
+separate record for one end, subject to the graph's qualification and conflict
+rules. A failed read or unavailable capability leaves coverage unknown. A
+successful read grants no publication authority, reserves no end, and creates
+no precondition for a later write. The publication transaction independently
+applies its ownership and revision checks.
+
+#### Limits and errors
+
+The query accepts 1 through 256 distinct ends. The result accepts up to 8,192
+matching rows across both collections. Rows that do not match use no result
+capacity. Errors return the zero `RelationRead`, with no usable cursor or
+partial rows.
+
+| Error | Meaning for this read |
+| --- | --- |
+| `bounds_exceeded` | The number of ends is outside 1 through 256, or the combined result would exceed 8,192 matching rows. |
+| `duplicate_key` | Two supplied ends have the same complete triple. |
+| End validation error | A malformed definition, resource ID or side returns the corresponding field validation error. An invalid side returns `invalid_enum`. |
+| `membership_missing` | A validly formed definition reference does not identify a catalog relation with graph membership. |
+| `dangling_reference` | The input's scope omits a host publication home. The requested resource itself may be unpublished. |
+| `revision_conflict` | The host cannot establish complete committed coverage, for example during incomplete startup or after publisher recovery fails. This error does not describe disagreement between relation records. |
+| `stale_driver_generation` | The reading generation is fenced or failed, or its own session home is hidden. |
+| `stale_source_epoch` | The reading session's source epoch has ended and the stale-generation check did not already refuse it. |
+| Context error | The read observes cancellation or deadline expiry. SemReg checks before processing, on entry to the committed read, during the scan between homes, and before returning the detached result. |
+
+An implementation can omit the optional interface. A SemReg tree input can
+expose the interface even when its cut source cannot supply relation records.
+That input returns an unsupported-source error without a stable semantic error
+ID and does not fall back to `Capture`.
+
+#### Relation read examples
+
+Consider a driver that selects the `to` end of a proposed assignment to its
+detector. With complete coverage and no matching records it gets an empty
+success, even before the detector is published. An operator assignment from
+a zone held in another home appears with that holding asset and the original
+operator evidence. A qualified absence on the detector's `to` end appears in
+`Absences`. If both are committed in different homes, the read returns both
+and leaves the contradiction to the graph coherence rules. With scope limited
+to the detector's home, the read fails even after the remote assignment is
+withdrawn. A call rejected by the session fence returns no records even if a
+prior call succeeded. Concurrent changes must never pair one commit's cursor
+with another commit's rows. These cases are covered by the runtime, host and
+tree tests in the SemReg proposal.
+
 ## 8. Diagnostic namespaces
 
 - The types freeze as `Namespace` (owner driver kind, key), `MemberKey`

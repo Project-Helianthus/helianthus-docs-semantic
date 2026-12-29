@@ -6,6 +6,12 @@ status: "unreleased change record; implementation and consumer adoption remain p
 
 ## Unreleased
 
+- The [driver contract](api/v1/driver-contract.md#71-scoped-reads-of-committed-relations)
+  specifies an optional read of committed relation and absence records at
+  selected resource ends. It returns the holding assets and one commit cursor
+  without capturing the graph. The [graph contract](api/v1/graph.md#type-relationabsence)
+  links the read to explicit absence, qualification and coherence.
+
 - The [driver contract](api/v1/driver-contract.md#86-native-calls-that-depend-on-a-captured-graph-cut)
   states when a native call can rely on a captured graph cut. A typed or manual
   call can carry the expected cut as a condition. The runtime compares it with
