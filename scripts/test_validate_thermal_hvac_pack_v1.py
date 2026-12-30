@@ -2390,6 +2390,18 @@ def test_direct_room_setpoint_step_refuses_nothing() -> None:
         validator.validate_document(candidate)
 
 
+def test_boiler_flow_receipt_display_rationale() -> None:
+    text = validator.DOCUMENT.read_text(encoding="utf-8")
+    _, receipt_section = text.split("\n### Observed boiler flow receipt lifetime\n", 1)
+    rationale = " ".join(receipt_section.split("\n\nThe producer", 1)[0].split())
+    assert "The owner chose 30 s of fresh display and retention until 60 s from receipt." in rationale
+    assert "The exact driver acquisition and polling cadence remain unverified." in rationale
+    assert (
+        "If reads normally arrive 30 s apart, the stale window can keep the previous "
+        "reading visible after one missed read."
+    ) in rationale
+
+
 def test_boiler_flow_receipt_policy_scope() -> None:
     group = validator.load_document(validator.VECTORS)["boiler_flow_receipt_vectors"]
     changes = (
@@ -2512,6 +2524,7 @@ def main() -> None:
     check_addressed_setpoint_rejections(document)
     check_supported_mode_constraints(document)
     test_boiler_ceiling_ranges()
+    test_boiler_flow_receipt_display_rationale()
     test_boiler_flow_receipt_policy_scope()
     test_boiler_flow_receipt_timeline()
     test_boiler_flow_receipt_evaluation()

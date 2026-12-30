@@ -735,11 +735,12 @@ temperatures, setpoints and ceilings keep their own policies.
 | `retain_for_ns` | `60000000000` |
 | `max_wall_uncertainty_ns` | `0` |
 
-The owner uses a 30 s fast observation cycle as the basis for this display
-policy. Immediate loss at the first missed cycle would make the display drop
-out on a single missed read. Holding the last value until withdrawal could
-leave an old reading visible indefinitely. One cycle of stale display bridges
-the missed read while giving the last value a finite lifetime. The policy
+The owner chose 30 s of fresh display and retention until 60 s from receipt.
+The exact driver acquisition and polling cadence remain unverified. If reads
+normally arrive 30 s apart, the stale window can keep the previous reading
+visible after one missed read. Expiring at the freshness cutoff would blank
+the display when a replacement is late. Holding the last value until
+withdrawal could leave an old reading visible indefinitely. The policy
 governs software display only and grants no safety or write authority. It
 does not specify a manufacturer lifetime or change polling or native caching.
 
