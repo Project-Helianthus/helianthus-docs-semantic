@@ -735,14 +735,14 @@ temperatures, setpoints and ceilings keep their own policies.
 | `retain_for_ns` | `60000000000` |
 | `max_wall_uncertainty_ns` | `0` |
 
-The owner chose 30 s of fresh display and retention until 60 s from receipt.
-The exact driver acquisition and polling cadence remain unverified. If reads
-normally arrive 30 s apart, the stale window can keep the previous reading
-visible after one missed read. Expiring at the freshness cutoff would blank
-the display when a replacement is late. Holding the last value until
-withdrawal could leave an old reading visible indefinitely. The policy
-governs software display only and grants no safety or write authority. It
-does not specify a manufacturer lifetime or change polling or native caching.
+The driver schedules the addressed flow read on its 30 s fast boiler observation
+cycle. The owner chose 30 s of fresh display and retention until 60 s from receipt.
+Retaining the reading for one additional cycle can keep it visible after one
+missed read. Expiring at the freshness cutoff would blank the display when a
+replacement is late. Holding the last value until withdrawal could leave an old
+reading visible indefinitely. The policy governs software display only and
+grants no safety or write authority. It does not specify a manufacturer lifetime
+or change polling or native caching.
 
 The producer sets `FactCandidate.FreshnessPolicy` on an admitted observed
 candidate and keeps the originating `Times.ReceivedAt`,
