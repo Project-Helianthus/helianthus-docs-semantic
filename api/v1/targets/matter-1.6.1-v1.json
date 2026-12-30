@@ -93750,6 +93750,22 @@
         "device_type_id": 777,
         "revision": 1,
         "resource": "resource.heat_generator",
+        "flow_projection": {
+          "basis": "design",
+          "parent_admission": "admitted_flow_sensor_or_independent_existing_admission",
+          "flow_only_parts": [
+            770
+          ],
+          "lifecycle": {
+            "eligible_sample": "mount_or_update_current_value",
+            "absent_with_present_measurement": "retain_admitted_sensor_with_null",
+            "absent_without_presence_evidence": "retain_admitted_sensor_with_null",
+            "measurement_withdrawal": "clear_flow_admission_and_remove_sensor",
+            "eligibility_loss": "clear_flow_admission_and_remove_sensor",
+            "resource_withdrawal": "remove_parent_and_parts_and_clear_flow_admission",
+            "rejected_cut": "whole_document_no_payload_without_lifecycle_update"
+          }
+        },
         "composed_device_type_ids": [
           17,
           1296,
@@ -93847,12 +93863,12 @@
             ],
             "client_list": [],
             "parts_list": [],
-            "when": "the existing generator has admitted its own observed flow water temperature and the measurement and resource remain published",
+            "when": "a current published generator has an eligible observed flow sample or retains flow admission through an admitted cut with no sample",
             "requires": [
               "thermal.measurement.heat_generator_flow_temperature"
             ],
             "basis": "design",
-            "declared": "The flow water Temperature Sensor is mounted after the generator first supplies an admitted observation of its own flow water temperature. An absent sample retains the part, and withdrawal of the measurement or generator removes it.",
+            "declared": "The first eligible measured flow can establish the Heat Pump and its flow water Temperature Sensor for the current published generator.",
             "source": [
               "Matter 1.6.1, Device Library Specification, 14.5.1 Heat Pump Architecture",
               "Matter 1.6.1, Device Library Specification, 14.5.6 Device Type Requirements"
