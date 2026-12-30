@@ -768,6 +768,10 @@ own Temperature Sensor child because these children have different parents.
 | Temperature Measurement `MinMeasuredValue` `0x0001` | clause | MinMeasuredValue is null because the measuring range of the flow sensor is unknown. | Application Cluster, 2.3.4.2 MinMeasuredValue Attribute |
 | Temperature Measurement `MaxMeasuredValue` `0x0002` | clause | MaxMeasuredValue is null because the measuring range of the flow sensor is unknown. | Application Cluster, 2.3.4.3 MaxMeasuredValue Attribute |
 | Temperature Measurement `FeatureMap` | clause | The Temperature Measurement cluster defines no feature. | Core, 7.13.2 FeatureMap Attribute |
+| Identify `IdentifyTime` `0x0000` | design | The Identify timer starts at 0. | Application Cluster, 1.2.5.1 IdentifyTime Attribute |
+| Identify `IdentifyType` `0x0001` | design | The target specifies no identification effect for the flow water sensor, so IdentifyType is None. | Application Cluster, 1.2.5.2 IdentifyType Attribute, 1.2.4.1 IdentifyTypeEnum Type |
+| Identify `FeatureMap` | clause | The Identify cluster defines no feature. Its FeatureMap is 0. | Core, 7.13.2 FeatureMap Attribute |
+| Identify `ClusterRevision` | clause | The Identify cluster revision is 6. | Application Cluster, 1.2.1 Revision History |
 
 | Element | Read attribute, cluster / id | Conversion | Bounds | Matter 1.6.1 clause |
 | --- | --- | --- | --- | --- |
@@ -945,12 +949,11 @@ target does not claim that it does.
 - Heat Pump: the device type requires a Device Energy Management part (Device
   Library, 14.5.6 Device Type Requirements). A heat pump that does not publish
   every mandatory `energy.esa.*` value of the cluster has none.
-- Heat Pump flow water sensor: the mandatory Identify server needs a local
-  identification method and the Identify command (Device Library, 7.4.4
-  Cluster Requirements; Application Cluster, 1.2.5.2 IdentifyType Attribute
-  and 1.2.6.1 Identify Command). The target defines the temperature readout.
-  The binding's identification method and its runtime behavior remain
-  unknown. No equipment operation is derived from Identify.
+- Heat Pump flow water sensor: the target declares the Identify attribute
+  sources above. The binding's local identification method and runtime
+  handling of the required Identify command remain unknown (Device Library,
+  7.4.4 Cluster Requirements and Application Cluster, 1.2.6.1 Identify
+  Command). No equipment operation is derived from Identify.
 - Heat Pump: a Device Energy Management endpoint that accepts adjustment commands
   also has the Device Energy Management Mode cluster `0x009F` (Device Library,
   2.7.3 Conditions; Device Library, 2.7.4 Cluster Requirements).

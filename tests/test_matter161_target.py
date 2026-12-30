@@ -532,6 +532,7 @@ MANDATORY = {
         (0x0510, 0x0090, a) for a in [0x0000, 0x0001, 0x0002, 0x0004, 0x0005, 0x0008] + GLOBALS] + [
         (0x0510, 0x0091, a) for a in [0x0000, 0x0003] + GLOBALS] + [
         (0x050D, 0x0098, a) for a in [0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0007] + GLOBALS] + [
+        (0x0302, c, a) for c, a in IDENTIFY] + [
         (0x0302, 0x0402, a) for a in [0x0000, 0x0001, 0x0002] + GLOBALS] + [
         (0x0302, 0x001D, 0x0004)]),
 }
@@ -549,8 +550,6 @@ ENDPOINTS = {
                   (0x050D, 3, [0x001D, 0x0098], []),
                   (0x0302, 3, [0x0003, 0x001D, 0x0402], [])],
 }
-# Identify is a local server requirement of the Temperature Sensor, with no projected source.
-LOCAL_SERVER_CLUSTERS = {'Heat Pump': {(0x0302, 0x0003)}}
 # Mandatory attributes of Solar Power, Battery Storage, Energy EVSE and Electrical Sensor, and
 # their required parts, literal: for each endpoint the device type, its revision, its parts, the
 # clusters with their mandatory attributes, and the elements that feed it.
@@ -1632,8 +1631,7 @@ def check_composition(d):
         used = {(device, cluster) for device, cluster, _ in MANDATORY[entry['name']][2]
                 if cluster != 0x001D}
         listed = {(e[0], c) for e in ENDPOINTS[entry['name']] for c in e[2] if c != 0x001D}
-        require(used | LOCAL_SERVER_CLUSTERS.get(entry['name'], set()) == listed,
-                'every projected or local cluster is a server')
+        require(used == listed, 'every non-Descriptor server has mandatory attribute sources')
 
 
 def check_declared_source(value):
@@ -2192,6 +2190,8 @@ def check_generator_flow(d):
                                 'Label': 'Flow water temperature'}]),
         (0x0402, 1, 'clause', None), (0x0402, 2, 'clause', None),
         (0x0402, 0xFFFC, 'clause', 0), (0x0402, 0xFFFD, 'clause', 6),
+        (0x0003, 0, 'design', 0), (0x0003, 1, 'design', 0),
+        (0x0003, 0xFFFC, 'clause', 0), (0x0003, 0xFFFD, 'clause', 6),
     ] and all('value' in v for v in declarations), 'exact flow sensor tag and read attributes')
     require(declarations[0]['source'] == [
         CORE + '9.5.6.5 TagList Attribute', CORE + '7.19.2.46 SemanticTagStruct Type',
@@ -6208,6 +6208,16 @@ class Matter161UnpublishedValueTests(Matter161Refusals, unittest.TestCase):
 
 
 class Matter161GeneratorFlowTests(Matter161Refusals, unittest.TestCase):
+    def test_flow_sensor_has_identify_sources(self):
+        name, number = FLOW_PART
+        parts = endpoints_of(self.document, name, {GENERATOR_FLOW: '318.15'})
+        self.assertIn(number, parts)
+        attributes = parts[number]
+        self.assertEqual({key: value for key, value in attributes.items() if key[0] == 0x0003},
+                         {(0x0003, 0x0000): 0, (0x0003, 0x0001): 0,
+                          (0x0003, 0xFFFC): 0, (0x0003, 0xFFFD): 6})
+        self.assertEqual(attributes[0x0402, 0], 4500)
+
     def test_exact_fact_selector_rejects_rebinding(self):
         source = ('rows', self.index(GENERATOR_FLOW), 'source')
         # Each field mutation redirects the request, changes its cut, or binds another FactKey.

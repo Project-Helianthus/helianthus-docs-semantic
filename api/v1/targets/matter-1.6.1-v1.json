@@ -94326,6 +94326,59 @@
             "source": [
               "Matter 1.6.1, Application Cluster Specification, 2.3.1 Revision History"
             ]
+          },
+          {
+            "device_type_id": 770,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "IdentifyTime",
+            "attribute_id": 0,
+            "basis": "design",
+            "declared": "The Identify timer starts at 0.",
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.2.5.1 IdentifyTime Attribute"
+            ]
+          },
+          {
+            "device_type_id": 770,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "IdentifyType",
+            "attribute_id": 1,
+            "basis": "design",
+            "declared": "The target specifies no identification effect for the flow water sensor, so IdentifyType is None.",
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.2.5.2 IdentifyType Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 1.2.4.1 IdentifyTypeEnum Type"
+            ]
+          },
+          {
+            "device_type_id": 770,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "clause",
+            "declared": "The Identify cluster defines no feature.",
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Core Specification, 7.13.2 FeatureMap Attribute"
+            ]
+          },
+          {
+            "device_type_id": 770,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 6,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.2.1 Revision History"
+            ]
           }
         ]
       },
