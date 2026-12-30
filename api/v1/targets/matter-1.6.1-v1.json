@@ -75987,18 +75987,49 @@
         "version": "1.0.0"
       },
       "kind": "fact",
-      "disposition": "unknown",
-      "reason": "matter.unmapped.v1",
+      "disposition": "transformed",
+      "reason": "matter.cited_conversion.v1",
       "loss": [
         {
-          "kind": "policy",
+          "kind": "precision",
           "source_items": [
             "thermal.measurement.heat_generator_flow_temperature"
           ],
-          "description": "no target lookup, inferred fallback, authority, intent, route, or operation is created",
+          "description": "rounding to 0.01 degree Celsius loses sub-step precision of the observed quantity",
           "reversible": false
         }
       ],
+      "target": {
+        "device_type_id": 770,
+        "cluster_id": 1026,
+        "attribute_id": 0,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.heat_generator",
+            "required_assertion": "observed",
+            "absent": "null"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 2.3.4.1 MeasuredValue Attribute; Matter 1.6.1, Core Specification, 7.19.2.9 Temperature Type; target design rounds to nearest ties to even",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -92418,6 +92449,15 @@
           ]
         },
         {
+          "device_type_id": 770,
+          "name": "Temperature Sensor",
+          "identifier": "Matter 1.6.1, Device Library Specification, 7.4.2 Classification",
+          "revision": "Matter 1.6.1, Device Library Specification, 7.4.1 Revision History",
+          "conformance": [
+            "Matter 1.6.1, Device Library Specification, 7.4.4 Cluster Requirements"
+          ]
+        },
+        {
           "device_type_id": 771,
           "name": "Pump",
           "identifier": "Matter 1.6.1, Device Library Specification, 5.5.2 Classification",
@@ -92435,7 +92475,8 @@
             "Matter 1.6.1, Device Library Specification, 14.5.5 Cluster Requirements",
             "Matter 1.6.1, Device Library Specification, 14.5.6 Device Type Requirements",
             "Matter 1.6.1, Device Library Specification, 14.5.6.1 Cluster Requirements on Component Device Types",
-            "Matter 1.6.1, Device Library Specification, 14.5.6.2 Element Requirements on Component Device Types"
+            "Matter 1.6.1, Device Library Specification, 14.5.6.2 Element Requirements on Component Device Types",
+            "Matter 1.6.1, Device Library Specification, 14.5.6.3 Semantic Tag Requirements on Component Device Types"
           ]
         },
         {
@@ -92639,6 +92680,16 @@
             "Matter 1.6.1, Application Cluster Specification, 4.3.11 Attributes"
           ],
           "commands": "Matter 1.6.1, Application Cluster Specification, 4.3.12 Commands"
+        },
+        {
+          "cluster_id": 1026,
+          "name": "Temperature Measurement",
+          "identifier": "Matter 1.6.1, Application Cluster Specification, 2.3.3 Cluster ID",
+          "revision": "Matter 1.6.1, Application Cluster Specification, 2.3.1 Revision History",
+          "features": "Matter 1.6.1, Core Specification, 7.13.2 FeatureMap Attribute",
+          "attributes": [
+            "Matter 1.6.1, Application Cluster Specification, 2.3.4 Attributes"
+          ]
         }
       ],
       "global_elements": "Matter 1.6.1, Core Specification, 7.13 Global Elements",
@@ -93670,7 +93721,8 @@
         "composed_device_type_ids": [
           17,
           1296,
-          1293
+          1293,
+          770
         ],
         "endpoints": [
           {
@@ -93687,7 +93739,8 @@
             "parts_list": [
               17,
               1296,
-              1293
+              1293,
+              770
             ]
           },
           {
@@ -93745,6 +93798,31 @@
             "basis": "design",
             "declared": "The Device Energy Management part of a heat pump is present only while the device publishes energy.esa.type, energy.esa.can_generate, energy.esa.state, energy.esa.minimum_power, energy.esa.maximum_power and energy.esa.opt_out, the two powers with a stated direction.",
             "source": [
+              "Matter 1.6.1, Device Library Specification, 14.5.6 Device Type Requirements"
+            ]
+          },
+          {
+            "device_type_list": [
+              {
+                "DeviceType": 770,
+                "Revision": 3
+              }
+            ],
+            "server_list": [
+              3,
+              29,
+              1026
+            ],
+            "client_list": [],
+            "parts_list": [],
+            "when": "the existing generator has admitted its own observed flow water temperature and the measurement and resource remain published",
+            "requires": [
+              "thermal.measurement.heat_generator_flow_temperature"
+            ],
+            "basis": "design",
+            "declared": "The flow water Temperature Sensor is mounted after the generator first supplies an admitted observation of its own flow water temperature. An absent sample retains the part, and withdrawal of the measurement or generator removes it.",
+            "source": [
+              "Matter 1.6.1, Device Library Specification, 14.5.1 Heat Pump Architecture",
               "Matter 1.6.1, Device Library Specification, 14.5.6 Device Type Requirements"
             ]
           }
@@ -94171,6 +94249,135 @@
               "Matter 1.6.1, Core Specification, 9.5.6.5 TagList Attribute",
               "Matter 1.6.1, Core Specification, 9.2.9 Disambiguation",
               "Matter 1.6.1, Standard Namespaces, 8 Common Number Semantic Tag Namespace"
+            ]
+          },
+          {
+            "device_type_id": 770,
+            "cluster": "Descriptor",
+            "cluster_id": 29,
+            "attribute": "TagList",
+            "attribute_id": 4,
+            "basis": "design",
+            "declared": "The first numbered temperature sensor of each Heat Pump carries Common Number One with the label Flow water temperature.",
+            "value": [
+              {
+                "MfgCode": null,
+                "NamespaceID": 7,
+                "Tag": 1,
+                "Label": "Flow water temperature"
+              }
+            ],
+            "source": [
+              "Matter 1.6.1, Core Specification, 9.5.6.5 TagList Attribute",
+              "Matter 1.6.1, Core Specification, 7.19.2.46 SemanticTagStruct Type",
+              "Matter 1.6.1, Core Specification, 9.2.9 Disambiguation",
+              "Matter 1.6.1, Device Library Specification, 14.5.6.2 Element Requirements on Component Device Types",
+              "Matter 1.6.1, Standard Namespaces, 8 Common Number Semantic Tag Namespace"
+            ]
+          },
+          {
+            "device_type_id": 770,
+            "cluster": "Temperature Measurement",
+            "cluster_id": 1026,
+            "attribute": "MinMeasuredValue",
+            "attribute_id": 1,
+            "basis": "clause",
+            "declared": "MinMeasuredValue is null because the measuring range of the flow sensor is unknown.",
+            "value": null,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 2.3.4.2 MinMeasuredValue Attribute"
+            ]
+          },
+          {
+            "device_type_id": 770,
+            "cluster": "Temperature Measurement",
+            "cluster_id": 1026,
+            "attribute": "MaxMeasuredValue",
+            "attribute_id": 2,
+            "basis": "clause",
+            "declared": "MaxMeasuredValue is null because the measuring range of the flow sensor is unknown.",
+            "value": null,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 2.3.4.3 MaxMeasuredValue Attribute"
+            ]
+          },
+          {
+            "device_type_id": 770,
+            "cluster": "Temperature Measurement",
+            "cluster_id": 1026,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "clause",
+            "declared": "The Temperature Measurement cluster defines no feature.",
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Core Specification, 7.13.2 FeatureMap Attribute"
+            ]
+          },
+          {
+            "device_type_id": 770,
+            "cluster": "Temperature Measurement",
+            "cluster_id": 1026,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 6,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 2.3.1 Revision History"
+            ]
+          },
+          {
+            "device_type_id": 770,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "IdentifyTime",
+            "attribute_id": 0,
+            "basis": "design",
+            "declared": "The Identify timer starts at 0.",
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.2.5.1 IdentifyTime Attribute"
+            ]
+          },
+          {
+            "device_type_id": 770,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "IdentifyType",
+            "attribute_id": 1,
+            "basis": "design",
+            "declared": "The target specifies no identification effect for the flow water sensor, so IdentifyType is None.",
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.2.5.2 IdentifyType Attribute",
+              "Matter 1.6.1, Application Cluster Specification, 1.2.4.1 IdentifyTypeEnum Type"
+            ]
+          },
+          {
+            "device_type_id": 770,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "FeatureMap",
+            "attribute_id": 65532,
+            "basis": "clause",
+            "declared": "The Identify cluster defines no feature.",
+            "value": 0,
+            "source": [
+              "Matter 1.6.1, Core Specification, 7.13.2 FeatureMap Attribute"
+            ]
+          },
+          {
+            "device_type_id": 770,
+            "cluster": "Identify",
+            "cluster_id": 3,
+            "attribute": "ClusterRevision",
+            "attribute_id": 65533,
+            "basis": "clause",
+            "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+            "value": 6,
+            "source": [
+              "Matter 1.6.1, Application Cluster Specification, 1.2.1 Revision History"
             ]
           }
         ]

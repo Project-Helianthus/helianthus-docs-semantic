@@ -60,6 +60,7 @@ ZONE = 'thermal.dimension.zone'
 DHW = 'thermal.dimension.dhw'
 PUMP = 'thermal.dimension.pump'
 GENERATOR = 'thermal.dimension.heat_generator'
+GENERATOR_FLOW = 'thermal.measurement.heat_generator_flow_temperature'
 SUBJECT = 'energy.dimension.subject'
 CENTI_CELSIUS = (100, 1, -27315, -27315, 32767)
 PRESSURE = (1, 100, 0, -32767, 32767)
@@ -97,6 +98,7 @@ QUANTITIES = {
     'thermal.nameplate.pump_minimum_constant_temperature': (0x0303, 0x0200, 0x000B, PUMP) + CENTI_CELSIUS,
     'thermal.nameplate.pump_maximum_constant_temperature': (0x0303, 0x0200, 0x000C, PUMP) + CENTI_CELSIUS,
     'thermal.measurement.pump_capacity': (0x0303, 0x0200, 0x0013, PUMP, 20000, 1, 0, 0, 32767),
+    GENERATOR_FLOW: (0x0302, 0x0402, 0x0000, GENERATOR) + CENTI_CELSIUS,
     'thermal.measurement.electrical_power': (0x0510, 0x0090, 0x0008, GENERATOR, 1000, 1, 0, -(2**62), 2**62),
     'thermal.energy.electrical_consumed': (0x0510, 0x0091, 0x0003, GENERATOR, 5, 18, 0, 0, 2**62),
     'energy.esa.minimum_power': (0x050D, 0x0098, 0x0003, SUBJECT, 1000, 1, 0, -(2**63), 2**63 - 1),
@@ -116,6 +118,7 @@ RANGE_FIELDS = {'energy.esa.adjustment_minimum_power': 'MinPower',
                 'energy.esa.adjustment_minimum_duration': 'MinDuration',
                 'energy.esa.adjustment_maximum_duration': 'MaxDuration'}
 NULL_WHEN_ABSENT = {'thermal.measurement.air_temperature', 'thermal.measurement.dhw_temperature',
+                    GENERATOR_FLOW,
                     'thermal.measurement.electrical_power', 'thermal.measurement.pump_capacity',
                     'thermal.energy.electrical_consumed',
                     'energy.esa.adjustment_cause'} | set(RANGE_FIELDS) | {
@@ -528,7 +531,10 @@ MANDATORY = {
         (0x0510, 0x009C, a) for a in GLOBALS] + [
         (0x0510, 0x0090, a) for a in [0x0000, 0x0001, 0x0002, 0x0004, 0x0005, 0x0008] + GLOBALS] + [
         (0x0510, 0x0091, a) for a in [0x0000, 0x0003] + GLOBALS] + [
-        (0x050D, 0x0098, a) for a in [0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0007] + GLOBALS]),
+        (0x050D, 0x0098, a) for a in [0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0007] + GLOBALS] + [
+        (0x0302, c, a) for c, a in IDENTIFY] + [
+        (0x0302, 0x0402, a) for a in [0x0000, 0x0001, 0x0002] + GLOBALS] + [
+        (0x0302, 0x001D, 0x0004)]),
 }
 # Features the Heat Pump device type requires of its parts, by cluster and feature bit.
 REQUIRED_FEATURES = {0x002F: 0, 0x0090: 1, 0x0098: 0}
@@ -538,10 +544,11 @@ ENDPOINTS = {
     'Thermostat': [(0x0301, 7, [0x0003, 0x0004, 0x001D, 0x0201], [])],
     'Water Heater': [(0x050F, 1, [0x001D, 0x0094, 0x009E, 0x0201], [])],
     'Pump': [(0x0303, 4, [0x0003, 0x0006, 0x001D, 0x0200], [])],
-    'Heat Pump': [(0x0309, 1, [0x001D], [0x0011, 0x0510, 0x050D]),
+    'Heat Pump': [(0x0309, 1, [0x001D], [0x0011, 0x0510, 0x050D, 0x0302]),
                   (0x0011, 1, [0x001D, 0x002F], []),
                   (0x0510, 1, [0x001D, 0x0090, 0x0091, 0x009C], []),
-                  (0x050D, 3, [0x001D, 0x0098], [])],
+                  (0x050D, 3, [0x001D, 0x0098], []),
+                  (0x0302, 3, [0x0003, 0x001D, 0x0402], [])],
 }
 # Mandatory attributes of Solar Power, Battery Storage, Energy EVSE and Electrical Sensor, and
 # their required parts, literal: for each endpoint the device type, its revision, its parts, the
@@ -663,6 +670,7 @@ CLUSTERS = {
     0x009E: ('Water Heater Mode', APP, '9.6.3', '9.6.1', '9.6.4', '9.6.6', '1.10.7'),
     0x0200: ('Pump Configuration and Control', APP, '4.2.3', '4.2.1', '4.2.4', '4.2.7', None),
     0x0201: ('Thermostat', APP, '4.3.3', '4.3.1', '4.3.4', '4.3.11', '4.3.12'),
+    0x0402: ('Temperature Measurement', APP, '2.3.3', '2.3.1', None, '2.3.4', None),
 }
 # device type: name, classification, revision and conformance clauses.
 REQUIREMENTS = 'Cluster Requirements'
@@ -672,11 +680,13 @@ DEVICE_CLAUSES = {
     0x0017: ('Solar Power', None, None, [REQUIREMENTS] + PART_REQUIREMENTS),
     0x0018: ('Battery Storage', None, None, [REQUIREMENTS] + PART_REQUIREMENTS),
     0x0301: ('Thermostat', '9.1.2', '9.1.1', ['9.1.5 ' + REQUIREMENTS]),
+    0x0302: ('Temperature Sensor', '7.4.2', '7.4.1', ['7.4.4 ' + REQUIREMENTS]),
     0x0303: ('Pump', '5.5.2', '5.5.1', ['5.5.5 ' + REQUIREMENTS]),
     0x0309: ('Heat Pump', '14.5.3', '14.5.2', [
         '14.5.5 ' + REQUIREMENTS, '14.5.6 Device Type Requirements',
         '14.5.6.1 Cluster Requirements on Component Device Types',
-        '14.5.6.2 Element Requirements on Component Device Types']),
+        '14.5.6.2 Element Requirements on Component Device Types',
+        '14.5.6.3 Semantic Tag Requirements on Component Device Types']),
     0x050C: ('Energy EVSE', None, None, [REQUIREMENTS, 'Element Requirements'] + PART_REQUIREMENTS),
     0x050D: ('Device Energy Management', '2.7.2', '2.7.1', ['2.7.4 ' + REQUIREMENTS]),
     0x050F: ('Water Heater', '14.2.3', '14.2.2', [
@@ -718,6 +728,7 @@ ATTRIBUTE_CLAUSES = {
                         22: '16 MaxHeatSetpointLimit', 23: '17 MinCoolSetpointLimit',
                         24: '18 MaxCoolSetpointLimit', 25: '19 MinSetpointDeadBand', 27: '21 ControlSequenceOfOperation',
                         28: '22 SystemMode'}),
+    0x0402: ('2.3.4', {0: '1 MeasuredValue', 1: '2 MinMeasuredValue', 2: '3 MaxMeasuredValue'}),
 }
 ATTRIBUTE_TITLES = {
     0x0090: {0x0E: 'Frequency'},
@@ -985,6 +996,7 @@ MANAGED_PARTS = {
     ('Energy EVSE', 3): ('a charger', 'Energy EVSE Device Type: Device Type Requirements'),
 }
 PART_MEMBERS = ('when', 'requires', 'basis', 'declared', 'source')
+FLOW_PART = ('Heat Pump', 4)
 
 
 def check_model(d):
@@ -1619,7 +1631,7 @@ def check_composition(d):
         used = {(device, cluster) for device, cluster, _ in MANDATORY[entry['name']][2]
                 if cluster != 0x001D}
         listed = {(e[0], c) for e in ENDPOINTS[entry['name']] for c in e[2] if c != 0x001D}
-        require(used == listed, 'every cluster with a mandatory attribute is a server')
+        require(used == listed, 'every non-Descriptor server has mandatory attribute sources')
 
 
 def check_declared_source(value):
@@ -2119,7 +2131,7 @@ def check_managed_parts(d):
     entries = {e['name']: e for e in d['device_type_sources']['device_types']}
     found = {(name, number) for name, e in entries.items()
              for number, part in enumerate(e['endpoints']) if 'requires' in part}
-    require(found == set(MANAGED_PARTS), 'the parts that depend on published values')
+    require(found == {*MANAGED_PARTS, FLOW_PART}, 'the parts that depend on published values')
     for (name, number), (subject, clause) in MANAGED_PARTS.items():
         part = entries[name]['endpoints'][number]
         require(part['device_type_list'][0]['DeviceType'] == 0x050D, 'an energy management part')
@@ -2131,6 +2143,61 @@ def check_managed_parts(d):
                         'energy.esa.minimum_power, energy.esa.maximum_power and '
                         'energy.esa.opt_out, the two powers with a stated direction.' % subject,
             'source': [LIBRARY + clause]}, 'presence of the part')
+
+
+def check_generator_flow(d):
+    rows = rows_by_id(d)
+    require(GENERATOR_FLOW in rows, 'an observed generator flow mapping')
+    row = rows[GENERATOR_FLOW]
+    value = row['target']['value']
+    require(value['from_unit'] == canonical_units()[GENERATOR_FLOW] == 'unit.kelvin' and
+            value['to_unit'] == 'temperature-0.01-celsius' and
+            value['representation']['kind'] == 'signed_integer', 'temperature wire type')
+    require(value['emission'] == {
+        'value_must_be_non_null': False, 'eligible_source_keys': 1,
+        'required_dimension': GENERATOR, 'required_assertion': 'observed', 'absent': 'null',
+    }, 'one observed quantity on its own generator')
+    require(value['citation'] == attribute_clause(0x0402, 0) + '; ' + CORE +
+            '7.19.2.9 Temperature Type; target design rounds to nearest ties to even',
+            'temperature attribute, type and rounding basis')
+    require([r['ref']['id'] for r in rows.values()
+             if r['target']['device_type_id'] == 0x0302 or r['target']['cluster_id'] == 0x0402]
+            == [GENERATOR_FLOW], 'only generator flow readout on the Temperature Sensor')
+    require(row['loss'] == [{
+        'kind': 'precision', 'source_items': [GENERATOR_FLOW],
+        'description': 'rounding to 0.01 degree Celsius loses sub-step precision of the observed quantity',
+        'reversible': False,
+    }], 'irreversible wire rounding')
+
+    entry = next(e for e in d['device_type_sources']['device_types'] if e['name'] == FLOW_PART[0])
+    require(entry['resource'] == 'resource.heat_generator' and
+            entry['composed_device_type_ids'] == [0x0011, 0x0510, 0x050D, 0x0302],
+            'part of an existing generator resource')
+    part = entry['endpoints'][FLOW_PART[1]]
+    require({k: part.get(k) for k in PART_MEMBERS} == {
+        'when': 'the existing generator has admitted its own observed flow water temperature '
+                'and the measurement and resource remain published',
+        'requires': [GENERATOR_FLOW], 'basis': 'design',
+        'declared': 'The flow water Temperature Sensor is mounted after the generator first supplies '
+                    'an admitted observation of its own flow water temperature. An absent sample '
+                    'retains the part, and withdrawal of the measurement or generator removes it.',
+        'source': [LIBRARY + '14.5.1 Heat Pump Architecture',
+                   LIBRARY + '14.5.6 Device Type Requirements'],
+    }, 'observed flow controls optional part presence')
+    declarations = [v for v in entry['declared_values'] if v['device_type_id'] == 0x0302]
+    require([(v['cluster_id'], v['attribute_id'], v['basis'], v.get('value')) for v in declarations] == [
+        (0x001D, 4, 'design', [{'MfgCode': None, 'NamespaceID': 7, 'Tag': 1,
+                                'Label': 'Flow water temperature'}]),
+        (0x0402, 1, 'clause', None), (0x0402, 2, 'clause', None),
+        (0x0402, 0xFFFC, 'clause', 0), (0x0402, 0xFFFD, 'clause', 6),
+        (0x0003, 0, 'design', 0), (0x0003, 1, 'design', 0),
+        (0x0003, 0xFFFC, 'clause', 0), (0x0003, 0xFFFD, 'clause', 6),
+    ] and all('value' in v for v in declarations), 'exact flow sensor tag and read attributes')
+    require(declarations[0]['source'] == [
+        CORE + '9.5.6.5 TagList Attribute', CORE + '7.19.2.46 SemanticTagStruct Type',
+        CORE + '9.2.9 Disambiguation', LIBRARY + '14.5.6.2 Element Requirements on Component Device Types',
+        'Matter 1.6.1, Standard Namespaces, 8 Common Number Semantic Tag Namespace',
+    ], 'qualified standard tag basis')
 
 
 def converted_value(document, ident, source):
@@ -2220,19 +2287,25 @@ def endpoint_attributes(document, name, number, published):
     return attributes
 
 
-def endpoints_of(document, name, published):
+def endpoints_of(document, name, published, *, retained_flow=False):
     """The attributes of each endpoint that the published elements give this device.
 
     An endpoint that is withheld or absent has no entry.
     """
     entry = next(e for e in document['device_type_sources']['device_types'] if e['name'] == name)
-    found = {number: endpoint_attributes(document, name, number, published)
-             for number, endpoint in enumerate(entry['endpoints'])
-             if set(endpoint.get('requires', [])) <= set(published)}
-    return {number: attributes for number, attributes in found.items() if attributes is not None}
+    found = {}
+    for number, endpoint in enumerate(entry['endpoints']):
+        available = set(published)
+        if (name, number) == FLOW_PART and retained_flow:
+            available.add(GENERATOR_FLOW)
+        if set(endpoint.get('requires', [])) <= available:
+            attributes = endpoint_attributes(document, name, number, published)
+            if attributes is not None:
+                found[number] = attributes
+    return found
 
 
-CHECKS = [check_attribute_rules, check_managed_parts, check_unit_conversions, check_power_signs, check_zone_modes, check_dead_band, check_mode_tags, check_model, check_roster, check_dispositions, check_relations,
+CHECKS = [check_attribute_rules, check_managed_parts, check_generator_flow, check_unit_conversions, check_power_signs, check_zone_modes, check_dead_band, check_mode_tags, check_model, check_roster, check_dispositions, check_relations,
           check_source, check_target, check_phase, check_conversion,
           check_guards, check_loss, check_pilot, check_transformed_facts,
           check_transformed_operations, check_device_types, check_composition,
@@ -4648,12 +4721,13 @@ class Matter161DeviceTypeSourceTests(Matter161Refusals, unittest.TestCase):
     def test_cooling_is_counted_as_mapped(self):
         facts = set(QUANTITIES) | set(CODES) | set(BOOLEANS)
         self.assertLessEqual(COOLING_FACTS | {DEAD_BAND}, facts)
-        for name in ['api/v1/targets/matter-1.6.1-v1.md', 'CHANGELOG.md']:
+        for name, count in [('api/v1/targets/matter-1.6.1-v1.md', len(facts)),
+                            ('CHANGELOG.md', 55)]:
             text = ' '.join((ROOT / name).read_text().split())
             with self.subTest(page=name):
                 self.assertNotIn('Cooling is not exposed', text)
                 self.assertRegex(text, r'\b%d facts and %d operations (of [a-z ,]+ )?are mapped'
-                                 % (len(facts), len(OPERATIONS)))
+                                 % (count, len(OPERATIONS)))
 
     def test_source_keys_use_the_declared_qualifier_values(self):
         check_required_qualifiers(self.document)
@@ -6131,6 +6205,120 @@ class Matter161UnpublishedValueTests(Matter161Refusals, unittest.TestCase):
             with self.subTest(row=ident):
                 line = next(line for line in page.split('\n') if line.startswith('| `%s` | ' % ident))
                 self.assertIn('| %s |' % words[absent], line)
+
+
+class Matter161GeneratorFlowTests(Matter161Refusals, unittest.TestCase):
+    def test_flow_sensor_has_identify_sources(self):
+        name, number = FLOW_PART
+        parts = endpoints_of(self.document, name, {GENERATOR_FLOW: '318.15'})
+        self.assertIn(number, parts)
+        attributes = parts[number]
+        self.assertEqual({key: value for key, value in attributes.items() if key[0] == 0x0003},
+                         {(0x0003, 0x0000): 0, (0x0003, 0x0001): 0,
+                          (0x0003, 0xFFFC): 0, (0x0003, 0xFFFD): 6})
+        self.assertEqual(attributes[0x0402, 0], 4500)
+
+    def test_exact_fact_selector_rejects_rebinding(self):
+        source = ('rows', self.index(GENERATOR_FLOW), 'source')
+        # Each field mutation redirects the request, changes its cut, or binds another FactKey.
+        mutants = {
+            ('kernel_contract',): 'helianthus.semantic.kernel/v2',
+            ('requested', 'kind'): 'operation',
+            ('requested', 'item_id'): 'thermal.measurement.heat_generator_return_temperature',
+            ('requested', 'item_version'): '2.0.0',
+            ('revision_binding', 'snapshot_id'): 'latest',
+            ('revision_binding', 'revisions'): 'latest',
+            ('fact_keys', 0, 'pack_id'): 'helianthus.pack.equipment',
+            ('fact_keys', 0, 'pack_version'): '2.0.0',
+            ('fact_keys', 0, 'fact_id'): 'thermal.setpoint.heat_generator_flow_temperature',
+            ('fact_keys', 0, 'dimensions', 'mode'): 'any_subject',
+            ('fact_keys', 0, 'dimensions', 'definition', 'id'): 'thermal.dimension.dhw',
+            ('fact_keys', 0, 'dimensions', 'definition', 'version'): '2.0.0',
+            ('fact_keys', 0, 'dimensions', 'definition', 'pack', 'id'): 'helianthus.pack.equipment',
+            ('fact_keys', 0, 'dimensions', 'definition', 'pack', 'version'): '2.0.0',
+        }
+        for field, replacement in mutants.items():
+            with self.subTest(field=field):
+                self.refuse(check_source, source + field, replacement)
+
+    def test_part_rejects_wrong_admission_and_tag(self):
+        # Origin, subject dimension and key count: an inferred, foreign or ambiguous source.
+        row = ('rows', self.index(GENERATOR_FLOW), 'target', 'value', 'emission')
+        check_generator_flow(self.document)
+        for member, bad in [('required_assertion', 'inferred'), ('required_dimension', DHW),
+                            ('eligible_source_keys', 2), ('absent', 'declared_value')]:
+            with self.subTest(member=member):
+                self.refuse(check_generator_flow, row + (member,), bad)
+
+        entries = self.document['device_type_sources']['device_types']
+        position = next(i for i, e in enumerate(entries) if e['name'] == FLOW_PART[0])
+        prefix = ('device_type_sources', 'device_types', position)
+        self.refuse(check_generator_flow, prefix + ('resource',), 'resource.zone')
+        self.refuse(check_generator_flow, prefix + ('endpoints', FLOW_PART[1], 'requires', 0),
+                    'thermal.measurement.circuit_flow_temperature')
+
+        index = next(i for i, v in enumerate(entries[position]['declared_values'])
+                     if target_ids(v) == (0x0302, 0x001D, 4))
+        tag = prefix + ('declared_values', index, 'value')
+        # Vendor namespace, wrong standard namespace, renumbering and ambiguous labeling.
+        for field, bad in [('MfgCode', 0xFFF1), ('NamespaceID', 0x0F), ('Tag', 2), ('Label', None)]:
+            with self.subTest(field=field):
+                self.refuse(check_generator_flow, tag + (0, field), bad)
+        self.refuse(check_generator_flow, tag, [])
+
+    def test_exact_wire_conversion_and_bounds(self):
+        value = rows_by_id(self.document)[GENERATOR_FLOW]['target']['value']
+        bounds = value['representation']
+        for kelvin, expected in [('0', -27315), ('273.15', 0), ('318.15', 4500),
+                                 ('318.155', 4500), ('318.165', 4502), ('600.82', 32767),
+                                 ('-0.01', -27316), ('600.83', 32768)]:
+            with self.subTest(kelvin=kelvin):
+                wire = converted_value(self.document, GENERATOR_FLOW, kelvin)
+                self.assertEqual(wire, expected)
+                if kelvin in ('-0.01', '600.83'):
+                    self.assertFalse(bounds['minimum'] <= wire <= bounds['maximum'])
+                    self.assertEqual(value['on_nonrepresentable'], 'whole_document_no_payload')
+                else:
+                    self.assertTrue(bounds['minimum'] <= wire <= bounds['maximum'])
+        check_guards(self.document)
+
+    def test_other_temperatures_do_not_mount_a_flow_sensor(self):
+        for other in (
+                'thermal.measurement.heat_generator_return_temperature',
+                'thermal.setpoint.heat_generator_flow_temperature',
+                'thermal.measurement.circuit_flow_temperature',
+                'thermal.measurement.dhw_circuit_flow_temperature',
+                'thermal.measurement.store_temperature',
+                'thermal.measurement.dhw_temperature',
+                'thermal.limit.heat_generator_heating_flow_temperature_maximum',
+                'thermal.limit.heat_generator_dhw_charging_flow_temperature_maximum'):
+            with self.subTest(other=other):
+                found = endpoints_of(self.document, 'Heat Pump', {other: '318.15'})
+                self.assertNotIn(FLOW_PART[1], found)
+
+    def test_two_generators_keep_separate_readouts_and_part_lifetimes(self):
+        # Each lookup uses the existing generator's admitted facts and retained part state.
+        cuts = {'generator-a': {GENERATOR_FLOW: '318.15'},
+                'generator-b': {GENERATOR_FLOW: '323.159'}}
+
+        def sensors(retained=()):
+            found = {}
+            for generator, published in cuts.items():
+                parts = endpoints_of(self.document, FLOW_PART[0], published,
+                                     retained_flow=generator in retained)
+                self.assertNotIn(3, parts)  # Device Energy Management is still missing.
+                if FLOW_PART[1] in parts:
+                    found[generator] = parts[FLOW_PART[1]][0x0402, 0]
+            return found
+
+        self.assertEqual(sensors(), {'generator-a': 4500, 'generator-b': 5001})
+        cuts['generator-a'] = {GENERATOR_FLOW: '323.159'}
+        self.assertEqual(sensors(), {'generator-a': 5001, 'generator-b': 5001})
+        cuts['generator-a'] = {'thermal.measurement.heat_generator_return_temperature': '313.15'}
+        self.assertEqual(sensors(retained={'generator-a'}), {'generator-a': None, 'generator-b': 5001})
+        self.assertEqual(sensors(), {'generator-b': 5001})  # The measurement was withdrawn.
+        del cuts['generator-a']
+        self.assertEqual(sensors(retained={'generator-a'}), {'generator-b': 5001})
 
 
 class Matter161ProjectionPageTests(unittest.TestCase):
