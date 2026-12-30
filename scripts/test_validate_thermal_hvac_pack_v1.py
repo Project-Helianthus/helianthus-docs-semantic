@@ -8,6 +8,9 @@ import importlib.util
 import sys
 from fractions import Fraction
 from pathlib import Path
+from unittest.mock import patch
+
+import validate_graph_v1 as graph_validator
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -2387,6 +2390,133 @@ def test_direct_room_setpoint_step_refuses_nothing() -> None:
         validator.validate_document(candidate)
 
 
+def test_boiler_flow_receipt_display_rationale() -> None:
+    text = validator.DOCUMENT.read_text(encoding="utf-8")
+    _, receipt_section = text.split("\n### Observed boiler flow receipt lifetime\n", 1)
+    rationale = " ".join(receipt_section.split("\n\nThe producer", 1)[0].split())
+    assert (
+        "The driver schedules the addressed flow read on its 30 s fast boiler observation cycle."
+    ) in rationale
+    assert "The owner chose 30 s of fresh display and retention until 60 s from receipt." in rationale
+    assert (
+        "Retaining the reading for one additional cycle can keep it visible after one missed read."
+    ) in rationale
+
+
+def test_boiler_flow_receipt_policy_scope() -> None:
+    group = validator.load_document(validator.VECTORS)["boiler_flow_receipt_vectors"]
+    changes = (
+        ("fact", "thermal.setpoint.heat_generator_flow_temperature"),
+        ("dimension", "thermal.dimension.circuit"),
+        ("assertion", "inferred"),
+        ("addressed_read.command", "B524"),
+        ("addressed_read.payload", "0D 19 00"),
+        ("freshness_policy.policy_id", "ebusreg.freshness.other"),
+        ("freshness_policy.version", "1.0.1"),
+        ("freshness_policy.fresh_for_ns", "30000000001"),
+        ("freshness_policy.retain_for_ns", "60000000001"),
+        ("freshness_policy.max_wall_uncertainty_ns", "1"),
+    )
+    for path, replacement in changes:
+        changed = copy.deepcopy(group)
+        validator.mutate(changed, {"op": "set", "path": path, "value": replacement})
+        try:
+            validator.validate_boiler_flow_receipt_policy(changed)
+        except ValueError as error:
+            assert f"boiler flow receipt policy {path.split('.')[0]}" in str(error)
+        else:
+            raise AssertionError(f"accepted a change to {path}")
+
+
+def evaluate_flow_receipt(at_ns, receipt_ns, revision, availability, policy, *,
+                          clock_epoch_changed=False, receipt_uncertainty_ns="0"):
+    wall_origin = graph_validator.REPLAY_WALL_NS
+    candidate = {
+        "candidate_id": "synthetic-flow-candidate",
+        "revision": str(revision),
+        "quality": {"availability": availability},
+        "times": {
+            "receipt_monotonic": {
+                "clock_epoch_id": graph_validator.REPLAY_EPOCH,
+                "nanoseconds": str(receipt_ns),
+            },
+            "received_at": {
+                "clock_id": "clock.utc",
+                "unix_nanoseconds": str(wall_origin + receipt_ns),
+                "uncertainty_ns": receipt_uncertainty_ns,
+            },
+        },
+        "freshness_policy": policy,
+    }
+    # A restarted clock has a small tick count even when the wall age is 30 s.
+    epoch = "clock-epoch:restart" if clock_epoch_changed else graph_validator.REPLAY_EPOCH
+    ticks = 1 if clock_epoch_changed else at_ns
+    with patch.multiple(graph_validator, REPLAY_WALL_NS=wall_origin + at_ns,
+                        REPLAY_TICKS_NS=ticks, REPLAY_EPOCH=epoch):
+        freshness = graph_validator.receipt_freshness(candidate)
+        evaluated = graph_validator.evaluate_candidate(candidate, freshness)
+    return {
+        "receipt_ns": candidate["times"]["receipt_monotonic"]["nanoseconds"],
+        "revision": evaluated["candidate_revision"],
+        "freshness": evaluated["freshness"],
+        "availability": evaluated["effective_availability"],
+    }
+
+
+def test_boiler_flow_receipt_timeline() -> None:
+    vectors = validator.load_document(validator.VECTORS)["boiler_flow_receipt_vectors"]
+    policy = vectors["freshness_policy"]
+    fresh, retain = int(policy["fresh_for_ns"]), int(policy["retain_for_ns"])
+    boundaries = [0, fresh - 1, fresh, retain - 1, retain]
+    timeline = vectors["timeline"]
+    assert [int(case["at_ns"]) for case in timeline[:5]] == boundaries
+    assert [case.get("missed_read", False) for case in timeline] == [
+        False, False, True, False, False, False, False,
+    ]
+    assert ["reading" in case for case in timeline] == [True, False, False, False, False, True, False]
+    assert [case.get("withdraw", False) for case in timeline] == [False] * 6 + [True]
+    assert retain < int(timeline[5]["at_ns"]) < int(timeline[6]["at_ns"]) < int(timeline[5]["at_ns"]) + fresh
+
+    revision = 0
+    availability = "available"
+    reading = None
+    for case in timeline:
+        at_ns = int(case["at_ns"])
+        if "reading" in case:
+            replacement = case["reading"]
+            assert replacement["evidence"], case["id"]
+            if reading is not None:
+                assert replacement["evidence"] != reading["evidence"], case["id"]
+                assert replacement["kelvin"] != reading["kelvin"], case["id"]
+            reading = replacement
+            receipt_ns = at_ns
+            revision += 1
+        if case.get("withdraw"):
+            availability = "withdrawn"
+            revision += 1
+        # Without a new observation the receipt, evidence and value are held.
+        actual = evaluate_flow_receipt(at_ns, receipt_ns, revision, availability, policy)
+        assert actual == case["expect"], (case["id"], actual)
+
+
+def test_boiler_flow_receipt_evaluation() -> None:
+    vectors = validator.load_document(validator.VECTORS)["boiler_flow_receipt_vectors"]
+    policy = vectors["freshness_policy"]
+    evaluations = vectors["evaluations"]
+    assert [(case["clock_epoch_changed"], case["receipt_uncertainty_ns"], case["stored_availability"])
+            for case in evaluations] == [(True, "0", "available"), (True, "1", "available"),
+                                         (False, "0", "unavailable")]
+    for case in evaluations:
+        assert case["at_ns"] == policy["fresh_for_ns"], case["id"]
+        actual = evaluate_flow_receipt(
+            int(case["at_ns"]), 0, 1, case["stored_availability"], policy,
+            clock_epoch_changed=case["clock_epoch_changed"],
+            receipt_uncertainty_ns=case["receipt_uncertainty_ns"],
+        )
+        assert actual["freshness"] == case["freshness"], (case["id"], actual)
+        assert actual["availability"] == case["availability"], (case["id"], actual)
+
+
 def main() -> None:
     document = validator.load_document(validator.VECTORS)
     validator.validate_document(document)
@@ -2395,6 +2525,11 @@ def main() -> None:
     check_addressed_setpoint_rejections(document)
     check_supported_mode_constraints(document)
     test_boiler_ceiling_ranges()
+    test_boiler_flow_receipt_display_rationale()
+    test_boiler_flow_receipt_policy_scope()
+    test_boiler_flow_receipt_timeline()
+    test_boiler_flow_receipt_evaluation()
+    print("boiler flow receipt vectors and policy mutations: PASS")
     test_direct_room_setpoint_vectors()
     test_direct_room_setpoint_witnesses()
     test_direct_room_setpoint_step_refuses_nothing()

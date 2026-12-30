@@ -1098,6 +1098,26 @@ def validate_boiler_ceiling_vectors(group):
             exact(actual, case.get("expect"), f"{case['id']} outcome")
 
 
+def validate_boiler_flow_receipt_policy(group):
+    label = "boiler flow receipt policy"
+    if not isinstance(group, dict):
+        raise ValueError(f"{label} must be present")
+    for member, expected in {
+        "fact": "thermal.measurement.heat_generator_flow_temperature",
+        "dimension": "thermal.dimension.heat_generator",
+        "assertion": "observed",
+        "addressed_read": {"command": "B509", "payload": "0D 18 00"},
+        "freshness_policy": {
+            "policy_id": "ebusreg.freshness.heat_generator_flow",
+            "version": "1.0.0",
+            "fresh_for_ns": "30000000000",
+            "retain_for_ns": "60000000000",
+            "max_wall_uncertainty_ns": "0",
+        },
+    }.items():
+        exact(group.get(member), expected, f"{label} {member}")
+
+
 def validate_document(document):
     if (document.get("contract") != "helianthus.semantic.pack.thermal.acceptance/v1"
             or document.get("pack_contract") != "helianthus.pack.thermal/v1"):
@@ -1107,6 +1127,7 @@ def validate_document(document):
     check_event_vectors(document.get("event_vectors"), definitions["events"], definitions["fields"])
     validate_direct_room_setpoint_vectors(document.get("direct_room_setpoint_vectors"))
     validate_boiler_ceiling_vectors(document.get("boiler_flow_ceiling_vectors"))
+    validate_boiler_flow_receipt_policy(document.get("boiler_flow_receipt_vectors"))
     vectors = document.get("vectors", [])
     polarities = {vector.get("polarity") for vector in vectors}
     if not {"positive", "negative"} <= polarities:
@@ -1119,6 +1140,11 @@ def main():
     document = load_document(VECTORS)
     validate_document(document)
     text = DOCUMENT.read_text(encoding="utf-8")
+    receipt_section = text.split("\n### Observed boiler flow receipt lifetime\n", 1)[-1]
+    receipt_section = receipt_section.split("\n## ", 1)[0]
+    for member, value in document["boiler_flow_receipt_vectors"]["freshness_policy"].items():
+        if f"| `{member}` | `{value}` |" not in receipt_section.splitlines():
+            raise ValueError(f"boiler flow receipt policy: document differs for {member}")
     for group in document["catalog"]["definitions"].values():
         for item in group:
             if item["id"] not in text:
