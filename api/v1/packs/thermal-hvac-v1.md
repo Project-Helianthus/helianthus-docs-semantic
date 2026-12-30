@@ -718,6 +718,63 @@ observation with its original provenance and age. Indeterminate handoff
 forbids retry. Managed invocation requires both the typed implementation and
 the device-qualified driver binding.
 
+### Observed boiler flow receipt lifetime
+
+For `thermal.measurement.heat_generator_flow_temperature` on
+`thermal.dimension.heat_generator`, the addressed boiler `B509 0D 18 00`
+observation uses this owner software display policy. Its scope is the measured
+flow temperature from that read on the acquired heat generator. Inferred
+values, other source bindings, circuit or system temperatures, return
+temperatures, setpoints and ceilings keep their own policies.
+
+| `FreshnessPolicy` member | Value |
+|---|---|
+| `policy_id` | `ebusreg.freshness.heat_generator_flow` |
+| `version` | `1.0.0` |
+| `fresh_for_ns` | `30000000000` |
+| `retain_for_ns` | `60000000000` |
+| `max_wall_uncertainty_ns` | `0` |
+
+The owner uses a 30 s fast observation cycle as the basis for this display
+policy. Immediate loss at the first missed cycle would make the display drop
+out on a single missed read. Holding the last value until withdrawal could
+leave an old reading visible indefinitely. One cycle of stale display bridges
+the missed read while giving the last value a finite lifetime. The policy
+governs software display only and grants no safety or write authority. It
+does not specify a manufacturer lifetime or change polling or native caching.
+
+The producer sets `FactCandidate.FreshnessPolicy` on an admitted observed
+candidate and keeps the originating `Times.ReceivedAt`,
+`Times.ReceiptMonotonic`, binding, source epoch, generation and evidence. A
+missed read or partial update without this field keeps its prior revision and
+receipt. A later valid observation replaces it using the new receipt and
+evidence. Binding and publication admission still apply.
+
+For a comparable elapsed time from receipt, the boundaries are as follows.
+Effective availability assumes the observation started `available`.
+
+| Elapsed time | Freshness | Effective availability |
+|---|---|---|
+| Under 30 s | `fresh` | `available` |
+| From 30 s inclusive to under 60 s | `stale` | `degraded` |
+| From 60 s inclusive | `expired` | `unavailable` |
+
+Across monotonic epochs the [kernel policy](../kernel.md#type-freshnesspolicy)
+permits wall evaluation only for comparable `clock.utc` points with zero
+combined uncertainty. If a valid comparison cannot establish elapsed time
+because the clocks are incomparable or uncertainty exceeds the policy, the
+result is `unknown` and at most `degraded`. Explicit source withdrawal takes
+effect immediately, including before the first cutoff.
+
+The target consumes the snapshot and its matching
+[evaluation view](../kernel.md#type-evaluationview). It may display an
+eligible stale value as last known, with its stale state. It preserves any
+already unavailable state, omits expired or withdrawn values from current
+display, and supplies no current value when freshness is unknown. Repeated
+consumption changes neither the receipt nor the revision and cannot make an
+unavailable value current. The [acceptance vectors](thermal-hvac-acceptance-vectors.json)
+exercise these boundaries with synthetic observations.
+
 ## Lifecycle and qualification
 
 Source epoch, driver generation, semantic revision, qualification, activation,
