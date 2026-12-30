@@ -61,6 +61,7 @@ DHW = 'thermal.dimension.dhw'
 PUMP = 'thermal.dimension.pump'
 GENERATOR = 'thermal.dimension.heat_generator'
 GENERATOR_FLOW = 'thermal.measurement.heat_generator_flow_temperature'
+ZONE_AIR = 'thermal.measurement.air_temperature'
 SUBJECT = 'energy.dimension.subject'
 CENTI_CELSIUS = (100, 1, -27315, -27315, 32767)
 PRESSURE = (1, 100, 0, -32767, 32767)
@@ -1653,7 +1654,8 @@ def check_declared_source(value):
 
 def check_device_types(d):
     sources = d['device_type_sources']
-    require(set(sources) == {'evidence', 'composition', 'device_types'}, 'device type members')
+    require(set(sources) == {'evidence', 'composition', 'device_types', 'zone_temperature_sensor'},
+            'device type members')
     require(sources['evidence'] == expected_evidence(), 'specification, version and clause')
     require([(e['name'], e['device_type_id'], e['revision']) for e in sources['device_types']] ==
             [(name, spec[0], spec[1]) for name, spec in {**MANDATORY, **ENERGY_DEVICES}.items()],
@@ -2200,9 +2202,98 @@ def check_generator_flow(d):
     ], 'qualified standard tag basis')
 
 
-def converted_value(document, ident, source):
+def check_zone_temperature_sensor(d):
+    in_rows = [r for r in d['rows'] if 'alternate_target' in r]
+    require([r['ref']['id'] for r in in_rows] == [ZONE_AIR], 'one alternate target for ambient air')
+    row = in_rows[0]
+    target = row['alternate_target']
+    require(set(target) == {'device_type_id', 'cluster_id', 'attribute_id', 'value'} and
+            target_ids(target) == (0x0302, 0x0402, 0), 'only Temperature Measurement.MeasuredValue')
+    require(target_ids(row['target']) == (0x0301, 0x0201, 0), 'retain Thermostat.LocalTemperature')
+    require(target['value'] == {
+        'from_unit': 'unit.kelvin', 'to_unit': 'temperature-0.01-celsius',
+        'conversion': {'algorithm': 'affine', 'factor': 100, 'divisor': 1, 'offset': -27315,
+                       'rounding': 'nearest_ties_to_even'},
+        'representation': {'kind': 'signed_integer', 'minimum': -27315, 'maximum': 32767,
+                           'nullable': True},
+        'emission': {'value_must_be_non_null': False, 'eligible_source_keys': 1,
+                     'required_dimension': ZONE, 'required_assertion': 'observed',
+                     'required_qualification': 'qualified', 'absent': 'null'},
+        'citation': attribute_clause(0x0402, 0) + '; ' + CORE +
+        '7.19.2.9 Temperature Type; target design rounds to nearest ties to even',
+        'on_nonrepresentable': 'whole_document_no_payload',
+    }, 'read-only exact zone conversion and admission')
+    require(row['loss'] == [{
+        'kind': 'precision', 'source_items': [ZONE_AIR],
+        'description': 'the value is rounded to the nearest step of the target type',
+        'reversible': False,
+    }], 'shared irreversible precision loss')
+
+    sensor = d['device_type_sources']['zone_temperature_sensor']
+    require((sensor['basis'], sensor['resource'], sensor['element']) ==
+            ('design', 'resource.zone', ZONE_AIR), 'temperature sensor subjects are exact zones')
+    require(sensor['endpoint'] == {
+        'device_type_list': [{'DeviceType': 0x0302, 'Revision': 3}],
+        'server_list': [0x0003, 0x001D, 0x0402], 'client_list': [], 'parts_list': [],
+    }, 'standalone leaf with the mandatory servers only')
+    require(sensor['placement'] == {'parent_endpoint': 0, 'source': [
+        CORE + '9.2.1 Endpoint Requirements', CORE + '9.2.8 Root Node Endpoint',
+        LIBRARY + '1.1.7 Cluster Requirements', LIBRARY + '7.4.4 Cluster Requirements',
+    ]}, 'root placement is a design within the base and sensor requirements')
+    require(sensor['descriptor_tag'] == {
+        'basis': 'design', 'attribute_id': 4, 'feature_map': 1,
+        'value': [{'MfgCode': None, 'NamespaceID': 6, 'Tag': 4, 'Label': 'Zone {endpoint_number}'}],
+        'source': [attribute_clause(0x001D, 4), CORE + '9.5.4.1 TagList Feature',
+                   CORE + '7.19.2.46 SemanticTagStruct Type', CORE + '9.2.9 Disambiguation',
+                   LIBRARY + '1.1.8 Element Requirements',
+                   'Matter 1.6.1, Standard Namespaces, 7 Common Location Semantic Tag Namespace'],
+    }, 'standard zone tag, no manufacturer namespace, unique local label')
+    require(sensor['identify'] == {
+        'basis': 'clause', 'accepted_command_list': [0], 'generated_command_list': [],
+        'source': [attribute_clause(0x0003, 0), APP + '1.2.6.1 Identify Command'],
+    }, 'Identify is local and is the only accepted command')
+    declarations = sensor['declared_values']
+    require([(target_ids(v), v['basis'], v.get('value')) for v in declarations] == [
+        ((0x0302, 0x0402, 1), 'clause', None), ((0x0302, 0x0402, 2), 'clause', None),
+        ((0x0302, 0x0402, 0xFFFC), 'clause', 0), ((0x0302, 0x0402, 0xFFFD), 'clause', 6),
+        ((0x0302, 0x0003, 0), 'design', 0), ((0x0302, 0x0003, 1), 'design', 0),
+        ((0x0302, 0x0003, 0xFFFC), 'clause', 0), ((0x0302, 0x0003, 0xFFFD), 'clause', 6),
+    ] and all('value' in v and v['declared'].endswith('.') for v in declarations),
+        'all mandatory application attributes have a source and no optional ones are added')
+    for value in declarations:
+        check_declared_source(value)
+
+
+def check_zone_readout_lifecycle(d):
+    sensor = d['device_type_sources']['zone_temperature_sensor']
+    require(sensor['selection'] == {
+        'order': ['admitted_thermostat', 'qualified_ambient_observation', 'withheld'],
+        'thermostat_device_type_id': 0x0301,
+        'thermostat_admission': 'existing_same_zone_feature_rules',
+        'thermostat_input_failure': 'existing_thermostat_absence_and_refusal_rules',
+        'ambient_admission': 'first_admitted_observed_sample_until_measurement_or_zone_withdrawal',
+    }, 'only loss of admission permits fallback from the thermostat')
+    require(sensor['identity'] == {
+        'key': ['matter_node', 'zone_resource_id'], 'basis': 'design',
+        'allocation': 'binding_owned', 'active_zone_role_change': 'same_endpoint_address',
+        'temporary_projection_failure': 'preserve_address_reservation',
+        'removed_endpoint': 'retire_address',
+        'source': [CORE + '9.2.10 Dynamic Endpoint Allocation',
+                   CORE + '9.2.11 Node Configuration Changes'],
+    }, 'address is scoped to the node and exact zone while exposed')
+    require(sensor['lifecycle'] == {
+        'update': 'replace_current_value',
+        'absent_in_admitted_cut': 'retain_endpoint_and_emit_null_if_previously_admitted',
+        'expiry_or_unavailability': 'absent_when_confirmed_in_an_admitted_cut',
+        'rejected_cut': 'whole_document_no_payload',
+        'measurement_withdrawal': 'clear_ambient_admission_and_remove_sensor_if_mounted',
+        'zone_withdrawal': 'remove_zone_endpoint_and_clear_ambient_admission',
+    }, 'admitted absence is null, rejected cuts refuse and withdrawals clear eligibility')
+
+
+def converted_value(document, ident, source, *, target='target'):
     """The Matter value of a published element, as its row states."""
-    value = rows_by_id(document)[ident]['target']['value']
+    value = rows_by_id(document)[ident][target]['value']
     conversion = value['conversion']
 
     def code(symbol):
@@ -2305,7 +2396,9 @@ def endpoints_of(document, name, published, *, retained_flow=False):
     return found
 
 
-CHECKS = [check_attribute_rules, check_managed_parts, check_generator_flow, check_unit_conversions, check_power_signs, check_zone_modes, check_dead_band, check_mode_tags, check_model, check_roster, check_dispositions, check_relations,
+CHECKS = [check_attribute_rules, check_managed_parts, check_generator_flow, check_zone_temperature_sensor,
+          check_zone_readout_lifecycle,
+          check_unit_conversions, check_power_signs, check_zone_modes, check_dead_band, check_mode_tags, check_model, check_roster, check_dispositions, check_relations,
           check_source, check_target, check_phase, check_conversion,
           check_guards, check_loss, check_pilot, check_transformed_facts,
           check_transformed_operations, check_device_types, check_composition,
@@ -2374,6 +2467,8 @@ class Matter161TargetTests(unittest.TestCase):
             elif expected['ref']['id'] in TRANSFORMED:
                 # Mapped after the historical ledger, which keeps the unmapped row.
                 del expected['target']
+                if expected['ref']['id'] == ZONE_AIR:
+                    del expected['alternate_target']
                 expected['disposition'], expected['reason'] = UNMAPPED[:2]
                 expected['loss'] = [{'kind': UNMAPPED[2], 'source_items': [expected['ref']['id']],
                                      'description': UNMAPPED[3], 'reversible': False}]
@@ -5435,6 +5530,40 @@ class Matter161ZoneTests(Matter161Refusals, unittest.TestCase):
         self.assertIsNone(self.features({'thermal.mode.zone': 'auto',
                                          'thermal.mode.zone_cooling': 'auto'}))
 
+    def test_readout_yields_to_every_admitted_thermostat_feature_set(self):
+        sensor = self.document['device_type_sources']['zone_temperature_sensor']
+        order = sensor['selection']['order']
+        sensor_type = sensor['endpoint']['device_type_list'][0]['DeviceType']
+
+        def application_type(published, retained_ambient=False):
+            eligible = {'withheld': None}
+            if self.features(published):
+                eligible['admitted_thermostat'] = sensor['selection']['thermostat_device_type_id']
+            if ZONE_AIR in published or retained_ambient:
+                eligible['qualified_ambient_observation'] = sensor_type
+            return next(eligible[role] for role in order if role in eligible)
+
+        generic_only = {'thermal.setpoint.temperature_setpoint': '294.65'}
+        foreign_modes = {'thermal.mode.terminal_unit': 'auto', 'thermal.mode.system': 'auto'}
+        without_zone_mode = generic_only | foreign_modes
+        ambient = {ZONE_AIR: '294.65'}
+        self.assertIsNone(application_type(without_zone_mode))
+        self.assertEqual(application_type(without_zone_mode | ambient), 0x0302)
+        for kind, features in ZONE_KINDS.items():
+            with self.subTest(kind=kind):
+                published = self.published(kind) | ambient
+                self.assertEqual(self.features(published), features)
+                self.assertEqual(application_type(published), 0x0301)
+                self.assertEqual(application_type(self.published(kind), retained_ambient=True), 0x0301)
+                self.assertEqual(self.converted(ZONE_AIR, published[ZONE_AIR]), 2150)
+                # Missing values of advertised sides withhold their Thermostat output.
+                self.assertIsNone(self.system_mode(features, {}))
+                self.assertEqual(sensor['selection']['thermostat_input_failure'],
+                                 'existing_thermostat_absence_and_refusal_rules')
+        # Explicit loss of both admitted modes can fall back to the still-admitted measurement.
+        self.assertEqual(application_type(without_zone_mode, retained_ambient=True), 0x0302)
+        self.assertIsNone(application_type(without_zone_mode))
+
     def test_setpoints_and_limits_of_each_zone(self):
         wide = {'heating': {0x03: -5000, 0x04: 15000, 0x12: 2000},
                 'cooling': {0x05: -5000, 0x06: 15000, 0x11: 2500},
@@ -6219,7 +6348,6 @@ class Matter161GeneratorFlowTests(Matter161Refusals, unittest.TestCase):
         self.assertEqual(attributes[0x0402, 0], 4500)
 
     def test_exact_fact_selector_rejects_rebinding(self):
-        source = ('rows', self.index(GENERATOR_FLOW), 'source')
         # Each field mutation redirects the request, changes its cut, or binds another FactKey.
         mutants = {
             ('kernel_contract',): 'helianthus.semantic.kernel/v2',
@@ -6237,9 +6365,10 @@ class Matter161GeneratorFlowTests(Matter161Refusals, unittest.TestCase):
             ('fact_keys', 0, 'dimensions', 'definition', 'pack', 'id'): 'helianthus.pack.equipment',
             ('fact_keys', 0, 'dimensions', 'definition', 'pack', 'version'): '2.0.0',
         }
-        for field, replacement in mutants.items():
-            with self.subTest(field=field):
-                self.refuse(check_source, source + field, replacement)
+        for index in (self.index(GENERATOR_FLOW), self.index(ZONE_AIR)):
+            for field, replacement in mutants.items():
+                with self.subTest(row=index, field=field):
+                    self.refuse(check_source, ('rows', index, 'source') + field, replacement)
 
     def test_part_rejects_wrong_admission_and_tag(self):
         # Origin, subject dimension and key count: an inferred, foreign or ambiguous source.
@@ -6319,6 +6448,111 @@ class Matter161GeneratorFlowTests(Matter161Refusals, unittest.TestCase):
         self.assertEqual(sensors(), {'generator-b': 5001})  # The measurement was withdrawn.
         del cuts['generator-a']
         self.assertEqual(sensors(retained={'generator-a'}), {'generator-b': 5001})
+
+
+class Matter161ZoneTemperatureSensorTests(Matter161Refusals, unittest.TestCase):
+    def test_alternate_readout_rejects_foreign_source_or_destination(self):
+        prefix = ('rows', self.index(ZONE_AIR), 'alternate_target')
+        mutants = {
+            ('device_type_id',): 0x0301,
+            ('cluster_id',): 0x0201,
+            ('attribute_id',): 1,
+            ('value', 'emission', 'required_dimension'): GENERATOR,
+            ('value', 'emission', 'eligible_source_keys'): 2,
+            ('value', 'emission', 'required_assertion'): 'inferred',
+            ('value', 'emission', 'required_qualification'): 'unknown',
+            ('value', 'emission', 'absent'): 'declared_value',
+            ('value', 'emission', 'value_must_be_non_null'): True,
+        }
+        for path, replacement in mutants.items():
+            with self.subTest(field=path):
+                self.refuse(check_zone_temperature_sensor, prefix + path, replacement)
+
+    def test_endpoint_and_descriptor_reject_other_identities(self):
+        prefix = ('device_type_sources', 'zone_temperature_sensor')
+        mutants = {
+            ('resource',): 'resource.room',
+            ('element',): 'thermal.setpoint.temperature_setpoint',
+            ('placement', 'parent_endpoint'): 7,
+            ('endpoint', 'device_type_list', 0, 'DeviceType'): 0x0301,
+            ('endpoint', 'device_type_list', 0, 'Revision'): 2,
+            ('endpoint', 'server_list'): [0x001D, 0x0402],
+            ('endpoint', 'client_list'): [0x0201],
+            ('endpoint', 'parts_list'): [7],
+            ('descriptor_tag', 'attribute_id'): 5,
+            ('descriptor_tag', 'feature_map'): 0,
+            ('descriptor_tag', 'value', 0, 'MfgCode'): 0xFFF1,
+            ('descriptor_tag', 'value', 0, 'NamespaceID'): 7,
+            ('descriptor_tag', 'value', 0, 'Tag'): 1,
+            ('descriptor_tag', 'value', 0, 'Label'): 'Zone',
+            ('identify', 'accepted_command_list'): [],
+            ('identify', 'generated_command_list'): [0],
+        }
+        for path, replacement in mutants.items():
+            with self.subTest(field=path):
+                self.refuse(check_zone_temperature_sensor, prefix + path, replacement)
+
+    def test_fallback_rejects_changes_to_identity_precedence_and_absence(self):
+        prefix = ('device_type_sources', 'zone_temperature_sensor')
+        mutants = {
+            ('identity', 'key', 0): 'fabric',
+            ('identity', 'key', 1): 'zone_label',
+            ('identity', 'active_zone_role_change'): 'reallocate',
+            ('identity', 'temporary_projection_failure'): 'retire_address',
+            ('identity', 'removed_endpoint'): 'reuse_address',
+            ('selection', 'order'): ['qualified_ambient_observation', 'admitted_thermostat', 'withheld'],
+            ('selection', 'thermostat_device_type_id'): 0x0302,
+            ('selection', 'thermostat_admission'): 'terminal_or_system_mode',
+            ('selection', 'thermostat_input_failure'): 'fall_back_to_sensor',
+            ('selection', 'ambient_admission'): 'unqualified_sample',
+            ('lifecycle', 'update'): 'keep_first_value',
+            ('lifecycle', 'absent_in_admitted_cut'): 'last_known_good',
+            ('lifecycle', 'expiry_or_unavailability'): 'withdraw_zone',
+            ('lifecycle', 'rejected_cut'): 'emit_null',
+            ('lifecycle', 'measurement_withdrawal'): 'keep_ambient_admission',
+            ('lifecycle', 'zone_withdrawal'): 'keep_endpoint',
+        }
+        for path, replacement in mutants.items():
+            with self.subTest(field=path):
+                self.refuse(check_zone_readout_lifecycle, prefix + path, replacement)
+
+    def test_exact_conversion_rounding_and_explicit_refusal(self):
+        value = self.document['rows'][self.index(ZONE_AIR)]['alternate_target']['value']
+        bounds = value['representation']
+        for kelvin, expected in [('0', -27315), ('273.15', 0), ('294.655', 2150),
+                                 ('294.665', 2152), ('600.82', 32767),
+                                 ('-0.01', -27316), ('600.83', 32768)]:
+            with self.subTest(kelvin=kelvin):
+                wire = converted_value(self.document, ZONE_AIR, kelvin, target='alternate_target')
+                self.assertEqual(wire, expected)
+                self.assertEqual(bounds['minimum'] <= wire <= bounds['maximum'],
+                                 kelvin not in ('-0.01', '600.83'))
+        self.assertEqual(value['on_nonrepresentable'], 'whole_document_no_payload')
+        check_guards(self.document)
+
+    def test_two_zone_readouts_keep_separate_current_values_and_tag_sets(self):
+        sensor = self.document['device_type_sources']['zone_temperature_sensor']
+        template, = sensor['descriptor_tag']['value']
+        known_zones = {'zone-a': 4, 'zone-b': 7}
+        observations = {('zone-a', ZONE_AIR): '294.655', ('zone-b', ZONE_AIR): '297.15'}
+
+        def render(zone):
+            address = known_zones[zone]
+            source = observations.get((zone, sensor['element']))
+            wire = None if source is None else converted_value(
+                self.document, sensor['element'], source, target='alternate_target')
+            return address, template['Label'].format(endpoint_number=address), wire
+
+        self.assertEqual(render('zone-a'), (4, 'Zone 4', 2150))
+        self.assertEqual(render('zone-b'), (7, 'Zone 7', 2400))
+        observations['zone-a', ZONE_AIR] = '297.15'
+        self.assertEqual(render('zone-a'), (4, 'Zone 4', 2400))
+        del observations['zone-a', ZONE_AIR]
+        observations['zone-a', 'thermal.setpoint.temperature_setpoint'] = '297.15'
+        self.assertEqual(render('zone-a'), (4, 'Zone 4', None))
+        # Withdrawing A retires its address and leaves B's identity and readout intact.
+        del known_zones['zone-a']
+        self.assertEqual({zone: render(zone) for zone in known_zones}, {'zone-b': (7, 'Zone 7', 2400)})
 
 
 class Matter161ProjectionPageTests(unittest.TestCase):
