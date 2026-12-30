@@ -74926,6 +74926,38 @@
           "on_nonrepresentable": "whole_document_no_payload"
         }
       },
+      "alternate_target": {
+        "device_type_id": 770,
+        "cluster_id": 1026,
+        "attribute_id": 0,
+        "value": {
+          "from_unit": "unit.kelvin",
+          "to_unit": "temperature-0.01-celsius",
+          "conversion": {
+            "algorithm": "affine",
+            "factor": 100,
+            "divisor": 1,
+            "offset": -27315,
+            "rounding": "nearest_ties_to_even"
+          },
+          "representation": {
+            "kind": "signed_integer",
+            "minimum": -27315,
+            "maximum": 32767,
+            "nullable": true
+          },
+          "emission": {
+            "value_must_be_non_null": false,
+            "eligible_source_keys": 1,
+            "required_dimension": "thermal.dimension.zone",
+            "required_assertion": "observed",
+            "absent": "null",
+            "required_qualification": "qualified"
+          },
+          "citation": "Matter 1.6.1, Application Cluster Specification, 2.3.4.1 MeasuredValue Attribute; Matter 1.6.1, Core Specification, 7.19.2.9 Temperature Type; target design rounds to nearest ties to even",
+          "on_nonrepresentable": "whole_document_no_payload"
+        }
+      },
       "source": {
         "kernel_contract": "helianthus.semantic.kernel/v1",
         "requested": {
@@ -92931,7 +92963,7 @@
             "attribute": "FeatureMap",
             "attribute_id": 65532,
             "basis": "design",
-            "declared": "The feature map follows the facts a zone publishes: Heating with a heating setpoint and thermal.mode.zone, Cooling with thermal.setpoint.occupied_cooling and thermal.mode.zone_cooling, both when both pairs are published, and AutoMode only with both. A heating setpoint is thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint. A zone with neither pair has no endpoint.",
+            "declared": "The feature map follows the facts a zone publishes: Heating with a heating setpoint and thermal.mode.zone, Cooling with thermal.setpoint.occupied_cooling and thermal.mode.zone_cooling, both when both pairs are published, and AutoMode only with both. A heating setpoint is thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint. A zone with neither pair has no Thermostat endpoint.",
             "cases": [
               {
                 "when": "the zone publishes a heating setpoint (thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint) and thermal.mode.zone, and not both thermal.setpoint.occupied_cooling and thermal.mode.zone_cooling",
@@ -97722,6 +97754,208 @@
           }
         ]
       }
-    ]
+    ],
+    "zone_temperature_sensor": {
+      "basis": "design",
+      "resource": "resource.zone",
+      "element": "thermal.measurement.air_temperature",
+      "endpoint": {
+        "device_type_list": [
+          {
+            "DeviceType": 770,
+            "Revision": 3
+          }
+        ],
+        "server_list": [
+          3,
+          29,
+          1026
+        ],
+        "client_list": [],
+        "parts_list": []
+      },
+      "placement": {
+        "parent_endpoint": 0,
+        "source": [
+          "Matter 1.6.1, Core Specification, 9.2.1 Endpoint Requirements",
+          "Matter 1.6.1, Core Specification, 9.2.8 Root Node Endpoint",
+          "Matter 1.6.1, Device Library Specification, 1.1.7 Cluster Requirements",
+          "Matter 1.6.1, Device Library Specification, 7.4.4 Cluster Requirements"
+        ]
+      },
+      "selection": {
+        "order": [
+          "admitted_thermostat",
+          "qualified_ambient_observation",
+          "withheld"
+        ],
+        "thermostat_device_type_id": 769,
+        "thermostat_admission": "existing_same_zone_feature_rules",
+        "thermostat_input_failure": "existing_thermostat_absence_and_refusal_rules",
+        "ambient_admission": "first_admitted_observed_sample_until_measurement_or_zone_withdrawal"
+      },
+      "identity": {
+        "key": [
+          "matter_node",
+          "zone_resource_id"
+        ],
+        "basis": "design",
+        "allocation": "binding_owned",
+        "active_zone_role_change": "same_endpoint_address",
+        "temporary_projection_failure": "preserve_address_reservation",
+        "removed_endpoint": "retire_address",
+        "source": [
+          "Matter 1.6.1, Core Specification, 9.2.10 Dynamic Endpoint Allocation",
+          "Matter 1.6.1, Core Specification, 9.2.11 Node Configuration Changes"
+        ]
+      },
+      "lifecycle": {
+        "update": "replace_current_value",
+        "absent_in_admitted_cut": "retain_endpoint_and_emit_null_if_previously_admitted",
+        "expiry_or_unavailability": "absent_when_confirmed_in_an_admitted_cut",
+        "rejected_cut": "whole_document_no_payload",
+        "measurement_withdrawal": "clear_ambient_admission_and_remove_sensor_if_mounted",
+        "zone_withdrawal": "remove_zone_endpoint_and_clear_ambient_admission"
+      },
+      "descriptor_tag": {
+        "basis": "design",
+        "attribute_id": 4,
+        "feature_map": 1,
+        "value": [
+          {
+            "MfgCode": null,
+            "NamespaceID": 6,
+            "Tag": 4,
+            "Label": "Zone {endpoint_number}"
+          }
+        ],
+        "source": [
+          "Matter 1.6.1, Core Specification, 9.5.6.5 TagList Attribute",
+          "Matter 1.6.1, Core Specification, 9.5.4.1 TagList Feature",
+          "Matter 1.6.1, Core Specification, 7.19.2.46 SemanticTagStruct Type",
+          "Matter 1.6.1, Core Specification, 9.2.9 Disambiguation",
+          "Matter 1.6.1, Device Library Specification, 1.1.8 Element Requirements",
+          "Matter 1.6.1, Standard Namespaces, 7 Common Location Semantic Tag Namespace"
+        ]
+      },
+      "identify": {
+        "basis": "clause",
+        "accepted_command_list": [
+          0
+        ],
+        "generated_command_list": [],
+        "source": [
+          "Matter 1.6.1, Application Cluster Specification, 1.2.5.1 IdentifyTime Attribute",
+          "Matter 1.6.1, Application Cluster Specification, 1.2.6.1 Identify Command"
+        ]
+      },
+      "declared_values": [
+        {
+          "device_type_id": 770,
+          "cluster": "Temperature Measurement",
+          "cluster_id": 1026,
+          "attribute": "MinMeasuredValue",
+          "attribute_id": 1,
+          "basis": "clause",
+          "declared": "MinMeasuredValue is null because the measuring range of the zone sensor is unknown.",
+          "value": null,
+          "source": [
+            "Matter 1.6.1, Application Cluster Specification, 2.3.4.2 MinMeasuredValue Attribute"
+          ]
+        },
+        {
+          "device_type_id": 770,
+          "cluster": "Temperature Measurement",
+          "cluster_id": 1026,
+          "attribute": "MaxMeasuredValue",
+          "attribute_id": 2,
+          "basis": "clause",
+          "declared": "MaxMeasuredValue is null because the measuring range of the zone sensor is unknown.",
+          "value": null,
+          "source": [
+            "Matter 1.6.1, Application Cluster Specification, 2.3.4.3 MaxMeasuredValue Attribute"
+          ]
+        },
+        {
+          "device_type_id": 770,
+          "cluster": "Temperature Measurement",
+          "cluster_id": 1026,
+          "attribute": "FeatureMap",
+          "attribute_id": 65532,
+          "basis": "clause",
+          "declared": "The Temperature Measurement cluster defines no feature.",
+          "value": 0,
+          "source": [
+            "Matter 1.6.1, Core Specification, 7.13.2 FeatureMap Attribute"
+          ]
+        },
+        {
+          "device_type_id": 770,
+          "cluster": "Temperature Measurement",
+          "cluster_id": 1026,
+          "attribute": "ClusterRevision",
+          "attribute_id": 65533,
+          "basis": "clause",
+          "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+          "value": 6,
+          "source": [
+            "Matter 1.6.1, Application Cluster Specification, 2.3.1 Revision History"
+          ]
+        },
+        {
+          "device_type_id": 770,
+          "cluster": "Identify",
+          "cluster_id": 3,
+          "attribute": "IdentifyTime",
+          "attribute_id": 0,
+          "basis": "design",
+          "declared": "The Identify timer starts at 0.",
+          "value": 0,
+          "source": [
+            "Matter 1.6.1, Application Cluster Specification, 1.2.5.1 IdentifyTime Attribute"
+          ]
+        },
+        {
+          "device_type_id": 770,
+          "cluster": "Identify",
+          "cluster_id": 3,
+          "attribute": "IdentifyType",
+          "attribute_id": 1,
+          "basis": "design",
+          "declared": "The target specifies no identification effect for the zone sensor, so IdentifyType is None.",
+          "value": 0,
+          "source": [
+            "Matter 1.6.1, Application Cluster Specification, 1.2.5.2 IdentifyType Attribute",
+            "Matter 1.6.1, Application Cluster Specification, 1.2.4.1 IdentifyTypeEnum Type"
+          ]
+        },
+        {
+          "device_type_id": 770,
+          "cluster": "Identify",
+          "cluster_id": 3,
+          "attribute": "FeatureMap",
+          "attribute_id": 65532,
+          "basis": "clause",
+          "declared": "The Identify cluster defines no feature.",
+          "value": 0,
+          "source": [
+            "Matter 1.6.1, Core Specification, 7.13.2 FeatureMap Attribute"
+          ]
+        },
+        {
+          "device_type_id": 770,
+          "cluster": "Identify",
+          "cluster_id": 3,
+          "attribute": "ClusterRevision",
+          "attribute_id": 65533,
+          "basis": "clause",
+          "declared": "ClusterRevision is the revision of the cluster in Matter 1.6.1.",
+          "value": 6,
+          "source": [
+            "Matter 1.6.1, Application Cluster Specification, 1.2.1 Revision History"
+          ]
+        }
+      ]
+    }
   }
 }

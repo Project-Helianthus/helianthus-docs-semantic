@@ -65,7 +65,9 @@ already states. The rows listed under
 [Thermostat, Water Heater, Pump and Heat Pump](#thermostat-water-heater-pump-and-heat-pump)
 and under
 [Solar Power, Battery Storage, Energy EVSE and Electrical Sensor](#solar-power-battery-storage-energy-evse-and-electrical-sensor)
-are `transformed` with reason `matter.cited_conversion.v1`. Every other
+are `transformed` with reason `matter.cited_conversion.v1`. The ambient zone
+temperature row has one [alternate target](#standalone-zone-temperature-readout)
+under the same source binding. Every other
 reviewed column still lacks one of the four parts, so its row stays `unknown`
 with no target.
 
@@ -408,6 +410,7 @@ The member `composition` gives the source of each mandatory Descriptor
 | Device type | Endpoint, revision | Server clusters | Parts |
 | --- | --- | --- | --- |
 | Thermostat | `0x0301`, 7 | `0x0003`, `0x0004`, `0x001D`, `0x0201` | none |
+| Standalone zone Temperature Sensor | `0x0302`, 3 | `0x0003`, `0x001D`, `0x0402` | none |
 | Water Heater | `0x050F`, 1 | `0x001D`, `0x0094`, `0x009E`, `0x0201` | none |
 | Pump | `0x0303`, 4 | `0x0003`, `0x0006`, `0x001D`, `0x0200` | none |
 | Heat Pump | `0x0309`, 1 | `0x001D` | `0x0011`, `0x0510`, `0x050D` when available, `0x0302` when mounted |
@@ -477,7 +480,7 @@ that publishes both uses the occupied one.
 
 | Value | Basis | Sentence | Matter 1.6.1 clause |
 | --- | --- | --- | --- |
-| Thermostat `FeatureMap` | design | The feature map follows the facts a zone publishes: Heating with a heating setpoint and thermal.mode.zone, Cooling with thermal.setpoint.occupied_cooling and thermal.mode.zone_cooling, both when both pairs are published, and AutoMode only with both. A heating setpoint is thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint. A zone with neither pair has no endpoint. | Application Cluster, 4.3.4 Features |
+| Thermostat `FeatureMap` | design | The feature map follows the facts a zone publishes: Heating with a heating setpoint and thermal.mode.zone, Cooling with thermal.setpoint.occupied_cooling and thermal.mode.zone_cooling, both when both pairs are published, and AutoMode only with both. A heating setpoint is thermal.setpoint.occupied_heating or thermal.setpoint.temperature_setpoint. A zone with neither pair has no Thermostat endpoint. | Application Cluster, 4.3.4 Features |
 | Thermostat `ControlSequenceOfOperation` | design | The control sequence follows the feature map: HeatingOnly with Heating alone, CoolingOnly with Cooling alone and CoolingAndHeating with both. No reheat is claimed. A write of any valid value of the enumeration is accepted and ignored: it sends no request, and the declared value stays. | Application Cluster, 4.3.11.21 ControlSequenceOfOperation Attribute; Application Cluster, 4.3.10.16 ControlSequenceOfOperationEnum Type |
 | Thermostat `AbsMinHeatSetpointLimit` | design | Where a zone with Heating publishes no absolute minimum that admits its setpoint, AbsMinHeatSetpointLimit is -50 degree Celsius, the lower end of the range of the setpoint in the thermal pack. The default range of the cluster never applies, and the device itself refuses a value it cannot take. | Application Cluster, 4.3.11.5 AbsMinHeatSetpointLimit Attribute; Application Cluster, 4.3.6 Setpoint Limits |
 | Thermostat `AbsMaxHeatSetpointLimit` | design | Where a zone with Heating publishes no absolute maximum that admits its setpoint, AbsMaxHeatSetpointLimit is 150 degree Celsius, the upper end of the range of the setpoint in the thermal pack, less MinSetpointDeadBand in a zone with AutoMode. The default range of the cluster never applies, and the device itself refuses a value it cannot take. | Application Cluster, 4.3.11.6 AbsMaxHeatSetpointLimit Attribute; Application Cluster, 4.3.6 Setpoint Limits |
@@ -505,7 +508,7 @@ Every attribute, command and write route of a side needs the feature of that
 side, so a side without its feature has none. The heating setpoint and its
 limits are carried only with Heating, and the cooling setpoint and its limits
 only with Cooling. MinSetpointDeadBand is carried only with AutoMode. A zone
-with neither pair has no endpoint.
+with neither pair has no Thermostat endpoint.
 
 `thermal.mode.zone` is the mode of the heating side and
 `thermal.mode.zone_cooling` is the mode of the cooling side, and `SystemMode` is
@@ -574,6 +577,94 @@ the setpoints in steps of 0.01 degree. This project keeps the rule as follows.
 
 No catalog operation sets the dead band, so no write of `MinSetpointDeadBand`
 reaches an operation.
+
+#### Standalone zone temperature readout
+
+**Requirements.** Matter R1.6.1 Device Library §§7.4.1–7.4.5 define
+Temperature Sensor `0x0302` revision 3 as a Simple endpoint with Identify
+`0x0003` and Temperature Measurement `0x0402` servers. The Base Device Type
+requires Descriptor `0x001D` (§1.1.7). Core §§9.2.1, 9.2.7.3 and 9.2.8 govern
+the endpoint's type, single parent and Root Node membership. Core §9.2.9 and
+Device Library §§1.1.6.1 and 1.1.8 require disambiguation for overlapping
+application types on sibling endpoints. For Temperature Sensor the mechanism
+is Descriptor `TagList` `0x0004` and feature bit 0 (Core §§9.5.4.1 and 9.5.6.5).
+
+**Placement and identity.** This target puts the zone endpoint directly below
+the Root Node. The Root Node's `PartsList` includes its address, and the zone
+has empty `PartsList` and `ClientList`. The same zone has one address within
+the node while exposed, keyed by the exact `ResourceID` of its `resource.zone`. Updates,
+expiry, and changes between Temperature Sensor and Thermostat keep that address.
+Temporary withholding or refusal reserves the address for the same zone.
+The binding owns persistent allocation across restart and retirement of removed
+addresses under Core §9.2.10. A withdrawn endpoint is removed from `PartsList`.
+If the zone is exposed again after removal, it gets a new address under the
+dynamic allocation rules. An in-place change of device type replaces the
+endpoint's type list, server list, attributes and routes together. The binding
+reports the configuration change and changed fixed attributes as required by
+Core §9.2.11. The Thermostat keeps its existing Descriptor and feature rules.
+
+The target puts one tag on each standalone readout, including a singleton.
+Common Location `0x06`, Zone `0x04` is the standard tag (Standard Namespaces
+chapter 7). The target qualifies it with `Zone {endpoint_number}` in decimal,
+using the standard `Label` field (Core §7.19.2.46) and `MfgCode: null`.
+For example, endpoints 4 and 7 carry `Zone 4` and `Zone 7`. Their tag sets
+stay distinct if the temperatures match. A surviving readout keeps its label
+as siblings appear, change type or are withdrawn. The label is local to the node. The target
+omits optional `EndpointUniqueID` (Core §9.5.6.6) and supplies no Bridged Node
+device type or manufacturer identity. The Heat Pump flow water sensor remains
+a separate child of its generator.
+
+**Source and selection.** The `alternate_target` of
+`thermal.measurement.air_temperature` uses the row's exact runtime FactKey in
+`thermal.dimension.zone` and the same snapshot and revision binding as the
+Thermostat mapping. Admission requires one qualified, observed quantity of
+that exact zone in `unit.kelvin`. A room, terminal, system, or another zone
+cannot supply the reading. Terminal and system modes do not count as zone mode
+evidence. The generic setpoint alone admits neither a Thermostat feature nor a
+readout.
+
+The existing same-zone Heating and Cooling admission rules take priority.
+Keep the complete Thermostat, including `LocalTemperature`, its admitted
+features and their routes. Loss of one side keeps the remaining admitted side.
+A missing or rejected input of an advertised side follows the existing
+Thermostat absence and refusal rules. Only a change in admission that leaves
+neither side permits the sensor alternative. Conversely, admission of either
+side replaces the readout with the Thermostat. Only one of these application
+device types is selected for the zone at a time. If an admission change leaves
+the zone with neither representation, remove its endpoint and retire its address.
+
+| Attribute | Basis | Value | Matter 1.6.1 clause |
+| --- | --- | --- | --- |
+| Temperature Measurement `MeasuredValue` `0x0000` | clause and design | Read-only. Convert as `K × 100 − 27315`, nearest ties to even. Encoded range −27315 to 32767, nullable. | Application Cluster, 2.3.4.1 MeasuredValue Attribute; Core, 7.19.2.9 Temperature Type |
+| Temperature Measurement `MinMeasuredValue` `0x0001` and `MaxMeasuredValue` `0x0002` | clause | Mandatory, read-only and null because the measuring range is unknown. | Application Cluster, 2.3.4.2 MinMeasuredValue Attribute; 2.3.4.3 MaxMeasuredValue Attribute |
+| Temperature Measurement `FeatureMap` and `ClusterRevision` | clause | `0` and `6`. The cluster has no commands. | Core, 7.13 Global Elements; Application Cluster, 2.3.1 Revision History |
+| Identify `IdentifyTime` and `IdentifyType` | design | Start the local timer at `0`. Use `None` for the effect, since no identification signal is established. | Application Cluster, 1.2.4.1 IdentifyTypeEnum Type; 1.2.5.1 IdentifyTime Attribute; 1.2.5.2 IdentifyType Attribute |
+| Identify `FeatureMap` and `ClusterRevision` | clause | `0` and `6`. | Core, 7.13 Global Elements; Application Cluster, 1.2.1 Revision History |
+
+The conversion uses the exact Kelvin quantity before rounding. For example,
+294.655 K gives 2150 (21.50 °C). At most 0.005 °C of sub-step precision is lost
+on the wire. The [thermal pack](../packs/thermal-hvac-v1.md) still governs
+semantic admission. The source quantity, precision and lineage remain upstream.
+The wire bounds supply no sensor-specific range. Optional `Tolerance` and
+Thermostat User Interface Configuration are omitted. The required Identify
+command `0x00` and write of `IdentifyTime` operate on the endpoint's local
+countdown (Application Cluster §§1.2.5.1 and 1.2.6.1). Optional `TriggerEffect`
+is omitted. The readout has no HVAC command, setpoint, mode or control route.
+
+**Absence and withdrawal.** The first admitted ambient observation establishes
+readout eligibility while the measurement and zone remain published. Each
+eligible update replaces the reading. A missing sample in an admitted cut,
+including confirmed expiry or unavailability represented by absence in the
+matching [evaluation view](../kernel.md#type-evaluationview), leaves an
+eligible sensor in place with `MeasuredValue` null. If the supplied cut itself
+is stale, unavailable, conflicted, invalid, revision-mismatched, ambiguous,
+or has a nonrepresentable converted value, the whole-document guards return
+no payload. The last-known-good state stays upstream and never supplies a
+current readout. Measurement withdrawal clears eligibility and removes a
+mounted sensor. An admitted Thermostat remains subject to its own absence
+rules. Zone withdrawal removes the endpoint and its routes. If the binding
+later republishes the zone after removal, a new admitted observation is needed
+for the readout whenever its measurement admission was withdrawn.
 
 ### Water Heater
 
