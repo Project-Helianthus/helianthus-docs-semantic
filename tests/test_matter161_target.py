@@ -2175,14 +2175,29 @@ def check_generator_flow(d):
     require(entry['resource'] == 'resource.heat_generator' and
             entry['composed_device_type_ids'] == [0x0011, 0x0510, 0x050D, 0x0302],
             'part of an existing generator resource')
+    require([e['name'] for e in d['device_type_sources']['device_types'] if 'flow_projection' in e]
+            == ['Heat Pump'], 'flow admission applies only to Heat Pump')
+    require(entry.get('flow_projection') == {
+        'basis': 'design',
+        'parent_admission': 'admitted_flow_sensor_or_independent_existing_admission',
+        'flow_only_parts': [0x0302],
+        'lifecycle': {
+            'eligible_sample': 'mount_or_update_current_value',
+            'absent_with_present_measurement': 'retain_admitted_sensor_with_null',
+            'absent_without_presence_evidence': 'retain_admitted_sensor_with_null',
+            'measurement_withdrawal': 'clear_flow_admission_and_remove_sensor',
+            'eligibility_loss': 'clear_flow_admission_and_remove_sensor',
+            'resource_withdrawal': 'remove_parent_and_parts_and_clear_flow_admission',
+            'rejected_cut': 'whole_document_no_payload_without_lifecycle_update',
+        },
+    }, 'flow admission and lifecycle for an existing generator')
     part = entry['endpoints'][FLOW_PART[1]]
     require({k: part.get(k) for k in PART_MEMBERS} == {
-        'when': 'the existing generator has admitted its own observed flow water temperature '
-                'and the measurement and resource remain published',
+        'when': 'a current published generator has an eligible observed flow sample or retains '
+                'flow admission through an admitted cut with no sample',
         'requires': [GENERATOR_FLOW], 'basis': 'design',
-        'declared': 'The flow water Temperature Sensor is mounted after the generator first supplies '
-                    'an admitted observation of its own flow water temperature. An absent sample '
-                    'retains the part, and withdrawal of the measurement or generator removes it.',
+        'declared': 'The first eligible measured flow can establish the Heat Pump and its flow '
+                    'water Temperature Sensor for the current published generator.',
         'source': [LIBRARY + '14.5.1 Heat Pump Architecture',
                    LIBRARY + '14.5.6 Device Type Requirements'],
     }, 'observed flow controls optional part presence')
@@ -2378,17 +2393,15 @@ def endpoint_attributes(document, name, number, published):
     return attributes
 
 
-def endpoints_of(document, name, published, *, retained_flow=False):
+def endpoints_of(document, name, published):
     """The attributes of each endpoint that the published elements give this device.
 
     An endpoint that is withheld or absent has no entry.
     """
     entry = next(e for e in document['device_type_sources']['device_types'] if e['name'] == name)
     found = {}
+    available = set(published)
     for number, endpoint in enumerate(entry['endpoints']):
-        available = set(published)
-        if (name, number) == FLOW_PART and retained_flow:
-            available.add(GENERATOR_FLOW)
         if set(endpoint.get('requires', [])) <= available:
             attributes = endpoint_attributes(document, name, number, published)
             if attributes is not None:
@@ -6337,10 +6350,38 @@ class Matter161UnpublishedValueTests(Matter161Refusals, unittest.TestCase):
 
 
 class Matter161GeneratorFlowTests(Matter161Refusals, unittest.TestCase):
-    def test_flow_sensor_has_identify_sources(self):
+    def flow_projection(self, published, *, admitted=False, resource='resource.heat_generator',
+                        evidence='absent_without_presence_evidence', guard=None, independent=None):
+        """Evaluate the target's flow decision for one generator in a synthetic cut."""
         name, number = FLOW_PART
-        parts = endpoints_of(self.document, name, {GENERATOR_FLOW: '318.15'})
-        self.assertIn(number, parts)
+        entry = next(e for e in self.document['device_type_sources']['device_types'] if e['name'] == name)
+        policy = entry['flow_projection']
+        if guard in self.document['input_guards']['whole_document_no_payload']:
+            evidence = 'rejected_cut'
+        elif resource != entry['resource']:
+            evidence = 'resource_withdrawal'
+        elif set(entry['endpoints'][number]['requires']) <= published.keys():
+            evidence = 'eligible_sample'
+
+        action = policy['lifecycle'][evidence]
+        if action == 'whole_document_no_payload_without_lifecycle_update':
+            return admitted, None
+        if action == 'remove_parent_and_parts_and_clear_flow_admission':
+            return False, {}
+        mounted = (action == 'mount_or_update_current_value'
+                   or (admitted and action == 'retain_admitted_sensor_with_null'))
+        endpoints = dict(independent or {})
+        if mounted:
+            endpoints.setdefault(0, {})
+            endpoints[number] = endpoint_attributes(self.document, name, number, published)
+        return mounted, endpoints
+
+    def test_flow_sensor_has_identify_sources(self):
+        _, number = FLOW_PART
+        admitted, parts = self.flow_projection({GENERATOR_FLOW: '318.15'})
+        self.assertTrue(admitted)
+        self.assertEqual(set(parts), {0, number})
+        self.assertEqual(parts[0], {})
         attributes = parts[number]
         self.assertEqual({key: value for key, value in attributes.items() if key[0] == 0x0003},
                          {(0x0003, 0x0000): 0, (0x0003, 0x0001): 0,
@@ -6375,7 +6416,8 @@ class Matter161GeneratorFlowTests(Matter161Refusals, unittest.TestCase):
         row = ('rows', self.index(GENERATOR_FLOW), 'target', 'value', 'emission')
         check_generator_flow(self.document)
         for member, bad in [('required_assertion', 'inferred'), ('required_dimension', DHW),
-                            ('eligible_source_keys', 2), ('absent', 'declared_value')]:
+                            ('eligible_source_keys', 2), ('absent', 'declared_value'),
+                            ('value_must_be_non_null', True)]:
             with self.subTest(member=member):
                 self.refuse(check_generator_flow, row + (member,), bad)
 
@@ -6394,6 +6436,36 @@ class Matter161GeneratorFlowTests(Matter161Refusals, unittest.TestCase):
             with self.subTest(field=field):
                 self.refuse(check_generator_flow, tag + (0, field), bad)
         self.refuse(check_generator_flow, tag, [])
+
+    def test_flow_projection_policy_rejects_weakened_lifecycle(self):
+        entries = self.document['device_type_sources']['device_types']
+        position = next(i for i, e in enumerate(entries) if e['name'] == FLOW_PART[0])
+        prefix = ('device_type_sources', 'device_types', position, 'flow_projection')
+        mutants = {
+            ('basis',): 'clause',
+            ('parent_admission',): 'independent_existing_admission_only',
+            ('flow_only_parts',): [0x0302, 0x0510],
+            ('lifecycle', 'eligible_sample'): 'retain_admitted_sensor_with_null',
+            ('lifecycle', 'absent_with_present_measurement'): 'mount_or_update_current_value',
+            ('lifecycle', 'absent_without_presence_evidence'): 'clear_flow_admission_and_remove_sensor',
+            ('lifecycle', 'measurement_withdrawal'): 'retain_admitted_sensor_with_null',
+            ('lifecycle', 'eligibility_loss'): 'retain_admitted_sensor_with_null',
+            ('lifecycle', 'resource_withdrawal'): 'clear_flow_admission_and_remove_sensor',
+            ('lifecycle', 'rejected_cut'): 'retain_admitted_sensor_with_null',
+        }
+        for field, replacement in mutants.items():
+            with self.subTest(field=field):
+                self.refuse(check_generator_flow, prefix + field, replacement)
+
+    def test_flow_page_matches_admission_and_conformance(self):
+        page = (ROOT / 'api/v1/targets/matter-1.6.1-v1.md').read_text()
+        entry = next(e for e in self.document['device_type_sources']['device_types'] if e['name'] == FLOW_PART[0])
+        section = page.split('#### Measured generator flow water temperature\n', 1)[1].split('### Operations')[0]
+        self.assertIn(entry['endpoints'][FLOW_PART[1]]['declared'], ' '.join(section.split()))
+        self.assertIn('availability `withdrawn`', section)
+        self.assertIn('requirements that are not met', section)
+        self.assertIn('The flow-only composition falls short of Device Library §14.5.6.',
+                      ' '.join(page.split()))
 
     def test_exact_wire_conversion_and_bounds(self):
         value = rows_by_id(self.document)[GENERATOR_FLOW]['target']['value']
@@ -6422,32 +6494,83 @@ class Matter161GeneratorFlowTests(Matter161Refusals, unittest.TestCase):
                 'thermal.limit.heat_generator_heating_flow_temperature_maximum',
                 'thermal.limit.heat_generator_dhw_charging_flow_temperature_maximum'):
             with self.subTest(other=other):
-                found = endpoints_of(self.document, 'Heat Pump', {other: '318.15'})
-                self.assertNotIn(FLOW_PART[1], found)
+                self.assertEqual(self.flow_projection({other: '318.15'}), (False, {}))
+        for resource in (None, 'resource.zone'):
+            with self.subTest(resource=resource):
+                self.assertEqual(self.flow_projection({GENERATOR_FLOW: '318.15'}, resource=resource),
+                                 (False, {}))
+
+    def test_only_the_measurement_establishes_a_generator_with_two_limits(self):
+        limits = {
+            'thermal.limit.heat_generator_heating_flow_temperature_maximum': '333.15',
+            'thermal.limit.heat_generator_dhw_charging_flow_temperature_maximum': '343.15',
+        }
+        self.assertEqual(self.flow_projection(limits), (False, {}))
+        admitted, parts = self.flow_projection({**limits, GENERATOR_FLOW: '318.15'})
+        self.assertTrue(admitted)
+        self.assertEqual(set(parts), {0, FLOW_PART[1]})
+        self.assertEqual(parts[FLOW_PART[1]][0x0402, 0], 4500)
+        self.assertIsNone(parts[FLOW_PART[1]][0x0402, 1])
+        self.assertIsNone(parts[FLOW_PART[1]][0x0402, 2])
 
     def test_two_generators_keep_separate_readouts_and_part_lifetimes(self):
-        # Each lookup uses the existing generator's admitted facts and retained part state.
-        cuts = {'generator-a': {GENERATOR_FLOW: '318.15'},
-                'generator-b': {GENERATOR_FLOW: '323.159'}}
+        admissions = {}
+        sensor = FLOW_PART[1]
 
-        def sensors(retained=()):
-            found = {}
-            for generator, published in cuts.items():
-                parts = endpoints_of(self.document, FLOW_PART[0], published,
-                                     retained_flow=generator in retained)
-                self.assertNotIn(3, parts)  # Device Energy Management is still missing.
-                if FLOW_PART[1] in parts:
-                    found[generator] = parts[FLOW_PART[1]][0x0402, 0]
-            return found
+        def sensors(cuts):
+            values = {}
+            for generator, (sample, evidence) in cuts.items():
+                published = {GENERATOR_FLOW: sample} if sample is not None else {}
+                admissions[generator], endpoints = self.flow_projection(
+                    published, admitted=admissions.get(generator, False), evidence=evidence)
+                self.assertEqual(set(endpoints), {0, sensor} if admissions[generator] else set())
+                if sensor in endpoints:
+                    values[generator] = endpoints[sensor][0x0402, 0]
+            return values
 
-        self.assertEqual(sensors(), {'generator-a': 4500, 'generator-b': 5001})
-        cuts['generator-a'] = {GENERATOR_FLOW: '323.159'}
-        self.assertEqual(sensors(), {'generator-a': 5001, 'generator-b': 5001})
-        cuts['generator-a'] = {'thermal.measurement.heat_generator_return_temperature': '313.15'}
-        self.assertEqual(sensors(retained={'generator-a'}), {'generator-a': None, 'generator-b': 5001})
-        self.assertEqual(sensors(), {'generator-b': 5001})  # The measurement was withdrawn.
-        del cuts['generator-a']
-        self.assertEqual(sensors(retained={'generator-a'}), {'generator-b': 5001})
+        self.assertEqual(sensors({'generator-a': (None, 'absent_with_present_measurement'),
+                                  'generator-b': (None, 'absent_without_presence_evidence')}), {})
+        self.assertEqual(sensors({'generator-a': ('318.15', 'eligible_sample'),
+                                  'generator-b': ('323.159', 'eligible_sample')}),
+                         {'generator-a': 4500, 'generator-b': 5001})
+        self.assertEqual(sensors({'generator-b': ('323.159', 'eligible_sample'),
+                                  'generator-a': ('323.159', 'eligible_sample')}),
+                         {'generator-a': 5001, 'generator-b': 5001})
+        self.assertEqual(sensors({'generator-a': (None, 'absent_without_presence_evidence'),
+                                  'generator-b': (None, 'absent_with_present_measurement')}),
+                         {'generator-a': None, 'generator-b': None})
+        self.assertEqual(sensors({'generator-a': (None, 'measurement_withdrawal'),
+                                  'generator-b': ('323.159', 'eligible_sample')}), {'generator-b': 5001})
+        self.assertEqual(sensors({'generator-a': (None, 'absent_with_present_measurement')}), {})
+        self.assertEqual(sensors({'generator-a': ('318.15', 'eligible_sample'),
+                                  'generator-b': (None, 'resource_withdrawal')}), {'generator-a': 4500})
+        self.assertEqual(sensors({'generator-b': (None, 'absent_with_present_measurement')}), {})
+        self.assertEqual(sensors({'generator-b': ('323.159', 'eligible_sample')}), {'generator-b': 5001})
+
+    def test_refused_cut_neither_supplies_a_sample_nor_updates_admission(self):
+        for guard in GUARDS:
+            for admitted in (False, True):
+                with self.subTest(guard=guard, admitted=admitted):
+                    self.assertEqual(self.flow_projection({GENERATOR_FLOW: '318.15'},
+                                                          admitted=admitted, guard=guard),
+                                     (admitted, None))
+
+    def test_loss_of_flow_admission_preserves_independent_parent_values(self):
+        electrical = {'thermal.measurement.electrical_power': '1200'}
+        independent = {0: {}, 2: endpoint_attributes(self.document, 'Heat Pump', 2, electrical)}
+        self.assertEqual(independent[2][0x0090, 8], 1200000)
+        admitted, parts = self.flow_projection({GENERATOR_FLOW: '318.15'}, independent=independent)
+        self.assertTrue(admitted)
+        self.assertEqual(set(parts), {0, 2, FLOW_PART[1]})
+        self.assertEqual(parts[2], independent[2])
+        for evidence in ('eligibility_loss', 'measurement_withdrawal'):
+            with self.subTest(evidence=evidence):
+                self.assertEqual(self.flow_projection({}, admitted=admitted, evidence=evidence),
+                                 (False, {}))
+                self.assertEqual(self.flow_projection({}, admitted=admitted, evidence=evidence,
+                                                      independent=independent), (False, independent))
+        self.assertEqual(self.flow_projection({}, admitted=admitted, evidence='resource_withdrawal',
+                                              independent=independent), (False, {}))
 
 
 class Matter161ZoneTemperatureSensorTests(Matter161Refusals, unittest.TestCase):

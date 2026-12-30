@@ -879,27 +879,54 @@ on the wire, and the original value and lineage stay in SemReg. A rounded
 result outside the wire bounds follows the whole-document refusal rule
 with no clamping. The wire bounds do not establish the sensor's range.
 
-The Heat Pump must already be projected for this `resource.heat_generator`.
-Use one eligible `observed` quantity in `unit.kelvin` with the exact FactKey
-on that generator's `thermal.dimension.heat_generator` in the admitted
-snapshot and revisions. Generator return, requested flow or other setpoints,
-heating or hot water circuit readings, tank readings and temperature limits
-cannot feed the attribute. The projection creates no write or control route.
+**Admission.** The first eligible measured flow can establish the Heat Pump
+and its flow water Temperature Sensor for the current published generator.
+The same admitted graph cut must contain the current `resource.heat_generator`
+and one eligible `observed` quantity in `unit.kelvin` with the exact FactKey
+on that resource's `thermal.dimension.heat_generator`. The exact snapshot
+and revision binding and the existing source and validity guards apply.
+Generator return, requested flow or other setpoints, heating or hot water
+circuit readings, tank readings and temperature limits cannot feed the
+attribute. A bare temperature supplies no resource identity. The projection
+creates no write or control route.
 
-The flow water Temperature Sensor is mounted after the generator first supplies an admitted observation of its own flow water temperature. An absent sample retains the part, and withdrawal of the measurement or generator removes it.
-While the part is mounted, an absent reading in an otherwise admitted
-projection reads as null. Stale, unavailable, conflicted, invalid,
-revision-mismatched or ambiguous input still fails the whole-document
-guards. Last-known-good readings stay upstream and never become current
-readouts. The generator's identity and this fixed flow water role identify
-the part, independent of sample value, list order and the Common Number
-label. A change to the value or a missing sample preserves the part's
-identity. Two distinct generators each have their own Heat Pump parent,
-child and value, even if the labels and values match. Withdrawal of the
-measurement removes the affected child from its parent's `PartsList`.
-Withdrawal of the generator removes its parent endpoint and its parts.
-Endpoint-number allocation is owned by the binding (Core §§9.2.10 and
-9.5.6.4).
+Flow alone supplies the existing Heat Pump parent and just the Temperature
+Sensor child. The parent's `PartsList` contains the children actually
+projected. Electrical values and other parts require their independent
+admission. The [requirements that are not met](#requirements-that-are-not-met)
+still apply.
+
+**Lifecycle.** Use current, authoritative evidence for the same generator
+and exact measurement on its admitted source path. Admitted updates replace
+the value. After the first
+eligible sample, a cut that confirms measurement presence but carries no
+sample keeps the child mounted and reads `MeasuredValue` as null. If the
+binding has no independent measurement presence information, a missing
+sample in an otherwise admitted cut is treated the same way, while the
+resource and source remain eligible. Absence alone neither starts flow
+admission nor proves withdrawal. Confirmed expiry or unavailability
+represented by sample absence in the matching
+[evaluation view](../kernel.md#type-evaluationview) follows the missing-sample
+rule. Last-known-good readings stay upstream.
+
+An authoritative withdrawal of the exact measurement, such as a matching
+valueless current candidate with availability `withdrawn`, clears flow
+admission. An admitted cut that confirms loss of eligibility, such as the end
+of the admitted source path, also clears it. Both remove the child from
+`PartsList` and remove the parent if it had only flow admission. A parent
+with independent admitted values keeps those values and its other admitted
+parts. Withdrawal of the generator removes the parent and all its parts
+and clears flow admission. After removal, only a new eligible observation
+can establish the readout again.
+
+A stale, unavailable, conflicted, invalid, revision-mismatched, ambiguous or
+nonrepresentable input that fails a whole-document guard yields no payload and
+does not update endpoint admission. A rejected cut supplies neither a null
+reading nor evidence of withdrawal. The generator identity and fixed flow
+water role identify the child independently of the sample, list order and
+Common Number label. Two distinct generators keep separate parents, children
+and readings even when the readings match. Endpoint-number allocation is
+owned by the binding (Core §§9.2.10 and 9.5.6.4).
 
 ### Operations
 
@@ -1040,6 +1067,10 @@ target does not claim that it does.
 - Heat Pump: the device type requires a Device Energy Management part (Device
   Library, 14.5.6 Device Type Requirements). A heat pump that does not publish
   every mandatory `energy.esa.*` value of the cluster has none.
+- Heat Pump admitted by flow alone: the Temperature Sensor is optional and
+  supplies none of the mandatory Power Source, Electrical Sensor or Device
+  Energy Management parts. The flow-only composition falls short of Device
+  Library §14.5.6.
 - Heat Pump flow water sensor: the target declares the Identify attribute
   sources above. The binding's local identification method and runtime
   handling of the required Identify command remain unknown (Device Library,
