@@ -56,8 +56,9 @@ member is null and it has no FactKey.
 
 A reviewed column becomes `transformed` only when one device type, one
 cluster, one element and one cited conversion exist together. The conversion
-cites the factor, the offset, the rounding and the representation bounds
-stated for that element. A column that names a cluster element and does not
+cites the type and records its factor, offset, rounding and representation
+bounds. When the specification leaves a rounding choice open, the target
+states the design it uses. A column that names a cluster element and does not
 cite those four stays `unknown` with reason `matter.unmapped.v1` and has no
 target. `evse.ac.current` stays `transformed` on the conversion this descriptor
 already states. The rows listed under
@@ -331,7 +332,7 @@ is `clause`, when the specification fixes it, or `design`, when a sentence of
 this project does.
 
 Heating and cooling are two sides of one zone, and the elements a zone
-publishes give the features of its Thermostat. In all, 55 facts and 15
+publishes give the features of its Thermostat. In all, 56 facts and 15
 operations of this section are mapped, the cooling setpoint and its limits,
 the two zone modes and the dead band among them.
 
@@ -353,8 +354,9 @@ defines the attribute and does not state the choice.
 | --- | --- | --- | --- |
 | Power Source `0x0011` | Device Library, 2.2.2 Classification | Device Library, 2.2.1 Revision History | Device Library, 2.2.3 Cluster Requirements |
 | Thermostat `0x0301` | Device Library, 9.1.2 Classification | Device Library, 9.1.1 Revision History | Device Library, 9.1.5 Cluster Requirements |
+| Temperature Sensor `0x0302` | Device Library, 7.4.2 Classification | Device Library, 7.4.1 Revision History | Device Library, 7.4.4 Cluster Requirements |
 | Pump `0x0303` | Device Library, 5.5.2 Classification | Device Library, 5.5.1 Revision History | Device Library, 5.5.5 Cluster Requirements |
-| Heat Pump `0x0309` | Device Library, 14.5.3 Classification | Device Library, 14.5.2 Revision History | Device Library, 14.5.5 Cluster Requirements; Device Library, 14.5.6 Device Type Requirements; Device Library, 14.5.6.1 Cluster Requirements on Component Device Types; Device Library, 14.5.6.2 Element Requirements on Component Device Types |
+| Heat Pump `0x0309` | Device Library, 14.5.3 Classification | Device Library, 14.5.2 Revision History | Device Library, 14.5.5 Cluster Requirements; Device Library, 14.5.6 Device Type Requirements; Device Library, 14.5.6.1 Cluster Requirements on Component Device Types; Device Library, 14.5.6.2 Element Requirements on Component Device Types; Device Library, 14.5.6.3 Semantic Tag Requirements on Component Device Types |
 | Device Energy Management `0x050D` | Device Library, 2.7.2 Classification | Device Library, 2.7.1 Revision History | Device Library, 2.7.4 Cluster Requirements |
 | Water Heater `0x050F` | Device Library, 14.2.3 Classification | Device Library, 14.2.2 Revision History | Device Library, 14.2.5 Cluster Requirements; Device Library, 14.2.6 Element Requirements |
 | Electrical Sensor `0x0510` | Device Library, 2.6.2 Classification | Device Library, 2.6.1 Revision History | Device Library, 2.6.3 Cluster Requirements |
@@ -374,6 +376,7 @@ defines the attribute and does not state the choice.
 | Water Heater Mode `0x009E` | Application Cluster, 9.6.3 Cluster ID | Application Cluster, 9.6.1 Revision History | Application Cluster, 9.6.4 Features | Application Cluster, 9.6.6 Attributes; Application Cluster, 1.10.6 Attributes; Application Cluster, 1.10.7 Commands |
 | Pump Configuration and Control `0x0200` | Application Cluster, 4.2.3 Cluster ID | Application Cluster, 4.2.1 Revision History | Application Cluster, 4.2.4 Features | Application Cluster, 4.2.7 Attributes |
 | Thermostat `0x0201` | Application Cluster, 4.3.3 Cluster ID | Application Cluster, 4.3.1 Revision History | Application Cluster, 4.3.4 Features | Application Cluster, 4.3.11 Attributes; Application Cluster, 4.3.12 Commands |
+| Temperature Measurement `0x0402` | Application Cluster, 2.3.3 Cluster ID | Application Cluster, 2.3.1 Revision History | Core, 7.13.2 FeatureMap Attribute | Application Cluster, 2.3.4 Attributes |
 
 The global attributes of every cluster are in Core, 7.13 Global Elements.
 
@@ -407,10 +410,11 @@ The member `composition` gives the source of each mandatory Descriptor
 | Thermostat | `0x0301`, 7 | `0x0003`, `0x0004`, `0x001D`, `0x0201` | none |
 | Water Heater | `0x050F`, 1 | `0x001D`, `0x0094`, `0x009E`, `0x0201` | none |
 | Pump | `0x0303`, 4 | `0x0003`, `0x0006`, `0x001D`, `0x0200` | none |
-| Heat Pump | `0x0309`, 1 | `0x001D` | `0x0011`, `0x0510`, `0x050D` |
+| Heat Pump | `0x0309`, 1 | `0x001D` | `0x0011`, `0x0510`, `0x050D` when available, `0x0302` when mounted |
 | Heat Pump part | `0x0011`, 1 | `0x001D`, `0x002F` | none |
 | Heat Pump part | `0x0510`, 1 | `0x001D`, `0x0090`, `0x0091`, `0x009C` | none |
 | Heat Pump part | `0x050D`, 3 | `0x001D`, `0x0098` | none |
+| Heat Pump flow water sensor | `0x0302`, 3 | `0x0003`, `0x001D`, `0x0402` | none |
 
 The Device Energy Management part of a heat pump, and its place in `PartsList`,
 exist only while the [device publishes its
@@ -730,10 +734,77 @@ time on another clock is never read as UTC.
 
 `ClusterRevision` is a clause constant of each cluster: Power Source 3, Power Topology 1, Electrical Power Measurement 3, Electrical Energy Measurement 2, Device Energy Management 4.
 
-These declared values belong to the sensor of a heat pump. Every other
+These declared electrical values belong to the sensor of a heat pump. Every other
 electrical sensor has its own under [Solar Power, Battery Storage, Energy EVSE
 and Electrical
 Sensor](#solar-power-battery-storage-energy-evse-and-electrical-sensor).
+
+#### Measured generator flow water temperature
+
+Matter R1.6.1 (2026-09-16) Device Library `23-27351-011` §§14.5.1 and
+14.5.6 allow a Temperature Sensor part for the water leaving the Heat Pump.
+Section 7.4 (in particular §§7.4.1, 7.4.2 and 7.4.4) defines Temperature Sensor
+`0x0302` revision 3 with mandatory Identify and Temperature Measurement servers.
+Section 14.5.6.2 also requires Descriptor `0x001D` feature TAGLIST (bit 0)
+on the mounted part. Core `23-27349-012` §§9.5.4.1 and 9.5.6.5 associate
+that bit with the `TagList` attribute `0x0004`. The Grid tag in Device
+Library §14.5.6.3 applies to the Power Source part.
+
+The first numbered temperature sensor of each Heat Pump carries Common Number One with the label Flow water temperature.
+Standard Namespaces `23-31936-009` chapter 8 defines Common Number `0x07`
+and One `0x01`. This catalog supplies no standard flow-water role code.
+Number 1 follows the target's convention for the first numbered sensor
+within a composition. The number alone leaves the measured quantity
+ambiguous, so this target adds the human-readable label. Core §7.19.2.46
+allows a label to qualify a standard tag that needs it. Core §9.2.9 allows
+tags for guidance even on a single part and requires distinct tag sets
+when sibling endpoints with overlapping types require disambiguation and
+have no device-type-defined method. Generators may each use One on their
+own Temperature Sensor child because these children have different parents.
+
+| Attribute | Basis | Value and sentence | Matter 1.6.1 clause |
+| --- | --- | --- | --- |
+| Temperature Sensor Descriptor `TagList` | design | One entry, `[{"MfgCode":null,"NamespaceID":7,"Tag":1,"Label":"Flow water temperature"}]`. | Core, 9.5.6.5 TagList Attribute; Core, 7.19.2.46 SemanticTagStruct Type; Core, 9.2.9 Disambiguation; Device Library, 14.5.6.2 Element Requirements on Component Device Types; Standard Namespaces, 8 Common Number Semantic Tag Namespace |
+| Temperature Measurement `MinMeasuredValue` `0x0001` | clause | MinMeasuredValue is null because the measuring range of the flow sensor is unknown. | Application Cluster, 2.3.4.2 MinMeasuredValue Attribute |
+| Temperature Measurement `MaxMeasuredValue` `0x0002` | clause | MaxMeasuredValue is null because the measuring range of the flow sensor is unknown. | Application Cluster, 2.3.4.3 MaxMeasuredValue Attribute |
+| Temperature Measurement `FeatureMap` | clause | The Temperature Measurement cluster defines no feature. | Core, 7.13.2 FeatureMap Attribute |
+
+| Element | Read attribute, cluster / id | Conversion | Bounds | Matter 1.6.1 clause |
+| --- | --- | --- | --- | --- |
+| `thermal.measurement.heat_generator_flow_temperature` | MeasuredValue `0x0402` / `0x0000` | × 100 − 27315, nearest ties to even | -27315 to 32767, null | Application Cluster, 2.3.4.1 MeasuredValue Attribute; Core, 7.19.2.9 Temperature Type |
+
+Application Cluster `23-27350-011` §§2.3.1 and 2.3.4 specify revision 6
+and the mandatory, nullable read attributes. This target leaves optional
+`Tolerance` `0x0003` out because the sensor's tolerance is unknown.
+Core §7.19.2.9 specifies a signed 16-bit value in hundredths of a degree
+Celsius. The target converts the exact Kelvin quantity, then rounds ties
+to even as a design choice. For example, 318.15 K gives 4500 (45.00 °C).
+The largest rounding difference is 0.005 °C. Sub-step precision is lost
+on the wire, and the original value and lineage stay in SemReg. A rounded
+result outside the wire bounds follows the whole-document refusal rule
+with no clamping. The wire bounds do not establish the sensor's range.
+
+The Heat Pump must already be projected for this `resource.heat_generator`.
+Use one eligible `observed` quantity in `unit.kelvin` with the exact FactKey
+on that generator's `thermal.dimension.heat_generator` in the admitted
+snapshot and revisions. Generator return, requested flow or other setpoints,
+heating or hot water circuit readings, tank readings and temperature limits
+cannot feed the attribute. The projection creates no write or control route.
+
+The flow water Temperature Sensor is mounted after the generator first supplies an admitted observation of its own flow water temperature. An absent sample retains the part, and withdrawal of the measurement or generator removes it.
+While the part is mounted, an absent reading in an otherwise admitted
+projection reads as null. Stale, unavailable, conflicted, invalid,
+revision-mismatched or ambiguous input still fails the whole-document
+guards. Last-known-good readings stay upstream and never become current
+readouts. The generator's identity and this fixed flow water role identify
+the part, independent of sample value, list order and the Common Number
+label. A change to the value or a missing sample preserves the part's
+identity. Two distinct generators each have their own Heat Pump parent,
+child and value, even if the labels and values match. Withdrawal of the
+measurement removes the affected child from its parent's `PartsList`.
+Withdrawal of the generator removes its parent endpoint and its parts.
+Endpoint-number allocation is owned by the binding (Core §§9.2.10 and
+9.5.6.4).
 
 ### Operations
 
@@ -874,6 +945,12 @@ target does not claim that it does.
 - Heat Pump: the device type requires a Device Energy Management part (Device
   Library, 14.5.6 Device Type Requirements). A heat pump that does not publish
   every mandatory `energy.esa.*` value of the cluster has none.
+- Heat Pump flow water sensor: the mandatory Identify server needs a local
+  identification method and the Identify command (Device Library, 7.4.4
+  Cluster Requirements; Application Cluster, 1.2.5.2 IdentifyType Attribute
+  and 1.2.6.1 Identify Command). The target defines the temperature readout.
+  The binding's identification method and its runtime behavior remain
+  unknown. No equipment operation is derived from Identify.
 - Heat Pump: a Device Energy Management endpoint that accepts adjustment commands
   also has the Device Energy Management Mode cluster `0x009F` (Device Library,
   2.7.3 Conditions; Device Library, 2.7.4 Cluster Requirements).
